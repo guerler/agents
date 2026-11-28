@@ -1,0 +1,73 @@
+{
+  "name": "vega: repair European CSV2 pathway enrichment (ORA) table in Pyodide and chart dot plot",
+  "description": "Multi-turn data repair and visual analytics scenario using a real zebrafish thyroid-disruption pathway over-representation analysis (ORA / clusterProfiler) table from Zenodo (https://zenodo.org/records/11654577/files/KEGG_GO.csv?download=1; Essfeld et al., 2024). The raw file is exported in R write.csv2 European locale format (semicolon-delimited `;`, comma `,` decimal separators, and an unnamed first row-index column), which cannot be parsed directly by standard CSV/Vega-Lite readers. In Turn 1, the agent inspects the raw file in Pyodide, repairs the delimiter and decimal formatting into a clean standard tabular dataset, uploads it back to the Galaxy history, and reports exact pathway counts per treatment Cluster (T3: 15, PTU: 12, Iopanic: 38, Methimazole: 22; total 87) and the most significant pathway (Cytoskeleton in muscle cells). In Turn 2, the agent uses vega_dataset on the repaired dataset with a calculate transform (-log10(p.adjust)) to synthesize an interactive Pathway Enrichment Dot Plot (Cluster vs Description, sized by Count, colored by -log10(p.adjust)) and adds it to the record page.",
+  "dataset": {
+    "file": "kegg_go.csv",
+    "history": "vega pathway repair dotplot $run",
+    "datatype": "csv"
+  },
+  "inputs": [
+    "Inspect the zebrafish thyroid-disruption pathway enrichment (ORA) table in this history (kegg_go.csv) using Python. Notice that it is formatted in European CSV2 style (semicolon-delimited `;`, comma `,` decimal separators, and an unnamed row-index first column). Clean and repair it into a standard tab-delimited (tabular) file with dot `.` decimals: drop the unnamed index column, rename `p.adjust` to `padj` (removing the dot so Vega-Lite does not treat it as a nested field), and convert numeric columns pvalue, padj, qvalue, Count, GeneRatio_sum, GeneRatio_num, GeneRatio_mean properly. Upload the repaired dataset to the Galaxy history. Report the total number of rows, the pathway count for each Cluster (T3, PTU, Iopanic, Methimazole), and the single most significant pathway overall (lowest padj).",
+    "Using vega_dataset on the repaired tabular dataset in this history, create an interactive Pathway Enrichment Dot Plot using mark \"circle\". Use a Vega-Lite calculate transform to compute -log10(padj) (i.e. -log(datum.padj)/log(10)). Plot Cluster on the X-axis (type nominal) and Description on the Y-axis (type nominal), encode Count (explicitly type \"quantitative\") as point size, and encode -log10(padj) (explicitly type \"quantitative\") as color using a continuous color scale (e.g. viridis with numeric domain [1, 10] and boolean clamp true). Include hover tooltips for Cluster, ID, Description, Count, GeneRatio, and padj. Add the chart and a brief summary to the record page."
+  ],
+  "timeoutMs": 600000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "download_dataset",
+          "argsContains": {
+            "dataset_id": "$staged:kegg_go.csv"
+          }
+        },
+        {
+          "name": "run_python"
+        },
+        {
+          "name": "vega_dataset"
+        }
+      ]
+    },
+    "chatText": {
+      "mustMatch": [
+        "\\b87\\b",
+        "\\b38\\b",
+        "Cytoskeleton in muscle cells"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "vega-lite",
+          "referencesDataset": true,
+          "encodes": [
+            "Cluster",
+            "Description"
+          ]
+        }
+      ]
+    },
+    "record": {
+      "notEmpty": true,
+      "mustMention": [
+        "```vega",
+        "Cytoskeleton in muscle cells"
+      ],
+      "mustNotMention": [
+        "{{artifact}}"
+      ]
+    },
+    "budget": {
+      "maxSteps": 45,
+      "maxRepeatedCall": 15
+    }
+  }
+}
