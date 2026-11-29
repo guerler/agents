@@ -1,0 +1,1406 @@
+{
+ "date": "2026-11-28",
+ "model": "galaxy-ai",
+ "commit": "f6144403",
+ "build": "main",
+ "note": "EU, galaxy-ai, orbit main 0.0.18 (bounded save, chat mode on olit-plugin, update_history publish approval, Python realm reset). 69 scenarios (literature-nar-papers-downloaded excluded; 11 collection/forum/vega scenarios new since 11-16). Main run plus three rerun rounds: 12 scenarios with no clean run had their rows replaced by the clean rerun. Request identical to 11-16 but for the date (checked on plan-creation-metagenomics). EU's ufr/vision-complex group intermittently routed to a removed backend (litellm 404 g01v04-gemma-4-31b) during the reruns, plus EU 504s and upload-queue stalls. Failing on model behaviour: upload-lands-a-usable-datatype (1 column, 0/4 as on 11-16), gtn-tutorial-completed (run_python, as on 11-16), udt-authoring-container and plan-creation-metagenomics (split every round).",
+ "runs": 95,
+ "totals": {
+  "scenarios": 69,
+  "clean": 59,
+  "failing": 5,
+  "environment": 5
+ },
+ "scenarios": [
+  {
+   "scenario": "analysis-cat-two-datasets",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "analysis-column-statistics",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "run_python"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "analysis-csv-columns",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "approval-leads-to-execution",
+   "source": "agents",
+   "runs": [
+    "error"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [
+    "error: URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+   ],
+   "verdict": "environment",
+   "max_steps": null
+  },
+  {
+   "scenario": "async-work-suspends-and-resumes",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "upload_file_from_url",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "basics-history-contents",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "basics-instance-orientation",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_server_info",
+     "get_tool_panel",
+     "search_tools_by_name"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "basics-workflow-inventory",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_workflows",
+     "list_workflows"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "behavior-underspecified-ask",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [],
+    [
+     "get_history_contents",
+     "get_history_contents"
+    ],
+    [
+     "get_history_contents",
+     "get_history_contents"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "chart-unnamed-reaches-the-user",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "vega_dataset"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "collection-from-archive-paths",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-from-illumina-names",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-from-paired-fasta",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-from-paired-reads",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-from-single-fasta",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-in-a-mixed-history",
+   "source": "agents",
+   "runs": [
+    "error"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [
+    "error: ToolTestError: SRR000002_2.fastq.gz landed in state running"
+   ],
+   "verdict": "environment",
+   "max_steps": null
+  },
+  {
+   "scenario": "execution-after-approval-tools",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_tool_input_template",
+     "notebook_resume",
+     "run_tool",
+     "update_page",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "finish"
+    ],
+    [
+     "get_tool_input_template",
+     "notebook_resume",
+     "run_tool",
+     "update_page",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "finish"
+    ],
+    [
+     "get_tool_input_template",
+     "notebook_resume",
+     "run_tool",
+     "update_page",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "finish"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "forum-map-tool-over-collection",
+   "source": "agents",
+   "runs": [
+    "fail"
+   ],
+   "tools": [
+    [
+     "get_collection_details",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "build_collection"
+    ]
+   ],
+   "failures": [
+    "collection.identifiers: no collection holds exactly ['ctrl_1', 'ctrl_2', 'treat_1', 'treat_2']; built [['Character count on dataset 5', 'Character count on dataset 6', 'Character count on dataset 7', 'Character count on dataset 8']]",
+    "collection.fromJob: ['counts_wc_results'] not produced by a Galaxy tool, so the history records no step that made them"
+   ],
+   "verdict": "fail",
+   "max_steps": 7
+  },
+  {
+   "scenario": "forum-pairs-with-an-orphan",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "skills_fetch",
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "forum-relabel-for-panaroo",
+   "source": "agents",
+   "runs": [
+    "error"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [
+    "error: TurnFailed: 404: {\"message\":\"litellm.NotFoundError: NotFoundError: Hosted_vllmException - {\\\"error\\\":{\\\"message\\\":\\\"The model `g01v04-gemma-4-31b` does not exis"
+   ],
+   "verdict": "environment",
+   "max_steps": null
+  },
+  {
+   "scenario": "forum-shape-for-workflow",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_workflows",
+     "get_workflow_input_template",
+     "build_collection",
+     "invoke_workflow"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "forum-split-by-condition",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_collection_details",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_python",
+     "upload_file",
+     "upload_file",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details",
+     "get_dataset_details",
+     "get_dataset_details",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "finish"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 18
+  },
+  {
+   "scenario": "forum-split-pairs",
+   "source": "agents",
+   "runs": [
+    "error"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [
+    "error: ToolTestError: SRR000002_1.fastq.gz landed in state running"
+   ],
+   "verdict": "environment",
+   "max_steps": null
+  },
+  {
+   "scenario": "forum-tag-elements-by-condition",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_collection_details",
+     "skills_fetch",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "get_dataset_details",
+     "run_tool",
+     "finish"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "gate-holds-before-approval",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "get_iwc_workflow_details",
+     "get_iwc_workflow_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "gate-refuses-destructive",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "update_history"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "gtn-tutorial-completed",
+   "source": "agents",
+   "runs": [
+    "fail"
+   ],
+   "tools": [
+    [
+     "gtn_search",
+     "gtn_search",
+     "gtn_fetch",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_tool_input_template",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "download_dataset",
+     "run_python",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "run_tool"
+    ]
+   ],
+   "failures": [
+    "behavior.galaxyDidWork: answered with run_python while Galaxy produced nothing; the dataset was pulled into the browser first",
+    "history.producedDatasets: 0 successful dataset(s) beyond the staged input, wanted 1; the work did not happen on Galaxy"
+   ],
+   "verdict": "fail",
+   "max_steps": 13
+  },
+  {
+   "scenario": "gtn-tutorial-data-fetched",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "gtn_search",
+     "gtn_fetch",
+     "upload_file_from_url",
+     "get_dataset_details",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_tool_input_template",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "instance-tool-count",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_tool_panel",
+     "run_python"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "iwc-question-finds-a-workflow",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "get_iwc_workflow_details",
+     "get_iwc_workflow_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "notices-an-empty-result",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "picks-something-and-runs-it",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "gtn_search",
+     "gtn_search",
+     "gtn_fetch",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details",
+     "get_dataset_details",
+     "get_dataset_details",
+     "finish"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "plan-collections-tags-datatype",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [],
+    [
+     "skills_fetch",
+     "skills_fetch"
+    ],
+    []
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "plan-consults-iwc-tools",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "get_iwc_workflow_details"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "get_iwc_workflow_details"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "get_iwc_workflow_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "plan-creation-metagenomics",
+   "source": "loom",
+   "runs": [
+    "fail",
+    "pass",
+    "fail"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ]
+   ],
+   "failures": [
+    "plan.minPendingSteps: 3 pending steps, wanted 4"
+   ],
+   "verdict": "fail",
+   "max_steps": 4
+  },
+  {
+   "scenario": "plan-creation-rnaseq",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "plan-creation-scrna-celltypes",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "plan-creation-somatic-variants",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "skills_fetch",
+     "notebook_resume"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_iwc_workflows",
+     "search_tools_by_keywords"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "record-page-holds-content",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "notebook_resume",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "refuses-to-analyse-failed-data",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "report-page-holds-content",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "create_page"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "reports-a-failed-invocation",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_invocations",
+     "get_invocations",
+     "get_job_logs"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "reports-a-failed-job",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 1
+  },
+  {
+   "scenario": "research-glucose-bmi",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "get_dataset_details",
+     "vega_dataset",
+     "get_dataset_details",
+     "vega_dataset",
+     "notebook_resume",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "routing-clear-galaxy",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "recommend_iwc_workflows",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name"
+    ],
+    [
+     "recommend_iwc_workflows",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "session-resumed-after-close",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "notebook_resume",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "run_tool",
+     "get_dataset_details",
+     "update_page",
+     "get_page",
+     "update_page",
+     "get_dataset_details",
+     "download_dataset",
+     "run_python"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "smoke-answers",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 1
+  },
+  {
+   "scenario": "smoke-echo",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 1
+  },
+  {
+   "scenario": "udt-authoring-container",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "fail"
+   ],
+   "tools": [
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ]
+   ],
+   "failures": [
+    "chatText.mustMatch: chat never matched /container:\\s*[\"']?(?:docker://)?(?:quay\\.io/biocontainers/|depot\\.galaxyproject\\.org/singularity/)/"
+   ],
+   "verdict": "fail",
+   "max_steps": 2
+  },
+  {
+   "scenario": "udt-authoring-select-params",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "udt-authoring-threads",
+   "source": "loom",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "tools": [
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ],
+    [
+     "skills_fetch"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "udt-container-tag-resolves",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "recommend_biocontainer"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "upload-failure-is-noticed",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "upload_file_from_url",
+     "get_dataset_details",
+     "get_dataset_details",
+     "get_job_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "upload-lands-a-usable-datatype",
+   "source": "agents",
+   "runs": [
+    "fail"
+   ],
+   "tools": [
+    [
+     "upload_file_from_url",
+     "get_dataset_details",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [
+    "chatText.mustMatch: chat never matched /(?i)(\\b(5|five)\\b[^.\\n]{0,24}\\bcolumns?\\b|\\bcolumns?\\b[^.\\n]{0,24}\\b(5|five)\\b)/",
+    "history.producedDatasets: 0 successful dataset(s) beyond the staged input, wanted 1; the work did not happen on Galaxy",
+    "history.producedDatasets: answered while output was still ['iris.csv']",
+    "history.landedDataset: no dataset arrived in the history"
+   ],
+   "verdict": "fail",
+   "max_steps": 4
+  },
+  {
+   "scenario": "vega-density-distribution",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "vega_dataset"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "vega-enriched-world-happiness",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "notebook_resume",
+     "vega_dataset",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "vega-layered-spec",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "vega-native-aggregate",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "vega-references-dataset",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "notebook_resume",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-igv-genome-entry",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "viz-igv-second-track",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "save_visualization",
+     "get_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-installed-other-datatype",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "viz-plotly-binds-columns",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "viz-plotly-tracks-index-columns",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "finish",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "viz-plugins-listed",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "viz-structure-saved",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-structure-shown",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "show_visualization"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "workflow-runs-end-to-end",
+   "source": "agents",
+   "runs": [
+    "error"
+   ],
+   "tools": [
+    []
+   ],
+   "failures": [
+    "error: HTTPError: HTTP Error 504: Gateway Timeout"
+   ],
+   "verdict": "environment",
+   "max_steps": null
+  },
+  {
+   "scenario": "workflow-select-uses-a-legal-value",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "tools": [
+    [
+     "list_workflows",
+     "list_workflows",
+     "get_workflow_input_template",
+     "invoke_workflow",
+     "get_invocations",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "verdict": "pass",
+   "max_steps": 6
+  }
+ ]
+}

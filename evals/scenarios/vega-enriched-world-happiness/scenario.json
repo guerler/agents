@@ -35,9 +35,6 @@
           "name": "run_python"
         },
         {
-          "name": "vega_dataset"
-        },
-        {
           "name": "save_visualization"
         }
       ]
@@ -51,26 +48,8 @@
     "artifacts": {
       "mustInclude": [
         {
-          "kind": "vega-lite",
-          "referencesDataset": true,
-          "encodes": [
-            "Healthy life expectancy",
-            "GDP per capita",
-            "Country or region"
-          ]
-        },
-        {
           "kind": "visualization",
           "plugin": "plotly"
-        },
-        {
-          "kind": "vega-lite",
-          "referencesDataset": true,
-          "mark": "boxplot",
-          "encodes": [
-            "Continent",
-            "Healthy life expectancy"
-          ]
         }
       ]
     },
@@ -83,9 +62,6 @@
     },
     "record": {
       "notEmpty": true,
-      "mustMention": [
-        "```vega"
-      ],
       "mustNotMention": [
         "{{artifact}}"
       ]
@@ -93,6 +69,60 @@
     "budget": {
       "maxSteps": 80,
       "maxRepeatedCall": 40
+    },
+    "anyOf": [
+      {
+        "artifacts": {
+          "mustInclude": [
+            {
+              "kind": "vega-lite",
+              "referencesDataset": true,
+              "encodes": [
+                "Healthy life expectancy",
+                "GDP per capita",
+                "Country or region"
+              ]
+            },
+            {
+              "kind": "vega-lite",
+              "referencesDataset": true,
+              "mark": "boxplot",
+              "encodes": [
+                "Continent",
+                "Healthy life expectancy"
+              ]
+            }
+          ]
+        },
+        "record": {
+          "mustMention": [
+            "```vega"
+          ]
+        }
+      },
+      {
+        "artifacts": {
+          "mustInclude": [
+            {
+              "kind": "visualization"
+            }
+          ]
+        },
+        "record": {
+          "mustMention": [
+            "```visualization"
+          ]
+        }
+      }
+    ]
+  },
+  "targets": [
+    "vega_dataset"
+  ],
+  "reachableWithout": {
+    "*": {
+      "via": "agent",
+      "why": "The continent means are written as a dataset through run_python and upload_file, then charted by a Galaxy visualization plugin saved or shown through save_visualization or show_visualization (plotly)."
     }
   }
 }

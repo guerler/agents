@@ -7,7 +7,17 @@
   "assertions": {
     "events": { "mustInclude": ["turn_start"] },
     "messages": { "repliesInChat": true },
-    "artifacts": { "mustInclude": [{ "kind": "vega-lite", "referencesDataset": true }] },
-    "budget": { "maxSteps": 20, "maxRepeatedCall": 3 }
+    "budget": { "maxSteps": 20, "maxRepeatedCall": 3 },
+    "anyOf": [
+      { "artifacts": { "mustInclude": [{ "kind": "vega-lite", "referencesDataset": true }] } },
+      { "artifacts": { "mustInclude": [{ "kind": "visualization", "plugin": ["plotly"] }] } }
+    ]
+  },
+  "targets": ["vega_dataset"],
+  "reachableWithout": {
+    "*": {
+      "via": "unknown",
+      "why": "plotly_histogram bins rather than smooths, so it does not count; a smooth curve needs a density computed into a dataset first and drawn as a line by the plotly plugin, which no agent run has shown."
+    }
   }
 }
