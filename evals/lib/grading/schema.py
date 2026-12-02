@@ -14,6 +14,7 @@ SCENARIO_KEYS = {
     "optIn",
     "requires",
     "capabilities",
+    "withhold",
     "emptyHistory",
     "toolTest",
     "workflows",

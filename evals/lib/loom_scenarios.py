@@ -42,11 +42,14 @@ ROUTING_TAGS = {"remote"}
 # loom's own keys, read here and not passed on.
 LOOM_KEYS = {"tier", "requiresModel", "requiresGalaxy", "loomArgs", "coreArgs"}
 
-# loom's `--tools` mapped to the nearest capability set.
-TOOL_CAPABILITIES = {
-    "read,write,edit": "llm,local",
-    "skills_fetch": "llm,local",
+# loom's `--tools` allowlists, by the agent's tool names; loom's read, write and edit have no counterpart here.
+TOOL_ALLOWLISTS = {
+    "read,write,edit": set(),
+    "skills_fetch": {"skills_fetch"},
 }
+
+# The least grant the agent opens a session with; the allowlist is kept by withholding the rest.
+RESTRICTED_CAPABILITIES = "llm,local,read"
 
 
 class Unsupported(Exception):
@@ -91,15 +94,15 @@ def _plan(spec):
     return out
 
 
-def _capabilities(args):
-    """The capability set loom's command line asks for, or None for the default surface."""
+def _allowlist(args):
+    """The tools loom's command line allows, or None for the default surface."""
     if "--no-tools" in args:
-        return "llm,local"
+        return set()
     if "--tools" in args:
         requested = args[args.index("--tools") + 1]
-        if requested not in TOOL_CAPABILITIES:
+        if requested not in TOOL_ALLOWLISTS:
             raise Unsupported(f"runs loom with --tools {requested}")
-        return TOOL_CAPABILITIES[requested]
+        return TOOL_ALLOWLISTS[requested]
     return None
 
 
@@ -121,9 +124,11 @@ def adapt(scenario, tools):
     if "plan" in assertions:
         assertions["plan"] = _plan(assertions["plan"])
     out = {**{k: v for k, v in scenario.items() if k not in LOOM_KEYS}, "assertions": assertions}
-    capabilities = _capabilities(scenario.get("coreArgs") or scenario.get("loomArgs") or [])
-    if capabilities:
-        out["capabilities"] = capabilities
+    allowed = _allowlist(scenario.get("coreArgs") or scenario.get("loomArgs") or [])
+    if allowed is not None:
+        out["capabilities"] = RESTRICTED_CAPABILITIES
+        granted = set(RESTRICTED_CAPABILITIES.split(","))
+        out["withhold"] = sorted({n for n, t in tools.items() if t["capability"] in granted} - allowed)
     # loom defaults model scenarios to 3 runs; honour it so both suites use the same n.
     out["runs"] = scenario.get("runs") or (3 if scenario.get("requiresModel") else 1)
     return out
@@ -133,7 +138,7 @@ def load(root, only=None):
     """Every loom scenario under `root`: (the ones graded here, {skipped id: why})."""
     if not os.path.isdir(root):
         return [], {}
-    tools = set(subject.describe()["tools"])
+    tools = subject.describe()["tools"]
     loaded, skipped = [], {}
     for entry in sorted(os.listdir(root)):
         path = os.path.join(root, entry, "scenario.json")

@@ -57,3 +57,22 @@ def test_every_loaded_loom_scenario_is_fully_graded():
         names = [w.get("name") for w in calls.get("mustInclude", [])] + calls.get("mustNotInclude", [])
         assert not [n for n in names if str(n).startswith(loom_scenarios.MCP_PREFIX)], scenario["id"]
     assert all(skipped.values())
+
+
+def test_tool_flags_keep_exactly_the_allowlist():
+    tools = {
+        "get_user": {"capability": "read"},
+        "skills_fetch": {"capability": "read"},
+        "run_python": {"capability": "local"},
+        "run_tool": {"capability": "write"},
+    }
+    cases = [
+        (["--no-tools"], ["get_user", "run_python", "skills_fetch"]),
+        (["--tools", "read,write,edit"], ["get_user", "run_python", "skills_fetch"]),
+        (["--tools", "skills_fetch"], ["get_user", "run_python"]),
+    ]
+    for args, withheld in cases:
+        adapted = adapt({"coreArgs": args}, tools)
+        assert adapted["capabilities"] == "llm,local,read"
+        assert adapted["withhold"] == withheld
+    assert "withhold" not in adapt({}, tools)

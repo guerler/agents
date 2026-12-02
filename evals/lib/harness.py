@@ -86,6 +86,7 @@ class RunResult:
 
 
 async def _run(scenario, model, base_url=None, withhold=None):
+    withhold = sorted({*(withhold or []), *scenario.get("withhold", [])})
     config = build_config(model, scenario.get("capabilities"), base_url, withhold)
     if scenario.get("systemPrompt"):
         config["instructions"] = scenario["systemPrompt"]
