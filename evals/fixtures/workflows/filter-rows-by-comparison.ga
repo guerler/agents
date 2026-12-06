@@ -49,7 +49,7 @@
    "id": 2,
    "type": "tool",
    "tool_id": "Filter1",
-   "tool_version": "1.0.2",
+   "tool_version": "1.1.1",
    "label": "filter rows",
    "tool_state": "{\"cond\": {\"__class__\": \"ConnectedValue\"}, \"header_lines\": \"1\", \"input\": {\"__class__\": \"ConnectedValue\"}}",
    "input_connections": {
