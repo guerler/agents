@@ -1,0 +1,54 @@
+{
+  "name": "visualizations: visualize city disease GeoCSV dataset with Kepler.gl",
+  "description": "Single-turn geospatial visualization scenario using a 195-city extract from the 2025 CDC PLACES dataset staged directly as a Galaxy geocsv dataset (with latitude and longitude columns). Evaluates whether Olit discovers and invokes Galaxy's kepler (Kepler.gl) visualization plugin and persists it for the user without attempting vega_dataset.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler city disease $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, visualize the city disease dataset on a map using Kepler.gl and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ]
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}
