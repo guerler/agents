@@ -60,7 +60,7 @@ def start_server(model):
     global _server
     if _server:
         return
-    records = HERE.parents[1] / "artifacts" / "records" / "content"
+    records = HERE.parents[1] / "records" / "content"
     records.mkdir(parents=True, exist_ok=True)
     log = open(records / "watch-server.log", "w")
     _server = subprocess.Popen(

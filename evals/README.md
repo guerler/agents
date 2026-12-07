@@ -78,7 +78,7 @@ by `GALAXY_URL`, so a tool call reaches the server it would reach in the browser
 the same Galaxy, and `lib/watch_drive.mjs` types each input into the real page with Playwright
 (Chrome if installed), waiting out Galaxy jobs and the follow-ups they start. The run is graded
 off the conversation the page saves to Galaxy, so the verdict means the same as a headless one.
-`--video` records it as `artifacts/records/videos/<timestamp>-<scenario>.mp4` (or in a `DIR` given after it), condensed with
+`--video` records it as `records/videos/<timestamp>-<scenario>.mp4` (or in a `DIR` given after it), condensed with
 ffmpeg: frames that change nothing, or too little of the picture (a spinner while a job waits), are dropped, so
 waits on the model and on jobs leave the video; the end of each turn is held long enough to read. It is encoded as
 H.264, which GitHub, Drive and Slack play as is. The knobs are in `src/lib/settings.py`.

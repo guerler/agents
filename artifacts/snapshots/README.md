@@ -2,9 +2,9 @@
 
 One JSON per full eval-suite run, written by `python3 src/ingest_run.py <suite --json output>`.
 
-A baseline's raw output stays on local disk under `artifacts/records/`, which is never committed:
-`artifacts/records/baselines/<date>.json` and `.log` for the suite's `--json` output and its console,
-`artifacts/records/content/<timestamp>/` for each run's model traffic, `artifacts/records/videos/` for watched runs.
+A baseline's raw output stays on local disk under `records/`, which is never committed:
+`records/baselines/<date>.json` and `.log` for the suite's `--json` output and its console,
+`records/content/<timestamp>/` for each run's model traffic, `records/videos/` for watched runs.
 
 The raw suite result carries every transcript and runs to several megabytes. These
 snapshots keep only what stays useful: the per-scenario verdict, the failures behind it,
