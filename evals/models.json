@@ -74,6 +74,16 @@
       "model": "gpt-oss-120b"
     },
     {
+      "id": "js2-gemma-4-31b-it",
+      "provider": "jetstream2",
+      "model": "gemma-4-31b-it"
+    },
+    {
+      "id": "js2-qwen-3.8-27b",
+      "provider": "jetstream2",
+      "model": "qwen-3.8-27b"
+    },
+    {
       "id": "or-ox-alpha",
       "provider": "openrouter",
       "model": "stealth/ox-alpha"
