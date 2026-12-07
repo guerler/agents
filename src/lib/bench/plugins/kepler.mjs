@@ -23,7 +23,7 @@ const WARNINGS = [
 let mapper, kepler;
 
 export async function setup(pluginRoot) {
-    const dir = mkdtempSync(path.join(tmpdir(), "configbench-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "bench-"));
     symlinkSync(path.join(pluginRoot, "node_modules"), path.join(dir, "node_modules"));
     copyFileSync(path.join(pluginRoot, "src/config.jsx"), path.join(dir, "config.mjs"));
     mapper = await import(pathToFileURL(path.join(dir, "config.mjs")).href);

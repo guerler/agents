@@ -19,7 +19,7 @@ export GALAXY_URL=... GALAXY_API_KEY=...
 
 python3 src/run.py                   # behavioural scenarios against a real model and Galaxy
 python3 src/falsify.py               # break the agent on purpose; an eval that still passes is not measuring
-python3 src/configbench.py           # offline: can a model fill a plugin's inputs from its declaration (evals/configbench)
+python3 src/bench.py                 # offline: can a model fill a plugin's inputs from its declaration (evals/bench)
 ```
 
 ## The boundary
@@ -47,18 +47,18 @@ src/             all code; the command-line entry points sit at its top level
   report.py        an HTML report of a suite run
   ingest_run.py    a suite run into a committed snapshot
   chart.py         the baseline charts
-  configbench.py   the offline config benchmark, and configbench_report.py its tables
+  bench.py         the offline config benchmark, and bench_report.py its tables
   lib/             the harness: sessions, staging, grading, recording; description.py (an agent's
                    published surface), subject.py (which checkout is under test), settings.py (run
-                   budgets, Galaxy waits, watched runs); configbench/oracle.mjs
+                   budgets, Galaxy waits, watched runs); bench/oracle.mjs
   claims/, floors/ standalone probes run by hand against a live Galaxy
-evals/           what is evaluated: scenarios, fixtures, models.json, configbench cases and datasets
+evals/           what is evaluated: scenarios, fixtures, models.json, bench cases and datasets
 artifacts/       what the scripts produce
   snapshots/       committed baseline snapshots of the scenario suite
   charts/          committed charts of those baselines
-  configbench/     committed config benchmark snapshots, one per run
+  bench/           committed config benchmark snapshots, one per run
 tests/           the harness's own tests
 records/         local only, never committed: raw suite output, model traffic, videos,
-                 configbench runs
+                 bench runs
 archives/        local only, never committed: outdated runs and cases kept for lookup
 ```

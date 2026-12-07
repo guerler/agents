@@ -2,9 +2,9 @@
 """Tables for config benchmark runs, read from their records or snapshots without calling a model.
 
 Usage:
-    python3 src/configbench_report.py artifacts/configbench/<run>.jsonl.gz [...]
-    python3 src/configbench_report.py --by dataset artifacts/configbench/<run>.jsonl.gz
-    python3 src/configbench_report.py --compare artifacts/configbench/<a>.jsonl.gz artifacts/configbench/<b>.jsonl.gz
+    python3 src/bench_report.py artifacts/bench/<run>.jsonl.gz [...]
+    python3 src/bench_report.py --by dataset artifacts/bench/<run>.jsonl.gz
+    python3 src/bench_report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
 """
 
 import argparse
@@ -14,7 +14,7 @@ import hashlib
 import json
 import pathlib
 
-import configbench
+import bench
 from lib.config_grading import ADJUSTMENTS, REFUSALS
 
 COLUMNS = (
@@ -96,7 +96,7 @@ def scores(run, records=None, title=None):
     print(f"\n### {title or run.model} ({run.name}, plugin {run.plugin_commit}, x{run.repeat})\n")
     print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i | adjustments c/s |")
     print("|---" * (len(COLUMNS) + 5) + "|")
-    for row in configbench.summarize(records, run.repeat):
+    for row in bench.summarize(records, run.repeat):
         cells = " | ".join(cell(row, column) for column in COLUMNS)
         low, high = row["pass_95ci"]
         refused = "/".join(str(row["refusals"][kind]) for kind in REFUSALS)
@@ -112,7 +112,7 @@ def failures(run):
         table[record["case"]].setdefault(record["variant"], []).append(last["passed"])
         if not last["passed"]:
             reasons[(record["case"], record["variant"])][reason(last)] += 1
-    variants = [variant for variant in configbench.VARIANTS if variant in run.variants]
+    variants = [variant for variant in bench.VARIANTS if variant in run.variants]
     print(f"\n#### Passing runs per case ({run.model})\n")
     print("| case | " + " | ".join(variants) + " | failures under full help |")
     print("|---" * (len(variants) + 2) + "|")
@@ -179,9 +179,9 @@ def compare(a, b):
     measures = ("intent", "correct", "pass^k", "valid@1", "corrections", "tokens")
     print("| variant | run | runs | pass | pass 95% CI | " + " | ".join(measures) + " |")
     print("|---" * (len(measures) + 5) + "|")
-    for variant in configbench.VARIANTS:
+    for variant in bench.VARIANTS:
         for run in (a, b):
-            rows = configbench.summarize([r for r in run.records if r["case"] in same], run.repeat)
+            rows = bench.summarize([r for r in run.records if r["case"] in same], run.repeat)
             row = next((row for row in rows if row["variant"] == variant), None)
             if row:
                 low, high = row["pass_95ci"]
@@ -194,7 +194,7 @@ def compare(a, b):
     moved = [
         (case, variant)
         for case in same
-        for variant in configbench.VARIANTS
+        for variant in bench.VARIANTS
         if (case, variant) in rates_a
         and (case, variant) in rates_b
         and ratio(rates_a[case, variant]) != ratio(rates_b[case, variant])

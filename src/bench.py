@@ -4,11 +4,11 @@
 The model sees what get_visualization_details returns and a dataset profile, and answers a request
 with a config or a reason it cannot. Grading is deterministic: valid (the runtime contract), correct
 (each layer opens as configured, on the plugin's mapper and kepler's state), intent (the case's
-checks, no material unrequested change) and the refusal class. See evals/configbench/README.md.
+checks, no material unrequested change) and the refusal class. See evals/bench/README.md.
 
 Usage:
     OLIT_ROOT=~/orbit/browser PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \\
-        python3 src/configbench.py --model js2-gpt-oss-120b --repeat 3
+        python3 src/bench.py --model js2-gpt-oss-120b --repeat 3
 """
 
 import argparse
@@ -34,10 +34,10 @@ from lib import config_grading
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-BENCH = REPO / "evals" / "configbench"
+BENCH = REPO / "evals" / "bench"
 MODELS = REPO / "evals" / "models.json"
-RECORDS = REPO / "records" / "configbench"
-SNAPSHOTS = REPO / "artifacts" / "configbench"
+RECORDS = REPO / "records" / "bench"
+SNAPSHOTS = REPO / "artifacts" / "bench"
 VARIANTS = ("full", "first", "none", "shuffled")
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
@@ -132,7 +132,7 @@ class Oracle:
     def __init__(self, olit_root, plugin_root, plugin_name):
         self.lock = threading.Lock()
         self.process = subprocess.Popen(
-            ["node", str(HERE / "lib" / "configbench" / "oracle.mjs"), str(olit_root), str(plugin_root), plugin_name],
+            ["node", str(HERE / "lib" / "bench" / "oracle.mjs"), str(olit_root), str(plugin_root), plugin_name],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -421,7 +421,7 @@ def roots(plugin):
 def versions(olit_root, plugin_root):
     node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
     return {
-        "configbench": git_state(REPO),
+        "bench": git_state(REPO),
         "plugin": git_state(plugin_root),
         "olit": git_state(olit_root),
         "galaxy_charts": charts_version(olit_root),

@@ -28,14 +28,14 @@ answers, given as `any` alternatives).
 
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
-PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler python3 src/configbench.py --model js2-gpt-oss-120b --repeat 3
-python3 src/configbench_report.py artifacts/configbench/<run>.jsonl.gz
-python3 src/configbench_report.py --compare artifacts/configbench/<a>.jsonl.gz artifacts/configbench/<b>.jsonl.gz
+PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler python3 src/bench.py --model js2-gpt-oss-120b --repeat 3
+python3 src/bench_report.py artifacts/bench/<run>.jsonl.gz
+python3 src/bench_report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
 ```
 
 `--variants` ablates help texts (`full`, `first`, `none`, `shuffled`), `--only` filters cases by id.
 
-Each run writes a gzipped snapshot to `artifacts/configbench/`: the inputs (plugin XML, prompts and exact system
+Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (plugin XML, prompts and exact system
 messages, cases, dataset hashes, model settings, versions, grader-only metadata and options), one line per run with
 the conversation and grading, and a summary.
 
@@ -63,10 +63,10 @@ regenerate it when a dataset changes.
 ## Files
 
 ```
-src/configbench.py                      runner and grading
-src/configbench_report.py               reports from snapshots
+src/bench.py                      runner and grading
+src/bench_report.py               reports from snapshots
 src/lib/config_grading.py               check language, guards, refusals
-src/lib/configbench/oracle.mjs          schema, validation, options
-src/lib/configbench/plugins/kepler.mjs  dataset loading, profile, mapper, kepler state
-evals/configbench/kepler/               cases.json, guards.json, datasets/
+src/lib/bench/oracle.mjs          schema, validation, options
+src/lib/bench/plugins/kepler.mjs  dataset loading, profile, mapper, kepler state
+evals/bench/kepler/               cases.json, guards.json, datasets/
 ```

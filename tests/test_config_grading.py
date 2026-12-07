@@ -9,7 +9,7 @@ import pytest
 from lib import config_grading as grading
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-KEPLER = ROOT / "evals" / "configbench" / "kepler"
+KEPLER = ROOT / "evals" / "bench" / "kepler"
 CASES = {case["id"]: case for case in json.loads((KEPLER / "cases.json").read_text())["cases"]}
 GUARDS = json.loads((KEPLER / "guards.json").read_text())["guards"]
 
