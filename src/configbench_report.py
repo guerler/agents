@@ -11,7 +11,9 @@ case tag or by dataset. --compare sets two runs side by side on the cases whose 
 and lists what changed between them: inputs, versions, settings and case definitions.
 
 Snapshots in format 2 carry their case definitions; earlier ones name cases only by id, so a
-comparison with one of them matches cases by id and says so.
+comparison with one of them matches cases by id and says so. Runs graded by different grading
+versions are not comparable; regrade the earlier one (configbench.py --regrade) to compare them.
+A measure a run's grading did not take shows as a dash.
 """
 
 import argparse
@@ -22,9 +24,21 @@ import json
 import pathlib
 
 import configbench
+from lib.config_grading import REFUSALS
 
-COLUMNS = ("valid@1", "valid@2", "intent", "pass^k", "render_clean", "corrections", "seconds", "tokens")
-DEFINITION = ("dataset", "request", "expect", "assert")
+COLUMNS = (
+    "valid@1",
+    "valid@2",
+    "intent",
+    "correct",
+    "pass",
+    "pass^k",
+    "unrequested",
+    "corrections",
+    "seconds",
+    "tokens",
+)
+DEFINITION = ("dataset", "request", "expect", "assert", "intent", "refusal", "waive")
 
 
 class Run:
@@ -56,6 +70,10 @@ class Run:
     @property
     def variants(self):
         return self.meta["run"]["variants"] if self.format >= 2 else self.meta["variants"]
+
+    @property
+    def grading(self):
+        return (self.meta.get("grading") or {}).get("version", 1)
 
     @property
     def plugin_commit(self):
@@ -105,11 +123,18 @@ class Run:
         flat.update({f"run.{key}": value for key, value in meta["run"].items()})
         flat.update({f"model.{key}": value for key, value in meta["model"].items()})
         flat["plugin.xml"] = digest(meta["plugin"]["xml"])
-        flat["prompt.system"] = digest(meta["prompt"]["system"])
-        for variant, details in meta["prompt"]["visualization"].items():
+        prompt = meta.get("prompt") or {}
+        if prompt:
+            flat["prompt.system"] = digest(prompt["system"])
+        for variant, details in prompt.get("visualization", {}).items():
             flat[f"prompt.visualization.{variant}"] = digest(json.dumps(details, sort_keys=True))
-        for reference, text in meta["prompt"]["system_messages"].items():
+        for reference, text in prompt.get("system_messages", {}).items():
             flat[f"prompt.system_messages.{reference}"] = digest(text)
+        flat["grading.version"] = self.grading
+        if "guards" in meta["grading"]:
+            flat["grading.guards"] = digest(json.dumps(meta["grading"]["guards"], sort_keys=True))
+        if "regraded" in meta:
+            flat["regraded.from"] = meta["regraded"]["from"]
         return flat
 
 
@@ -117,15 +142,37 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()[:12]
 
 
+def cell(row, column):
+    value = row.get(column)
+    if value is None:
+        text = "–"
+    elif column == "tokens":
+        text = f"{value:.0f}"
+    else:
+        text = f"{value:.2f}"
+    return text
+
+
+def refusals(row):
+    counts = row.get("refusals") or {}
+    return "/".join(str(counts.get(kind, 0)) for kind in REFUSALS) if "justified" in counts else "–"
+
+
 def scores(run, records=None, title=None):
     records = run.records if records is None else records
-    print(f"\n### {title or run.model} ({run.name}, plugin {run.plugin_commit}, x{run.repeat})\n")
-    print("| variant | runs | " + " | ".join(COLUMNS) + " | intent 95% CI |")
-    print("|---" * (len(COLUMNS) + 3) + "|")
+    print(
+        f"\n### {title or run.model} ({run.name}, plugin {run.plugin_commit}, x{run.repeat}, grading {run.grading})\n"
+    )
+    print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i |")
+    print("|---" * (len(COLUMNS) + 4) + "|")
     for row in configbench.summarize(records, run.repeat):
-        cells = [f"{row[column]:.2f}" if column != "tokens" else f"{row[column]:.0f}" for column in COLUMNS]
-        low, high = row["intent_95ci"]
-        print(f"| {row['variant']} | {row['runs']} | " + " | ".join(cells) + f" | {low:.2f}–{high:.2f} |")
+        cells = [cell(row, column) for column in COLUMNS]
+        low, high = row["pass_95ci"]
+        print(
+            f"| {row['variant']} | {row['runs']} | "
+            + " | ".join(cells)
+            + f" | {low:.2f}–{high:.2f} | {refusals(row)} |"
+        )
 
 
 def failures(run):
@@ -150,9 +197,20 @@ def reason(attempt):
     if attempt["answer_kind"] == "invalid_json":
         text = "no JSON"
     elif attempt["answer_kind"] == "unable":
-        text = "declined: " + str(attempt["answer"].get("unable", ""))[:60]
+        refusal = f"{attempt['refusal']} refusal" if attempt.get("refusal") else "declined"
+        text = f"{refusal}: " + str(attempt["answer"].get("unable", ""))[:60]
     elif not attempt.get("valid"):
         text = "invalid: " + ", ".join(f"{issue['code']} {issue['path']}" for issue in attempt["issues"][:2])
+    elif "checks" in attempt:
+        missed = [item["why"] for item in attempt["checks"] if not item["ok"]]
+        changed = [item["id"] for item in attempt["unrequested"] if item["severity"] == "material"]
+        broken = [item["code"] for item in attempt["problems"] if item["severity"] == "material"]
+        parts = [
+            "missed " + ", ".join(missed) if missed else "",
+            "unrequested " + ", ".join(changed) if changed else "",
+            "incorrect " + ", ".join(broken) if broken else "",
+        ]
+        text = "; ".join(part for part in parts if part) or "configured a request that needed a refusal"
     elif not attempt.get("assertions"):
         text = "configured an impossible request"
     else:
@@ -174,6 +232,11 @@ def grouped(run, by):
 
 def compare(a, b):
     print(f"\n## {a.name} against {b.name}\n")
+    if a.grading != b.grading:
+        print(
+            f"**Graded differently** (grading {a.grading} and {b.grading}): the scores below are not comparable. "
+            "Regrade the earlier run with `configbench.py --regrade` and compare that.\n"
+        )
     shared = sorted({r["case"] for r in a.records} & {r["case"] for r in b.records})
     only_a = sorted({r["case"] for r in a.records} - set(shared))
     only_b = sorted({r["case"] for r in b.records} - set(shared))
@@ -202,8 +265,8 @@ def compare(a, b):
         print(f"| format | {a.format} | {b.format} |")
 
     print(f"\n### Scores on the {len(same)} cases both ran with the same definition\n")
-    print("| variant | run | runs | intent | intent 95% CI | pass^k | valid@1 | corrections | tokens |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| variant | run | runs | pass | pass 95% CI | intent | correct | pass^k | valid@1 | corrections | tokens |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     rows_a = {
         row["variant"]: row for row in configbench.summarize([r for r in a.records if r["case"] in same], a.repeat)
     }
@@ -214,10 +277,12 @@ def compare(a, b):
         for run, rows in ((a, rows_a), (b, rows_b)):
             row = rows.get(variant)
             if row:
-                low, high = row["intent_95ci"]
+                low, high = row["pass_95ci"]
+                measures = ("intent", "correct", "pass^k", "valid@1", "corrections", "tokens")
                 print(
-                    f"| {variant} | {run.name} | {row['runs']} | {row['intent']:.2f} | {low:.2f}–{high:.2f} | "
-                    f"{row['pass^k']:.2f} | {row['valid@1']:.2f} | {row['corrections']:.2f} | {row['tokens']:.0f} |"
+                    f"| {variant} | {run.name} | {row['runs']} | {cell(row, 'pass')} | {low:.2f}–{high:.2f} | "
+                    + " | ".join(cell(row, measure) for measure in measures)
+                    + " |"
                 )
 
     rates_a, rates_b = pass_rates(a), pass_rates(b)

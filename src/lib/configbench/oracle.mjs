@@ -1,47 +1,21 @@
 // Deterministic side of the config benchmark, as JSON lines on stdin and stdout.
 // Schema and validation use the galaxy-charts runtime of the agent under test, so they match
-// what it shows and enforces. Datasets and rendering use the plugin's own kepler packages and mapper.
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+// what it shows and enforces. Loading, profiling and rendering a dataset are the plugin's own, in
+// plugins/<plugin>.mjs, which uses the plugin's packages and mapper.
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 
-const [olitRoot, pluginRoot] = process.argv.slice(2);
+// stdout carries the replies; anything a library logs goes to stderr.
+console.log = (...args) => process.stderr.write(args.map(String).join(" ") + "\n");
+
+const [olitRoot, pluginRoot, pluginName] = process.argv.slice(2);
 const chartsRoot = process.env.GALAXY_CHARTS_ROOT || path.join(olitRoot, "node_modules/galaxy-charts");
 const runtime = await import(pathToFileURL(path.join(chartsRoot, "dist/galaxy-charts.runtime.js")).href);
 const { types } = JSON.parse(readFileSync(path.join(chartsRoot, "dist/galaxy-charts.inputs.json"), "utf8"));
-
-const mapperDir = mkdtempSync(path.join(tmpdir(), "configbench-"));
-symlinkSync(path.join(pluginRoot, "node_modules"), path.join(mapperDir, "node_modules"));
-copyFileSync(path.join(pluginRoot, "src/config.jsx"), path.join(mapperDir, "config.mjs"));
-const mapper = await import(pathToFileURL(path.join(mapperDir, "config.mjs")).href);
-const require = (await import("node:module")).createRequire(path.join(mapperDir, "config.mjs"));
-const processors = require("@kepler.gl/processors");
-const { findPointFieldPairs } = require("@kepler.gl/table");
-
-function loadDataset(file) {
-    const text = readFileSync(file, "utf8");
-    const isGeojson = file.endsWith(".geojson");
-    const data = isGeojson ? processors.processGeojson(JSON.parse(text)) : processors.processCsvData(text);
-    return { id: isGeojson ? "geojson" : "csv", data };
-}
-
-function profile(file) {
-    const { data } = loadDataset(file);
-    const fields = data.fields.filter((field) => field.name !== "_geojson");
-    const result = {
-        datatype: file.endsWith(".geojson") ? "geojson" : "geocsv",
-        rows: data.rows.length,
-        fields: fields.map((field) => ({ name: field.name, type: field.type })),
-        sample: data.rows.slice(0, 3).map((row) => Object.fromEntries(fields.map((field) => [field.name, row[field.fieldIdx]]))),
-    };
-    if (result.datatype === "geojson") {
-        const geometry = data.fields.find((field) => field.name === "_geojson");
-        result.geometry_types = [...new Set(data.rows.map((row) => row[geometry.fieldIdx]?.geometry?.type))];
-    }
-    return result;
-}
+const plugin = await import(pathToFileURL(path.join(import.meta.dirname, "plugins", `${pluginName}.mjs`)).href);
+await plugin.setup(pluginRoot);
 
 // Galaxy's dataset metadata, as the runtime's dataset_column options read it, from <dataset>.metadata.json.
 function metadataClient(file) {
@@ -113,26 +87,13 @@ async function validate(plugin, config, file) {
     return issues;
 }
 
-function render(plugin, config, file) {
-    const warnings = [];
-    const warn = console.warn;
-    console.warn = (message) => warnings.push(String(message));
-    try {
-        const { id, data } = loadDataset(file);
-        const { settings, tracks } = mapper.parseInputs(plugin, config);
-        const kepler = mapper.buildKeplerConfig({ dataId: id, fields: data.fields, pairs: findPointFieldPairs(data.fields), settings, tracks });
-        return { settings, tracks, kepler: kepler.config, warnings };
-    } finally {
-        console.warn = warn;
-    }
-}
-
 const handlers = {
-    schema: ({ plugin }) => runtime.parametersSchema(plugin),
-    profile: ({ file }) => profile(file),
-    options: ({ plugin, file }) => options(plugin, file),
-    validate: ({ plugin, config, file }) => validate(plugin, config, file),
-    render: ({ plugin, config, file }) => render(plugin, config, file),
+    schema: ({ plugin: xml }) => runtime.parametersSchema(xml),
+    levels: () => plugin.levels,
+    profile: ({ file }) => plugin.profile(file),
+    options: ({ plugin: xml, file }) => options(xml, file),
+    validate: ({ plugin: xml, config, file }) => validate(xml, config, file),
+    render: ({ plugin: xml, config, file }) => plugin.render(xml, config, file),
 };
 
 for await (const line of readline.createInterface({ input: process.stdin })) {

@@ -3,10 +3,18 @@
 
 The model sees what get_visualization_details returns for the plugin and a profile of the
 dataset, and answers a request with a config or with a reason it cannot. Each answer is graded
-in three deterministic stages: contract (the runtime's validateValues), intent (assertions on
-the parsed config) and render (the plugin's own mapper). The contract also refuses a dataset
-field the dataset's Galaxy metadata does not offer, read from <dataset>.metadata.json, as Olit's
-save does. A refused config gets one correction round with the issues, as a refused save does.
+deterministically, with each measure kept apart:
+
+- valid: the contract, the runtime's validateValues, which also refuses a dataset field the
+  dataset's Galaxy metadata does not offer, read from <dataset>.metadata.json, as Olit's save does.
+- correct: independent of the request, every configured layer opens as configured, judged on
+  the plugin's mapper and the library's own state (plugins/<plugin>.mjs); browser drawing is not.
+- intent: the case's checks on what the visualization opens with, with no material change the
+  request did not ask for (the plugin's guards.json); for a refusal, whether its reason is the
+  case's (justified), another (unexplained), or the case was feasible (incorrect).
+
+A refused config gets one correction round with the issues, as a refused save does. --regrade
+grades the answers of an earlier record again, with the current cases and grader, and no model.
 
 Help variants ablate the inputs' help texts: full, first sentence, none, and shuffled between
 inputs.
@@ -14,6 +22,7 @@ inputs.
 Usage:
     OLIT_ROOT=~/orbit/browser PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \\
         python3 src/configbench.py --model js2-gpt-oss-120b --repeat 3
+    python3 src/configbench.py --regrade artifacts/configbench/<run>.jsonl.gz
 
 --model names an entry of evals/models.json, resolved through the agent's provider registry as the
 scenario suite does. GALAXY_CHARTS_ROOT points the contract at a galaxy-charts checkout instead of
@@ -45,6 +54,8 @@ import time
 import urllib.request
 import xml.etree.ElementTree as ElementTree
 
+from lib import config_grading
+
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 BENCH = REPO / "evals" / "configbench"
@@ -56,6 +67,8 @@ HELP_SEED = 0
 CORRECTION_ROUNDS = 1
 # Version 1 is the records before 2026-12-07T16, whose first line named versions but not inputs.
 FORMAT = 2
+# Version 1 graded path assertions on the mapper's output; version 2 grades intent, correctness and refusals apart.
+GRADING = 2
 
 # get_visualization_details' hint, verbatim from olit/src/agent/visualizations.ts at 2c3ca311.
 HINT = (
@@ -143,10 +156,10 @@ def help_variant(plugin, variant, seed=HELP_SEED):
 
 
 class Oracle:
-    def __init__(self, olit_root, plugin_root):
+    def __init__(self, olit_root, plugin_root, plugin_name):
         self.lock = threading.Lock()
         self.process = subprocess.Popen(
-            ["node", str(HERE / "lib" / "configbench" / "oracle.mjs"), str(olit_root), str(plugin_root)],
+            ["node", str(HERE / "lib" / "configbench" / "oracle.mjs"), str(olit_root), str(plugin_root), plugin_name],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -239,58 +252,36 @@ def parse_answer(text):
     return answer if isinstance(answer, dict) else None
 
 
-def resolve(data, path):
-    value = data
-    for name, index in re.findall(r"([^.\[\]]+)|\[(\d+)\]", path):
-        try:
-            value = value[int(index)] if index else value[name]
-        except (KeyError, IndexError, TypeError):
-            value = None
-            break
-    return value
+def material(problems):
+    return [problem for problem in problems if problem["severity"] == "material"]
 
 
-def check(data, assertion):
-    value = resolve(data, assertion["path"])
-    if "eq" in assertion:
-        expected = assertion["eq"]
-        return value == expected or (
-            isinstance(value, str) and isinstance(expected, str) and value.lower() == expected.lower()
-        )
-    if "in" in assertion:
-        return value in assertion["in"]
-    if "between" in assertion:
-        low, high = assertion["between"]
-        return isinstance(value, (int, float)) and not isinstance(value, bool) and low <= value <= high
-    if "len" in assertion:
-        return isinstance(value, list) and len(value) == assertion["len"]
-    if "contains" in assertion:
-        names = [name.strip().lower() for name in (value or "").split(",")] if isinstance(value, str) else []
-        return all(name.lower() in names for name in assertion["contains"])
-    raise ValueError(f"unknown assertion {assertion}")
-
-
-def grade(case, answer, plugin, oracle, dataset_file):
-    result: dict = {"answer_kind": "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")}
+def grade(case, answer, plugin, oracle, dataset_file, guards):
+    kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
-    if result["answer_kind"] == "config":
+    result: dict = {"answer_kind": kind, "valid": False, "correct": None, "intent": False, "refusal": None}
+    if kind == "config":
         config = {key: answer[key] for key in ("settings", "tracks") if key in answer}
         result["issues"] = oracle("validate", plugin=plugin, config=config, file=str(dataset_file))
         result["valid"] = not result["issues"]
         if result["valid"]:
             rendered = oracle("render", plugin=plugin, config=config, file=str(dataset_file))
-            result["warnings"] = rendered["warnings"]
-            result["render_clean"] = not rendered["warnings"]
-            checks = [check(rendered, assertion) for assertion in case.get("assert", [])]
-            result["assertions"] = checks
-            result["intent"] = "config" in expected and all(checks)
-        else:
-            result["intent"] = False
-    else:
-        result["valid"] = result["answer_kind"] == "unable"
-        result["intent"] = result["answer_kind"] in expected
-    result["passed"] = bool(result["intent"])
+            result["view"] = rendered["view"]
+            result["problems"] = rendered["problems"]
+            result["correct"] = not material(rendered["problems"])
+            result["checks"] = config_grading.evaluate(rendered["view"], case.get("intent", []))
+            result["unrequested"] = config_grading.unrequested(rendered["view"], guards, case)
+            result["intent"] = (
+                "config" in expected
+                and all(item["ok"] for item in result["checks"])
+                and not material(result["unrequested"])
+            )
+    elif kind == "unable":
+        result["valid"] = True
+        result["refusal"] = config_grading.refusal(case, answer.get("unable"))
+        result["intent"] = result["refusal"] == "justified"
+    result["passed"] = bool(result["valid"] and result["intent"] and result["correct"] is not False)
     return result
 
 
@@ -308,7 +299,7 @@ def retry_message(reason):
 
 def run_one(job, context):
     case, variant, repeat = job
-    plugin_full, oracle, settings, key, pacer, system_messages, files = context
+    plugin_full, oracle, settings, key, pacer, system_messages, files, guards = context
     reference = f"{variant}/{case['dataset']}"
     messages = [{"role": "system", "content": system_messages[reference]}, {"role": "user", "content": case["request"]}]
     # The conversation as sent, with the system message named by its key in meta.prompt.system_messages.
@@ -325,7 +316,7 @@ def run_one(job, context):
     for attempt in range(1 + CORRECTION_ROUNDS):
         text, usage, seconds = chat(settings, key, messages, pacer)
         answer = parse_answer(text)
-        graded = grade(case, answer, plugin_full, oracle, files[case["dataset"]])
+        graded = grade(case, answer, plugin_full, oracle, files[case["dataset"]], guards)
         record["attempts"].append(
             {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), **graded}
         )
@@ -392,7 +383,14 @@ def wilson(passed, total, z=1.96):
     return (max(0.0, centre - spread), min(1.0, centre + spread))
 
 
+def rate(values):
+    known = [value for value in values if value is not None]
+    return sum(known) / len(known) if known else None
+
+
 def summarize(records, repeat):
+    """Scores per help variant. Measures a record's grading did not take (grading version 1 has no correctness,
+    guards or refusal classes) are None."""
     rows = []
     for variant in VARIANTS:
         subset = [record for record in records if record["variant"] == variant]
@@ -401,22 +399,33 @@ def summarize(records, repeat):
         first = [record["attempts"][0] for record in subset]
         last = [record["attempts"][-1] for record in subset]
         configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
+        refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
         cases = {}
         for record in subset:
             cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
         passed = sum(attempt["passed"] for attempt in last)
         low, high = wilson(passed, len(last))
+        graded = "correct" in last[0]
         rows.append(
             {
                 "variant": variant,
                 "runs": len(subset),
                 "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
                 "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
-                "intent": passed / len(last),
-                "intent_95ci": [round(low, 3), round(high, 3)],
+                "intent": rate(bool(attempt.get("intent")) for attempt in last),
+                "correct": rate(attempt.get("correct") for attempt in configs) if graded else None,
+                "pass": passed / len(last),
+                "pass_95ci": [round(low, 3), round(high, 3)],
                 "pass^k": sum(all(values) for values in cases.values()) / len(cases),
-                "render_clean": (
-                    sum(attempt.get("render_clean", False) for attempt in configs) / len(configs) if configs else 0.0
+                "unrequested": (
+                    rate(bool(material(attempt["unrequested"])) for attempt in configs if "unrequested" in attempt)
+                    if graded
+                    else None
+                ),
+                "refusals": (
+                    {kind: refusals.count(kind) for kind in config_grading.REFUSALS}
+                    if graded
+                    else {"any": len(refusals)}
                 ),
                 "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
                 "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"]) / len(subset),
@@ -429,6 +438,131 @@ def summarize(records, repeat):
     return rows
 
 
+def roots(plugin):
+    olit_root = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
+    plugin_root = pathlib.Path(os.environ.get("PLUGIN_ROOT", f"~/galaxy-visualizations/packages/{plugin}")).expanduser()
+    return olit_root, plugin_root
+
+
+def versions(olit_root, plugin_root):
+    node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
+    return {
+        "configbench": git_state(REPO),
+        "plugin": git_state(plugin_root),
+        "olit": git_state(olit_root),
+        "galaxy_charts": charts_version(olit_root),
+        "galaxy_charts_source": "GALAXY_CHARTS_ROOT" if os.environ.get("GALAXY_CHARTS_ROOT") else "OLIT_ROOT",
+        "kepler_gl": package_version(plugin_root, "@kepler.gl/components"),
+        "node": node,
+        "python": platform.python_version(),
+    }
+
+
+def grading_inputs(plugin_full, oracle, files, guards):
+    """What only the grader reads: the Galaxy metadata, the options it resolves for each field input, the guards,
+    and the levels the render reaches."""
+    return {
+        "version": GRADING,
+        "levels": ["contract", *oracle("levels")],
+        "not_verified": ["browser drawing"],
+        "guards": guards,
+        "metadata": {name: dataset_metadata(file) for name, file in files.items()},
+        "options": {name: oracle("options", plugin=plugin_full, file=str(file)) for name, file in files.items()},
+    }
+
+
+def load_bench(plugin_name):
+    bench = json.loads((BENCH / plugin_name / "cases.json").read_text())
+    guards = json.loads((BENCH / plugin_name / "guards.json").read_text())["guards"]
+    files = {name: BENCH / plugin_name / "datasets" / file for name, file in bench["datasets"].items()}
+    return bench, guards, files
+
+
+def write_snapshot(out):
+    SNAPSHOTS.mkdir(parents=True, exist_ok=True)
+    snapshot = SNAPSHOTS / f"{out.name}.gz"
+    with out.open("rb") as source, gzip.GzipFile(snapshot, "wb", mtime=0) as target:
+        shutil.copyfileobj(source, target)
+    return snapshot
+
+
+def regrade(path):
+    """Grade the answers of an earlier record again, with the current cases, guards, plugin and grader. The
+    answers, replies and conversations are kept as they were; the record it came from is left untouched."""
+    source = pathlib.Path(path)
+    opener = gzip.open if source.suffix == ".gz" else open
+    with opener(source, "rt") as handle:
+        lines = [json.loads(line) for line in handle if line.strip()]
+    old = lines[0]["meta"]
+    old_format = old.get("format", 1)
+    plugin_name = old["run"]["plugin"] if old_format >= 2 else "kepler"
+    run = (
+        old["run"] if old_format >= 2 else {"plugin": plugin_name, "variants": old["variants"], "repeat": old["repeat"]}
+    )
+    olit_root, plugin_root = roots(plugin_name)
+    bench, guards, files = load_bench(plugin_name)
+    cases = {case["id"]: case for case in bench["cases"]}
+    oracle = Oracle(olit_root, plugin_root, plugin_name)
+    xml_path = plugin_root / "public" / f"{plugin_name}.xml"
+    plugin_full = load_plugin(xml_path)
+    records = [line for line in lines[1:] if "case" in line]
+    kept = [record for record in records if record["case"] in cases]
+    started = datetime.datetime.now()
+    meta = {
+        "format": FORMAT,
+        "started": started.isoformat(timespec="seconds"),
+        "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
+        "regraded": {
+            "from": source.name,
+            "sha256": sha256(source),
+            "format": old_format,
+            "started": old.get("started"),
+            "versions": old.get("versions")
+            or {key: old.get(key) for key in ("plugin_commit", "olit_commit", "galaxy_charts", "kepler_gl")},
+            "dropped_cases": sorted({record["case"] for record in records} - set(cases)),
+        },
+        "run": run,
+        "model": old["model"] if isinstance(old["model"], dict) else {"id": old["model"]},
+        "versions": versions(olit_root, plugin_root),
+        "plugin": {"file": f"public/{plugin_name}.xml", "xml": xml_path.read_text()},
+        "datasets": dataset_files(files),
+        "cases": [cases[name] for name in sorted({record["case"] for record in kept})],
+        "prompt": old.get("prompt"),
+        "grading": grading_inputs(plugin_full, oracle, files, guards),
+    }
+    RECORDS.mkdir(parents=True, exist_ok=True)
+    model = old["model"]["id"] if isinstance(old["model"], dict) else old["model"]
+    out = RECORDS / f"{started.strftime('%Y-%m-%dT%H%M%S%f')[:-3]}-{plugin_name}-{model}.regraded.jsonl"
+    regraded = []
+    for record in kept:
+        case = cases[record["case"]]
+        attempts = []
+        for attempt in record["attempts"]:
+            graded = grade(case, attempt["answer"], plugin_full, oracle, files[case["dataset"]], guards)
+            reply = {key: attempt[key] for key in ("reply", "raw") if attempt.get(key) is not None}
+            attempts.append(
+                {
+                    "answer": attempt["answer"],
+                    **reply,
+                    "usage": attempt["usage"],
+                    "seconds": attempt["seconds"],
+                    **graded,
+                }
+            )
+        regraded.append({**{key: value for key, value in record.items() if key != "attempts"}, "attempts": attempts})
+    with out.open("w") as sink:
+        sink.write(json.dumps({"meta": meta}) + "\n")
+        for record in regraded:
+            sink.write(json.dumps(record) + "\n")
+        rows = summarize(regraded, run["repeat"])
+        sink.write(
+            json.dumps({"summary": rows, "finished": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n"
+        )
+    snapshot = write_snapshot(out)
+    print(json.dumps({"model": model, "summary": rows}, indent=2))
+    print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from evals/models.json")
@@ -439,22 +573,25 @@ def main():
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--per-minute", type=int, default=30)
+    parser.add_argument("--regrade", metavar="RECORD", help="grade an earlier record's answers again, without a model")
     args = parser.parse_args()
+    if args.regrade:
+        regrade(args.regrade)
+    else:
+        benchmark(args)
 
+
+def benchmark(args):
     settings, key = resolve_model(args.model, args.temperature)
-    olit_root = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
-    plugin_root = pathlib.Path(
-        os.environ.get("PLUGIN_ROOT", f"~/galaxy-visualizations/packages/{args.plugin}")
-    ).expanduser()
-    bench = json.loads((BENCH / args.plugin / "cases.json").read_text())
-    files = {name: BENCH / args.plugin / "datasets" / file for name, file in bench["datasets"].items()}
+    olit_root, plugin_root = roots(args.plugin)
+    bench, guards, files = load_bench(args.plugin)
     cases = [case for case in bench["cases"] if args.only in case["id"]]
     variants = [variant for variant in args.variants.split(",") if variant]
     unknown = [variant for variant in variants if variant not in VARIANTS]
     if unknown:
         raise SystemExit(f"unknown help variants {unknown}; one of {list(VARIANTS)}")
 
-    oracle = Oracle(olit_root, plugin_root)
+    oracle = Oracle(olit_root, plugin_root, args.plugin)
     xml_path = plugin_root / "public" / f"{args.plugin}.xml"
     plugin_full = load_plugin(xml_path)
     details = {}
@@ -476,7 +613,6 @@ def main():
     stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
     RECORDS.mkdir(parents=True, exist_ok=True)
     out = RECORDS / f"{stamp}-{args.plugin}-{args.model}.jsonl"
-    node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
     meta = {
         "format": FORMAT,
         "started": started.isoformat(timespec="seconds"),
@@ -492,16 +628,7 @@ def main():
             "per_minute": args.per_minute,
         },
         "model": settings,
-        "versions": {
-            "configbench": git_state(REPO),
-            "plugin": git_state(plugin_root),
-            "olit": git_state(olit_root),
-            "galaxy_charts": charts_version(olit_root),
-            "galaxy_charts_source": "GALAXY_CHARTS_ROOT" if os.environ.get("GALAXY_CHARTS_ROOT") else "OLIT_ROOT",
-            "kepler_gl": package_version(plugin_root, "@kepler.gl/components"),
-            "node": node,
-            "python": platform.python_version(),
-        },
+        "versions": versions(olit_root, plugin_root),
         "plugin": {"file": f"public/{args.plugin}.xml", "xml": xml_path.read_text()},
         "datasets": dataset_files(files),
         "cases": cases,
@@ -512,14 +639,10 @@ def main():
             "profiles": profiles,
             "system_messages": system_messages,
         },
-        # What only the grader reads: the Galaxy metadata, and the options it resolves for each field input.
-        "grading": {
-            "metadata": {name: dataset_metadata(file) for name, file in files.items()},
-            "options": {name: oracle("options", plugin=plugin_full, file=str(file)) for name, file in files.items()},
-        },
+        "grading": grading_inputs(plugin_full, oracle, files, guards),
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), system_messages, files)
+    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), system_messages, files, guards)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")
@@ -536,10 +659,7 @@ def main():
         finished = datetime.datetime.now().isoformat(timespec="seconds")
         sink.write(json.dumps({"summary": rows, "finished": finished}) + "\n")
 
-    SNAPSHOTS.mkdir(parents=True, exist_ok=True)
-    snapshot = SNAPSHOTS / f"{out.name}.gz"
-    with out.open("rb") as source, gzip.GzipFile(snapshot, "wb", mtime=0) as target:
-        shutil.copyfileobj(source, target)
+    snapshot = write_snapshot(out)
     print(json.dumps({"model": settings["id"], "summary": rows}, indent=2))
     print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)
 

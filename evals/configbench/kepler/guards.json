@@ -1,0 +1,40 @@
+{
+    "about": "Changes a request did not ask for. A material one fails intent; a minor one is only reported. A case's own checks on the same paths waive a guard, as does its waive list.",
+    "guards": [
+        {
+            "id": "base-map",
+            "severity": "material",
+            "why": "the base map is removed, so the data loses its geographic context",
+            "check": { "path": "map_style", "ne": "no_map" },
+            "paths": ["map_style"]
+        },
+        {
+            "id": "view-shows-data",
+            "severity": "material",
+            "why": "the opening view shows none of the data",
+            "check": { "path": "view.shows_data", "ne": false },
+            "paths": ["view"]
+        },
+        {
+            "id": "map-style",
+            "severity": "minor",
+            "why": "the base map style differs from the default",
+            "check": { "path": "map_style", "eq": "dark-matter" },
+            "paths": ["map_style"]
+        },
+        {
+            "id": "tilt",
+            "severity": "minor",
+            "why": "the map is tilted",
+            "check": { "path": "view.pitch", "eq": 0 },
+            "paths": ["view"]
+        },
+        {
+            "id": "read-only",
+            "severity": "minor",
+            "why": "the side panel is hidden",
+            "check": { "path": "read_only", "eq": false },
+            "paths": ["read_only"]
+        }
+    ]
+}

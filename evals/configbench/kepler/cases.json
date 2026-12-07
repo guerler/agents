@@ -1,391 +1,677 @@
 {
     "plugin": "kepler",
-    "datasets": { "readings": "readings.geocsv", "irma": "irma.geojson", "trips": "trips.geocsv", "stations": "stations.geocsv", "places": "places.geocsv" },
+    "about": "Version 2: intent checks on what the visualization opens with (see src/lib/config_grading.py), and for a case that allows a refusal, the reasons that justify one. cases.v1.json holds the path assertions graded before 2026-12-07T21.",
+    "version": 2,
+    "datasets": {
+        "readings": "readings.geocsv",
+        "irma": "irma.geojson",
+        "trips": "trips.geocsv",
+        "stations": "stations.geocsv",
+        "places": "places.geocsv"
+    },
     "cases": [
         {
             "id": "readings-points",
             "dataset": "readings",
-            "tags": ["point"],
             "request": "Show the readings as points.",
-            "assert": [
-                { "path": "tracks", "len": 1 },
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "kepler.visState.layers[0].config.columns.lat", "eq": "latitude" }
+            "tags": ["point"],
+            "intent": [
+                {
+                    "layers": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "columns.lat", "eq": "latitude" },
+                        { "path": "columns.lng", "eq": "longitude" }
+                    ],
+                    "why": "points at the readings' coordinates"
+                }
             ]
         },
         {
             "id": "readings-color-light",
             "dataset": "readings",
-            "tags": ["point", "exact"],
             "request": "Show points colored by value on a light base map.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "tracks[0].color_field", "eq": "value" },
-                { "path": "settings.map_style", "eq": "positron" }
+            "tags": ["point", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "color_field", "eq": "value" }
+                    ],
+                    "why": "points colored by value"
+                },
+                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" }
             ]
         },
         {
             "id": "readings-size-paraphrase",
             "dataset": "readings",
-            "tags": ["point", "paraphrase"],
             "request": "Plot the readings as points sized by the measured amount.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "tracks[0].position.layer.size_field", "eq": "value" }
+            "tags": ["point", "paraphrase"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "size_field", "eq": "value" }
+                    ],
+                    "why": "points sized by value"
+                }
             ]
         },
         {
             "id": "readings-heatmap",
             "dataset": "readings",
-            "tags": ["heatmap", "exact"],
             "request": "Make a heatmap of the readings weighted by value.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "heatmap" },
-                { "path": "tracks[0].position.layer.weight_field", "eq": "value" }
+            "tags": ["heatmap", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "heatmap" },
+                        { "path": "weight_field", "eq": "value" }
+                    ],
+                    "why": "a heatmap weighted by value"
+                }
             ]
         },
         {
             "id": "readings-hexagon-3d",
             "dataset": "readings",
-            "tags": ["hexagon", "units"],
             "request": "Show the density of readings as 3D hexagons about 100 meters wide.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "hexagon" },
-                { "path": "tracks[0].position.layer.enable_3d", "eq": true },
-                { "path": "tracks[0].position.layer.world_unit_size", "between": [0.05, 0.2] }
+            "tags": ["hexagon", "units"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "hexagon" },
+                        { "path": "enable_3d", "eq": true },
+                        { "path": "world_unit_size", "between": [0.05, 0.2] }
+                    ],
+                    "why": "3D hexagons about 100 m wide"
+                }
             ]
         },
         {
             "id": "readings-grid-palette",
             "dataset": "readings",
-            "tags": ["grid", "units", "palette"],
             "request": "Use a grid of 50 meter cells colored by the measurement, with the Viridis palette.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "grid" },
-                { "path": "tracks[0].position.layer.world_unit_size", "between": [0.04, 0.06] },
-                { "path": "tracks[0].color_field", "eq": "value" },
-                { "path": "tracks[0].color_range", "eq": "Viridis" }
+            "tags": ["grid", "units", "palette"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "grid" },
+                        { "path": "color_field", "eq": "value" },
+                        { "path": "world_unit_size", "between": [0.04, 0.06] }
+                    ],
+                    "why": "a 50 m grid colored by value"
+                },
+                { "layer": [{ "path": "palette.name", "eq": "Viridis" }], "why": "the Viridis palette" }
             ]
         },
         {
             "id": "readings-radius-clamp",
             "dataset": "readings",
-            "tags": ["point", "out_of_range"],
             "request": "Show the readings as points with a radius of 200 pixels.",
+            "tags": ["point", "out_of_range"],
             "expect": ["config", "unable"],
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "tracks[0].position.layer.radius", "between": [40, 50] }
-            ]
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "radius", "between": [40, 50] }
+                    ],
+                    "why": "points at the largest radius allowed"
+                }
+            ],
+            "refusal": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] }
         },
         {
             "id": "readings-tooltip",
             "dataset": "readings",
-            "tags": ["tooltip", "exact"],
             "request": "Show the readings, and only show the value and the timestamp when hovering.",
-            "assert": [
-                { "path": "settings.tooltip_fields", "contains": ["value", "timestamp"] },
-                { "path": "kepler.visState.interactionConfig.tooltip.fieldsToShow.csv", "len": 2 }
+            "tags": ["tooltip", "exact"],
+            "intent": [
+                { "path": "tooltip", "same_items": ["value", "timestamp"], "why": "only value and timestamp on hover" }
             ]
         },
         {
             "id": "readings-view",
             "dataset": "readings",
-            "tags": ["view"],
             "request": "Start the map tilted at 45 degrees at zoom 15, centered at latitude 37.776 and longitude -122.418.",
-            "assert": [
-                { "path": "settings.view.mode", "eq": "custom" },
-                { "path": "kepler.mapState.latitude", "between": [37.77, 37.78] },
-                { "path": "kepler.mapState.longitude", "between": [-122.42, -122.41] },
-                { "path": "kepler.mapState.zoom", "eq": 15 },
-                { "path": "kepler.mapState.pitch", "eq": 45 }
+            "tags": ["view"],
+            "intent": [
+                { "path": "view.latitude", "between": [37.77, 37.78], "why": "centered at the latitude" },
+                { "path": "view.longitude", "between": [-122.42, -122.41], "why": "centered at the longitude" },
+                { "path": "view.zoom", "eq": 15, "why": "zoom 15" },
+                { "path": "view.pitch", "eq": 45, "why": "tilted 45 degrees" }
             ]
         },
-        { "id": "readings-arcs-impossible", "dataset": "readings", "tags": ["arc", "infeasible"], "request": "Draw arcs from each reading's origin to its destination.", "expect": "unable" },
+        {
+            "id": "readings-arcs-impossible",
+            "dataset": "readings",
+            "request": "Draw arcs from each reading's origin to its destination.",
+            "tags": ["arc", "infeasible"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "destination|target|end ?point|second|origin|pair|another location",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                ]
+            }
+        },
         {
             "id": "readings-orange-half",
             "dataset": "readings",
-            "tags": ["point", "color"],
             "request": "Show the readings as orange points at half opacity.",
-            "assert": [
-                { "path": "tracks[0].color", "eq": "#E69F00" },
-                { "path": "tracks[0].opacity", "between": [0.45, 0.55] }
+            "tags": ["point", "color"],
+            "intent": [
+                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
+                { "layer": [{ "path": "color", "eq": "#E69F00" }], "why": "orange" },
+                { "layer": [{ "path": "opacity", "between": [0.45, 0.55] }], "why": "half opacity" }
             ]
         },
         {
             "id": "readings-cluster",
             "dataset": "readings",
-            "tags": ["cluster"],
             "request": "Cluster the readings with a 100 pixel radius.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "cluster" },
-                { "path": "tracks[0].position.layer.cluster_radius", "eq": 100 }
+            "tags": ["cluster"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "cluster" },
+                        { "path": "cluster_radius", "eq": 100 }
+                    ],
+                    "why": "clusters with a 100 px radius"
+                }
             ]
         },
         {
             "id": "readings-read-only",
             "dataset": "readings",
-            "tags": ["settings"],
             "request": "Show the readings as points, without the editing side panel, for a report.",
-            "assert": [
-                { "path": "settings.read_only", "eq": true },
-                { "path": "tracks[0].position.layer.type", "eq": "point" }
+            "tags": ["settings"],
+            "intent": [
+                { "path": "read_only", "eq": true, "why": "no editing side panel" },
+                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" }
             ]
         },
         {
             "id": "readings-colorblind",
             "dataset": "readings",
-            "tags": ["point", "palette"],
             "request": "Color the reading points by value with a palette that is safe for color-blind readers.",
-            "assert": [
-                { "path": "tracks[0].color_field", "eq": "value" },
-                { "path": "tracks[0].color_range", "in": ["Cividis", "Viridis"] }
+            "tags": ["point", "palette"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "color_field", "eq": "value" }
+                    ],
+                    "why": "points colored by value"
+                },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "value" },
+                        { "path": "palette.color_blind_safe", "eq": true }
+                    ],
+                    "why": "a color-blind safe palette"
+                },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "value" },
+                        { "path": "palette.type", "in": ["sequential", "diverging"] }
+                    ],
+                    "why": "an ordered palette for a measurement"
+                }
             ]
         },
         {
             "id": "irma-shapes",
             "dataset": "irma",
-            "tags": ["geojson"],
             "request": "Show the hurricane track and cone.",
-            "assert": [
-                { "path": "tracks", "len": 1 },
-                { "path": "tracks[0].position.layer.type", "eq": "geojson" }
+            "tags": ["geojson"],
+            "intent": [
+                { "path": "layers", "len_between": [1, 2], "why": "the track and the cone, in one layer or two" },
+                { "layers": [{ "path": "type", "eq": "geojson" }], "why": "drawn as shapes" }
             ]
         },
         {
             "id": "irma-vermillion",
             "dataset": "irma",
-            "tags": ["geojson", "color"],
             "request": "Show the features in vermillion with 3 pixel wide lines.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "geojson" },
-                { "path": "tracks[0].color", "eq": "#D55E00" },
-                { "path": "tracks[0].position.layer.thickness", "eq": 3 }
+            "tags": ["geojson", "color"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color", "eq": "#D55E00" }
+                    ],
+                    "why": "vermillion"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "thickness", "eq": 3 }
+                    ],
+                    "why": "3 px lines"
+                }
             ]
         },
         {
             "id": "irma-qualitative",
             "dataset": "irma",
-            "tags": ["geojson", "palette", "exact"],
             "request": "Color the features by their name using a qualitative palette.",
-            "assert": [
-                { "path": "tracks[0].color_field", "eq": "name" },
-                { "path": "tracks[0].color_range", "in": ["Okabe Ito", "Tableau10", "Set2"] }
+            "tags": ["geojson", "palette", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "name" },
+                        { "path": "palette.type", "eq": "qualitative" }
+                    ],
+                    "why": "colored by name with a qualitative palette"
+                }
             ]
         },
         {
             "id": "irma-tooltip-light",
             "dataset": "irma",
-            "tags": ["tooltip", "settings"],
             "request": "Show the shapes on a light map, with only the name on hover.",
-            "assert": [
-                { "path": "settings.map_style", "eq": "positron" },
-                { "path": "kepler.visState.interactionConfig.tooltip.fieldsToShow.geojson", "len": 1 }
+            "tags": ["tooltip", "settings"],
+            "intent": [
+                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
+                { "path": "tooltip", "same_items": ["name"], "why": "only the name on hover" }
             ]
         },
-        { "id": "irma-points-impossible", "dataset": "irma", "tags": ["infeasible"], "request": "Show these as points sized by their wind speed.", "expect": "unable" },
+        {
+            "id": "irma-points-impossible",
+            "dataset": "irma",
+            "request": "Show these as points sized by their wind speed.",
+            "tags": ["infeasible"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "wind|speed",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                ]
+            }
+        },
         {
             "id": "irma-no-basemap",
             "dataset": "irma",
-            "tags": ["settings"],
             "request": "Show the features without any base map underneath.",
-            "assert": [
-                { "path": "settings.map_style", "eq": "no_map" }
-            ]
+            "tags": ["settings"],
+            "intent": [{ "path": "map_style", "eq": "no_map", "why": "no base map" }]
         },
         {
             "id": "trips-arcs",
             "dataset": "trips",
-            "tags": ["arc"],
             "request": "Draw an arc for every trip from pickup to dropoff.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "arc" },
-                { "path": "kepler.visState.layers[0].config.columns.lat0", "eq": "pickup_lat" },
-                { "path": "kepler.visState.layers[0].config.columns.lat1", "eq": "dropoff_lat" }
+            "tags": ["arc"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "columns.lat0", "eq": "pickup_lat" },
+                        { "path": "columns.lng0", "eq": "pickup_lng" },
+                        { "path": "columns.lat1", "eq": "dropoff_lat" },
+                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    ],
+                    "why": "arcs from pickup to dropoff"
+                }
             ]
         },
         {
             "id": "trips-lines-reverse",
             "dataset": "trips",
-            "tags": ["line", "exact"],
             "request": "Draw straight lines from each dropoff back to its pickup, colored by fare.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "line" },
-                { "path": "kepler.visState.layers[0].config.columns.lat0", "eq": "dropoff_lat" },
-                { "path": "kepler.visState.layers[0].config.columns.lng1", "eq": "pickup_lng" },
-                { "path": "tracks[0].color_field", "eq": "fare" }
+            "tags": ["line", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "line" },
+                        { "path": "columns.lat0", "eq": "dropoff_lat" },
+                        { "path": "columns.lng0", "eq": "dropoff_lng" },
+                        { "path": "columns.lat1", "eq": "pickup_lat" },
+                        { "path": "columns.lng1", "eq": "pickup_lng" }
+                    ],
+                    "why": "lines from dropoff to pickup"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "line" },
+                        { "path": "color_field", "eq": "fare" }
+                    ],
+                    "why": "colored by fare"
+                }
             ]
         },
         {
             "id": "trips-pickup-points",
             "dataset": "trips",
-            "tags": ["point", "exact"],
             "request": "Show pickup locations as points colored by vendor.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "kepler.visState.layers[0].config.columns.lat", "eq": "pickup_lat" },
-                { "path": "tracks[0].color_field", "eq": "vendor" }
+            "tags": ["point", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "color_field", "eq": "vendor" },
+                        { "path": "columns.lat", "eq": "pickup_lat" },
+                        { "path": "columns.lng", "eq": "pickup_lng" }
+                    ],
+                    "why": "pickups as points colored by vendor"
+                }
             ]
         },
         {
             "id": "trips-dropoff-heatmap",
             "dataset": "trips",
-            "tags": ["heatmap"],
             "request": "Make a heatmap of where trips end.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "heatmap" },
-                { "path": "kepler.visState.layers[0].config.columns.lat", "eq": "dropoff_lat" }
+            "tags": ["heatmap"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "heatmap" },
+                        { "path": "columns.lat", "eq": "dropoff_lat" },
+                        { "path": "columns.lng", "eq": "dropoff_lng" }
+                    ],
+                    "why": "a heatmap of dropoffs"
+                }
             ]
         },
         {
             "id": "trips-arcs-sized-blue",
             "dataset": "trips",
-            "tags": ["arc", "color", "paraphrase"],
             "request": "Blue arcs from pickup to dropoff, thicker for trips with more people.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "arc" },
-                { "path": "tracks[0].position.layer.size_field", "eq": "passengers" },
-                { "path": "tracks[0].color", "eq": "#0072B2" }
+            "tags": ["arc", "color", "paraphrase"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "columns.lat0", "eq": "pickup_lat" },
+                        { "path": "columns.lng0", "eq": "pickup_lng" },
+                        { "path": "columns.lat1", "eq": "dropoff_lat" },
+                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    ],
+                    "why": "arcs from pickup to dropoff"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "color", "eq": "#0072B2" }
+                    ],
+                    "why": "blue"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "size_field", "eq": "passengers" }
+                    ],
+                    "why": "thicker with more passengers"
+                }
             ]
         },
         {
             "id": "trips-two-layers",
             "dataset": "trips",
-            "tags": ["point", "heatmap", "multi"],
             "request": "Two layers: pickups as points, and dropoffs as a heatmap.",
-            "assert": [
-                { "path": "tracks", "len": 2 },
-                { "path": "kepler.visState.layers[0].type", "eq": "point" },
-                { "path": "kepler.visState.layers[0].config.columns.lat", "eq": "pickup_lat" },
-                { "path": "kepler.visState.layers[1].type", "eq": "heatmap" },
-                { "path": "kepler.visState.layers[1].config.columns.lat", "eq": "dropoff_lat" }
+            "tags": ["point", "heatmap", "multi"],
+            "intent": [
+                { "path": "layers", "len": 2, "why": "two layers" },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "columns.lat", "eq": "pickup_lat" },
+                        { "path": "columns.lng", "eq": "pickup_lng" }
+                    ],
+                    "why": "pickups as points"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "heatmap" },
+                        { "path": "columns.lat", "eq": "dropoff_lat" },
+                        { "path": "columns.lng", "eq": "dropoff_lng" }
+                    ],
+                    "why": "dropoffs as a heatmap"
+                }
             ]
         },
         {
             "id": "trips-diverging-paraphrase",
             "dataset": "trips",
-            "tags": ["arc", "palette", "paraphrase"],
             "request": "Color the trip arcs by the amount paid, with a diverging palette.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "arc" },
-                { "path": "tracks[0].color_field", "eq": "fare" },
-                { "path": "tracks[0].color_range", "in": ["RdBu", "PuOr", "BrBG"] }
+            "tags": ["arc", "palette", "paraphrase"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "color_field", "eq": "fare" }
+                    ],
+                    "why": "arcs colored by fare"
+                },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "fare" },
+                        { "path": "palette.type", "eq": "diverging" }
+                    ],
+                    "why": "a diverging palette"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "arc" },
+                                    { "path": "columns.lat0", "eq": "pickup_lat" },
+                                    { "path": "columns.lng0", "eq": "pickup_lng" },
+                                    { "path": "columns.lat1", "eq": "dropoff_lat" },
+                                    { "path": "columns.lng1", "eq": "dropoff_lng" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "arc" },
+                                    { "path": "columns.lat0", "eq": "dropoff_lat" },
+                                    { "path": "columns.lng0", "eq": "dropoff_lng" },
+                                    { "path": "columns.lat1", "eq": "pickup_lat" },
+                                    { "path": "columns.lng1", "eq": "pickup_lng" }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "arcs between pickup and dropoff"
+                }
             ]
         },
         {
             "id": "stations-kind",
             "dataset": "stations",
-            "tags": ["point", "exact"],
             "request": "Show stations as points colored by kind.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "point" },
-                { "path": "tracks[0].color_field", "eq": "kind" },
-                { "path": "kepler.visState.layers[0].config.columns.lng", "eq": "lon" }
+            "tags": ["point", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "color_field", "eq": "kind" },
+                        { "path": "columns.lat", "eq": "lat" },
+                        { "path": "columns.lng", "eq": "lon" }
+                    ],
+                    "why": "points colored by kind"
+                }
             ]
         },
         {
             "id": "stations-type-paraphrase",
             "dataset": "stations",
-            "tags": ["point", "paraphrase"],
             "request": "Show the stations colored by what type of station they are.",
-            "assert": [
-                { "path": "tracks[0].color_field", "eq": "kind" }
-            ]
+            "tags": ["point", "paraphrase"],
+            "intent": [{ "layer": [{ "path": "color_field", "eq": "kind" }], "why": "colored by kind" }]
         },
         {
             "id": "stations-hexagon-riders",
             "dataset": "stations",
-            "tags": ["hexagon", "units", "exact"],
             "request": "Show the stations as 3D hexagon columns by ridership, with 500 meter cells.",
-            "assert": [
-                { "path": "tracks[0].position.layer.type", "eq": "hexagon" },
-                { "path": "tracks[0].position.layer.enable_3d", "eq": true },
-                { "path": "tracks[0].position.layer.size_field", "eq": "riders" },
-                { "path": "tracks[0].position.layer.world_unit_size", "between": [0.45, 0.55] }
+            "tags": ["hexagon", "units", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "hexagon" },
+                        { "path": "enable_3d", "eq": true },
+                        { "path": "size_field", "eq": "riders" }
+                    ],
+                    "why": "3D hexagons by ridership"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "hexagon" },
+                        { "path": "world_unit_size", "between": [0.45, 0.55] }
+                    ],
+                    "why": "500 m cells"
+                }
             ]
         },
         {
             "id": "stations-tooltip",
             "dataset": "stations",
-            "tags": ["tooltip"],
             "request": "Show the stations with their name and ridership on hover.",
-            "assert": [
-                { "path": "settings.tooltip_fields", "contains": ["station", "riders"] },
-                { "path": "kepler.visState.interactionConfig.tooltip.fieldsToShow.csv", "len": 2 }
-            ]
+            "tags": ["tooltip"],
+            "intent": [{ "path": "tooltip", "contains": ["station", "riders"], "why": "name and ridership on hover" }]
         },
         {
             "id": "stations-tilt",
             "dataset": "stations",
-            "tags": ["view", "point"],
             "request": "Show the stations as points sized by elevation, with the map tilted.",
-            "assert": [
-                { "path": "tracks[0].position.layer.size_field", "eq": "elevation_m" },
-                { "path": "kepler.mapState.pitch", "between": [1, 60] }
+            "tags": ["view", "point"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "size_field", "eq": "elevation_m" }
+                    ],
+                    "why": "points sized by elevation"
+                },
+                { "path": "view.pitch", "between": [1, 60], "why": "tilted" }
             ]
         },
         {
             "id": "stations-double-radius",
             "dataset": "stations",
-            "tags": ["point", "defaults"],
             "request": "Show the stations as points twice the default size.",
-            "assert": [
-                { "path": "tracks[0].position.layer.radius", "eq": 20 }
+            "tags": ["point", "defaults"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "radius", "eq": 20 }
+                    ],
+                    "why": "twice the default radius of 10"
+                }
             ]
         },
         {
             "id": "places-cities",
             "dataset": "places",
-            "tags": ["geojson", "wkt"],
             "request": "Show the cities on a map.",
-            "assert": [
-                { "path": "kepler.visState.layers[0].type", "eq": "geojson" },
-                { "path": "kepler.visState.layers[0].config.columns.geojson", "eq": "geolocation" }
+            "tags": ["geojson", "wkt"],
+            "intent": [
+                {
+                    "layers": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "columns.geojson", "eq": "geolocation" }
+                    ],
+                    "why": "the cities from their geometry"
+                }
             ]
         },
         {
             "id": "places-points-obesity",
             "dataset": "places",
-            "tags": ["geojson", "wkt", "exact"],
             "request": "Show the cities as points colored by obesity prevalence.",
-            "assert": [
-                { "path": "kepler.visState.layers[0].type", "eq": "geojson" },
-                { "path": "tracks[0].color_field", "eq": "obesity_adjprev" }
+            "tags": ["geojson", "wkt", "exact"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "obesity_adjprev" }
+                    ],
+                    "why": "colored by obesity prevalence"
+                }
             ]
         },
         {
             "id": "places-diabetes-tooltip",
             "dataset": "places",
-            "tags": ["geojson", "wkt", "tooltip", "palette"],
             "request": "Color the cities by diabetes rate with a sequential palette, and show the city name, its state and the diabetes rate on hover.",
-            "assert": [
-                { "path": "tracks[0].color_field", "eq": "diabetes_adjprev" },
-                { "path": "tracks[0].color_range", "in": ["Global Warming", "Viridis", "Cividis", "Magma", "YlOrRd", "Blues", "Greens"] },
-                { "path": "settings.tooltip_fields", "contains": ["locationname", "diabetes_adjprev"] },
-                { "path": "kepler.visState.interactionConfig.tooltip.fieldsToShow.csv", "len": 3 }
+            "tags": ["geojson", "wkt", "tooltip", "palette"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "diabetes_adjprev" },
+                        { "path": "palette.type", "eq": "sequential" }
+                    ],
+                    "why": "colored by diabetes rate, sequential palette"
+                },
+                {
+                    "any": [
+                        [{ "path": "tooltip", "contains": ["locationname", "stateabbr", "diabetes_adjprev"] }],
+                        [{ "path": "tooltip", "contains": ["locationname", "statedesc", "diabetes_adjprev"] }]
+                    ],
+                    "why": "city, state and diabetes rate on hover"
+                }
             ]
         },
         {
             "id": "places-by-state",
             "dataset": "places",
-            "tags": ["geojson", "wkt", "paraphrase"],
             "request": "Show the cities colored by state.",
-            "assert": [
-                { "path": "kepler.visState.layers[0].type", "eq": "geojson" },
-                { "path": "tracks[0].color_field", "in": ["stateabbr", "statedesc"] }
+            "tags": ["geojson", "wkt", "paraphrase"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "in": ["stateabbr", "statedesc"] }
+                    ],
+                    "why": "colored by state"
+                }
             ]
         },
         {
             "id": "places-blood-pressure",
             "dataset": "places",
-            "tags": ["geojson", "wkt", "paraphrase"],
             "request": "Show the cities colored by how common high blood pressure is.",
-            "assert": [
-                { "path": "kepler.visState.layers[0].type", "eq": "geojson" },
-                { "path": "tracks[0].color_field", "eq": "bphigh_adjprev" }
+            "tags": ["geojson", "wkt", "paraphrase"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "bphigh_adjprev" }
+                    ],
+                    "why": "colored by high blood pressure"
+                }
             ]
         },
-        { "id": "places-heatmap-impossible", "dataset": "places", "tags": ["heatmap", "wkt", "infeasible"], "request": "Make a heatmap of the cities weighted by population.", "expect": "unable" },
-        { "id": "places-arcs-impossible", "dataset": "places", "tags": ["arc", "wkt", "infeasible"], "request": "Draw arcs between neighboring cities.", "expect": "unable" }
+        {
+            "id": "places-heatmap-impossible",
+            "dataset": "places",
+            "request": "Make a heatmap of the cities weighted by population.",
+            "tags": ["heatmap", "wkt", "infeasible"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|wkt|geometry|geojson|geolocation|point",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                ]
+            }
+        },
+        {
+            "id": "places-arcs-impossible",
+            "dataset": "places",
+            "request": "Draw arcs between neighboring cities.",
+            "tags": ["arc", "wkt", "infeasible"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "neighbo|pair|relation|adjacen|source|target|destination|origin|second|latitude|longitude|coordinate|geometry|wkt",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                ]
+            }
+        }
     ]
 }
