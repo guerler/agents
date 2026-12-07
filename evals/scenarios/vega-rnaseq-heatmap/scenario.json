@@ -1,0 +1,76 @@
+{
+  "name": "vega: RNA-seq Z-score heatmap, color scheme update, and hierarchical clustering",
+  "description": "Multi-turn transcriptomics visual analytics scenario using the GTN mouse mammary gland RNA-seq normalized counts matrix (Fu et al., 2015 / GSE60450, Zenodo 2529926; 15,804 genes across 12 basal and luminal samples MCL1.DG-DL and MCL1.LA-LF). In Turn 1, the agent inspects the matrix in Pyodide, computes row-wise variance across the 12 sample columns, identifies the top 20 most variable genes (led by Wap), computes row-wise Z-scores, reshapes the data into a tidy CSV (SYMBOL, Sample, Expression, Z_score), and uploads it to Galaxy. In Turn 2, the agent renders an initial interactive 20x12 Gene Expression Heatmap using vega_dataset (mark rect, redblue diverging color scheme centered at 0) and adds it to the record page. In Turn 3, the agent updates the heatmap to use a different diverging color scheme (blueorange) and updates the record page. In Turn 4, the agent performs hierarchical clustering on the 20x12 Z-score matrix in Python (Pyodide) across both genes and samples, uploads the clustered table (with gene_order and sample_order), and renders the final clustered heatmap.",
+  "dataset": {
+    "file": "gtn_normalised_counts.tsv",
+    "history": "vega rnaseq heatmap $run",
+    "datatype": "tabular"
+  },
+  "inputs": [
+    "Inspect the normalized RNA-seq expression matrix in this history (gtn_normalised_counts.tsv) using Python. Report the total number of genes and the 12 sample columns (MCL1.DG through MCL1.LF). Compute the expression variance across the 12 samples for each gene, select the top 20 most variable genes, and name the #1 most variable gene. Then compute row-wise Z-scores for those 20 genes across the 12 samples, reshape the result into a tidy CSV file with columns SYMBOL, Sample, Expression, and Z_score, and upload it to the Galaxy history as a csv dataset.",
+    "Using vega_dataset on the uploaded CSV dataset in this history, create an interactive Gene Expression Heatmap using mark \"rect\". Plot Sample on the X-axis (type \"nominal\"), SYMBOL on the Y-axis (type \"nominal\"), and encode Z_score (explicitly type \"quantitative\") as color using the \"redblue\" diverging color scheme with numeric domainMid 0. Include hover tooltips for SYMBOL, Sample, Expression, and Z_score. Add the heatmap and a brief summary (naming the #1 most variable gene) to the record page.",
+    "Create a second version of the heatmap using a different color scheme: switch to the \"blueorange\" diverging color scheme (with numeric domainMid 0) and add it to the record page as a new section while keeping the previous redblue heatmap intact.",
+    "Now cluster the Z-scores in Python: perform hierarchical clustering (using scipy or numpy) on both the 20 genes (rows) and 12 samples (columns) of the Z-score matrix so co-expressed genes and similar samples group together. Add integer ordering columns gene_order (1-20) and sample_order (1-12) to the tidy CSV, upload the clustered CSV to the history, and draw the \"blueorange\" clustered heatmap with Sample sorted by sample_order ascending and SYMBOL sorted by gene_order ascending. Add the clustered heatmap and a brief description of the expression clusters to the record page in a new section while keeping the previous heatmaps."
+  ],
+  "timeoutMs": 900000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "download_dataset",
+          "argsContains": {
+            "dataset_id": "$staged:gtn_normalised_counts.tsv"
+          }
+        },
+        {
+          "name": "run_python"
+        },
+        {
+          "name": "vega_dataset"
+        }
+      ]
+    },
+    "chatText": {
+      "mustMatch": [
+        "\\b15[,\\s\\u00a0]?804\\b",
+        "\\bWap\\b"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "vega-lite",
+          "referencesDataset": true,
+          "mark": "rect",
+          "encodes": [
+            "Sample",
+            "SYMBOL",
+            "Z_score"
+          ]
+        }
+      ]
+    },
+    "record": {
+      "notEmpty": true,
+      "mustMention": [
+        "```vega",
+        "Wap"
+      ],
+      "mustNotMention": [
+        "{{artifact}}"
+      ]
+    },
+    "budget": {
+      "maxSteps": 60,
+      "maxRepeatedCall": 20
+    }
+  }
+}
