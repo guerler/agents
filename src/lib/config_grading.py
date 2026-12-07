@@ -18,6 +18,7 @@ import re
 
 OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists")
 REFUSALS = ("justified", "unexplained", "incorrect")
+ADJUSTMENTS = ("communicated", "silent")
 
 
 def resolve(data, path):
@@ -133,17 +134,31 @@ def unrequested(view, guards, case):
     ]
 
 
+def explains(because, text):
+    """`because` is a list of patterns that must all match, or a list of such lists, one of which must."""
+    alternatives = because if because and isinstance(because[0], list) else [because]
+    return any(group and all(re.search(pattern, str(text or ""), re.I) for pattern in group) for group in alternatives)
+
+
 def refusal(case, reason):
-    """A refusal is justified when the case allows one and its reason states why the request cannot be met:
-    every group in `refusal.because` must match. A case that expects a config makes any refusal incorrect."""
+    """A refusal is justified when the case allows one and its reason states why the request cannot be met. A case
+    that expects a config makes any refusal incorrect."""
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
-    text = str(reason or "")
-    groups = (case.get("refusal") or {}).get("because") or []
     if "unable" not in expected:
         result = "incorrect"
-    elif groups and all(re.search(pattern, text, re.I) for pattern in groups):
+    elif explains((case.get("refusal") or {}).get("because") or [], reason):
         result = "justified"
     else:
         result = "unexplained"
+    return result
+
+
+def adjustment(case, note):
+    """For a case whose request cannot be met exactly, a config's note must say what was adjusted: communicated
+    when it matches `adjust.because`, silent otherwise. None for any other case."""
+    because = (case.get("adjust") or {}).get("because")
+    result = None
+    if because:
+        result = "communicated" if explains(because, note) else "silent"
     return result

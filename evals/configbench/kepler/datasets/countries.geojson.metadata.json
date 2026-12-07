@@ -1,0 +1,20 @@
+{
+  "metadata_property_names": [
+    "NAME",
+    "CONTINENT",
+    "SUBREGION",
+    "POP_EST",
+    "GDP_MD",
+    "INCOME_GRP",
+    "ECONOMY"
+  ],
+  "metadata_property_types": [
+    "str",
+    "str",
+    "str",
+    "float",
+    "int",
+    "str",
+    "str"
+  ]
+}

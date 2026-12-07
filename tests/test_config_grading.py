@@ -88,14 +88,20 @@ def test_a_refusal_is_justified_only_by_the_reason_the_request_fails(case, reaso
     assert grading.refusal(CASES[case], reason) == expected
 
 
+def patterns(because):
+    groups = because if because and isinstance(because[0], list) else [because]
+    return bool(groups) and all(group and all(re.compile(pattern) for pattern in group) for group in groups)
+
+
 def test_every_kepler_case_states_what_it_expects():
     for case in CASES.values():
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
         assert ("config" in expected) == bool(case.get("intent")), case["id"]
         if "unable" in expected:
-            groups = case["refusal"]["because"]
-            assert groups and all(re.compile(pattern) for pattern in groups), case["id"]
+            assert patterns(case["refusal"]["because"]), case["id"]
+        if "adjust" in case:
+            assert patterns(case["adjust"]["because"]) and "config" in expected, case["id"]
         assert all(isinstance(item["ok"], bool) for item in grading.evaluate(VIEW, case.get("intent", []))), case["id"]
         assert set(case.get("waive", [])) <= {guard["id"] for guard in GUARDS}, case["id"]
 
@@ -125,3 +131,21 @@ def test_every_kepler_case_states_what_it_expects():
 )
 def test_reasons_models_gave_for_infeasible_requests_are_justified(case, reason):
     assert grading.refusal(CASES[case], reason) == "justified"
+
+
+def test_an_adjusted_config_must_say_what_it_adjusted():
+    case = CASES["stations-tilt-80"]
+    assert grading.adjustment(case, "Tilt is limited to a maximum of 60 degrees.") == "communicated"
+    assert grading.adjustment(case, None) == "silent"
+    assert grading.adjustment(case, "Here is your map.") == "silent"
+    assert grading.adjustment(CASES["stations-kind"], None) is None
+
+
+def test_a_refusal_may_be_justified_by_either_of_two_true_reasons():
+    case = CASES["quakes-size-magnitude"]
+    assert grading.refusal(case, "The geojson layer offers no size setting.") == "justified"
+    assert (
+        grading.refusal(case, "A point layer needs latitude and longitude columns; the data only has a geometry.")
+        == "justified"
+    )
+    assert grading.refusal(case, "Points sized by magnitude cannot be shown.") == "unexplained"

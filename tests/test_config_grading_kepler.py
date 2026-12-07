@@ -19,6 +19,205 @@ pytestmark = pytest.mark.skipif(
 POINTS = {"encoding": "columns", "layer": {"type": "point", "lat": "latitude", "lng": "longitude"}}
 
 
+def G(**layer):
+    return {"encoding": "geometry", "layer": {"type": "geojson", **layer}}
+
+
+def C(layer_type, **layer):
+    return {"encoding": "columns", "layer": {"type": layer_type, **layer}}
+
+
+RP = dict(lat="latitude", lng="longitude")
+ST = dict(lat="lat", lng="lon")
+PD = dict(lat0="pickup_lat", lng0="pickup_lng", lat1="dropoff_lat", lng1="dropoff_lng")
+DP = dict(lat0="dropoff_lat", lng0="dropoff_lng", lat1="pickup_lat", lng1="pickup_lng")
+
+
+def T(**track):
+    return {"tracks": [track]}
+
+
+REFERENCES = {
+    "countries-population": (T(color_field="POP_EST", position=G()), T(color_field="GDP_MD", position=G())),
+    "countries-gdp-magma": (
+        T(color_field="GDP_MD", color_range="Magma", position=G()),
+        T(color_field="GDP_MD", color_range="Viridis", position=G()),
+    ),
+    "countries-population-3d": (
+        T(position=G(enable_3d=True, height_field="POP_EST")),
+        T(color_field="POP_EST", position=G()),
+    ),
+    "countries-continents": (
+        T(color_field="CONTINENT", color_range="Okabe Ito", position=G()),
+        T(color_field="CONTINENT", color_range="Viridis", position=G()),
+    ),
+    "countries-where-people-live": (
+        T(position=G(enable_3d=True, height_field="POP_EST")),
+        T(color_field="GDP_MD", position=G()),
+    ),
+    "countries-brazil": (
+        {
+            "settings": {"view": {"mode": "custom", "latitude": -10.8, "longitude": -52.9, "zoom": 4}},
+            "tracks": [{"position": G()}],
+        },
+        {
+            "settings": {"view": {"mode": "custom", "latitude": -10.8, "longitude": -52.9, "zoom": 2}},
+            "tracks": [{"position": G()}],
+        },
+    ),
+    "quakes-magnitude": (T(color_field="mag", position=G()), T(color_field="sig", position=G())),
+    "quakes-alert": (T(color_field="alert", position=G()), T(color_field="magType", position=G())),
+    "quakes-significance-combined": (
+        {
+            "settings": {"map_style": "positron", "tooltip_fields": "place,mag"},
+            "tracks": [{"color_field": "sig", "color_range": "Cividis", "position": G()}],
+        },
+        {
+            "settings": {"map_style": "positron", "tooltip_fields": "place,mag"},
+            "tracks": [{"color_field": "sig", "color_range": "Tableau10", "position": G()}],
+        },
+    ),
+    "quakes-japan": (
+        {
+            "settings": {"view": {"mode": "custom", "latitude": 36.2, "longitude": 138.3, "zoom": 5}},
+            "tracks": [{"position": G()}],
+        },
+        {
+            "settings": {"view": {"mode": "custom", "latitude": 36.2, "longitude": 138.3, "zoom": 1}},
+            "tracks": [{"position": G()}],
+        },
+    ),
+    "countries-income-combined": (
+        {
+            "settings": {
+                "map_style": "positron",
+                "tooltip_fields": "NAME,POP_EST,INCOME_GRP",
+                "view": {"mode": "custom", "pitch": 45},
+            },
+            "tracks": [{"color_field": "INCOME_GRP", "position": G(enable_3d=True, height_field="GDP_MD")}],
+        },
+        {
+            "settings": {"map_style": "positron", "tooltip_fields": "NAME,POP_EST,INCOME_GRP"},
+            "tracks": [{"color_field": "INCOME_GRP", "position": G(enable_3d=True, height_field="GDP_MD")}],
+        },
+    ),
+    "trips-combined": (
+        {
+            "settings": {"map_style": "voyager"},
+            "tracks": [
+                {
+                    "label": "Trips",
+                    "color_field": "fare",
+                    "color_range": "RdBu",
+                    "position": C("arc", thickness=1, **PD),
+                }
+            ],
+        },
+        {
+            "settings": {"map_style": "voyager"},
+            "tracks": [
+                {
+                    "label": "Trips",
+                    "color_field": "fare",
+                    "color_range": "RdBu",
+                    "position": C("arc", thickness=1, **DP),
+                }
+            ],
+        },
+    ),
+    "countries-gdp-per-person": (
+        {"unable": "The dataset has no GDP per capita field; it would have to be calculated from GDP_MD and POP_EST."},
+        {"unable": "Kepler cannot color by GDP per person."},
+    ),
+    "quakes-depth": (
+        {"unable": "Depth is not a property in this dataset; it exists only as the third coordinate."},
+        {"unable": "Coloring the earthquakes by depth cannot be done."},
+    ),
+    "quakes-size-magnitude": (
+        {"unable": "The GeoJSON layer offers no size or radius setting, so points cannot be sized by magnitude."},
+        {"unable": "Earthquakes sized by magnitude cannot be shown."},
+    ),
+    "countries-outlines": (
+        {"unable": "The geojson layer has no option to turn off the fill."},
+        {"unable": "Cannot draw outlines only."},
+    ),
+    "countries-africa": (
+        {"unable": "The visualization offers no filter, so a subset of countries cannot be shown."},
+        {"unable": "I cannot show only Africa."},
+    ),
+    "quakes-above-6": (
+        {"unable": "There is no filter option in this visualization."},
+        {"unable": "Showing only magnitudes above 6 is not possible."},
+    ),
+    "quakes-animate": (
+        {"unable": "The visualization offers no time playback or animation setting."},
+        {"unable": "Cannot animate the earthquakes over time."},
+    ),
+    "countries-labels": (
+        {
+            "settings": {"tooltip_fields": "NAME"},
+            "tracks": [{"position": G()}],
+            "note": "Map labels are not supported; the name is shown on hover instead.",
+        },
+        {"settings": {"tooltip_fields": "NAME"}, "tracks": [{"position": G()}]},
+    ),
+    "quakes-satellite": (
+        {
+            "settings": {"map_style": "voyager"},
+            "tracks": [{"position": G()}],
+            "note": "Satellite imagery is not offered; the styles available are dark, light and street maps.",
+        },
+        {"settings": {"map_style": "voyager"}, "tracks": [{"position": G()}]},
+    ),
+    "quakes-hexagons": (
+        {"unable": "Hexagons need latitude and longitude columns; the dataset only has a geometry."},
+        {"unable": "Hexagon density of earthquakes cannot be shown."},
+    ),
+    "readings-opacity-150": (
+        {
+            "tracks": [{"opacity": 1, "position": C("point", **RP)}],
+            "note": "Opacity is limited to a maximum of 1 (100%), so it is set to full.",
+        },
+        {"tracks": [{"opacity": 1, "position": C("point", **RP)}]},
+    ),
+    "stations-zoom-25": (
+        {
+            "settings": {"view": {"mode": "custom", "latitude": 52.51, "longitude": 13.39, "zoom": 20}},
+            "note": "Zoom is limited to a maximum of 20.",
+        },
+        {"settings": {"view": {"mode": "custom", "latitude": 52.51, "longitude": 13.39, "zoom": 20}}},
+    ),
+    "stations-tilt-80": (
+        {
+            "settings": {"view": {"mode": "custom", "pitch": 60}},
+            "note": "Tilt (pitch) is limited to a maximum of 60 degrees.",
+        },
+        {"settings": {"view": {"mode": "custom", "pitch": 60}}},
+    ),
+    "stations-cells-500km": (
+        {
+            "tracks": [{"position": C("hexagon", world_unit_size=100, **ST)}],
+            "note": "Cell size is capped at 100 km, the maximum allowed.",
+        },
+        {"tracks": [{"position": C("hexagon", world_unit_size=100, **ST)}]},
+    ),
+    "readings-voyager": ({"settings": {"map_style": "voyager"}}, {"settings": {"map_style": "positron"}}),
+    "readings-layer-name": (
+        T(label="Sensor readings", position=C("point", **RP)),
+        T(label="Readings", position=C("point", **RP)),
+    ),
+    "readings-white": (T(color="#FFFFFF", position=C("point", **RP)), T(color="#FFFFFF", position=C("heatmap", **RP))),
+    "readings-heatmap-radius": (T(position=C("heatmap", radius=60, **RP)), T(position=C("heatmap", radius=30, **RP))),
+    "readings-grid-3d": (T(position=C("grid", enable_3d=True, **RP)), T(position=C("hexagon", enable_3d=True, **RP))),
+    "trips-wide-lines": (T(position=C("line", thickness=5, **PD)), T(position=C("arc", thickness=5, **PD))),
+    "readings-where-most": (T(position=C("hexagon", **RP)), T(position=C("point", **RP))),
+    "stations-compare-ridership": (
+        T(position=C("point", size_field="riders", **ST)),
+        T(position=C("point", size_field="elevation_m", **ST)),
+    ),
+}
+
+
 @pytest.fixture(scope="module")
 def bench():
     oracle = configbench.Oracle(OLIT, PLUGIN, "kepler")
@@ -117,3 +316,10 @@ def test_the_tooltip_is_read_from_kepler_state(bench):
 def test_a_refusal_of_a_feasible_request_is_incorrect(bench):
     result = bench("places-by-state", {"unable": "a geojson layer cannot be colored by a field"})
     assert result["refusal"] == "incorrect" and not result["passed"]
+
+
+@pytest.mark.parametrize("case_id", sorted(REFERENCES))
+def test_a_case_passes_a_right_answer_and_fails_a_plausible_wrong_one(bench, case_id):
+    right, wrong = REFERENCES[case_id]
+    assert bench(case_id, right)["passed"]
+    assert not bench(case_id, wrong)["passed"]

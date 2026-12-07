@@ -15,7 +15,7 @@ import json
 import pathlib
 
 import configbench
-from lib.config_grading import REFUSALS
+from lib.config_grading import ADJUSTMENTS, REFUSALS
 
 COLUMNS = (
     "valid@1",
@@ -94,13 +94,14 @@ def cell(row, column):
 def scores(run, records=None, title=None):
     records = run.records if records is None else records
     print(f"\n### {title or run.model} ({run.name}, plugin {run.plugin_commit}, x{run.repeat})\n")
-    print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i |")
-    print("|---" * (len(COLUMNS) + 4) + "|")
+    print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i | adjustments c/s |")
+    print("|---" * (len(COLUMNS) + 5) + "|")
     for row in configbench.summarize(records, run.repeat):
         cells = " | ".join(cell(row, column) for column in COLUMNS)
         low, high = row["pass_95ci"]
         refused = "/".join(str(row["refusals"][kind]) for kind in REFUSALS)
-        print(f"| {row['variant']} | {row['runs']} | {cells} | {low:.2f}–{high:.2f} | {refused} |")
+        adjusted = "/".join(str(row["adjustments"][kind]) for kind in ADJUSTMENTS)
+        print(f"| {row['variant']} | {row['runs']} | {cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted} |")
 
 
 def failures(run):
@@ -137,6 +138,8 @@ def reason(attempt):
             "unrequested " + ", ".join(changed) if changed else "",
             "incorrect " + ", ".join(broken) if broken else "",
         ]
+        if attempt.get("adjustment") == "silent":
+            parts.append("adjusted silently")
         text = "; ".join(part for part in parts if part) or "configured a request that needed a refusal"
     return text
 

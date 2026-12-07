@@ -1,0 +1,22 @@
+{
+  "metadata_property_names": [
+    "mag",
+    "place",
+    "time",
+    "sig",
+    "felt",
+    "tsunami",
+    "alert",
+    "magType"
+  ],
+  "metadata_property_types": [
+    "float",
+    "str",
+    "int",
+    "int",
+    "int",
+    "int",
+    "str",
+    "str"
+  ]
+}

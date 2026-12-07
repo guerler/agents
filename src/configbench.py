@@ -62,7 +62,8 @@ SYSTEM = (
     "visualization, then a profile of the dataset to show. Answer the user's request with one JSON "
     'object only: either {"settings": {...}, "tracks": [...]}, the config to save, or '
     '{"unable": "<reason>"} when this visualization cannot show what is asked with this dataset. '
-    "Leave out parameters that do not need to be set."
+    "Leave out parameters that do not need to be set. When the config differs from what was asked, "
+    'add "note": "<what differs and why>" to it.'
 )
 
 
@@ -232,7 +233,14 @@ def grade(case, answer, plugin, oracle, dataset_file, guards):
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
-    result: dict = {"answer_kind": kind, "valid": False, "correct": None, "intent": False, "refusal": None}
+    result: dict = {
+        "answer_kind": kind,
+        "valid": False,
+        "correct": None,
+        "intent": False,
+        "refusal": None,
+        "adjustment": None,
+    }
     if kind == "config":
         config = {key: answer[key] for key in ("settings", "tracks") if key in answer}
         result["issues"] = oracle("validate", plugin=plugin, config=config, file=str(dataset_file))
@@ -244,10 +252,12 @@ def grade(case, answer, plugin, oracle, dataset_file, guards):
             result["correct"] = not material(rendered["problems"])
             result["checks"] = config_grading.evaluate(rendered["view"], case.get("intent", []))
             result["unrequested"] = config_grading.unrequested(rendered["view"], guards, case)
+            result["adjustment"] = config_grading.adjustment(case, answer.get("note"))
             result["intent"] = (
                 "config" in expected
                 and all(item["ok"] for item in result["checks"])
                 and not material(result["unrequested"])
+                and result["adjustment"] != "silent"
             )
     elif kind == "unable":
         result["valid"] = True
@@ -371,6 +381,7 @@ def summarize(records, repeat):
         last = [record["attempts"][-1] for record in subset]
         configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
         refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
+        adjustments = [attempt.get("adjustment") for attempt in configs if attempt.get("adjustment")]
         cases = {}
         for record in subset:
             cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
@@ -389,6 +400,7 @@ def summarize(records, repeat):
                 "pass^k": sum(all(values) for values in cases.values()) / len(cases),
                 "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
                 "refusals": {kind: refusals.count(kind) for kind in config_grading.REFUSALS},
+                "adjustments": {kind: adjustments.count(kind) for kind in config_grading.ADJUSTMENTS},
                 "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
                 "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"]) / len(subset),
                 "tokens": sum(

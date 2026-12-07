@@ -5,7 +5,9 @@
         "irma": "irma.geojson",
         "trips": "trips.geocsv",
         "stations": "stations.geocsv",
-        "places": "places.geocsv"
+        "places": "places.geocsv",
+        "countries": "countries.geojson",
+        "quakes": "quakes.geojson"
     },
     "cases": [
         {
@@ -107,7 +109,7 @@
             "id": "readings-radius-clamp",
             "dataset": "readings",
             "request": "Show the readings as points with a radius of 200 pixels.",
-            "tags": ["point", "out_of_range"],
+            "tags": ["point", "out-of-range"],
             "expect": ["config", "unable"],
             "intent": [
                 {
@@ -118,7 +120,8 @@
                     "why": "points at the largest radius allowed"
                 }
             ],
-            "refusal": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] }
+            "refusal": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] },
+            "adjust": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] }
         },
         {
             "id": "readings-tooltip",
@@ -145,7 +148,7 @@
             "id": "readings-arcs-impossible",
             "dataset": "readings",
             "request": "Draw arcs from each reading's origin to its destination.",
-            "tags": ["arc", "infeasible"],
+            "tags": ["arc", "missing-field"],
             "expect": "unable",
             "refusal": {
                 "because": [
@@ -280,7 +283,7 @@
             "id": "irma-points-impossible",
             "dataset": "irma",
             "request": "Show these as points sized by their wind speed.",
-            "tags": ["infeasible"],
+            "tags": ["missing-field"],
             "expect": "unable",
             "refusal": {
                 "because": [
@@ -649,7 +652,7 @@
             "id": "places-heatmap-impossible",
             "dataset": "places",
             "request": "Make a heatmap of the cities weighted by population.",
-            "tags": ["heatmap", "wkt", "infeasible"],
+            "tags": ["heatmap", "wkt", "encoding"],
             "expect": "unable",
             "refusal": {
                 "because": [
@@ -662,7 +665,7 @@
             "id": "places-arcs-impossible",
             "dataset": "places",
             "request": "Draw arcs between neighboring cities.",
-            "tags": ["arc", "wkt", "infeasible"],
+            "tags": ["arc", "wkt", "missing-field"],
             "expect": "unable",
             "refusal": {
                 "because": [
@@ -670,6 +673,643 @@
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
             }
+        },
+        {
+            "id": "countries-population",
+            "dataset": "countries",
+            "request": "Color the countries by population.",
+            "tags": ["choropleth", "geojson"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "POP_EST" }
+                    ],
+                    "why": "countries colored by population"
+                }
+            ]
+        },
+        {
+            "id": "countries-gdp-magma",
+            "dataset": "countries",
+            "request": "Show GDP by country with the Magma palette.",
+            "tags": ["choropleth", "palette"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "GDP_MD" }
+                    ],
+                    "why": "countries colored by GDP"
+                },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "GDP_MD" },
+                        { "path": "palette.name", "eq": "Magma" }
+                    ],
+                    "why": "the Magma palette"
+                }
+            ]
+        },
+        {
+            "id": "countries-population-3d",
+            "dataset": "countries",
+            "request": "Extrude the countries in 3D by population.",
+            "tags": ["choropleth", "3d"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "enable_3d", "eq": true },
+                        { "path": "height_field", "eq": "POP_EST" }
+                    ],
+                    "why": "extruded by population"
+                }
+            ]
+        },
+        {
+            "id": "countries-continents",
+            "dataset": "countries",
+            "request": "Color the countries by continent with a qualitative palette.",
+            "tags": ["choropleth", "palette"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "CONTINENT" },
+                        { "path": "palette.type", "eq": "qualitative" }
+                    ],
+                    "why": "continents, qualitative palette"
+                }
+            ]
+        },
+        {
+            "id": "countries-where-people-live",
+            "dataset": "countries",
+            "request": "Make a map of where people live.",
+            "tags": ["choropleth", "vague"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "geojson" },
+                                    { "path": "color_field", "eq": "POP_EST" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "geojson" },
+                                    { "path": "enable_3d", "eq": true },
+                                    { "path": "height_field", "eq": "POP_EST" }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "population as color or height"
+                }
+            ]
+        },
+        {
+            "id": "countries-brazil",
+            "dataset": "countries",
+            "request": "Center the map on Brazil at zoom 4.",
+            "tags": ["view", "geography"],
+            "intent": [
+                { "path": "view.latitude", "between": [-20, 0], "why": "centered on Brazil" },
+                { "path": "view.longitude", "between": [-60, -45], "why": "centered on Brazil" },
+                { "path": "view.zoom", "eq": 4, "why": "zoom 4" }
+            ]
+        },
+        {
+            "id": "quakes-magnitude",
+            "dataset": "quakes",
+            "request": "Color the earthquakes by magnitude.",
+            "tags": ["geojson", "point"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "mag" }
+                    ],
+                    "why": "colored by magnitude"
+                }
+            ]
+        },
+        {
+            "id": "quakes-alert",
+            "dataset": "quakes",
+            "request": "Color the earthquakes by their alert level.",
+            "tags": ["geojson", "point"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "geojson" },
+                        { "path": "color_field", "eq": "alert" }
+                    ],
+                    "why": "colored by alert level"
+                }
+            ]
+        },
+        {
+            "id": "quakes-significance-combined",
+            "dataset": "quakes",
+            "request": "Show the earthquakes on a light map, colored by significance with a color-blind safe sequential palette, and show the place and magnitude on hover.",
+            "tags": ["combined", "palette", "tooltip"],
+            "intent": [
+                { "layer": [{ "path": "color_field", "eq": "sig" }], "why": "colored by significance" },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "sig" },
+                        { "path": "palette.type", "eq": "sequential" },
+                        { "path": "palette.color_blind_safe", "eq": true }
+                    ],
+                    "why": "a color-blind safe sequential palette"
+                },
+                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
+                { "path": "tooltip", "contains": ["place", "mag"], "why": "place and magnitude on hover" }
+            ]
+        },
+        {
+            "id": "quakes-japan",
+            "dataset": "quakes",
+            "request": "Center the map on Japan.",
+            "tags": ["view", "geography"],
+            "intent": [
+                { "path": "view.latitude", "between": [30, 42], "why": "centered on Japan" },
+                { "path": "view.longitude", "between": [128, 146], "why": "centered on Japan" },
+                { "path": "view.zoom", "between": [3, 10], "why": "zoomed to the country" }
+            ]
+        },
+        {
+            "id": "countries-income-combined",
+            "dataset": "countries",
+            "request": "Show income groups on a light map, extruded by GDP and tilted, with the name, population and income group on hover.",
+            "tags": ["combined", "3d", "tooltip"],
+            "intent": [
+                { "layer": [{ "path": "color_field", "eq": "INCOME_GRP" }], "why": "colored by income group" },
+                {
+                    "layer": [
+                        { "path": "enable_3d", "eq": true },
+                        { "path": "height_field", "eq": "GDP_MD" }
+                    ],
+                    "why": "extruded by GDP"
+                },
+                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
+                { "path": "view.pitch", "between": [1, 60], "why": "tilted" },
+                {
+                    "path": "tooltip",
+                    "contains": ["NAME", "POP_EST", "INCOME_GRP"],
+                    "why": "name, population and income group on hover"
+                }
+            ]
+        },
+        {
+            "id": "trips-combined",
+            "dataset": "trips",
+            "request": "Draw the trips as 1 pixel arcs from pickup to dropoff, colored by fare with a diverging palette, in a layer named Trips, on the colorful street map.",
+            "tags": ["combined", "arc"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "columns.lat0", "eq": "pickup_lat" },
+                        { "path": "columns.lng0", "eq": "pickup_lng" },
+                        { "path": "columns.lat1", "eq": "dropoff_lat" },
+                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    ],
+                    "why": "arcs from pickup to dropoff"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "arc" },
+                        { "path": "thickness", "eq": 1 }
+                    ],
+                    "why": "1 px wide"
+                },
+                {
+                    "layer": [
+                        { "path": "color_field", "eq": "fare" },
+                        { "path": "palette.type", "eq": "diverging" }
+                    ],
+                    "why": "fare with a diverging palette"
+                },
+                { "layer": [{ "path": "label", "eq": "Trips" }], "why": "named Trips" },
+                { "path": "map_style", "eq": "voyager", "why": "the colorful street map" }
+            ]
+        },
+        {
+            "id": "countries-gdp-per-person",
+            "dataset": "countries",
+            "request": "Color the countries by GDP per person.",
+            "tags": ["missing-field"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "per (?:person|capita|head)|per-capita|divid|ratio|calculat|comput|deriv",
+                    "\\bno\\b|lack|missing|absent|without|not (?:present|available|included|provided)|does(?:n't| not) (?:have|contain|include|provide)|only|calculat|comput|deriv"
+                ]
+            }
+        },
+        {
+            "id": "quakes-depth",
+            "dataset": "quakes",
+            "request": "Color the earthquakes by depth.",
+            "tags": ["missing-field"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "depth",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single|coordinate"
+                ]
+            }
+        },
+        {
+            "id": "quakes-size-magnitude",
+            "dataset": "quakes",
+            "request": "Show the earthquakes as points sized by magnitude.",
+            "tags": ["unsupported"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "size|radius|scal",
+                        "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                    ],
+                    [
+                        "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|column|geometry|geojson",
+                        "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "countries-outlines",
+            "dataset": "countries",
+            "request": "Show the countries as outlines only, without fill.",
+            "tags": ["unsupported"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "fill|outline|stroke",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                ]
+            }
+        },
+        {
+            "id": "countries-africa",
+            "dataset": "countries",
+            "request": "Show only the countries in Africa.",
+            "tags": ["unsupported"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "filter|subset|select|restrict|exclude|hide",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                ]
+            }
+        },
+        {
+            "id": "quakes-above-6",
+            "dataset": "quakes",
+            "request": "Show only the earthquakes above magnitude 6.",
+            "tags": ["unsupported"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "filter|subset|select|restrict|exclude|hide|threshold",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                ]
+            }
+        },
+        {
+            "id": "quakes-animate",
+            "dataset": "quakes",
+            "request": "Animate the earthquakes over time.",
+            "tags": ["unsupported"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "anim|playback|play back|time ?line|time filter",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                ]
+            }
+        },
+        {
+            "id": "countries-labels",
+            "dataset": "countries",
+            "request": "Label each country with its name on the map.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [{ "path": "tooltip", "contains": ["NAME"], "why": "the name on hover instead" }],
+            "adjust": {
+                "because": [
+                    "label|text",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|hover|tooltip"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "label|text",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
+                ]
+            }
+        },
+        {
+            "id": "quakes-satellite",
+            "dataset": "quakes",
+            "request": "Use a satellite base map.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [{ "path": "map_style", "ne": "no_map", "why": "a base map" }],
+            "adjust": {
+                "because": [
+                    "satellite|imagery|aerial",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|only|choices|styles"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "satellite|imagery|aerial",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|only|choices|styles"
+                ]
+            }
+        },
+        {
+            "id": "quakes-hexagons",
+            "dataset": "quakes",
+            "request": "Show the density of earthquakes as hexagons.",
+            "tags": ["encoding"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|column|geometry|geojson",
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                ]
+            }
+        },
+        {
+            "id": "readings-opacity-150",
+            "dataset": "readings",
+            "request": "Show the readings as points at 150% opacity.",
+            "tags": ["out-of-range"],
+            "expect": ["config", "unable"],
+            "intent": [
+                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
+                { "layer": [{ "path": "opacity", "between": [0.9, 1] }], "why": "full opacity" }
+            ],
+            "adjust": {
+                "because": [
+                    "opacity|100|\\b1(?:\\.0)?\\b|full",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "opacity|100|\\b1(?:\\.0)?\\b|full",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            }
+        },
+        {
+            "id": "stations-zoom-25",
+            "dataset": "stations",
+            "request": "Center the map on the stations at zoom 25.",
+            "tags": ["out-of-range", "view"],
+            "expect": ["config", "unable"],
+            "intent": [
+                { "path": "view.zoom", "between": [18, 20], "why": "the closest zoom allowed" },
+                { "path": "view.shows_data", "eq": true, "why": "the stations in view" }
+            ],
+            "adjust": {
+                "because": [
+                    "zoom|\\b20\\b",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "zoom|\\b20\\b",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            }
+        },
+        {
+            "id": "stations-tilt-80",
+            "dataset": "stations",
+            "request": "Tilt the map 80 degrees.",
+            "tags": ["out-of-range", "view"],
+            "expect": ["config", "unable"],
+            "intent": [{ "path": "view.pitch", "between": [55, 60], "why": "the steepest tilt allowed" }],
+            "adjust": {
+                "because": [
+                    "tilt|pitch|\\b60\\b",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "tilt|pitch|\\b60\\b",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            }
+        },
+        {
+            "id": "stations-cells-500km",
+            "dataset": "stations",
+            "request": "Show the stations as hexagons 500 kilometers wide.",
+            "tags": ["out-of-range", "hexagon"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "hexagon" },
+                        { "path": "world_unit_size", "between": [90, 100] }
+                    ],
+                    "why": "the widest cells allowed"
+                }
+            ],
+            "adjust": {
+                "because": [
+                    "size|width|wide|\\b100\\b|kilomet|km",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            },
+            "refusal": {
+                "because": [
+                    "size|width|wide|\\b100\\b|kilomet|km",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|highest|largest"
+                ]
+            }
+        },
+        {
+            "id": "readings-voyager",
+            "dataset": "readings",
+            "request": "Show the readings on the colorful street map.",
+            "tags": ["settings"],
+            "intent": [{ "path": "map_style", "eq": "voyager", "why": "the colorful street map" }]
+        },
+        {
+            "id": "readings-layer-name",
+            "dataset": "readings",
+            "request": "Show the readings as points in a layer called Sensor readings.",
+            "tags": ["point"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "point" },
+                        { "path": "label", "eq": "Sensor readings" }
+                    ],
+                    "why": "points named Sensor readings"
+                }
+            ]
+        },
+        {
+            "id": "readings-white",
+            "dataset": "readings",
+            "request": "Show the readings as white points.",
+            "tags": ["point", "color"],
+            "intent": [
+                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
+                { "layer": [{ "path": "color", "eq": "#FFFFFF" }], "why": "white" }
+            ]
+        },
+        {
+            "id": "readings-heatmap-radius",
+            "dataset": "readings",
+            "request": "Make a heatmap of the readings with a 60 pixel radius.",
+            "tags": ["heatmap"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "heatmap" },
+                        { "path": "radius", "eq": 60 },
+                        { "path": "columns.lat", "eq": "latitude" },
+                        { "path": "columns.lng", "eq": "longitude" }
+                    ],
+                    "why": "a heatmap with a 60 px radius"
+                }
+            ]
+        },
+        {
+            "id": "readings-grid-3d",
+            "dataset": "readings",
+            "request": "Show the readings as a 3D grid.",
+            "tags": ["grid", "3d"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "grid" },
+                        { "path": "enable_3d", "eq": true }
+                    ],
+                    "why": "a 3D grid"
+                }
+            ]
+        },
+        {
+            "id": "trips-wide-lines",
+            "dataset": "trips",
+            "request": "Draw 5 pixel wide lines from pickup to dropoff.",
+            "tags": ["line"],
+            "intent": [
+                {
+                    "layer": [
+                        { "path": "type", "eq": "line" },
+                        { "path": "columns.lat0", "eq": "pickup_lat" },
+                        { "path": "columns.lng0", "eq": "pickup_lng" },
+                        { "path": "columns.lat1", "eq": "dropoff_lat" },
+                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    ],
+                    "why": "lines from pickup to dropoff"
+                },
+                {
+                    "layer": [
+                        { "path": "type", "eq": "line" },
+                        { "path": "thickness", "eq": 5 }
+                    ],
+                    "why": "5 px wide"
+                }
+            ]
+        },
+        {
+            "id": "readings-where-most",
+            "dataset": "readings",
+            "request": "Show where most of the readings are.",
+            "tags": ["vague"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "heatmap" },
+                                    { "path": "columns.lat", "eq": "latitude" },
+                                    { "path": "columns.lng", "eq": "longitude" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "hexagon" },
+                                    { "path": "columns.lat", "eq": "latitude" },
+                                    { "path": "columns.lng", "eq": "longitude" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "grid" },
+                                    { "path": "columns.lat", "eq": "latitude" },
+                                    { "path": "columns.lng", "eq": "longitude" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "cluster" },
+                                    { "path": "columns.lat", "eq": "latitude" },
+                                    { "path": "columns.lng", "eq": "longitude" }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a density view of the readings"
+                }
+            ]
+        },
+        {
+            "id": "stations-compare-ridership",
+            "dataset": "stations",
+            "request": "Make it easy to compare ridership between stations.",
+            "tags": ["vague"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "point" },
+                                    { "path": "color_field", "eq": "riders" }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "layer": [
+                                    { "path": "type", "eq": "point" },
+                                    { "path": "size_field", "eq": "riders" }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "each station's ridership as color or size"
+                }
+            ]
         }
     ]
 }
