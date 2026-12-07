@@ -54,12 +54,17 @@ Each run writes its record to `artifacts/records/configbench/` (local, never com
   - `versions`: this repository, the plugin and Olit (commit, and whether the checkout differed from it),
     galaxy-charts and where it came from, kepler.gl, node, python.
   - `plugin`: the plugin XML in full.
-  - `prompt`: the system text, and per help variant the visualization details the model saw.
-  - `datasets`: each file by path and sha256 (the files stay in this repository), with its Galaxy metadata and
-    profile in full.
-  - `cases`: the case definitions as run, with their assertions.
-- **One line per run** of a case: its attempts, each with the answer, raw text if it did not parse, usage, time and
-  the full grading.
+  - `datasets`: each file by path, sha256 and size; the files stay in this repository.
+  - `cases`: the case definitions as run. The request reaches the model; `expect` and `assert` only the grader.
+  - `prompt`, **what the model was shown**: the system text, the visualization details per help variant (the
+    resolved `parameters_schema` and the hint), the dataset profiles, and `system_messages`, each distinct system
+    message exactly as sent, keyed `<variant>/<dataset>`.
+  - `grading`, **what only the grader reads**: each dataset's Galaxy metadata, and the options the runtime resolves
+    from it for every field input, by path (a conditional's case in brackets, such as
+    `tracks.position[columns].layer[point].lat`).
+- **One line per run** of a case: `messages`, the conversation exactly as sent (the system message by its key in
+  `prompt.system_messages`, the request, each reply, and the refusal sent before a correction), and `attempts`, each
+  with the full reply text, the answer parsed from it, usage, time and the full grading.
 - **Last line, `summary`**: the scores per help variant and the finishing time.
 
 Records from before format 2 (up to 2026-12-07T15) are kept as they were, in `artifacts/configbench/` too: their first

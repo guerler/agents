@@ -294,24 +294,32 @@ def grade(case, answer, plugin, oracle, dataset_file):
     return result
 
 
+def system_message(details, profile):
+    """The system message exactly as sent: the instructions, then what the model may know about the
+    visualization and the dataset."""
+    return SYSTEM + "\n\n" + json.dumps({"visualization": details, "dataset": profile})
+
+
+def retry_message(reason):
+    return (
+        "save_visualization refused this config: " + json.dumps(reason) + ". Reply with the corrected JSON object only."
+    )
+
+
 def run_one(job, context):
     case, variant, repeat = job
-    plugin_full, oracle, settings, key, pacer, details, profiles, files = context
-    messages = [
-        {
-            "role": "system",
-            "content": SYSTEM
-            + "\n\n"
-            + json.dumps({"visualization": details[variant], "dataset": profiles[case["dataset"]]}),
-        },
-        {"role": "user", "content": case["request"]},
-    ]
+    plugin_full, oracle, settings, key, pacer, system_messages, files = context
+    reference = f"{variant}/{case['dataset']}"
+    messages = [{"role": "system", "content": system_messages[reference]}, {"role": "user", "content": case["request"]}]
+    # The conversation as sent, with the system message named by its key in meta.prompt.system_messages.
+    transcript = [{"role": "system", "ref": reference}, messages[1]]
     record = {
         "case": case["id"],
         "tags": case.get("tags", []),
         "variant": variant,
         "repeat": repeat,
         "model": settings["id"],
+        "messages": transcript,
         "attempts": [],
     }
     for attempt in range(1 + CORRECTION_ROUNDS):
@@ -319,21 +327,15 @@ def run_one(job, context):
         answer = parse_answer(text)
         graded = grade(case, answer, plugin_full, oracle, files[case["dataset"]])
         record["attempts"].append(
-            {"answer": answer, "raw": None if answer else text, "usage": usage, "seconds": round(seconds, 2), **graded}
+            {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), **graded}
         )
+        transcript.append({"role": "assistant", "content": text})
         refused = graded["answer_kind"] == "invalid_json" or (graded["answer_kind"] == "config" and not graded["valid"])
-        if not refused:
+        if not refused or attempt == CORRECTION_ROUNDS:
             break
-        reason = graded.get("issues") or "the reply was not a JSON object"
-        messages += [
-            {"role": "assistant", "content": text},
-            {
-                "role": "user",
-                "content": "save_visualization refused this config: "
-                + json.dumps(reason)
-                + ". Reply with the corrected JSON object only.",
-            },
-        ]
+        retry = {"role": "user", "content": retry_message(graded.get("issues") or "the reply was not a JSON object")}
+        messages += [{"role": "assistant", "content": text}, retry]
+        transcript.append(retry)
     return record
 
 
@@ -367,19 +369,18 @@ def sha256(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def dataset_inputs(files, profiles):
-    """Datasets by hash, since the files stay in the repository; their Galaxy metadata and profiles in full."""
-    result = {}
-    for name, file in files.items():
-        metadata = pathlib.Path(f"{file}.metadata.json")
-        result[name] = {
-            "file": str(file.relative_to(REPO)),
-            "sha256": sha256(file),
-            "bytes": file.stat().st_size,
-            "metadata": json.loads(metadata.read_text()) if metadata.exists() else None,
-            "profile": profiles[name],
-        }
-    return result
+def dataset_files(files):
+    """Datasets by hash, since the files stay in the repository."""
+    return {
+        name: {"file": str(file.relative_to(REPO)), "sha256": sha256(file), "bytes": file.stat().st_size}
+        for name, file in files.items()
+    }
+
+
+def dataset_metadata(file):
+    """The Galaxy metadata a dataset carries, which the grader's options are drawn from."""
+    path = pathlib.Path(f"{file}.metadata.json")
+    return json.loads(path.read_text()) if path.exists() else None
 
 
 def wilson(passed, total, z=1.96):
@@ -466,6 +467,10 @@ def main():
             "hint": HINT,
         }
     profiles = {name: {"name": file.name, **oracle("profile", file=str(file))} for name, file in files.items()}
+    used = sorted({case["dataset"] for case in cases})
+    system_messages = {
+        f"{variant}/{name}": system_message(details[variant], profiles[name]) for variant in variants for name in used
+    }
 
     started = datetime.datetime.now()
     stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
@@ -498,12 +503,23 @@ def main():
             "python": platform.python_version(),
         },
         "plugin": {"file": f"public/{args.plugin}.xml", "xml": xml_path.read_text()},
-        "prompt": {"system": SYSTEM, "visualization": details},
-        "datasets": dataset_inputs(files, profiles),
+        "datasets": dataset_files(files),
         "cases": cases,
+        # What the model was shown: the parts, and each system message exactly as sent.
+        "prompt": {
+            "system": SYSTEM,
+            "visualization": details,
+            "profiles": profiles,
+            "system_messages": system_messages,
+        },
+        # What only the grader reads: the Galaxy metadata, and the options it resolves for each field input.
+        "grading": {
+            "metadata": {name: dataset_metadata(file) for name, file in files.items()},
+            "options": {name: oracle("options", plugin=plugin_full, file=str(file)) for name, file in files.items()},
+        },
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), details, profiles, files)
+    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), system_messages, files)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")

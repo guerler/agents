@@ -59,13 +59,38 @@ async function notOffered(inputs, values, client, here) {
             const selected = value && typeof value === "object" ? runtime.selectCase(input, value) : undefined;
             issues.push(...(selected ? await notOffered(selected.inputs, value, client, at) : []));
         } else if (value !== undefined && value !== null && types[input.type]?.options?.kind === "dataset_column") {
-            const offered = (await runtime.getOptions(input, { client, datasetId: "dataset" })).map((option) => option.value);
-            if (!offered.includes(value)) {
-                issues.push({ code: "not_offered", path: at, name: input.name, offered });
+            const values = await offered(input, client);
+            if (!values.includes(value)) {
+                issues.push({ code: "not_offered", path: at, name: input.name, offered: values });
             }
         }
     }
     return issues;
+}
+
+async function offered(input, client) {
+    return (await runtime.getOptions(input, { client, datasetId: "dataset" })).map((option) => option.value);
+}
+
+// Every dataset-derived input's resolved options, by path, with a conditional's case value in the path.
+async function listOptions(inputs, client, here) {
+    const result = {};
+    for (const input of inputs || []) {
+        const at = `${here}.${input.name}`;
+        if (input.type === "conditional") {
+            for (const inputCase of input.cases || []) {
+                Object.assign(result, await listOptions(inputCase.inputs, client, `${at}[${inputCase.value}]`));
+            }
+        } else if (types[input.type]?.options?.kind === "dataset_column") {
+            result[at] = await offered(input, client);
+        }
+    }
+    return result;
+}
+
+async function options(plugin, file) {
+    const client = metadataClient(file);
+    return { ...(await listOptions(plugin.settings, client, "settings")), ...(await listOptions(plugin.tracks, client, "tracks")) };
 }
 
 async function validate(plugin, config, file) {
@@ -105,6 +130,7 @@ function render(plugin, config, file) {
 const handlers = {
     schema: ({ plugin }) => runtime.parametersSchema(plugin),
     profile: ({ file }) => profile(file),
+    options: ({ plugin, file }) => options(plugin, file),
     validate: ({ plugin, config, file }) => validate(plugin, config, file),
     render: ({ plugin, config, file }) => render(plugin, config, file),
 };

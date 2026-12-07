@@ -66,12 +66,13 @@ class Run:
         """Each case's definition as run, with its dataset's hash; None for a record that kept no inputs."""
         if self.format < 2:
             return None
-        datasets = self.meta["datasets"]
+        datasets, grading = self.meta["datasets"], self.meta["grading"]
         return {
             case["id"]: {
                 **{key: case.get(key) for key in DEFINITION},
                 "dataset_sha256": datasets[case["dataset"]]["sha256"],
-                "dataset_metadata": datasets[case["dataset"]]["metadata"],
+                "dataset_metadata": grading["metadata"].get(case["dataset"]),
+                "dataset_options": grading["options"].get(case["dataset"]),
                 "tags": case.get("tags", []),
             }
             for case in self.meta["cases"]
@@ -107,6 +108,8 @@ class Run:
         flat["prompt.system"] = digest(meta["prompt"]["system"])
         for variant, details in meta["prompt"]["visualization"].items():
             flat[f"prompt.visualization.{variant}"] = digest(json.dumps(details, sort_keys=True))
+        for reference, text in meta["prompt"]["system_messages"].items():
+            flat[f"prompt.system_messages.{reference}"] = digest(text)
         return flat
 
 
