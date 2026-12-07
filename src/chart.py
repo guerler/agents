@@ -1,6 +1,6 @@
-"""Render evals.svg at the repository root: passing scenarios across every baseline snapshot.
+"""Render artifacts/charts/evals.svg: passing scenarios across every baseline snapshot.
 
-python3 evals/chart.py
+python3 src/chart.py
 """
 
 import json
@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import PercentFormatter  # noqa: E402
 
-SNAPSHOTS = pathlib.Path(__file__).resolve().parent / "snapshots"
-OUT = SNAPSHOTS.parents[1] / "evals.svg"
+SNAPSHOTS = pathlib.Path(__file__).resolve().parents[1] / "artifacts" / "snapshots"
+OUT = SNAPSHOTS.parent / "charts" / "evals.svg"
 
 
 def order(path):

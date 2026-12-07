@@ -5,13 +5,13 @@ The unit suites in loom check that the machinery is correct; these check the beh
 Galaxy state it leaves, which a unit test cannot answer.
 
 ```bash
-python evals/run.py                    # every scenario on the default model, galaxy-ai
-python evals/run.py --all-models       # every scenario x every available model
-python evals/run.py plan-creation      # filter scenarios by substring
-python evals/run.py --model gemini     # filter models by substring
-python evals/run.py --json out.json    # write transcripts + chat text + failures, pass or fail
-python evals/run.py --delay 5          # extra pacing on top of the provider's own
-python evals/run.py --repeat 3         # run each scenario 3 times; n=1 hides variance
+python src/run.py                    # every scenario on the default model, galaxy-ai
+python src/run.py --all-models       # every scenario x every available model
+python src/run.py plan-creation      # filter scenarios by substring
+python src/run.py --model gemini     # filter models by substring
+python src/run.py --json out.json    # write transcripts + chat text + failures, pass or fail
+python src/run.py --delay 5          # extra pacing on top of the provider's own
+python src/run.py --repeat 3         # run each scenario 3 times; n=1 hides variance
 ```
 
 **Pacing.** Each model resolves through the agent's provider registry, so the run is
@@ -78,10 +78,10 @@ by `GALAXY_URL`, so a tool call reaches the server it would reach in the browser
 the same Galaxy, and `lib/watch_drive.mjs` types each input into the real page with Playwright
 (Chrome if installed), waiting out Galaxy jobs and the follow-ups they start. The run is graded
 off the conversation the page saves to Galaxy, so the verdict means the same as a headless one.
-`--video` records it as `records/videos/<timestamp>-<scenario>.mp4` (or in a `DIR` given after it), condensed with
+`--video` records it as `artifacts/records/videos/<timestamp>-<scenario>.mp4` (or in a `DIR` given after it), condensed with
 ffmpeg: frames that change nothing, or too little of the picture (a spinner while a job waits), are dropped, so
 waits on the model and on jobs leave the video; the end of each turn is held long enough to read. It is encoded as
-H.264, which GitHub, Drive and Slack play as is. The knobs are in `settings.py`.
+H.264, which GitHub, Drive and Slack play as is. The knobs are in `src/lib/settings.py`.
 `--slow-mo MS` slows it, `--hold N` keeps the window open. It needs a scenario that does not restart or approve, and on
 the dev server one that stages a dataset.
 
@@ -90,7 +90,7 @@ A scenario's `page` assertion grades the page itself, and only a watched run che
 and that the chart's menu saves a PNG.
 
 ```bash
-python evals/run.py vega-volcano-from-gtn --watch --video
+python src/run.py vega-volcano-from-gtn --watch --video
 ```
 
 `--watch galaxy` opens Olit as `GALAXY_URL` serves it instead, inside Galaxy's own UI with its history panel, so the
@@ -165,8 +165,8 @@ tool in either list:
   or `unknown`.
 
 ```bash
-python3 evals/run.py --for build_collection --without build_collection --repeat 3 --model galaxy-ai --json results.json
-python3 evals/report.py results.json -o report.html
+python3 src/run.py --for build_collection --without build_collection --repeat 3 --model galaxy-ai --json results.json
+python3 src/report.py results.json -o report.html
 ```
 
 `report.py` reads only results and manifests and writes one self-contained page: outcome success

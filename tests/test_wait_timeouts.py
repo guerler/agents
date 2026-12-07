@@ -10,7 +10,7 @@ import pathlib
 import sys
 import time
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "evals"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from lib.harness import scenario_timeout  # noqa: E402
 
@@ -83,9 +83,8 @@ def test_no_wait_carries_a_cap_of_its_own():
 def test_the_environment_clock_is_set_per_run_not_per_scenario():
     import os
 
-    from lib.staging import galaxy_wait_timeout
-
     import settings
+    from lib.staging import galaxy_wait_timeout
 
     assert galaxy_wait_timeout() == settings.GALAXY_WAIT_SECONDS
     os.environ["OLIT_EVAL_GALAXY_WAIT"] = "14400"

@@ -14,9 +14,10 @@ import uuid
 logging.basicConfig(level=logging.ERROR)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "lib"))
 
+import subject  # noqa: E402
 from lib import loom_scenarios, watch  # noqa: E402
 from lib.config import required_env  # noqa: E402
 from lib.grading import DIMENSIONS, evaluate, validate_scenarios  # noqa: E402
@@ -26,8 +27,6 @@ from lib.publish import label_record_page, save_session  # noqa: E402
 from lib.record import usage  # noqa: E402
 from lib.staging import remove_imported_workflows  # noqa: E402
 from lib.tooltests import Galaxy  # noqa: E402
-
-import subject  # noqa: E402
 
 # HTTP 429 means out of budget, not a behavioural failure; graded separately.
 QUOTA_STATUS = 429
@@ -109,7 +108,7 @@ def parse_args():
     ap.add_argument("--only-local", action="store_true", help="skip loom's scenarios")
     ap.add_argument(
         "--records",
-        default=os.path.join(os.path.dirname(HERE), "records", "content"),
+        default=os.path.join(os.path.dirname(HERE), "artifacts", "records", "content"),
         help="where each run's completions are recorded; local disk only, never committed",
     )
     ap.add_argument("--no-records", action="store_true", help="run without recording completions")
@@ -150,7 +149,7 @@ def parse_args():
         nargs="?",
         const="",
         metavar="DIR",
-        help="with --watch, record each run's browser as a video, in DIR or in records/videos",
+        help="with --watch, record each run's browser as a video, in DIR or in artifacts/records/videos",
     )
     ap.add_argument("--slow-mo", type=int, default=0, metavar="MS", help="with --watch, slow each browser action")
     ap.add_argument(
@@ -161,9 +160,9 @@ def parse_args():
 
 def select(args):
     """The scenarios and models this invocation runs, or the exit code when there are none."""
-    with open(os.path.join(HERE, "models.json")) as f:
+    with open(os.path.join(os.path.dirname(HERE), "evals", "models.json")) as f:
         matrix = json.load(f)
-    scenarios = load_scenarios(os.path.join(HERE, "scenarios"), args.scenario)
+    scenarios = load_scenarios(os.path.join(os.path.dirname(HERE), "evals", "scenarios"), args.scenario)
     if not args.only_local:
         if not os.path.isdir(args.loom):
             print(f"  note: loom not found at {args.loom}; running the local set only")
@@ -316,7 +315,7 @@ def main():
     # A watched run's completions go through the browser, past the recorder.
     records = None if args.no_records or args.watch else os.path.join(args.records, started)
     if args.video == "":
-        args.video = os.path.join(os.path.dirname(HERE), "records", "videos")
+        args.video = os.path.join(os.path.dirname(HERE), "artifacts", "records", "videos")
     if records:
         os.makedirs(records, exist_ok=True)
         print(f"  records: {records}")

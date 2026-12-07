@@ -1,10 +1,10 @@
 # Eval snapshots
 
-One JSON per full eval-suite run, written by `python3 evals/ingest_run.py <suite --json output>`.
+One JSON per full eval-suite run, written by `python3 src/ingest_run.py <suite --json output>`.
 
-A baseline's raw output stays on local disk under `records/`, which holds only folders and is never
-committed: `records/baselines/<date>.json` and `.log` for the suite's `--json` output and its console,
-`records/content/<timestamp>/` for each run's model traffic, `records/videos/` for watched runs.
+A baseline's raw output stays on local disk under `artifacts/records/`, which is never committed:
+`artifacts/records/baselines/<date>.json` and `.log` for the suite's `--json` output and its console,
+`artifacts/records/content/<timestamp>/` for each run's model traffic, `artifacts/records/videos/` for watched runs.
 
 The raw suite result carries every transcript and runs to several megabytes. These
 snapshots keep only what stays useful: the per-scenario verdict, the failures behind it,
@@ -34,13 +34,12 @@ scenario that starts passing for a different reason is visible rather than just 
 
 ## Overview chart
 
-`evals.svg` at the repository root plots the passing scenarios across every snapshot,
+`artifacts/charts/evals.svg` plots the passing scenarios across every snapshot,
 labelled by date. Regenerate it after ingesting a run:
 
-    python3 evals/chart.py           # needs matplotlib
+    python3 src/chart.py             # needs matplotlib
 
 ## Archive
 
-`archive/` holds the snapshots up to 2026-10-16; their chart is `evals.last.svg` at the
-repository root. They scored a separate parity tier of loom scenarios, adapted loosely enough
+`archive/` holds the snapshots up to 2026-10-16; their chart is `artifacts/charts/evals.last.svg`. They scored a separate parity tier of loom scenarios, adapted loosely enough
 that some graded on nothing, so they are kept to read, not to compare against.

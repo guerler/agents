@@ -34,8 +34,8 @@ PROVEN = {
 
 
 def _falsify():
-    sys.path.insert(0, str(ROOT))
-    spec = importlib.util.spec_from_file_location("falsify", ROOT / "evals" / "falsify.py")
+    sys.path.insert(0, str(ROOT / "src" / "lib"))
+    spec = importlib.util.spec_from_file_location("falsify", ROOT / "src" / "falsify.py")
     module = importlib.util.module_from_spec(spec)
     argv, sys.argv = sys.argv, ["falsify.py"]
     try:

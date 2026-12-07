@@ -3,8 +3,8 @@
 import pytest
 
 import subject
-from evals.lib import loom_scenarios
-from evals.lib.loom_scenarios import Unsupported, adapt
+from lib import loom_scenarios
+from lib.loom_scenarios import Unsupported, adapt
 
 TOOLS = {"run_tool", "invoke_workflow"}
 

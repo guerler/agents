@@ -29,26 +29,26 @@ the case's `expect` names it.
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
 PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \
-    python3 evals/configbench/run.py --model gpt-oss-120b --repeat 3
-python3 evals/configbench/run.py --variants full --only places   # one help variant, cases matching "places"
-python3 evals/configbench/report.py records/configbench/<run>.jsonl
+    python3 src/configbench.py --model gpt-oss-120b --repeat 3
+python3 src/configbench.py --variants full --only places   # one help variant, cases matching "places"
+python3 src/configbench_report.py artifacts/records/configbench/<run>.jsonl
 ```
 
 - `--variants` ablates the inputs' help texts: `full`, `first` (first sentence only), `none`, and `shuffled`
   between inputs.
 - `GALAXY_CHARTS_ROOT` points the contract at a galaxy-charts checkout, built with `npm run build`, instead of the
   version installed in `OLIT_ROOT`.
-- Each run writes `records/configbench/<timestamp>-<plugin>-<model>.jsonl` and a `.summary.json`, which are local
+- Each run writes `artifacts/records/configbench/<timestamp>-<plugin>-<model>.jsonl` and a `.summary.json`, which are local
   and never committed. They record the plugin, Olit and galaxy-charts versions they ran against.
 
 ## Files
 
 ```
-run.py                      runner: prompt, model calls, grading, summary
-oracle.mjs                  deterministic side in Node: schema, validation, profile, render
-report.py                   tables per help variant and failures per case
-kepler/cases.json           requests and assertions
-kepler/datasets/            test datasets and their Galaxy metadata
+src/configbench.py                   runner: prompt, model calls, grading, summary
+src/configbench_report.py            tables per help variant and failures per case
+src/lib/configbench/oracle.mjs       deterministic side in Node: schema, validation, profile, render
+evals/configbench/kepler/cases.json  requests and assertions
+evals/configbench/kepler/datasets/   test datasets and their Galaxy metadata
 ```
 
 The `*.metadata.json` files hold the column or property names and types Galaxy stores for each dataset. They were

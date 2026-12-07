@@ -11,7 +11,7 @@ scenarios using it go red. Breaking the grader instead would only test the grade
 itself, which is the mistake this file exists to avoid.
 
 Usage:
-    GALAXY_URL=... GALAXY_API_KEY=... python3 evals/falsify.py [--model ID] [family ...]
+    GALAXY_URL=... GALAXY_API_KEY=... python3 src/falsify.py [--model ID] [family ...]
 
 The working tree is restored with `git checkout` after every break, including on failure
 or interrupt: this edits real source, so it must never leave the tree broken.
@@ -25,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "lib"))
 import subject  # noqa: E402
 
 ROOT = subject.root()

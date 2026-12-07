@@ -104,7 +104,7 @@ def import_workflows(galaxy, spec):
     Nothing is looked up by name to make room: a workflow of the same name may be the user's.
     The run deletes what it imported, by the ids returned here (remove_imported_workflows).
     """
-    base = pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "workflows"
+    base = pathlib.Path(__file__).resolve().parents[2] / "evals" / "fixtures" / "workflows"
     definitions = {name: json.loads((base / name).read_text()) for name in spec["files"]}
     return {name: galaxy.call("api/workflows", "POST", {"workflow": d})["id"] for name, d in definitions.items()}
 
@@ -138,7 +138,7 @@ def stage_workflows(config, spec, timeout):
 
 
 def _fixture_path(name):
-    path = pathlib.Path(__file__).resolve().parent.parent / "fixtures" / name
+    path = pathlib.Path(__file__).resolve().parents[2] / "evals" / "fixtures" / name
     if not path.exists():
         gen = path.with_suffix(path.suffix + ".gen.py")
         if not gen.exists():

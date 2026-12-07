@@ -12,12 +12,11 @@ import pathlib
 import subprocess
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "evals"))
-
-from lib.scripted import scripted, tool_results  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src" / "lib"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 import subject  # noqa: E402
+from lib.scripted import scripted, tool_results  # noqa: E402
 
 MEAN = "import numpy as np\nfloat(np.mean([3, 5, 10]))"
 ENV = "import js\nsorted(js.Object.keys(js.process.env).to_py())"

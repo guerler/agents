@@ -9,7 +9,7 @@ import time
 
 EV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, EV)
-sys.path.insert(0, os.path.dirname(EV))
+sys.path.insert(0, os.path.join(EV, "lib"))
 
 from lib.grading.galaxy import _lineage_intact
 from lib.tooltests import Galaxy

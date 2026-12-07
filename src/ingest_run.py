@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Reduce a full eval-suite result to a durable snapshot.
 
-    python3 evals/ingest_run.py /tmp/suite.json [--date YYYY-MM-DD]
+    python3 src/ingest_run.py /tmp/suite.json [--date YYYY-MM-DD]
 
 The raw result carries every transcript and runs to megabytes; what is worth keeping over
-time is the per-scenario verdict and the totals. Snapshots land in `evals/snapshots/` as
+time is the per-scenario verdict and the totals. Snapshots land in `artifacts/snapshots/` as
 `run-<date>.json`, one per suite run, and are what a later run is compared against.
 """
 
@@ -17,10 +17,10 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE / "lib"))
 import subject  # noqa: E402
 
-OUT_DIR = HERE / "snapshots"
+OUT_DIR = HERE.parent / "artifacts" / "snapshots"
 
 
 def verdict(runs):

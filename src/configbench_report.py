@@ -2,7 +2,7 @@
 """Tables for one or more config benchmark records: scores per variant, then failures per case.
 
 Usage:
-    python3 evals/configbench/report.py records/configbench/<run>.jsonl [...]
+    python3 src/configbench_report.py artifacts/records/configbench/<run>.jsonl [...]
 """
 
 import collections
@@ -10,7 +10,7 @@ import json
 import pathlib
 import sys
 
-import run
+import configbench
 
 COLUMNS = ("valid@1", "valid@2", "intent", "pass^k", "render_clean", "corrections", "seconds", "tokens")
 
@@ -24,7 +24,7 @@ def scores(meta, records):
     print(f"\n### {meta['model']} (plugin {meta['plugin_commit']}, {meta['cases']} cases x {meta['repeat']})\n")
     print("| variant | " + " | ".join(COLUMNS) + " | intent 95% CI |")
     print("|---" * (len(COLUMNS) + 2) + "|")
-    for row in run.summarize(records, meta["repeat"]):
+    for row in configbench.summarize(records, meta["repeat"]):
         cells = [f"{row[column]:.2f}" if column != "tokens" else f"{row[column]:.0f}" for column in COLUMNS]
         low, high = row["intent_95ci"]
         print(f"| {row['variant']} | " + " | ".join(cells) + f" | {low:.2f}–{high:.2f} |")
@@ -39,7 +39,7 @@ def failures(meta, records):
         table[record["case"]].setdefault(record["variant"], []).append(last["passed"])
         if not last["passed"]:
             reasons[key][reason(last)] += 1
-    variants = [variant for variant in run.VARIANTS if variant in meta["variants"]]
+    variants = [variant for variant in configbench.VARIANTS if variant in meta["variants"]]
     print(f"\n#### Passing runs per case ({meta['model']})\n")
     print("| case | " + " | ".join(variants) + " | failures under full help |")
     print("|---" * (len(variants) + 2) + "|")

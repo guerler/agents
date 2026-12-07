@@ -15,7 +15,7 @@ import uuid
 
 EV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, EV)
-sys.path.insert(0, os.path.dirname(EV))
+sys.path.insert(0, os.path.join(EV, "lib"))
 
 from lib.grading import evaluate  # noqa: E402
 from lib.harness import load_scenarios, run_scenario  # noqa: E402

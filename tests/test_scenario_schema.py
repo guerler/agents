@@ -3,7 +3,7 @@
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "evals"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from lib.grading import unsupported, validate_scenarios  # noqa: E402
 from lib.harness import load_scenarios  # noqa: E402

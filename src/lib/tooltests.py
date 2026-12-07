@@ -138,7 +138,7 @@ def poll(fetch, done, timeout, every=settings.GALAXY_POLL_SECONDS):
 
 
 # Galaxy serves a test's inputs but not its expected outputs, so those are vendored.
-VENDORED_EXPECTATIONS = ROOT / "fixtures" / "tool-tests"
+VENDORED_EXPECTATIONS = ROOT.parent / "evals" / "fixtures" / "tool-tests"
 
 
 def expected_dir():

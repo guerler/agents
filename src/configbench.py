@@ -13,7 +13,7 @@ inputs.
 
 Usage:
     OLIT_ROOT=~/orbit/browser PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \\
-        python3 evals/configbench/run.py --model gpt-oss-120b --repeat 3
+        python3 src/configbench.py --model gpt-oss-120b --repeat 3
 
 GALAXY_CHARTS_ROOT points the contract at a galaxy-charts checkout instead of Olit's installed one.
 """
@@ -34,7 +34,8 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 
 HERE = pathlib.Path(__file__).resolve().parent
-RECORDS = HERE.parents[1] / "records" / "configbench"
+BENCH = HERE.parent / "evals" / "configbench"
+RECORDS = HERE.parent / "artifacts" / "records" / "configbench"
 ENDPOINT = "https://llm.jetstream-cloud.org/api/chat/completions"
 KEY_ENV = "JETSTREAM2_KEY"
 VARIANTS = ("full", "first", "none", "shuffled")
@@ -128,7 +129,7 @@ class Oracle:
     def __init__(self, olit_root, plugin_root):
         self.lock = threading.Lock()
         self.process = subprocess.Popen(
-            ["node", str(HERE / "oracle.mjs"), str(olit_root), str(plugin_root)],
+            ["node", str(HERE / "lib" / "configbench" / "oracle.mjs"), str(olit_root), str(plugin_root)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -365,8 +366,8 @@ def main():
     plugin_root = pathlib.Path(
         os.environ.get("PLUGIN_ROOT", f"~/galaxy-visualizations/packages/{args.plugin}")
     ).expanduser()
-    bench = json.loads((HERE / args.plugin / "cases.json").read_text())
-    files = {name: HERE / args.plugin / "datasets" / file for name, file in bench["datasets"].items()}
+    bench = json.loads((BENCH / args.plugin / "cases.json").read_text())
+    files = {name: BENCH / args.plugin / "datasets" / file for name, file in bench["datasets"].items()}
     cases = [case for case in bench["cases"] if args.only in case["id"]]
     variants = [variant for variant in args.variants.split(",") if variant]
 
