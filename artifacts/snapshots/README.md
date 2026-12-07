@@ -41,5 +41,5 @@ labelled by date. Regenerate it after ingesting a run:
 
 ## Archive
 
-`archive/` holds the snapshots up to 2026-10-16; their chart is `artifacts/charts/evals.last.svg`. They scored a separate parity tier of loom scenarios, adapted loosely enough
-that some graded on nothing, so they are kept to read, not to compare against.
+The snapshots up to 2026-10-16 (chart `artifacts/charts/evals.last.svg`) are in the local `archives/snapshots/`. They
+scored a separate parity tier of loom scenarios and are kept to read, not to compare against.

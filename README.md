@@ -13,7 +13,7 @@ the total beside it. A scenario passes when every run of it passes.
 ![Passing scenarios per baseline up to 2026-10-16](artifacts/charts/evals.last.svg)
 
 The baselines from 2026-09-18 to 2026-10-16, scored in separate tiers before the cleanup, are
-kept as they were charted. Their snapshots are in [artifacts/snapshots/archive](artifacts/snapshots/archive).
+kept as they were charted. Their snapshots are in the local `archives/snapshots/`.
 
 ```bash
 export OLIT_ROOT=~/orbit/browser
