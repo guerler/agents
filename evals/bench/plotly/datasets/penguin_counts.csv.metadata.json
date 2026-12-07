@@ -1,0 +1,16 @@
+{
+  "metadata_columns": 3,
+  "metadata_column_names": [
+    "species",
+    "island",
+    "count"
+  ],
+  "metadata_column_types": [
+    "str",
+    "str",
+    "int"
+  ],
+  "metadata_comment_lines": 1,
+  "metadata_data_lines": 5,
+  "metadata_delimiter": ","
+}

@@ -1,0 +1,26 @@
+{
+  "metadata_columns": 8,
+  "metadata_column_names": [
+    "species",
+    "island",
+    "bill_length_mm",
+    "bill_depth_mm",
+    "flipper_length_mm",
+    "body_mass_g",
+    "sex",
+    "year"
+  ],
+  "metadata_column_types": [
+    "str",
+    "str",
+    "float",
+    "float",
+    "int",
+    "int",
+    "str",
+    "int"
+  ],
+  "metadata_comment_lines": 1,
+  "metadata_data_lines": 344,
+  "metadata_delimiter": ","
+}

@@ -1,0 +1,17 @@
+{
+  "metadata_columns": 8,
+  "metadata_column_names": [],
+  "metadata_column_types": [
+    "int",
+    "str",
+    "str",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float"
+  ],
+  "metadata_comment_lines": 0,
+  "metadata_data_lines": 1977,
+  "metadata_delimiter": "\t"
+}

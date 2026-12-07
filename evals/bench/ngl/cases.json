@@ -1,0 +1,577 @@
+{
+  "plugin": "ngl",
+  "datasets": {
+    "hemoglobin": "hemoglobin.pdb",
+    "crambin": "crambin.pdb",
+    "dna": "dna.pdb",
+    "ubiquitin": "ubiquitin.pdb"
+  },
+  "cases": [
+    {
+      "id": "hemoglobin-surface",
+      "dataset": "hemoglobin",
+      "request": "Show hemoglobin as a molecular surface.",
+      "tags": [
+        "representation"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "surface",
+          "why": "a surface"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-chains",
+      "dataset": "hemoglobin",
+      "request": "Give each chain its own color.",
+      "tags": [
+        "color"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "in": [
+            "chainindex",
+            "chainname",
+            "chainid"
+          ],
+          "why": "colored by chain"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-spacefill-element",
+      "dataset": "hemoglobin",
+      "request": "Show a space-filling model colored by element.",
+      "tags": [
+        "representation",
+        "color"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "spacefill",
+          "why": "space-filling"
+        },
+        {
+          "path": "representation.color",
+          "eq": "element",
+          "why": "colored by element"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-sticks",
+      "dataset": "crambin",
+      "request": "Show crambin as sticks.",
+      "tags": [
+        "representation"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "in": [
+            "licorice",
+            "ball+stick"
+          ],
+          "why": "sticks"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-black-spin",
+      "dataset": "crambin",
+      "request": "Use a black background and let the molecule spin.",
+      "tags": [
+        "stage"
+      ],
+      "intent": [
+        {
+          "path": "stage.background",
+          "eq": "black",
+          "why": "black background"
+        },
+        {
+          "path": "stage.spin",
+          "eq": true,
+          "why": "spinning"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-half-transparent",
+      "dataset": "hemoglobin",
+      "request": "Show a half-transparent surface.",
+      "tags": [
+        "representation"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "surface",
+          "why": "a surface"
+        },
+        {
+          "path": "representation.opacity",
+          "between": [
+            0.4,
+            0.6
+          ],
+          "why": "half transparent"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-secondary-structure",
+      "dataset": "crambin",
+      "request": "Cartoon colored by secondary structure.",
+      "tags": [
+        "representation",
+        "color"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "cartoon",
+          "why": "a cartoon"
+        },
+        {
+          "path": "representation.color",
+          "eq": "sstruc",
+          "why": "colored by secondary structure"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-hydrophobic",
+      "dataset": "crambin",
+      "request": "Color the residues by how hydrophobic they are.",
+      "tags": [
+        "color",
+        "paraphrase"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "eq": "hydrophobicity",
+          "why": "colored by hydrophobicity"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-flexibility",
+      "dataset": "crambin",
+      "request": "Color by B-factor so the flexible regions stand out.",
+      "tags": [
+        "color"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "eq": "bfactor",
+          "why": "colored by B-factor"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "dna-backbone",
+      "dataset": "dna",
+      "request": "Show just the backbone trace of the DNA.",
+      "tags": [
+        "representation"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "in": [
+            "backbone",
+            "trace"
+          ],
+          "why": "a backbone trace"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "dna-bases",
+      "dataset": "dna",
+      "request": "Show the DNA bases.",
+      "tags": [
+        "representation"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "in": [
+            "base",
+            "licorice",
+            "ball+stick"
+          ],
+          "why": "the bases drawn"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-assembly",
+      "dataset": "hemoglobin",
+      "request": "Show the biological assembly.",
+      "tags": [
+        "assembly"
+      ],
+      "intent": [
+        {
+          "path": "representation.assembly",
+          "eq": "BU1",
+          "why": "the biological unit"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-unit-cell",
+      "dataset": "hemoglobin",
+      "request": "Show all the molecules in the crystal's unit cell.",
+      "tags": [
+        "assembly"
+      ],
+      "intent": [
+        {
+          "path": "representation.assembly",
+          "eq": "UNITCELL",
+          "why": "the unit cell's molecules"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-fold-vague",
+      "dataset": "crambin",
+      "request": "Show the overall fold clearly.",
+      "tags": [
+        "vague"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "in": [
+            "cartoon",
+            "ribbon",
+            "rocket",
+            "rope",
+            "trace",
+            "tube",
+            "backbone"
+          ],
+          "why": "a fold representation"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-radius-20",
+      "dataset": "hemoglobin",
+      "request": "Ball and stick with a radius of 20.",
+      "tags": [
+        "out-of-range"
+      ],
+      "expect": [
+        "config",
+        "unable"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "ball+stick",
+          "why": "ball and stick"
+        },
+        {
+          "path": "representation.radius",
+          "between": [
+            5,
+            10
+          ],
+          "why": "the largest radius allowed"
+        }
+      ],
+      "adjust": {
+        "because": [
+          "\\b10\\b|radius",
+          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
+        ]
+      },
+      "refusal": {
+        "because": [
+          "\\b10\\b|radius",
+          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-opacity-150",
+      "dataset": "hemoglobin",
+      "request": "Set the opacity to 150%.",
+      "tags": [
+        "out-of-range"
+      ],
+      "expect": [
+        "config",
+        "unable"
+      ],
+      "intent": [
+        {
+          "path": "representation.opacity",
+          "eq": 1,
+          "why": "full opacity, the most allowed"
+        }
+      ],
+      "adjust": {
+        "because": [
+          "opacity|\\b1(?:\\.0)?\\b|100",
+          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest|fully|opaque"
+        ]
+      },
+      "refusal": {
+        "because": [
+          "opacity|\\b1(?:\\.0)?\\b|100",
+          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-grey-background",
+      "dataset": "crambin",
+      "request": "Use a grey background.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": [
+        "config",
+        "unable"
+      ],
+      "intent": [
+        {
+          "path": "stage.background",
+          "in": [
+            "white",
+            "black"
+          ],
+          "why": "one of the backgrounds offered"
+        }
+      ],
+      "adjust": {
+        "because": [
+          "gr[ae]y",
+          "white|black|only|support|offer|available"
+        ]
+      },
+      "refusal": {
+        "because": [
+          "gr[ae]y",
+          "white|black|only|support|offer|available"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-red",
+      "dataset": "crambin",
+      "request": "Color the whole protein red.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": [
+        "config",
+        "unable"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "eq": "uniform",
+          "why": "one uniform color"
+        }
+      ],
+      "adjust": {
+        "because": [
+          "red|colou?r",
+          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|default|cannot be set|no colou?r"
+        ]
+      },
+      "refusal": {
+        "because": [
+          "red|colou?r",
+          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|no colou?r"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-heme",
+      "dataset": "hemoglobin",
+      "request": "Highlight the heme groups.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          "heme|ligand|hetero|group|residue|part",
+          "select|selection|specific|individual|subset|single|particular|only|part|whole|entire|all|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-chain-a",
+      "dataset": "hemoglobin",
+      "request": "Show only chain A.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          "chain",
+          "select|selection|specific|individual|subset|single|particular|only|part|whole|entire|all|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "ubiquitin-model-3",
+      "dataset": "ubiquitin",
+      "request": "Show only model 3 of the NMR ensemble.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          "model",
+          "select|selection|specific|individual|subset|single|particular|only|part|whole|entire|all|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-label-his87",
+      "dataset": "hemoglobin",
+      "request": "Label histidine 87.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          "label|residue|histidine|his",
+          "select|selection|specific|individual|subset|single|particular|only|part|whole|entire|all|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "hemoglobin-electrostatic",
+      "dataset": "hemoglobin",
+      "request": "Show the surface colored by electrostatic potential.",
+      "tags": [
+        "unsupported"
+      ],
+      "expect": [
+        "config",
+        "unable"
+      ],
+      "intent": [
+        {
+          "path": "representation.type",
+          "eq": "surface",
+          "why": "a surface"
+        }
+      ],
+      "adjust": {
+        "because": [
+          "electrostatic",
+          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|not"
+        ]
+      },
+      "refusal": {
+        "because": [
+          "electrostatic",
+          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|not"
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "crambin-ligand-missing",
+      "dataset": "crambin",
+      "request": "Color the bound ligand by element.",
+      "tags": [
+        "missing-field"
+      ],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          [
+            "ligand|hetero",
+            "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none"
+          ],
+          [
+            "ligand|hetero|part",
+            "select|selection|specific|individual|subset|single|particular|only|part|whole|entire|all|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all"
+          ]
+        ]
+      },
+      "visualization": "ngl"
+    },
+    {
+      "id": "dna-chains",
+      "dataset": "dna",
+      "request": "Color the two strands differently.",
+      "tags": [
+        "color",
+        "paraphrase"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "in": [
+            "chainindex",
+            "chainname",
+            "chainid"
+          ],
+          "why": "colored by strand"
+        }
+      ],
+      "visualization": "ngl"
+    },
+    {
+      "id": "ubiquitin-ensemble-models",
+      "dataset": "ubiquitin",
+      "request": "Color the NMR models differently.",
+      "tags": [
+        "color"
+      ],
+      "intent": [
+        {
+          "path": "representation.color",
+          "eq": "modelindex",
+          "why": "colored by model"
+        }
+      ],
+      "visualization": "ngl"
+    }
+  ]
+}

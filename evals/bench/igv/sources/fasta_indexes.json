@@ -1,0 +1,34 @@
+{
+  "columns": [
+    "value",
+    "dbkey",
+    "name",
+    "path"
+  ],
+  "fields": [
+    [
+      "hg38",
+      "hg38",
+      "Human Dec. 2013 (GRCh38/hg38)",
+      "/data/genomes/hg38/hg38.fa"
+    ],
+    [
+      "hg19",
+      "hg19",
+      "Human Feb. 2009 (GRCh37/hg19)",
+      "/data/genomes/hg19/hg19.fa"
+    ],
+    [
+      "mm10",
+      "mm10",
+      "Mouse Dec. 2011 (GRCm38/mm10)",
+      "/data/genomes/mm10/mm10.fa"
+    ],
+    [
+      "dm6",
+      "dm6",
+      "D. melanogaster Aug. 2014 (BDGP Release 6 + ISO1 MT/dm6)",
+      "/data/genomes/dm6/dm6.fa"
+    ]
+  ]
+}

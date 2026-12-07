@@ -1,0 +1,52 @@
+{
+    "guards": [
+        {
+            "id": "background",
+            "severity": "minor",
+            "why": "the background differs from the default",
+            "check": {
+                "path": "stage.background",
+                "eq": "white"
+            },
+            "paths": [
+                "stage.background"
+            ]
+        },
+        {
+            "id": "spin",
+            "severity": "minor",
+            "why": "the molecule spins",
+            "check": {
+                "path": "stage.spin",
+                "eq": false
+            },
+            "paths": [
+                "stage.spin"
+            ]
+        },
+        {
+            "id": "transparent",
+            "severity": "material",
+            "why": "the molecule is fully transparent",
+            "check": {
+                "path": "representation.opacity",
+                "ne": 0
+            },
+            "paths": [
+                "representation.opacity"
+            ]
+        },
+        {
+            "id": "assembly",
+            "severity": "minor",
+            "why": "a different assembly is shown",
+            "check": {
+                "path": "representation.assembly",
+                "eq": "default"
+            },
+            "paths": [
+                "representation.assembly"
+            ]
+        }
+    ]
+}
