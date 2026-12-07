@@ -13,19 +13,31 @@ inputs.
 
 Usage:
     OLIT_ROOT=~/orbit/browser PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \\
-        python3 src/configbench.py --model gpt-oss-120b --repeat 3
+        python3 src/configbench.py --model js2-gpt-oss-120b --repeat 3
 
-GALAXY_CHARTS_ROOT points the contract at a galaxy-charts checkout instead of Olit's installed one.
+--model names an entry of evals/models.json, resolved through the agent's provider registry as the
+scenario suite does. GALAXY_CHARTS_ROOT points the contract at a galaxy-charts checkout instead of
+Olit's installed one.
+
+Each run writes its record to artifacts/records/configbench/ and a gzipped copy to
+artifacts/configbench/, the committed snapshot. Its first line holds every input the run used: the
+plugin XML, the prompt per help variant, the cases with their assertions, the datasets' hashes,
+Galaxy metadata and profiles, the model settings as sent, and the versions involved. Its last line
+holds the summary.
 """
 
 import argparse
 import concurrent.futures
 import datetime
+import gzip
+import hashlib
 import json
 import os
 import pathlib
+import platform
 import random
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -34,11 +46,16 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 
 HERE = pathlib.Path(__file__).resolve().parent
-BENCH = HERE.parent / "evals" / "configbench"
-RECORDS = HERE.parent / "artifacts" / "records" / "configbench"
-ENDPOINT = "https://llm.jetstream-cloud.org/api/chat/completions"
-KEY_ENV = "JETSTREAM2_KEY"
+REPO = HERE.parent
+BENCH = REPO / "evals" / "configbench"
+MODELS = REPO / "evals" / "models.json"
+RECORDS = REPO / "artifacts" / "records" / "configbench"
+SNAPSHOTS = REPO / "artifacts" / "configbench"
 VARIANTS = ("full", "first", "none", "shuffled")
+HELP_SEED = 0
+CORRECTION_ROUNDS = 1
+# Version 1 is the records before 2026-12-07T16, whose first line named versions but not inputs.
+FORMAT = 2
 
 # get_visualization_details' hint, verbatim from olit/src/agent/visualizations.ts at 2c3ca311.
 HINT = (
@@ -105,7 +122,7 @@ def inputs_of(inputs):
             yield from inputs_of(case.get("inputs"))
 
 
-def help_variant(plugin, variant, seed=0):
+def help_variant(plugin, variant, seed=HELP_SEED):
     result = json.loads(json.dumps(plugin))
     items = [item for key in ("settings", "tracks") for item in inputs_of(result.get(key))]
     helps = [item.get("help") for item in items]
@@ -161,14 +178,45 @@ class Pacer:
         time.sleep(max(0.0, start - now))
 
 
-def chat(model, messages, pacer, attempts=4):
-    body = json.dumps({"model": model, "messages": messages, "response_format": {"type": "json_object"}}).encode()
+def resolve_model(model_id, temperature):
+    """A models.json entry with the endpoint and key the agent's provider registry gives it, and the
+    request settings sent with every call. The key itself is returned apart, never recorded."""
+    sys.path.insert(0, str(HERE))
+    from lib import config
+
+    entries = {entry["id"]: entry for entry in json.loads(MODELS.read_text())["models"]}
+    if model_id not in entries:
+        raise SystemExit(f"no model {model_id!r} in {MODELS.relative_to(REPO)}; one of {sorted(entries)}")
+    entry = entries[model_id]
+    base = config.upstream(entry)
+    if not base or entry.get("provider") == "galaxy":
+        raise SystemExit(f"{model_id} has no OpenAI-compatible endpoint the benchmark can call directly")
+    provider = config._providers().get(entry.get("provider")) or {}
+    key = config._api_key(entry)
+    if not key:
+        raise SystemExit(f"set {provider.get('auth_env') or 'the key'} for {model_id}")
+    request = {"response_format": {"type": "json_object"}}
+    if temperature is not None:
+        request["temperature"] = temperature
+    settings = {
+        "id": model_id,
+        "provider": entry.get("provider"),
+        "model": entry["model"],
+        "endpoint": base.rstrip("/") + "/chat/completions",
+        "key_env": provider.get("auth_env"),
+        "request": request,
+    }
+    return settings, key
+
+
+def chat(settings, key, messages, pacer, attempts=4):
+    body = json.dumps({"model": settings["model"], "messages": messages, **settings["request"]}).encode()
     for attempt in range(attempts):
         pacer.wait()
         request = urllib.request.Request(
-            ENDPOINT,
+            settings["endpoint"],
             data=body,
-            headers={"Authorization": f"Bearer {os.environ[KEY_ENV]}", "Content-Type": "application/json"},
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         )
         started = time.monotonic()
         try:
@@ -248,7 +296,7 @@ def grade(case, answer, plugin, oracle, dataset_file):
 
 def run_one(job, context):
     case, variant, repeat = job
-    plugin_full, oracle, model, pacer, details, profiles, files = context
+    plugin_full, oracle, settings, key, pacer, details, profiles, files = context
     messages = [
         {
             "role": "system",
@@ -263,11 +311,11 @@ def run_one(job, context):
         "tags": case.get("tags", []),
         "variant": variant,
         "repeat": repeat,
-        "model": model,
+        "model": settings["id"],
         "attempts": [],
     }
-    for attempt in range(2):
-        text, usage, seconds = chat(model, messages, pacer)
+    for attempt in range(1 + CORRECTION_ROUNDS):
+        text, usage, seconds = chat(settings, key, messages, pacer)
         answer = parse_answer(text)
         graded = grade(case, answer, plugin_full, oracle, files[case["dataset"]])
         record["attempts"].append(
@@ -301,6 +349,37 @@ def charts_version(olit_root):
         version = json.loads((pathlib.Path(root) / "package.json").read_text()).get("version")
         return f"{version}+{commit.stdout.strip()}"
     return package_version(olit_root, "galaxy-charts")
+
+
+def git_state(root):
+    """A checkout's commit, and whether it differed from that commit when the run started."""
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True).stdout.strip()
+
+    return {
+        "commit": git("rev-parse", "--short", "HEAD"),
+        "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+    }
+
+
+def sha256(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+def dataset_inputs(files, profiles):
+    """Datasets by hash, since the files stay in the repository; their Galaxy metadata and profiles in full."""
+    result = {}
+    for name, file in files.items():
+        metadata = pathlib.Path(f"{file}.metadata.json")
+        result[name] = {
+            "file": str(file.relative_to(REPO)),
+            "sha256": sha256(file),
+            "bytes": file.stat().st_size,
+            "metadata": json.loads(metadata.read_text()) if metadata.exists() else None,
+            "profile": profiles[name],
+        }
+    return result
 
 
 def wilson(passed, total, z=1.96):
@@ -351,7 +430,8 @@ def summarize(records, repeat):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", default="gpt-oss-120b")
+    parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from evals/models.json")
+    parser.add_argument("--temperature", type=float, help="sent with every request; left out, the provider decides")
     parser.add_argument("--plugin", default="kepler")
     parser.add_argument("--variants", default=",".join(VARIANTS))
     parser.add_argument("--repeat", type=int, default=3)
@@ -360,8 +440,7 @@ def main():
     parser.add_argument("--per-minute", type=int, default=30)
     args = parser.parse_args()
 
-    if not os.environ.get(KEY_ENV):
-        raise SystemExit(f"set {KEY_ENV}")
+    settings, key = resolve_model(args.model, args.temperature)
     olit_root = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
     plugin_root = pathlib.Path(
         os.environ.get("PLUGIN_ROOT", f"~/galaxy-visualizations/packages/{args.plugin}")
@@ -370,9 +449,13 @@ def main():
     files = {name: BENCH / args.plugin / "datasets" / file for name, file in bench["datasets"].items()}
     cases = [case for case in bench["cases"] if args.only in case["id"]]
     variants = [variant for variant in args.variants.split(",") if variant]
+    unknown = [variant for variant in variants if variant not in VARIANTS]
+    if unknown:
+        raise SystemExit(f"unknown help variants {unknown}; one of {list(VARIANTS)}")
 
     oracle = Oracle(olit_root, plugin_root)
-    plugin_full = load_plugin(plugin_root / "public" / f"{args.plugin}.xml")
+    xml_path = plugin_root / "public" / f"{args.plugin}.xml"
+    plugin_full = load_plugin(xml_path)
     details = {}
     for variant in variants:
         plugin = help_variant(plugin_full, variant)
@@ -384,25 +467,43 @@ def main():
         }
     profiles = {name: {"name": file.name, **oracle("profile", file=str(file))} for name, file in files.items()}
 
-    stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H%M%S%f")[:-3]
+    started = datetime.datetime.now()
+    stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
     RECORDS.mkdir(parents=True, exist_ok=True)
     out = RECORDS / f"{stamp}-{args.plugin}-{args.model}.jsonl"
+    node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
     meta = {
-        "plugin_commit": subprocess.run(
-            ["git", "-C", str(plugin_root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
-        ).stdout.strip(),
-        "olit_commit": subprocess.run(
-            ["git", "-C", str(olit_root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True
-        ).stdout.strip(),
-        "galaxy_charts": charts_version(olit_root),
-        "kepler_gl": package_version(plugin_root, "@kepler.gl/components"),
-        "model": args.model,
-        "repeat": args.repeat,
-        "variants": variants,
-        "cases": len(cases),
+        "format": FORMAT,
+        "started": started.isoformat(timespec="seconds"),
+        "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
+        "run": {
+            "plugin": args.plugin,
+            "variants": variants,
+            "repeat": args.repeat,
+            "only": args.only,
+            "help_seed": HELP_SEED,
+            "correction_rounds": CORRECTION_ROUNDS,
+            "workers": args.workers,
+            "per_minute": args.per_minute,
+        },
+        "model": settings,
+        "versions": {
+            "configbench": git_state(REPO),
+            "plugin": git_state(plugin_root),
+            "olit": git_state(olit_root),
+            "galaxy_charts": charts_version(olit_root),
+            "galaxy_charts_source": "GALAXY_CHARTS_ROOT" if os.environ.get("GALAXY_CHARTS_ROOT") else "OLIT_ROOT",
+            "kepler_gl": package_version(plugin_root, "@kepler.gl/components"),
+            "node": node,
+            "python": platform.python_version(),
+        },
+        "plugin": {"file": f"public/{args.plugin}.xml", "xml": xml_path.read_text()},
+        "prompt": {"system": SYSTEM, "visualization": details},
+        "datasets": dataset_inputs(files, profiles),
+        "cases": cases,
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (plugin_full, oracle, args.model, Pacer(args.per_minute), details, profiles, files)
+    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), details, profiles, files)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")
@@ -415,10 +516,16 @@ def main():
             mark = "pass" if record["attempts"][-1]["passed"] else "FAIL"
             print(f"[{done}/{len(jobs)}] {mark} {record['variant']:9} {record['case']}", file=sys.stderr)
 
-    rows = summarize(records, args.repeat)
-    (out.with_suffix(".summary.json")).write_text(json.dumps({"meta": meta, "summary": rows}, indent=2))
-    print(json.dumps({"meta": meta, "summary": rows}, indent=2))
-    print(f"records: {out}", file=sys.stderr)
+        rows = summarize(records, args.repeat)
+        finished = datetime.datetime.now().isoformat(timespec="seconds")
+        sink.write(json.dumps({"summary": rows, "finished": finished}) + "\n")
+
+    SNAPSHOTS.mkdir(parents=True, exist_ok=True)
+    snapshot = SNAPSHOTS / f"{out.name}.gz"
+    with out.open("rb") as source, gzip.GzipFile(snapshot, "wb", mtime=0) as target:
+        shutil.copyfileobj(source, target)
+    print(json.dumps({"model": settings["id"], "summary": rows}, indent=2))
+    print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)
 
 
 if __name__ == "__main__":

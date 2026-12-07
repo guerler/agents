@@ -58,6 +58,7 @@ evals/           what is evaluated: scenarios, fixtures, models.json, configbenc
 artifacts/       what the scripts produce
   snapshots/       committed baseline snapshots of the scenario suite
   charts/          committed charts of those baselines
+  configbench/     committed config benchmark snapshots, one per run
   records/         local only, never committed: raw suite output, model traffic, videos,
                    configbench runs
 tests/           the harness's own tests
