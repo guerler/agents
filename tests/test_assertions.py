@@ -39,11 +39,13 @@ def test_not_empty_fails_a_page_that_is_actually_empty():
     assert grade("## Record\n\nRan Grouping1; mean Glucose 141.3") == []
 
 
-def test_not_empty_accepts_content_appended_below_the_starter():
+def test_not_empty_accepts_content_appended_below_the_starter(monkeypatch):
     """The agent had written; it just left the placeholder above its entry."""
     from lib.grading.record import _record
 
-    STARTER = subject.describe()["record"]["starter"]
+    # A fixed starter, so the rule is tested whatever starter the agent under test publishes (Olit publishes none).
+    STARTER = "## Record\n\nWhat this conversation found is written below.\n"
+    monkeypatch.setattr(subject, "describe", lambda agent="olit": {"record": {"starter": STARTER}})
 
     class FakeGalaxy:
         def __init__(self, content):
