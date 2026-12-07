@@ -93,8 +93,16 @@ def patterns(because):
     return bool(groups) and all(group and all(re.compile(pattern) for pattern in group) for group in groups)
 
 
-def test_every_kepler_case_states_what_it_expects():
-    for case in CASES.values():
+BENCHES = sorted(path.parent.name for path in (ROOT / "evals" / "bench").glob("*/cases.json"))
+
+
+@pytest.mark.parametrize("name", BENCHES)
+def test_every_case_states_what_it_expects(name):
+    folder = ROOT / "evals" / "bench" / name
+    cases = json.loads((folder / "cases.json").read_text())["cases"]
+    guards = json.loads((folder / "guards.json").read_text())["guards"]
+    assert len({case["id"] for case in cases}) == len(cases)
+    for case in cases:
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
         assert ("config" in expected) == bool(case.get("intent")), case["id"]
@@ -103,7 +111,7 @@ def test_every_kepler_case_states_what_it_expects():
         if "adjust" in case:
             assert patterns(case["adjust"]["because"]) and "config" in expected, case["id"]
         assert all(isinstance(item["ok"], bool) for item in grading.evaluate(VIEW, case.get("intent", []))), case["id"]
-        assert set(case.get("waive", [])) <= {guard["id"] for guard in GUARDS}, case["id"]
+        assert set(case.get("waive", [])) <= {guard["id"] for guard in guards}, case["id"]
 
 
 @pytest.mark.parametrize(

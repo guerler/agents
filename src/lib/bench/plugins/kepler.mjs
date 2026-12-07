@@ -20,9 +20,10 @@ const WARNINGS = [
     [/Fitting the view to the data/, "view_incomplete", "minor"],
 ];
 
-let mapper, kepler;
+let mapper, kepler, runtime;
 
-export async function setup(pluginRoot) {
+export async function setup(pluginRoot, chartsRuntime) {
+    runtime = chartsRuntime;
     const dir = mkdtempSync(path.join(tmpdir(), "bench-"));
     symlinkSync(path.join(pluginRoot, "node_modules"), path.join(dir, "node_modules"));
     copyFileSync(path.join(pluginRoot, "src/config.jsx"), path.join(dir, "config.mjs"));
@@ -205,10 +206,17 @@ function classify(message) {
     };
 }
 
+// A track that holds only defaults, as galaxy-charts writes one for a config with no tracks: it asks for no layer.
+function implicit(plugin, track) {
+    return JSON.stringify(track) === JSON.stringify(runtime.parseValues(plugin.tracks, {}));
+}
+
 // Request-independent: does each configured track open as a kepler layer, with the fields it names in effect?
-function problems(config, mapperMessages, stateMessages, built, layers) {
-    const result = [...mapperMessages, ...stateMessages].map(classify);
+// A track of defaults only is not configured: kepler skipping it and choosing layers itself is not a failure.
+function problems(plugin, config, mapperMessages, stateMessages, built, layers) {
     const tracks = config.tracks || [];
+    const unset = new Set(tracks.map((track, index) => (implicit(plugin, track) ? index : -1)).filter((index) => index >= 0));
+    const result = [...mapperMessages, ...stateMessages].map(classify).map((problem) => (unset.has(problem.track) ? { ...problem, severity: "minor" } : problem));
     const byId = Object.fromEntries(layers.map((layer) => [layer.id, layer]));
     built.forEach((layer) => {
         const index = Number(layer.id.replace("galaxy_layer_", ""));
@@ -231,7 +239,7 @@ function problems(config, mapperMessages, stateMessages, built, layers) {
     });
     const substitutes = layers.filter((layer) => !layer.id.startsWith("galaxy_layer_"));
     if (substitutes.length > 0) {
-        const severity = tracks.length > 0 ? "material" : "minor";
+        const severity = tracks.length > unset.size ? "material" : "minor";
         result.push({ code: "layers_auto_created", severity, message: `kepler created ${substitutes.length} layer(s) of its own` });
     }
     return result;
@@ -275,6 +283,6 @@ export async function render(plugin, config, file) {
     return {
         view,
         layers: layers.length === 0 ? "none" : automatic ? "automatic" : "explicit",
-        problems: problems(config, built.messages, state.messages, keplerConfig.config.visState.layers, layers),
+        problems: problems(plugin, config, built.messages, state.messages, keplerConfig.config.visState.layers, layers),
     };
 }

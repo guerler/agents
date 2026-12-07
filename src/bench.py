@@ -96,6 +96,9 @@ def load_plugin(xml_path):
         node = root.find(key)
         if node is not None:
             plugin[key] = parse_list(node)
+    specs = root.find("specs")
+    if specs is not None:
+        plugin["specs"] = parse_dict(specs)
     return plugin
 
 
@@ -229,7 +232,7 @@ def material(problems):
     return [problem for problem in problems if problem["severity"] == "material"]
 
 
-def grade(case, answer, plugin, oracle, dataset_file, guards):
+def grade(case, answer, plugin, oracle, dataset_id, guards):
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
@@ -243,10 +246,11 @@ def grade(case, answer, plugin, oracle, dataset_file, guards):
     }
     if kind == "config":
         config = {key: answer[key] for key in ("settings", "tracks") if key in answer}
-        result["issues"] = oracle("validate", plugin=plugin, config=config, file=str(dataset_file))
+        checked = oracle("validate", plugin=plugin, config=config, dataset=dataset_id)
+        result["issues"] = checked["issues"]
         result["valid"] = not result["issues"]
         if result["valid"]:
-            rendered = oracle("render", plugin=plugin, config=config, file=str(dataset_file))
+            rendered = oracle("render", plugin=plugin, config=checked["config"], dataset=dataset_id)
             result["view"] = rendered["view"]
             result["layers"] = rendered["layers"]
             result["problems"] = rendered["problems"]
@@ -268,10 +272,20 @@ def grade(case, answer, plugin, oracle, dataset_file, guards):
     return result
 
 
-def system_message(details, profile):
+def system_message(details, profile, offered=None):
     """The system message exactly as sent: the instructions, then what the model may know about the
-    visualization and the dataset."""
-    return SYSTEM + "\n\n" + json.dumps({"visualization": details, "dataset": profile})
+    visualization, the dataset, and the options get_visualization_options would list for inputs whose
+    options live in the history, a tool data table or a URL."""
+    shown = {"visualization": details, "dataset": profile}
+    if offered:
+        shown["options"] = offered
+    return SYSTEM + "\n\n" + json.dumps(shown)
+
+
+def reference(variant, visualization, dataset, plugin):
+    """The key of a system message: the help variant and dataset, and the visualization when it is not the
+    plugin's own."""
+    return f"{variant}/{dataset}" if visualization == plugin else f"{variant}/{visualization}/{dataset}"
 
 
 def retry_message(reason):
@@ -282,11 +296,12 @@ def retry_message(reason):
 
 def run_one(job, context):
     case, variant, repeat = job
-    plugin_full, oracle, settings, key, pacer, system_messages, files, guards = context
-    reference = f"{variant}/{case['dataset']}"
-    messages = [{"role": "system", "content": system_messages[reference]}, {"role": "user", "content": case["request"]}]
+    plugins, oracle, settings, key, pacer, system_messages, history, guards, name = context
+    visualization = case.get("visualization", name)
+    ref = reference(variant, visualization, case["dataset"], name)
+    messages = [{"role": "system", "content": system_messages[ref]}, {"role": "user", "content": case["request"]}]
     # The conversation as sent, with the system message named by its key in meta.prompt.system_messages.
-    transcript = [{"role": "system", "ref": reference}, messages[1]]
+    transcript = [{"role": "system", "ref": ref}, messages[1]]
     record = {
         "case": case["id"],
         "tags": case.get("tags", []),
@@ -299,7 +314,7 @@ def run_one(job, context):
     for attempt in range(1 + CORRECTION_ROUNDS):
         text, usage, seconds = chat(settings, key, messages, pacer)
         answer = parse_answer(text)
-        graded = grade(case, answer, plugin_full, oracle, files[case["dataset"]], guards)
+        graded = grade(case, answer, plugins[visualization], oracle, history[case["dataset"]]["id"], guards)
         record["attempts"].append(
             {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), **graded}
         )
@@ -343,11 +358,16 @@ def sha256(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
-def dataset_files(files):
-    """Datasets by hash, since the files stay in the repository."""
+def dataset_files(history):
+    """Datasets by hash, since the files stay in the repository, with the history entry each is served as."""
     return {
-        name: {"file": str(file.relative_to(REPO)), "sha256": sha256(file), "bytes": file.stat().st_size}
-        for name, file in files.items()
+        name: {
+            "file": str(entry["path"].relative_to(REPO)),
+            "sha256": sha256(entry["path"]),
+            "bytes": entry["path"].stat().st_size,
+            **{key: entry[key] for key in ("id", "hid", "name", "extension", "dbkey")},
+        }
+        for name, entry in history.items()
     }
 
 
@@ -420,7 +440,10 @@ def roots(plugin):
     return olit_root, plugin_root
 
 
-def versions(olit_root, plugin_root):
+LIBRARIES = {"kepler": "@kepler.gl/components", "plotly": "plotly.js-dist", "ngl": "ngl", "igv": "igv"}
+
+
+def versions(olit_root, plugin_root, plugin):
     node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
     return {
         "bench": git_state(REPO),
@@ -428,29 +451,56 @@ def versions(olit_root, plugin_root):
         "olit": git_state(olit_root),
         "galaxy_charts": charts_version(olit_root),
         "galaxy_charts_source": "GALAXY_CHARTS_ROOT" if os.environ.get("GALAXY_CHARTS_ROOT") else "OLIT_ROOT",
-        "kepler_gl": package_version(plugin_root, "@kepler.gl/components"),
+        "library": {"name": LIBRARIES.get(plugin), "version": package_version(plugin_root, LIBRARIES.get(plugin, ""))},
+        "plugin_galaxy_charts": package_version(plugin_root, "galaxy-charts"),
         "node": node,
         "python": platform.python_version(),
     }
 
 
-def grading_inputs(plugin_full, oracle, files, guards):
-    """What only the grader reads: the Galaxy metadata, the options it resolves for each field input, the guards,
-    and the levels the render reaches."""
+def grading_inputs(plugins, used, oracle, history, guards, name):
+    """What only the grader reads: the Galaxy metadata, the options it resolves for each option-bearing input, the
+    guards, and the levels the render reaches."""
+    options = {}
+    for visualization, dataset in used:
+        options[reference("", visualization, dataset, name).lstrip("/")] = oracle(
+            "options", plugin=plugins[visualization], dataset=history[dataset]["id"]
+        )
     return {
         "levels": ["contract", *oracle("levels")],
         "not_verified": ["browser drawing"],
         "guards": guards,
-        "metadata": {name: dataset_metadata(file) for name, file in files.items()},
-        "options": {name: oracle("options", plugin=plugin_full, file=str(file)) for name, file in files.items()},
+        "metadata": {key: dataset_metadata(entry["path"]) for key, entry in history.items()},
+        "options": options,
     }
 
 
 def load_bench(plugin_name):
-    bench = json.loads((BENCH / plugin_name / "cases.json").read_text())
-    guards = json.loads((BENCH / plugin_name / "guards.json").read_text())["guards"]
-    files = {name: BENCH / plugin_name / "datasets" / file for name, file in bench["datasets"].items()}
-    return bench, guards, files
+    """The cases, guards and datasets. The datasets form the one history Galaxy is served with; a dataset is a file
+    name, or {file, dbkey}."""
+    folder = BENCH / plugin_name
+    bench = json.loads((folder / "cases.json").read_text())
+    guards = json.loads((folder / "guards.json").read_text())["guards"]
+    history = {}
+    for hid, (key, value) in enumerate(bench["datasets"].items(), 1):
+        entry = value if isinstance(value, dict) else {"file": value}
+        history[key] = {
+            "id": hashlib.sha256(f"{plugin_name}/{key}".encode()).hexdigest()[:16],
+            "hid": hid,
+            "name": entry["file"],
+            "extension": pathlib.Path(entry["file"]).suffix.lstrip("."),
+            "dbkey": entry.get("dbkey", "?"),
+            "path": folder / "datasets" / entry["file"],
+        }
+    sources = bench.get("sources", {})
+    galaxy = {
+        "history": [{**entry, "file": str(entry["path"])} for entry in history.values()],
+        "tables": {table: str(folder / file) for table, file in sources.get("tool_data", {}).items()},
+        "urls": {url: str(folder / file) for url, file in sources.get("urls", {}).items()},
+    }
+    for entry in galaxy["history"]:
+        del entry["path"]
+    return bench, guards, history, galaxy
 
 
 def write_snapshot(out):
@@ -475,7 +525,7 @@ def main():
 
     settings, key = resolve_model(args.model, args.temperature)
     olit_root, plugin_root = roots(args.plugin)
-    bench, guards, files = load_bench(args.plugin)
+    bench, guards, history, galaxy = load_bench(args.plugin)
     cases = [case for case in bench["cases"] if args.only in case["id"]]
     variants = [variant for variant in args.variants.split(",") if variant]
     unknown = [variant for variant in variants if variant not in VARIANTS]
@@ -483,21 +533,30 @@ def main():
         raise SystemExit(f"unknown help variants {unknown}; one of {list(VARIANTS)}")
 
     oracle = Oracle(olit_root, plugin_root, args.plugin)
-    xml_path = plugin_root / "public" / f"{args.plugin}.xml"
-    plugin_full = load_plugin(xml_path)
+    oracle("init", **galaxy)
+    visualizations = sorted({case.get("visualization", args.plugin) for case in cases} | {args.plugin})
+    plugins = {name: load_plugin(plugin_root / "public" / f"{name}.xml") for name in visualizations}
     details = {}
     for variant in variants:
-        plugin = help_variant(plugin_full, variant)
-        details[variant] = {
-            "name": plugin["name"],
-            "description": plugin["description"],
-            "parameters_schema": oracle("schema", plugin=plugin),
-            "hint": HINT,
-        }
-    profiles = {name: {"name": file.name, **oracle("profile", file=str(file))} for name, file in files.items()}
-    used = sorted({case["dataset"] for case in cases})
+        for name in visualizations:
+            plugin = help_variant(plugins[name], variant)
+            details[reference(variant, name, "", args.plugin).rstrip("/")] = {
+                "name": plugin["name"],
+                "description": plugin["description"],
+                "parameters_schema": oracle("schema", plugin=plugin),
+                "hint": HINT,
+            }
+    used = sorted({(case.get("visualization", args.plugin), case["dataset"]) for case in cases})
+    profiles = {
+        name: {"name": entry["name"], **oracle("profile", dataset=entry["id"])} for name, entry in history.items()
+    }
+    offered = {pair: oracle("offered", plugin=plugins[pair[0]], dataset=history[pair[1]]["id"]) for pair in used}
     system_messages = {
-        f"{variant}/{name}": system_message(details[variant], profiles[name]) for variant in variants for name in used
+        reference(variant, name, dataset, args.plugin): system_message(
+            details[reference(variant, name, "", args.plugin).rstrip("/")], profiles[dataset], offered[(name, dataset)]
+        )
+        for variant in variants
+        for name, dataset in used
     }
 
     started = datetime.datetime.now()
@@ -518,21 +577,38 @@ def main():
             "per_minute": args.per_minute,
         },
         "model": settings,
-        "versions": versions(olit_root, plugin_root),
-        "plugin": {"file": f"public/{args.plugin}.xml", "xml": xml_path.read_text()},
-        "datasets": dataset_files(files),
+        "versions": versions(olit_root, plugin_root, args.plugin),
+        "plugin": {
+            "file": f"public/{args.plugin}.xml",
+            "xml": (plugin_root / "public" / f"{args.plugin}.xml").read_text(),
+        },
+        "visualizations": {
+            name: {"file": f"public/{name}.xml", "xml": (plugin_root / "public" / f"{name}.xml").read_text()}
+            for name in visualizations
+            if name != args.plugin
+        },
+        "datasets": dataset_files(history),
+        "sources": {
+            "tool_data": {table: str(pathlib.Path(file).relative_to(REPO)) for table, file in galaxy["tables"].items()},
+            "urls": {url: str(pathlib.Path(file).relative_to(REPO)) for url, file in galaxy["urls"].items()},
+        },
         "cases": cases,
         # What the model was shown: the parts, and each system message exactly as sent.
         "prompt": {
             "system": SYSTEM,
             "visualization": details,
             "profiles": profiles,
+            "options": {
+                reference("", name, dataset, args.plugin).lstrip("/"): value
+                for (name, dataset), value in offered.items()
+                if value
+            },
             "system_messages": system_messages,
         },
-        "grading": grading_inputs(plugin_full, oracle, files, guards),
+        "grading": grading_inputs(plugins, used, oracle, history, guards, args.plugin),
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (plugin_full, oracle, settings, key, Pacer(args.per_minute), system_messages, files, guards)
+    context = (plugins, oracle, settings, key, Pacer(args.per_minute), system_messages, history, guards, args.plugin)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")

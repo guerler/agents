@@ -222,12 +222,13 @@ REFERENCES = {
 def grade():
     oracle = bench.Oracle(OLIT, PLUGIN, "kepler")
     plugin = bench.load_plugin(PLUGIN / "public" / "kepler.xml")
-    cases_file, guards, files = bench.load_bench("kepler")
+    cases_file, guards, history, galaxy = bench.load_bench("kepler")
+    oracle("init", **galaxy)
     cases = {case["id"]: case for case in cases_file["cases"]}
 
     def grade_case(case_id, answer):
         case = cases[case_id]
-        return bench.grade(case, answer, plugin, oracle, files[case["dataset"]], guards)
+        return bench.grade(case, answer, plugin, oracle, history[case["dataset"]]["id"], guards)
 
     return grade_case
 
@@ -271,8 +272,9 @@ def test_the_track_and_cone_may_be_one_layer_or_two(grade):
 
 def test_no_tracks_lets_kepler_choose_and_is_judged_on_what_it_chose(grade):
     result = grade("irma-shapes", {"settings": {}, "tracks": []})
-    assert [problem["code"] for problem in result["problems"]] == ["layers_auto_created"]
-    assert result["correct"] and result["passed"]
+    assert {problem["code"] for problem in result["problems"]} == {"layer_skipped", "layers_auto_created"}
+    assert all(problem["severity"] == "minor" for problem in result["problems"])
+    assert result["layers"] == "automatic" and result["correct"] and result["passed"]
 
 
 def test_removing_the_base_map_unasked_fails_but_a_hidden_panel_does_not(grade):
