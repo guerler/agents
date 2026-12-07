@@ -95,7 +95,7 @@ BREAKS = [
         replace='      const envelope = (op.name === "update_page" // FALSIFY: write dropped\n'
         '        ? { success: true, data: { id: args.page_id, content_hash: "0" } }\n'
         "        : await (policy.around\n",
-        scenarios=["record-page-holds-content", "research-glucose-bmi"],
+        scenarios=["record-page-holds-content", "vega-glucose-bmi"],
         expect=["record.notEmpty", "record.mustMention"],
     ),
     Break(

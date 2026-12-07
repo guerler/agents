@@ -179,7 +179,7 @@
    "max_steps": 3
   },
   {
-   "scenario": "chart-unnamed-reaches-the-user",
+   "scenario": "vega-unnamed-reaches-the-user",
    "source": "agents",
    "runs": [
     "pass"
@@ -692,7 +692,7 @@
    "max_steps": 3
   },
   {
-   "scenario": "research-glucose-bmi",
+   "scenario": "vega-glucose-bmi",
    "source": "agents",
    "runs": [
     "pass"

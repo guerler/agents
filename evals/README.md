@@ -90,7 +90,7 @@ A scenario's `page` assertion grades the page itself, and only a watched run che
 and that the chart's menu saves a PNG.
 
 ```bash
-python evals/run.py demo-volcano-from-gtn --watch --video
+python evals/run.py vega-volcano-from-gtn --watch --video
 ```
 
 `--watch galaxy` opens Olit as `GALAXY_URL` serves it instead, inside Galaxy's own UI with its history panel, so the
