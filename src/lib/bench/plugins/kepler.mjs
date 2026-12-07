@@ -138,17 +138,51 @@ function layerView(layer) {
     };
 }
 
-function shown(mapState, layers) {
+// The point positions a layer draws: coordinate column pairs, or point geometries (GeoJSON or WKT).
+function points(layer, data) {
+    const index = (name) => data.fields.find((field) => field.name === name)?.fieldIdx;
+    const result = [];
+    [["lat", "lng"], ["lat0", "lng0"], ["lat1", "lng1"]]
+        .filter(([lat, lng]) => layer.columns[lat] && layer.columns[lng])
+        .forEach(([lat, lng]) => {
+            const [latIndex, lngIndex] = [index(layer.columns[lat]), index(layer.columns[lng])];
+            data.rows.forEach((row) => result.push([Number(row[lngIndex]), Number(row[latIndex])]));
+        });
+    if (layer.columns.geojson) {
+        const geometryIndex = index(layer.columns.geojson);
+        data.rows.forEach((row) => {
+            const value = row[geometryIndex];
+            const geometry = value?.geometry ?? value;
+            const wkt = typeof value === "string" && /^\s*POINT\s*\(\s*(\S+)\s+(\S+)\s*\)/i.exec(value);
+            if (geometry?.type === "Point") {
+                result.push(geometry.coordinates.slice(0, 2));
+            } else if (wkt) {
+                result.push([Number(wkt[1]), Number(wkt[2])]);
+            }
+        });
+    }
+    return result.filter(([lng, lat]) => Number.isFinite(lng) && Number.isFinite(lat));
+}
+
+// Whether the opening view shows any of the data: a point on screen for point data, else overlapping bounds.
+function shown(mapState, layers, data) {
+    const viewport = new kepler.Viewport({ ...VIEWPORT, ...mapState });
+    const positions = layers.flatMap((layer) => points(layer, data));
     const bounds = layers.map((layer) => layer.bounds).filter(Boolean);
     let result = null;
-    if (bounds.length > 0) {
+    if (positions.length > 0) {
+        result = positions.some((position) => {
+            const [x, y] = viewport.project(position);
+            return x >= 0 && x <= VIEWPORT.width && y >= 0 && y <= VIEWPORT.height;
+        });
+    } else if (bounds.length > 0) {
         const data = [
             Math.min(...bounds.map((b) => b[0])),
             Math.min(...bounds.map((b) => b[1])),
             Math.max(...bounds.map((b) => b[2])),
             Math.max(...bounds.map((b) => b[3])),
         ];
-        const corners = new kepler.Viewport({ ...VIEWPORT, ...mapState }).getBounds();
+        const corners = viewport.getBounds();
         const view = [
             Math.min(...corners.map((c) => c[0])),
             Math.min(...corners.map((c) => c[1])),
@@ -232,13 +266,15 @@ export async function render(plugin, config, file) {
     };
     const view = {
         layers: layers.map(({ bounds, ...layer }) => layer),
-        view: { ...mapState, fitted, shows_data: shown(mapState, layers) },
+        view: { ...mapState, fitted, shows_data: shown(mapState, layers, dataset.data) },
         map_style: map.mapStyle.styleType,
         tooltip: tooltip.enabled ?(tooltip.config.fieldsToShow[dataset.info.id] || []).map((field) => field.name) : [],
         read_only: map.uiState.readOnly === true,
     };
+    const automatic = layers.some((layer) => !layer.id.startsWith("galaxy_layer_"));
     return {
         view,
+        layers: layers.length === 0 ? "none" : automatic ? "automatic" : "explicit",
         problems: problems(config, built.messages, state.messages, keplerConfig.config.visState.layers, layers),
     };
 }

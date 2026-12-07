@@ -182,10 +182,10 @@ REFERENCES = {
     ),
     "stations-zoom-25": (
         {
-            "settings": {"view": {"mode": "custom", "latitude": 52.51, "longitude": 13.39, "zoom": 20}},
+            "settings": {"view": {"mode": "custom", "latitude": 52.5217, "longitude": 13.26248, "zoom": 20}},
             "note": "Zoom is limited to a maximum of 20.",
         },
-        {"settings": {"view": {"mode": "custom", "latitude": 52.51, "longitude": 13.39, "zoom": 20}}},
+        {"settings": {"view": {"mode": "custom", "latitude": 52.5217, "longitude": 13.26248, "zoom": 20}}},
     ),
     "stations-tilt-80": (
         {
@@ -323,3 +323,20 @@ def test_a_case_passes_a_right_answer_and_fails_a_plausible_wrong_one(grade, cas
     right, wrong = REFERENCES[case_id]
     assert grade(case_id, right)["passed"]
     assert not grade(case_id, wrong)["passed"]
+
+
+def test_a_close_view_counts_only_points_on_screen(grade):
+    def view(latitude, longitude):
+        return {"settings": {"view": {"mode": "custom", "latitude": latitude, "longitude": longitude, "zoom": 20}}}
+
+    between_stations = grade("stations-zoom-25", view(52.5511, 13.3448))
+    assert between_stations["view"]["view"]["shows_data"] is False
+    assert "the stations in view" in missed(between_stations)
+    on_a_station = grade("stations-zoom-25", view(52.5217, 13.26248))
+    assert on_a_station["view"]["view"]["shows_data"] is True
+
+
+def test_layers_kepler_chose_are_told_apart_from_configured_ones(grade):
+    assert grade("irma-shapes", {"settings": {}, "tracks": []})["layers"] == "automatic"
+    shapes = {"position": {"encoding": "geometry", "layer": {"type": "geojson"}}}
+    assert grade("irma-shapes", {"tracks": [shapes]})["layers"] == "explicit"

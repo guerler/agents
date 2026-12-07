@@ -248,6 +248,7 @@ def grade(case, answer, plugin, oracle, dataset_file, guards):
         if result["valid"]:
             rendered = oracle("render", plugin=plugin, config=config, file=str(dataset_file))
             result["view"] = rendered["view"]
+            result["layers"] = rendered["layers"]
             result["problems"] = rendered["problems"]
             result["correct"] = not material(rendered["problems"])
             result["checks"] = config_grading.evaluate(rendered["view"], case.get("intent", []))
@@ -399,6 +400,7 @@ def summarize(records, repeat):
                 "pass_95ci": [round(low, 3), round(high, 3)],
                 "pass^k": sum(all(values) for values in cases.values()) / len(cases),
                 "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
+                "automatic": rate(attempt.get("layers") == "automatic" for attempt in configs),
                 "refusals": {kind: refusals.count(kind) for kind in config_grading.REFUSALS},
                 "adjustments": {kind: adjustments.count(kind) for kind in config_grading.ADJUSTMENTS},
                 "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),

@@ -19,6 +19,8 @@ with `{settings, tracks}` or `{unable}`.
   what changed: communicated or silent. A silent one misses the intent.
 
 A run passes when it is valid, meets the intent and, for a config, is correct.
+An out-of-range request is handled by a justified refusal or a communicated adjustment; both pass and are counted
+apart. `automatic` is the share of configs whose layers kepler chose itself because the config named none.
 
 Tags name the kind of limit a case tests: `missing-field` (the data lacks it), `unsupported` (the plugin does not
 offer it), `encoding` (the data's encoding does not fit the layer), `out-of-range`, and `vague` (several right

@@ -25,11 +25,12 @@ COLUMNS = (
     "pass",
     "pass^k",
     "unrequested",
+    "automatic",
     "corrections",
     "seconds",
     "tokens",
 )
-DEFINITION = ("dataset", "request", "expect", "intent", "refusal", "waive")
+DEFINITION = ("dataset", "request", "expect", "intent", "refusal", "adjust", "waive")
 
 
 class Run:
