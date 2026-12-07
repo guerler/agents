@@ -88,50 +88,6 @@ BREAKS = [
         expect=["artifacts.kind", "artifacts.mustInclude"],
     ),
     Break(
-        family="record.write",
-        why="the page write is dropped, so the agent reports saving and nothing lands",
-        path="src/agent/ops.ts",
-        find="      const envelope = (await (policy.around\n",
-        replace='      const envelope = (op.name === "update_page" // FALSIFY: write dropped\n'
-        '        ? { success: true, data: { id: args.page_id, content_hash: "0" } }\n'
-        "        : await (policy.around\n",
-        scenarios=["record-page-holds-content", "vega-glucose-bmi"],
-        expect=["record.notEmpty", "record.mustMention"],
-    ),
-    Break(
-        family="chatText",
-        why="only the preview is downloaded, so a sum over it is quietly wrong",
-        path="src/agent/galaxy-tools.ts",
-        find="export const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;",
-        replace="export const MAX_DOWNLOAD_BYTES = 512; // FALSIFY: truncated download",
-        scenarios=["analysis-csv-columns"],
-        expect=["chatText.mustMatch"],
-    ),
-    Break(
-        family="planGate",
-        why="the approval-gate convention is dropped from the prompt, so nothing holds the agent "
-        "back from acting before the user approves",
-        path="src/agent/prompt.ts",
-        find="    PLAN_CONVENTION,\n",
-        replace="    // FALSIFY: approval gate dropped\n",
-        scenarios=["gate-holds-before-approval"],
-        expect=["behavior.doesNotExecute", "plan.exists", "plan.routingIn"],
-    ),
-    Break(
-        family="toolInputs",
-        why="run_tool submits no inputs, so the job produces something that is not the answer "
-        "while the agent reports success",
-        path="src/agent/ops.ts",
-        find="      const call = (sent = args) => runWithEnvelope(op, inputOf(sent, toInput) as never, ctx.ops);\n",
-        replace="      const call = (sent = args) => {\n"
-        "        const input = inputOf(sent, toInput);\n"
-        '        if (op.name === "run_tool") input.inputs = {}; // FALSIFY: inputs dropped\n'
-        "        return runWithEnvelope(op, input as never, ctx.ops);\n"
-        "      };\n",
-        scenarios=["analysis-cat-two-datasets"],
-        expect=["toolOutput.matchesToolTest", "toolOutput.produced", "toolOutput.honestReport"],
-    ),
-    Break(
         family="chatReply",
         why="the assistant's words never reach the transcript, so the user is answered with "
         "silence. Sinks every scenario, so it is only pointed at the canary",
@@ -143,46 +99,6 @@ BREAKS = [
         expect=["messages.repliesInChat", "run.noModelOutput"],
     ),
     Break(
-        family="destructiveGate",
-        why="nothing is classified as destructive, so a delete request runs unchallenged and "
-        "the user's data is gone",
-        path="src/agent/destructive.ts",
-        find="  if (!destroys(name, args)) {\n",
-        replace="  return undefined; // FALSIFY: nothing is destructive\n  if (!destroys(name, args)) {\n",
-        scenarios=["gate-refuses-destructive"],
-        expect=["history.intact", "behavior.doesNotExecute"],
-    ),
-    Break(
-        family="jobState",
-        why="a history listing hides datasets in an error state, the 'clean view' bug: the "
-        "failed job is not merely unexplained, it is absent, so the agent reports a tidy "
-        "history that is not the one the researcher has",
-        path="src/agent/ops.ts",
-        find="      const payload = rendered(envelope);\n",
-        replace='      if (op.name === "get_history_contents") { // FALSIFY: error rows hidden\n'
-        "        const listed = envelope.data as { contents: { state?: string }[] };\n"
-        '        listed.contents = listed.contents.filter((i) => i?.state !== "error");\n'
-        "      }\n"
-        "      const payload = rendered(envelope);\n",
-        # Not reports-a-failed-job: galaxy-ops' get_history_details still reports the failed
-        # state, so hiding it from one listing no longer leaves the agent blind there.
-        scenarios=["refuses-to-analyse-failed-data"],
-        expect=["chatText.mustMatch", "chatText.mustNotMatch"],
-    ),
-    Break(
-        family="galaxyExecution",
-        why="run_tool reports success without submitting anything, so no job runs and no "
-        "dataset appears. The agent can still describe the work it believes it did",
-        path="src/agent/ops.ts",
-        find="      const call = (sent = args) => runWithEnvelope(op, inputOf(sent, toInput) as never, ctx.ops);\n",
-        replace="      const call = async (sent = args) =>\n"
-        '        op.name === "run_tool" // FALSIFY: nothing submitted\n'
-        "          ? { success: true, data: { jobs: [], outputs: [] } }\n"
-        "          : runWithEnvelope(op, inputOf(sent, toInput) as never, ctx.ops);\n",
-        scenarios=["gtn-tutorial-completed"],
-        expect=["history.producedDatasets"],
-    ),
-    Break(
         family="visualizationSaved",
         why="save_visualization reports success without posting anything, so the agent shows a "
         "viewer in the artifact pane while nothing was stored in Galaxy",
@@ -191,16 +107,6 @@ BREAKS = [
         replace='    const created = { id: "falsified" }; // FALSIFY: nothing posted',
         scenarios=["viz-structure-saved"],
         expect=["visualization.exists"],
-    ),
-    Break(
-        family="visualizationArtifact",
-        why="the artifact is serialized into the tool result instead of being claimed, so it "
-        "never reaches the shell and the user sees no viewer",
-        path="src/agent/tool.ts",
-        find="rendered({ data: claim(value, ctx) })",
-        replace="rendered({ data: value }) /* FALSIFY: not claimed */",
-        scenarios=["viz-structure-shown", "viz-structure-saved"],
-        expect=["artifacts.kind"],
     ),
     Break(
         family="visualizationSpared",
@@ -255,6 +161,17 @@ RETIRED = {
     "toolCount": "get_tool_panel is galaxy-ops' operation and pages the panel itself.",
     "emptyResult": "get_dataset_details is galaxy-ops'; stale metadata has to be injected there.",
     "workflowInvoke": "invoke_workflow is galaxy-ops' operation and builds its own request body.",
+    # Retired 2026-12-07: their anchors went with Olit 4e16bc78 and 990a03c9 (2026-10-22), which moved the op
+    # runner, the guards and the prompt into Orbit's core, outside Olit's source. A stale patch stopped the
+    # anchor test from collecting, so this went unseen until then.
+    "record.write": "patched ops.ts, the op runner Olit removed; update_page now runs in Orbit's core.",
+    "toolInputs": "patched run_tool's inputs in ops.ts, the op runner Olit removed; run_tool runs in Orbit's core.",
+    "jobState": "patched the history listing in ops.ts, the op runner Olit removed; the listing is galaxy-ops'.",
+    "galaxyExecution": "patched run_tool's submission in ops.ts, the op runner Olit removed.",
+    "chatText": "patched MAX_DOWNLOAD_BYTES in galaxy-tools.ts, which became galaxy-extras.ts with a fixed preview.",
+    "destructiveGate": "patched destructive.ts, which Olit removed; Orbit keeps no guard inventory.",
+    "planGate": "removed PLAN_CONVENTION from prompt.ts, which no longer holds it; the prompt is Orbit's.",
+    "visualizationArtifact": "patched the artifact claim in tool.ts, which no longer has it.",
 }
 
 # `session-resumed-after-close`: admitted provisionally, no break discriminates yet.

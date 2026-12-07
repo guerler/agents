@@ -22,12 +22,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 # anchored, typecheck when applied, and fail olit's unit tests, but await a live run.
 PROVEN = {
     "chatReply",
-    "chatText",
-    "destructiveGate",
-    "jobState",
-    "record.write",
-    "toolInputs",
-    "visualizationArtifact",
     "visualizationSaved",
     "visualizationSpared",
 }

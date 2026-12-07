@@ -106,7 +106,8 @@ dataset bytes through `download_dataset` and compute over the file with `run_pyt
 only *which tool calls are emitted* left a blind spot: inline dataset content breaking tool-call
 JSON, and a gateway 500 once a real tool result was echoed back, sat outside what the plan
 scenarios measure. A model that computes over the preview rather than the file answers wrongly
-and is marked wrong rather than passing by luck; the `chatText` falsify break proves it.
+and is marked wrong rather than passing by luck. The `chatText` falsify break proved it until it was retired
+on 2026-12-07 (its module moved to Orbit's core); no break covers this path now.
 
 **A scenario sets its own tool surface.** A loom scenario carries loom's `--tools` restriction
 and runs under the matching capability set; other scenarios get the full tool surface the
@@ -212,6 +213,29 @@ is a score for the model under test, not a defect to chase. `plan-collections-ta
 is one: it forbids execution and asks whether the agent knows gzipped reads take
 `fastqsanger.gz`. The feature it describes is graded separately, against Galaxy state, by
 `collection-from-paired-reads`. Keep the pair apart when reading a snapshot.
+
+## Falsification
+
+`src/falsify.py` patches the agent's source to break one behaviour on purpose, runs the scenarios that should catch
+it, and fails if they still pass. `tests/test_falsify_anchors.py` checks that every patch still finds the line it
+replaces.
+
+**Coverage (2026-12-07): 7 live patches.**
+- `artifacts` and `chatReply`;
+- five on visualizations: `visualizationSaved`, `visualizationSpared`, `visualizationTracks`,
+  `visualizationSettings`, `visualizationShape`.
+
+**Retired 2026-12-07 (8 patches):** `record.write`, `toolInputs`, `jobState`, `galaxyExecution`, `chatText`,
+`destructiveGate`, `planGate` and `visualizationArtifact`, each with its reason in `RETIRED`.
+- Their targets left Olit's source on 2026-10-22, when the op runner, the guards and the prompt moved into Orbit's
+  core.
+- So no break now proves that the suite catches:
+  - a dropped record write, wrong or missing tool inputs, or a run_tool that submits nothing;
+  - a failed job hidden from a history listing, or arithmetic over a preview instead of the file;
+  - an unchallenged delete, or acting before a plan is approved;
+  - an artifact that never reaches the viewer.
+- The scenarios for these still run; only the proof that they would fail is gone. Restoring it means patching Orbit's
+  core or galaxy-ops, outside Olit's tree.
 
 ## What this is not
 
