@@ -1,6 +1,5 @@
 """The config benchmark's grading: the check language, guards, refusals and the kepler cases."""
 
-import gzip
 import json
 import pathlib
 import re
@@ -13,7 +12,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 KEPLER = ROOT / "evals" / "configbench" / "kepler"
 CASES = {case["id"]: case for case in json.loads((KEPLER / "cases.json").read_text())["cases"]}
 GUARDS = json.loads((KEPLER / "guards.json").read_text())["guards"]
-RECORD = ROOT / "artifacts" / "configbench" / "2026-12-07T152826621-kepler-gpt-oss-120b.jsonl.gz"
 
 VIEW = {
     "layers": [
@@ -102,16 +100,28 @@ def test_every_kepler_case_states_what_it_expects():
         assert set(case.get("waive", [])) <= {guard["id"] for guard in GUARDS}, case["id"]
 
 
-def test_every_refusal_of_an_infeasible_case_in_the_record_gives_the_real_reason():
-    """Each of these reasons was read and is right; the patterns must keep accepting them."""
-    with gzip.open(RECORD, "rt") as handle:
-        records = [json.loads(line) for line in handle][1:]
-    reasons = [
-        (record["case"], attempt["answer"]["unable"])
-        for record in records
-        if "case" in record
-        for attempt in record["attempts"][-1:]
-        if attempt["answer_kind"] == "unable" and "unable" in str(CASES[record["case"]].get("expect"))
-    ]
-    assert len(reasons) == 59
-    assert [item for item in reasons if grading.refusal(CASES[item[0]], item[1]) != "justified"] == []
+@pytest.mark.parametrize(
+    "case,reason",
+    [
+        (
+            "irma-points-impossible",
+            "The dataset only contains LineString and Polygon geometries and lacks a wind speed field.",
+        ),
+        (
+            "irma-points-impossible",
+            "The dataset irma.geojson contains only string fields and has no numeric wind speed.",
+        ),
+        (
+            "places-arcs-impossible",
+            "Arc layer requires source and target latitude/longitude fields, which are not present.",
+        ),
+        (
+            "places-heatmap-impossible",
+            "Dataset does not have separate latitude and longitude columns required for heatmap",
+        ),
+        ("readings-arcs-impossible", "The dataset only provides a single pair of latitude/longitude columns per row."),
+        ("readings-radius-clamp", "The point layer radius parameter only allows values between 1 and 50 pixels."),
+    ],
+)
+def test_reasons_models_gave_for_infeasible_requests_are_justified(case, reason):
+    assert grading.refusal(CASES[case], reason) == "justified"

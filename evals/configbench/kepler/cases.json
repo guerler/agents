@@ -1,7 +1,5 @@
 {
     "plugin": "kepler",
-    "about": "Version 2: intent checks on what the visualization opens with (see src/lib/config_grading.py), and for a case that allows a refusal, the reasons that justify one. cases.v1.json holds the path assertions graded before 2026-12-07T21.",
-    "version": 2,
     "datasets": {
         "readings": "readings.geocsv",
         "irma": "irma.geojson",

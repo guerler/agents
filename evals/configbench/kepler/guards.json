@@ -1,5 +1,4 @@
 {
-    "about": "Changes a request did not ask for. A material one fails intent; a minor one is only reported. A case's own checks on the same paths waive a guard, as does its waive list.",
     "guards": [
         {
             "id": "base-map",

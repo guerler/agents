@@ -62,4 +62,5 @@ artifacts/       what the scripts produce
   records/         local only, never committed: raw suite output, model traffic, videos,
                    configbench runs
 tests/           the harness's own tests
+archives/        local only, never committed: outdated runs and cases kept for lookup
 ```

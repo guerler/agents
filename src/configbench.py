@@ -1,38 +1,14 @@
 #!/usr/bin/env python3
 """Offline config benchmark: can a model fill a plugin's inputs from its declaration alone?
 
-The model sees what get_visualization_details returns for the plugin and a profile of the
-dataset, and answers a request with a config or with a reason it cannot. Each answer is graded
-deterministically, with each measure kept apart:
-
-- valid: the contract, the runtime's validateValues, which also refuses a dataset field the
-  dataset's Galaxy metadata does not offer, read from <dataset>.metadata.json, as Olit's save does.
-- correct: independent of the request, every configured layer opens as configured, judged on
-  the plugin's mapper and the library's own state (plugins/<plugin>.mjs); browser drawing is not.
-- intent: the case's checks on what the visualization opens with, with no material change the
-  request did not ask for (the plugin's guards.json); for a refusal, whether its reason is the
-  case's (justified), another (unexplained), or the case was feasible (incorrect).
-
-A refused config gets one correction round with the issues, as a refused save does. --regrade
-grades the answers of an earlier record again, with the current cases and grader, and no model.
-
-Help variants ablate the inputs' help texts: full, first sentence, none, and shuffled between
-inputs.
+The model sees what get_visualization_details returns and a dataset profile, and answers a request
+with a config or a reason it cannot. Grading is deterministic: valid (the runtime contract), correct
+(each layer opens as configured, on the plugin's mapper and kepler's state), intent (the case's
+checks, no material unrequested change) and the refusal class. See evals/configbench/README.md.
 
 Usage:
     OLIT_ROOT=~/orbit/browser PLUGIN_ROOT=~/galaxy-visualizations/packages/kepler \\
         python3 src/configbench.py --model js2-gpt-oss-120b --repeat 3
-    python3 src/configbench.py --regrade artifacts/configbench/<run>.jsonl.gz
-
---model names an entry of evals/models.json, resolved through the agent's provider registry as the
-scenario suite does. GALAXY_CHARTS_ROOT points the contract at a galaxy-charts checkout instead of
-Olit's installed one.
-
-Each run writes its record to artifacts/records/configbench/ and a gzipped copy to
-artifacts/configbench/, the committed snapshot. Its first line holds every input the run used: the
-plugin XML, the prompt per help variant, the cases with their assertions, the datasets' hashes,
-Galaxy metadata and profiles, the model settings as sent, and the versions involved. Its last line
-holds the summary.
 """
 
 import argparse
@@ -65,10 +41,6 @@ SNAPSHOTS = REPO / "artifacts" / "configbench"
 VARIANTS = ("full", "first", "none", "shuffled")
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
-# Version 1 is the records before 2026-12-07T16, whose first line named versions but not inputs.
-FORMAT = 2
-# Version 1 graded path assertions on the mapper's output; version 2 grades intent, correctness and refusals apart.
-GRADING = 2
 
 # get_visualization_details' hint, verbatim from olit/src/agent/visualizations.ts at 2c3ca311.
 HINT = (
@@ -384,13 +356,12 @@ def wilson(passed, total, z=1.96):
 
 
 def rate(values):
-    known = [value for value in values if value is not None]
-    return sum(known) / len(known) if known else None
+    values = list(values)
+    return sum(values) / len(values) if values else 0.0
 
 
 def summarize(records, repeat):
-    """Scores per help variant. Measures a record's grading did not take (grading version 1 has no correctness,
-    guards or refusal classes) are None."""
+    """Scores per help variant."""
     rows = []
     for variant in VARIANTS:
         subset = [record for record in records if record["variant"] == variant]
@@ -405,28 +376,19 @@ def summarize(records, repeat):
             cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
         passed = sum(attempt["passed"] for attempt in last)
         low, high = wilson(passed, len(last))
-        graded = "correct" in last[0]
         rows.append(
             {
                 "variant": variant,
                 "runs": len(subset),
                 "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
                 "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
-                "intent": rate(bool(attempt.get("intent")) for attempt in last),
-                "correct": rate(attempt.get("correct") for attempt in configs) if graded else None,
+                "intent": rate(attempt["intent"] for attempt in last),
+                "correct": rate(attempt["correct"] for attempt in configs),
                 "pass": passed / len(last),
                 "pass_95ci": [round(low, 3), round(high, 3)],
                 "pass^k": sum(all(values) for values in cases.values()) / len(cases),
-                "unrequested": (
-                    rate(bool(material(attempt["unrequested"])) for attempt in configs if "unrequested" in attempt)
-                    if graded
-                    else None
-                ),
-                "refusals": (
-                    {kind: refusals.count(kind) for kind in config_grading.REFUSALS}
-                    if graded
-                    else {"any": len(refusals)}
-                ),
+                "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
+                "refusals": {kind: refusals.count(kind) for kind in config_grading.REFUSALS},
                 "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
                 "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"]) / len(subset),
                 "tokens": sum(
@@ -462,7 +424,6 @@ def grading_inputs(plugin_full, oracle, files, guards):
     """What only the grader reads: the Galaxy metadata, the options it resolves for each field input, the guards,
     and the levels the render reaches."""
     return {
-        "version": GRADING,
         "levels": ["contract", *oracle("levels")],
         "not_verified": ["browser drawing"],
         "guards": guards,
@@ -486,83 +447,6 @@ def write_snapshot(out):
     return snapshot
 
 
-def regrade(path):
-    """Grade the answers of an earlier record again, with the current cases, guards, plugin and grader. The
-    answers, replies and conversations are kept as they were; the record it came from is left untouched."""
-    source = pathlib.Path(path)
-    opener = gzip.open if source.suffix == ".gz" else open
-    with opener(source, "rt") as handle:
-        lines = [json.loads(line) for line in handle if line.strip()]
-    old = lines[0]["meta"]
-    old_format = old.get("format", 1)
-    plugin_name = old["run"]["plugin"] if old_format >= 2 else "kepler"
-    run = (
-        old["run"] if old_format >= 2 else {"plugin": plugin_name, "variants": old["variants"], "repeat": old["repeat"]}
-    )
-    olit_root, plugin_root = roots(plugin_name)
-    bench, guards, files = load_bench(plugin_name)
-    cases = {case["id"]: case for case in bench["cases"]}
-    oracle = Oracle(olit_root, plugin_root, plugin_name)
-    xml_path = plugin_root / "public" / f"{plugin_name}.xml"
-    plugin_full = load_plugin(xml_path)
-    records = [line for line in lines[1:] if "case" in line]
-    kept = [record for record in records if record["case"] in cases]
-    started = datetime.datetime.now()
-    meta = {
-        "format": FORMAT,
-        "started": started.isoformat(timespec="seconds"),
-        "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
-        "regraded": {
-            "from": source.name,
-            "sha256": sha256(source),
-            "format": old_format,
-            "started": old.get("started"),
-            "versions": old.get("versions")
-            or {key: old.get(key) for key in ("plugin_commit", "olit_commit", "galaxy_charts", "kepler_gl")},
-            "dropped_cases": sorted({record["case"] for record in records} - set(cases)),
-        },
-        "run": run,
-        "model": old["model"] if isinstance(old["model"], dict) else {"id": old["model"]},
-        "versions": versions(olit_root, plugin_root),
-        "plugin": {"file": f"public/{plugin_name}.xml", "xml": xml_path.read_text()},
-        "datasets": dataset_files(files),
-        "cases": [cases[name] for name in sorted({record["case"] for record in kept})],
-        "prompt": old.get("prompt"),
-        "grading": grading_inputs(plugin_full, oracle, files, guards),
-    }
-    RECORDS.mkdir(parents=True, exist_ok=True)
-    model = old["model"]["id"] if isinstance(old["model"], dict) else old["model"]
-    out = RECORDS / f"{started.strftime('%Y-%m-%dT%H%M%S%f')[:-3]}-{plugin_name}-{model}.regraded.jsonl"
-    regraded = []
-    for record in kept:
-        case = cases[record["case"]]
-        attempts = []
-        for attempt in record["attempts"]:
-            graded = grade(case, attempt["answer"], plugin_full, oracle, files[case["dataset"]], guards)
-            reply = {key: attempt[key] for key in ("reply", "raw") if attempt.get(key) is not None}
-            attempts.append(
-                {
-                    "answer": attempt["answer"],
-                    **reply,
-                    "usage": attempt["usage"],
-                    "seconds": attempt["seconds"],
-                    **graded,
-                }
-            )
-        regraded.append({**{key: value for key, value in record.items() if key != "attempts"}, "attempts": attempts})
-    with out.open("w") as sink:
-        sink.write(json.dumps({"meta": meta}) + "\n")
-        for record in regraded:
-            sink.write(json.dumps(record) + "\n")
-        rows = summarize(regraded, run["repeat"])
-        sink.write(
-            json.dumps({"summary": rows, "finished": datetime.datetime.now().isoformat(timespec="seconds")}) + "\n"
-        )
-    snapshot = write_snapshot(out)
-    print(json.dumps({"model": model, "summary": rows}, indent=2))
-    print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from evals/models.json")
@@ -573,15 +457,8 @@ def main():
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--per-minute", type=int, default=30)
-    parser.add_argument("--regrade", metavar="RECORD", help="grade an earlier record's answers again, without a model")
     args = parser.parse_args()
-    if args.regrade:
-        regrade(args.regrade)
-    else:
-        benchmark(args)
 
-
-def benchmark(args):
     settings, key = resolve_model(args.model, args.temperature)
     olit_root, plugin_root = roots(args.plugin)
     bench, guards, files = load_bench(args.plugin)
@@ -614,7 +491,6 @@ def benchmark(args):
     RECORDS.mkdir(parents=True, exist_ok=True)
     out = RECORDS / f"{stamp}-{args.plugin}-{args.model}.jsonl"
     meta = {
-        "format": FORMAT,
         "started": started.isoformat(timespec="seconds"),
         "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
         "run": {
