@@ -1,0 +1,12 @@
+{
+  "metadata_property_names": [
+    "name",
+    "styleUrl",
+    "styleHash"
+  ],
+  "metadata_property_types": [
+    "str",
+    "str",
+    "str"
+  ]
+}

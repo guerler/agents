@@ -1,0 +1,36 @@
+{
+  "metadata_column_names": [
+    "stateabbr",
+    "statedesc",
+    "locationname",
+    "totalpopulation",
+    "diabetes_adjprev",
+    "obesity_adjprev",
+    "bphigh_adjprev",
+    "casthma_adjprev",
+    "chd_adjprev",
+    "copd_adjprev",
+    "depression_adjprev",
+    "stroke_adjprev",
+    "cancer_adjprev",
+    "arthritis_adjprev",
+    "geolocation"
+  ],
+  "metadata_column_types": [
+    "str",
+    "str",
+    "str",
+    "int",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "str"
+  ]
+}

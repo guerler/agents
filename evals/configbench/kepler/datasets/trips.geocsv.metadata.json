@@ -1,0 +1,22 @@
+{
+  "metadata_column_names": [
+    "trip_id",
+    "pickup_lat",
+    "pickup_lng",
+    "dropoff_lat",
+    "dropoff_lng",
+    "fare",
+    "passengers",
+    "vendor"
+  ],
+  "metadata_column_types": [
+    "int",
+    "float",
+    "float",
+    "float",
+    "float",
+    "float",
+    "int",
+    "str"
+  ]
+}

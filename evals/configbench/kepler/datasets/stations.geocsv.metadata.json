@@ -1,0 +1,18 @@
+{
+  "metadata_column_names": [
+    "station",
+    "lat",
+    "lon",
+    "kind",
+    "riders",
+    "elevation_m"
+  ],
+  "metadata_column_types": [
+    "str",
+    "float",
+    "float",
+    "str",
+    "int",
+    "int"
+  ]
+}

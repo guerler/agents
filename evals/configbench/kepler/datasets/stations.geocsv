@@ -1,0 +1,26 @@
+station,lat,lon,kind,riders,elevation_m
+Alexanderplatz,52.52170,13.26248,bike,43783,32
+Zoo,52.57012,13.54008,bus,60907,42
+Ostkreuz,52.56150,13.22972,rail,22482,34
+Hauptbahnhof,52.45413,13.40678,bus,86164,34
+Friedrichstrasse,52.54174,13.40855,bus,86349,59
+Gesundbrunnen,52.50256,13.39203,rail,3004,30
+Suedkreuz,52.56990,13.45423,rail,69220,53
+Westkreuz,52.59004,13.35183,rail,27861,30
+Warschauer,52.48778,13.30254,rail,77065,40
+Hermannplatz,52.48890,13.34665,rail,8182,59
+Kottbusser Tor,52.56099,13.51420,bike,76660,56
+Rosenthaler,52.58564,13.34722,bike,17339,47
+Moritzplatz,52.47278,13.37869,bus,24200,49
+Nollendorfplatz,52.45059,13.47971,rail,18754,45
+Wittenbergplatz,52.54287,13.24212,rail,42927,51
+Rathaus Steglitz,52.52775,13.39440,rail,73639,31
+Pankow,52.48727,13.29692,rail,66747,44
+Spandau,52.53426,13.46600,rail,58297,40
+Koepenick,52.54188,13.37694,bike,26336,52
+Lichtenberg,52.49158,13.37785,bus,66752,60
+Tempelhof,52.48715,13.38312,bus,73536,58
+Neukoelln,52.59149,13.49400,rail,54809,33
+Wedding,52.50885,13.31059,bike,31741,43
+Schoenhauser,52.46097,13.43432,rail,20443,60
+Potsdamer Platz,52.55742,13.43109,rail,33375,58

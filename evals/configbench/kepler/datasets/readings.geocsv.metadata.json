@@ -1,0 +1,14 @@
+{
+  "metadata_column_names": [
+    "latitude",
+    "longitude",
+    "timestamp",
+    "value"
+  ],
+  "metadata_column_types": [
+    "float",
+    "float",
+    "str",
+    "int"
+  ]
+}
