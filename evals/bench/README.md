@@ -16,7 +16,7 @@ The same for every visualization; nothing of a plugin runs.
 - **valid:** as Olit's `save_visualization` checks a config, with Olit's own `visualization-inputs.ts` and the
   galaxy-charts runtime: `validateValues`, defaults filled, each option id replaced by the entry offered, nothing
   left that only the dataset can supply. A refused config gets one correction round.
-- **intent:** the case's checks on the saved config (`src/lib/config_grading.py`), and no material change the
+- **intent:** the case's checks on the saved config (`src/bench/grading.py`), and no material change the
   request did not ask for (`guards.json`). Values keep their input contract: a `data_column` is a zero-based column
   index as a string, a `data_field` a field name, a history dataset Galaxy's entry for it.
 - **refusal:** justified, unexplained or incorrect, from the reason given (`refusal.because` in the case).
@@ -28,7 +28,7 @@ communicated adjustment; both pass and are counted apart.
 
 Refusals and adjustments are graded by regular expressions on the model's text. They are deterministic but not
 semantic: a correct reason worded outside the patterns counts as unexplained, and a wrong reason that names the
-right terms counts as justified. Patterns grow from reasons models gave; `tests/test_config_grading.py` holds them.
+right terms counts as justified. Patterns grow from reasons models gave; `tests/bench/test_config_grading.py` holds them.
 
 Not evaluated: whether the plugin draws a valid config as configured and whether a declared value exists in the
 plugin's library (plugin tests), and what the visualization looks like (end-to-end agent scenarios). Whether a
@@ -50,15 +50,15 @@ A folder `evals/bench/<name>/` with:
 - `cases.json`: `visualizations`, `datasets` (a file name, or `{file, dbkey}`), optional `sources` (tool data
   tables and URLs to serve), and `cases`.
 - `guards.json`, optional.
-- A right and a wrong reference answer per case in `tests/test_bench_cases.py`.
+- A right and a wrong reference answer per case in `tests/bench/test_bench_cases.py`.
 
 ## Running
 
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
-python3 src/bench.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
-python3 src/bench_report.py artifacts/bench/<run>.jsonl.gz
-python3 src/bench_report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
+python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
+python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz
+python3 src/bench/report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
@@ -108,9 +108,9 @@ Each `*.metadata.json` holds what Galaxy's `set_meta` stores for the file (`GeoC
 ## Files
 
 ```
-src/bench.py                      runner and grading
-src/bench_report.py               reports from snapshots
-src/lib/config_grading.py         check language, guards, refusals
-src/lib/bench/oracle.mjs          schema, validation as Olit saves, options, profiles, the served Galaxy
-evals/bench/<name>/               cases.json, guards.json, visualizations/, datasets/, sources/
+src/bench/run.py               runner and grading
+src/bench/report.py            reports from snapshots
+src/bench/grading.py           check language, guards, refusals
+src/bench/oracle.mjs           schema, validation as Olit saves, options, profiles, the served Galaxy
+evals/bench/<name>/            cases.json, guards.json, visualizations/, datasets/, sources/
 ```

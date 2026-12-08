@@ -5,7 +5,7 @@ Galaxy, measured from outside it. Two outputs share one scenario corpus: baselin
 recorded videos of watched runs. The agent under test lives in its own repository, named by
 `OLIT_ROOT` and pinned to a commit when results are produced.
 
-![Passing scenarios per baseline](artifacts/charts/evals.svg)
+![Passing scenarios per baseline](artifacts/scenarios/charts/evals.svg)
 
 Each point is a baseline run of the full suite, labelled by date, with passing scenarios out of
 the total beside it. A scenario passes when every run of it passes.
@@ -17,9 +17,9 @@ the local `archives/` with their chart.
 export OLIT_ROOT=~/orbit/browser
 export GALAXY_URL=... GALAXY_API_KEY=...
 
-python3 src/run.py                   # behavioural scenarios against a real model and Galaxy
-python3 src/falsify.py               # break the agent on purpose; an eval that still passes is not measuring
-python3 src/bench.py                 # offline: can a model fill a plugin's inputs from its declaration (evals/bench)
+python3 src/scenarios/run.py         # behavioural scenarios against a real model and Galaxy
+python3 src/scenarios/falsify.py     # break the agent on purpose; an eval that still passes is not measuring
+python3 src/bench/run.py             # offline: can a model fill a plugin's inputs from its declaration (evals/bench)
 ```
 
 ## The boundary
@@ -27,7 +27,7 @@ python3 src/bench.py                 # offline: can a model fill a plugin's inpu
 The agent's own repository owns its implementation and the tests of it, including consistency
 between the agents built on loom. This repo owns what judges an agent from outside: scenarios,
 the harness, grading, baselines, falsification and watched runs. Scenarios come from here and
-from loom's `evals/scenarios`, read as loom writes them (see [evals/README.md](evals/README.md)).
+from loom's `evals/scenarios`, read as loom writes them (see [evals/scenarios/README.md](evals/scenarios/README.md)).
 
 The harness reads an agent through what it publishes about itself, not its source:
 
@@ -35,30 +35,40 @@ The harness reads an agent through what it publishes about itself, not its sourc
 cd $OLIT_ROOT && npm run build:session && node dist/session.mjs --describe --root .
 ```
 
-`src/lib/description.py` loads that description, and `src/lib/subject.py` names the checkout and the session
+`src/shared/description.py` loads that description, and `src/shared/subject.py` names the checkout and the session
 the harness drives. Falsification is the exception: it edits the agent's source on purpose.
 
 ## Layout
 
+Two independent evaluations share the model registry and the description of the agent under test.
+
+`src` is the one import root: code imports `shared`, `scenarios` and `bench` as packages. Each command-line
+script puts `src` on the path in its first lines; pytest does the same through `pyproject.toml`.
+
 ```
-src/             all code; the command-line entry points sit at its top level
-  run.py           the scenario suite against a real model and Galaxy
-  falsify.py       break the agent on purpose
-  report.py        an HTML report of a suite run
-  ingest_run.py    a suite run into a committed snapshot
-  chart.py         the baseline charts
-  bench.py         the offline config benchmark, and bench_report.py its tables
-  lib/             the harness: sessions, staging, grading, recording; description.py (an agent's
-                   published surface), subject.py (which checkout is under test), settings.py (run
-                   budgets, Galaxy waits, watched runs); bench/oracle.mjs
-  claims/, floors/ standalone probes run by hand against a live Galaxy
-evals/           what is evaluated: scenarios, fixtures, models.json, bench cases and datasets
-artifacts/       what the scripts produce
-  snapshots/       committed baseline snapshots of the scenario suite
-  charts/          committed charts of those baselines
-  bench/           committed config benchmark snapshots, one per run
-tests/           the harness's own tests
-records/         local only, never committed: raw suite output, model traffic, videos,
-                 bench runs
-archives/        local only, never committed: outdated runs and cases kept for lookup
+src/
+  scenarios/       the scenario evaluation
+    run.py           the scenario suite against a real model and Galaxy
+    falsify.py       break the agent on purpose
+    report.py        an HTML report of a suite run
+    ingest_run.py    a suite run into a committed snapshot
+    chart.py         the baseline charts
+    lib/             the harness: sessions, staging, grading, recording; settings.py (run budgets,
+                     Galaxy waits, watched runs)
+    claims/          scripts that check a grading assertion detects its condition, by hand on a live Galaxy
+    floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
+  bench/           the offline config benchmark: run.py, report.py, grading.py, oracle.mjs
+  shared/          used by both: config.py (models and providers), description.py (an agent's published
+                   surface), subject.py (which checkout is under test)
+evals/
+  models.json      the models both evaluations run
+  scenarios/       the scenario corpus and its README
+  fixtures/        datasets, workflows and tool tests the scenarios stage
+  bench/           the config benchmark's cases, guards, pinned XMLs and datasets
+artifacts/         what the scripts produce, committed
+  scenarios/       baseline snapshots and charts of the scenario suite
+  bench/           config benchmark snapshots, one per run
+tests/             scenarios/, bench/ and shared/, mirroring src/
+records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and bench/
+archives/          local only, never committed: outdated runs and cases kept for lookup
 ```

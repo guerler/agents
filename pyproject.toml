@@ -9,8 +9,8 @@ target-version = ["py312"]
 line-length = 120
 target-version = "py312"
 extend-exclude = ["__pycache__"]
-# The harness imports `subject`, `settings` and `description` as top-level modules from src/lib.
-src = ["src", "src/lib"]
+# src holds the packages shared, scenarios and bench; entry scripts put it on the path.
+src = ["src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
@@ -18,12 +18,15 @@ select = ["E", "F", "I"]
 # Literals an agent or a reader sees verbatim: the source snippets a mutation swaps in, and
 # the prose describing how a layer diverges. Reflowing them changes the text, not the layout.
 [tool.ruff.lint.per-file-ignores]
-"src/falsify.py" = ["E501"]
-"src/report.py" = ["E501"]
-# Standalone probes that put the agent under test on sys.path before importing it, so the
-# imports cannot come first.
-"src/claims/*.py" = ["E402"]
+"src/scenarios/falsify.py" = ["E501", "E402"]
+"src/scenarios/report.py" = ["E501", "E402"]
+# Entry scripts put src on the path before importing from it, so their imports cannot come first.
+"src/scenarios/*.py" = ["E402"]
+"src/scenarios/claims/*.py" = ["E402"]
+"src/scenarios/floors/*.py" = ["E402"]
+"src/bench/run.py" = ["E402"]
+"src/bench/report.py" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "src/lib"]
+pythonpath = ["src"]
