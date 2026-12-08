@@ -1,0 +1,9 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 335,
+        "metadata_sequences": 1,
+        "misc_blurb": "1 sequences",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>&gt;chrM</td></tr><tr><td>GTTAATGTAGCTTAATAATATAAAGCAAGGCACTGAAAATGCCTAGATGA</td></tr><tr><td>GTATTCTTACTCCATAAACACATAGGCTTGGTCCTAGCCTTTTTATTAGT</td></tr><tr><td>TATTAATAGAATTACACATGCAAGTATCCGCACCCCAGTGAGAATGCCCT</td></tr><tr><td>CTAAATCACGTCTCTACGATTAAAAGGAGCAGGTATCAAGCACACTAGAA</td></tr></table>"
+    }
+}

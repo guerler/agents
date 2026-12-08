@@ -1,0 +1,676 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "kepler",
+        "description": "Geospatial analysis tool for large-scale data sets",
+        "html": "Kepler.gl",
+        "settings": [
+            {
+                "label": "Base map",
+                "help": "Map drawn underneath the layers. Dark Matter is Kepler's default, Positron is light, Voyager shows streets in color, and No base map shows only the layers.",
+                "name": "map_style",
+                "type": "select",
+                "value": "dark-matter",
+                "data": [
+                    {
+                        "label": "Dark Matter",
+                        "value": "dark-matter"
+                    },
+                    {
+                        "label": "Positron",
+                        "value": "positron"
+                    },
+                    {
+                        "label": "Voyager",
+                        "value": "voyager"
+                    },
+                    {
+                        "label": "No base map",
+                        "value": "no_map"
+                    }
+                ]
+            },
+            {
+                "label": "Hide side panel",
+                "help": "Show only the map, without Kepler's side panel for editing layers and filters. The panel is always hidden when the visualization is embedded, for example in a Galaxy page.",
+                "name": "read_only",
+                "type": "boolean",
+                "value": "false"
+            },
+            {
+                "label": "Tooltip fields",
+                "help": "Names of the fields shown when hovering over a feature, separated by commas and spelled exactly as in the data (for example name, value). Leave empty to show Kepler's default, the first few fields.",
+                "name": "tooltip_fields",
+                "type": "text"
+            },
+            {
+                "label": "Starting view",
+                "help": "Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt, or tilts the map while still fitting the data when the center is left empty.",
+                "name": "view",
+                "type": "conditional",
+                "test_param": {
+                    "name": "mode",
+                    "type": "select",
+                    "value": "fit",
+                    "data": [
+                        {
+                            "label": "Fit to data",
+                            "value": "fit"
+                        },
+                        {
+                            "label": "Custom",
+                            "value": "custom"
+                        }
+                    ]
+                },
+                "cases": [
+                    {
+                        "value": "fit"
+                    },
+                    {
+                        "value": "custom",
+                        "inputs": [
+                            {
+                                "label": "Center latitude",
+                                "help": "Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to fit the view to the data.",
+                                "name": "latitude",
+                                "type": "float",
+                                "min": "-85",
+                                "max": "85"
+                            },
+                            {
+                                "label": "Center longitude",
+                                "help": "Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to fit the view to the data.",
+                                "name": "longitude",
+                                "type": "float",
+                                "min": "-180",
+                                "max": "180"
+                            },
+                            {
+                                "label": "Zoom",
+                                "help": "Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Applies only with a center; without one the zoom fits the data.",
+                                "name": "zoom",
+                                "type": "float",
+                                "min": "0",
+                                "max": "20",
+                                "value": "4"
+                            },
+                            {
+                                "label": "Tilt",
+                                "help": "Tilt of the map in degrees, from 0 for a view from straight above to 60. Use 40 to 50 to see the heights of 3D layers.",
+                                "name": "pitch",
+                                "type": "integer",
+                                "min": "0",
+                                "max": "60",
+                                "value": "0"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Layer name",
+                "help": "Name of this layer in Kepler's layer list and legend. Leave empty to name it after the layer type.",
+                "name": "label",
+                "type": "text"
+            },
+            {
+                "label": "Color",
+                "help": "Color of the layer when it is not colored by a field. Automatic lets Kepler pick a color. The other colors are the color-blind safe Okabe-Ito palette; black suits light base maps, white suits dark ones.",
+                "name": "color",
+                "type": "select",
+                "value": "auto",
+                "data": [
+                    {
+                        "label": "Automatic",
+                        "value": "auto"
+                    },
+                    {
+                        "label": "Orange",
+                        "value": "#E69F00"
+                    },
+                    {
+                        "label": "Sky blue",
+                        "value": "#56B4E9"
+                    },
+                    {
+                        "label": "Bluish green",
+                        "value": "#009E73"
+                    },
+                    {
+                        "label": "Yellow",
+                        "value": "#F0E442"
+                    },
+                    {
+                        "label": "Blue",
+                        "value": "#0072B2"
+                    },
+                    {
+                        "label": "Vermillion",
+                        "value": "#D55E00"
+                    },
+                    {
+                        "label": "Reddish purple",
+                        "value": "#CC79A7"
+                    },
+                    {
+                        "label": "Black",
+                        "value": "#000000"
+                    },
+                    {
+                        "label": "White",
+                        "value": "#FFFFFF"
+                    }
+                ]
+            },
+            {
+                "label": "Opacity",
+                "help": "Opacity of the layer, from 0.1 for nearly transparent to 1 for opaque.",
+                "name": "opacity",
+                "type": "float",
+                "min": "0.1",
+                "max": "1",
+                "value": "0.8"
+            },
+            {
+                "label": "Color by field",
+                "help": "Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.",
+                "name": "color_field",
+                "type": "data_field",
+                "optional": "true"
+            },
+            {
+                "label": "Color palette",
+                "help": "Colors used when the layer is colored by a field, and for the density of heatmap layers. Use a sequential palette for numbers, a diverging palette for numbers around a meaningful midpoint such as zero, and a qualitative palette for text values. Global Warming is Kepler's default.",
+                "name": "color_range",
+                "type": "select",
+                "value": "Global Warming",
+                "data": [
+                    {
+                        "label": "Global Warming (sequential)",
+                        "value": "Global Warming"
+                    },
+                    {
+                        "label": "Viridis (sequential)",
+                        "value": "Viridis"
+                    },
+                    {
+                        "label": "Cividis (sequential, color-blind safe)",
+                        "value": "Cividis"
+                    },
+                    {
+                        "label": "Magma (sequential)",
+                        "value": "Magma"
+                    },
+                    {
+                        "label": "Yellow, orange and red (sequential)",
+                        "value": "YlOrRd"
+                    },
+                    {
+                        "label": "Blues (sequential)",
+                        "value": "Blues"
+                    },
+                    {
+                        "label": "Greens (sequential)",
+                        "value": "Greens"
+                    },
+                    {
+                        "label": "Red and blue (diverging)",
+                        "value": "RdBu"
+                    },
+                    {
+                        "label": "Purple and orange (diverging, color-blind safe)",
+                        "value": "PuOr"
+                    },
+                    {
+                        "label": "Brown and teal (diverging, color-blind safe)",
+                        "value": "BrBG"
+                    },
+                    {
+                        "label": "Okabe Ito (qualitative, color-blind safe)",
+                        "value": "Okabe Ito"
+                    },
+                    {
+                        "label": "Tableau 10 (qualitative)",
+                        "value": "Tableau10"
+                    },
+                    {
+                        "label": "Set 2 (qualitative, color-blind safe)",
+                        "value": "Set2"
+                    }
+                ]
+            },
+            {
+                "label": "Positions",
+                "help": "Where the layer reads its positions from. Columns reads latitudes and longitudes from columns of a GeoCSV dataset. Geometries reads the features of a GeoJSON dataset, or the column of WKT or GeoJSON geometries in a GeoCSV dataset, which Kepler detects itself.",
+                "name": "position",
+                "type": "conditional",
+                "test_param": {
+                    "name": "encoding",
+                    "type": "select",
+                    "value": "columns",
+                    "data": [
+                        {
+                            "label": "Columns: latitude and longitude columns",
+                            "value": "columns"
+                        },
+                        {
+                            "label": "Geometries: GeoJSON features or a geometry column",
+                            "value": "geometry"
+                        }
+                    ]
+                },
+                "cases": [
+                    {
+                        "value": "columns",
+                        "inputs": [
+                            {
+                                "label": "Layer type",
+                                "help": "How the rows of the dataset are drawn. Each layer type has its own inputs, including the fields it reads positions from.",
+                                "name": "layer",
+                                "type": "conditional",
+                                "test_param": {
+                                    "name": "type",
+                                    "type": "select",
+                                    "value": "point",
+                                    "data": [
+                                        {
+                                            "label": "Points: one circle per row at its latitude and longitude",
+                                            "value": "point"
+                                        },
+                                        {
+                                            "label": "Arcs: one curve per row from a source to a target location",
+                                            "value": "arc"
+                                        },
+                                        {
+                                            "label": "Lines: one straight line per row from a source to a target location",
+                                            "value": "line"
+                                        },
+                                        {
+                                            "label": "Hexagon bins: points counted in hexagonal cells",
+                                            "value": "hexagon"
+                                        },
+                                        {
+                                            "label": "Grid bins: points counted in square cells",
+                                            "value": "grid"
+                                        },
+                                        {
+                                            "label": "Heatmap: density of points as a continuous surface",
+                                            "value": "heatmap"
+                                        },
+                                        {
+                                            "label": "Clusters: nearby points merged into circles sized by their count",
+                                            "value": "cluster"
+                                        }
+                                    ]
+                                },
+                                "cases": [
+                                    {
+                                        "value": "point",
+                                        "inputs": [
+                                            {
+                                                "label": "Latitude field",
+                                                "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lat",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Longitude field",
+                                                "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lng",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Point radius",
+                                                "help": "Radius of each point in pixels, from 1 to 50.",
+                                                "name": "radius",
+                                                "type": "integer",
+                                                "min": "1",
+                                                "max": "50",
+                                                "value": "10"
+                                            },
+                                            {
+                                                "label": "Size by field",
+                                                "help": "Field whose values scale the point radius. Leave empty for equal sizes.",
+                                                "name": "size_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "arc",
+                                        "inputs": [
+                                            {
+                                                "label": "Source latitude field",
+                                                "help": "Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lat0",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Source longitude field",
+                                                "help": "Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lng0",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Target latitude field",
+                                                "help": "Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lat1",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Target longitude field",
+                                                "help": "Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lng1",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Line width",
+                                                "help": "Width of each line in pixels, from 0.5 to 10.",
+                                                "name": "thickness",
+                                                "type": "float",
+                                                "min": "0.5",
+                                                "max": "10",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "label": "Width by field",
+                                                "help": "Field whose values scale the line width. Leave empty for equal widths.",
+                                                "name": "size_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "line",
+                                        "inputs": [
+                                            {
+                                                "label": "Source latitude field",
+                                                "help": "Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lat0",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Source longitude field",
+                                                "help": "Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lng0",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Target latitude field",
+                                                "help": "Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lat1",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Target longitude field",
+                                                "help": "Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+                                                "name": "lng1",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Line width",
+                                                "help": "Width of each line in pixels, from 0.5 to 10.",
+                                                "name": "thickness",
+                                                "type": "float",
+                                                "min": "0.5",
+                                                "max": "10",
+                                                "value": "2"
+                                            },
+                                            {
+                                                "label": "Width by field",
+                                                "help": "Field whose values scale the line width. Leave empty for equal widths.",
+                                                "name": "size_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "hexagon",
+                                        "inputs": [
+                                            {
+                                                "label": "Latitude field",
+                                                "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lat",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Longitude field",
+                                                "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lng",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Cell size",
+                                                "help": "Width of each hexagon in kilometers, from 0.01 to 100. Pick a size that groups several points per hexagon at the extent of the data, for example 0.1 for a city and 10 for a country.",
+                                                "name": "world_unit_size",
+                                                "type": "float",
+                                                "min": "0.01",
+                                                "max": "100",
+                                                "value": "1"
+                                            },
+                                            {
+                                                "label": "Show in 3D",
+                                                "help": "Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.",
+                                                "name": "enable_3d",
+                                                "type": "boolean",
+                                                "value": "false"
+                                            },
+                                            {
+                                                "label": "Height by field",
+                                                "help": "Field whose values, aggregated per hexagon, set the column heights in 3D. Leave empty to use the number of points.",
+                                                "name": "size_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "grid",
+                                        "inputs": [
+                                            {
+                                                "label": "Latitude field",
+                                                "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lat",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Longitude field",
+                                                "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lng",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Cell size",
+                                                "help": "Width of each grid cell in kilometers, from 0.01 to 100. Pick a size that groups several points per grid cell at the extent of the data, for example 0.1 for a city and 10 for a country.",
+                                                "name": "world_unit_size",
+                                                "type": "float",
+                                                "min": "0.01",
+                                                "max": "100",
+                                                "value": "1"
+                                            },
+                                            {
+                                                "label": "Show in 3D",
+                                                "help": "Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.",
+                                                "name": "enable_3d",
+                                                "type": "boolean",
+                                                "value": "false"
+                                            },
+                                            {
+                                                "label": "Height by field",
+                                                "help": "Field whose values, aggregated per grid cell, set the column heights in 3D. Leave empty to use the number of points.",
+                                                "name": "size_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "heatmap",
+                                        "inputs": [
+                                            {
+                                                "label": "Latitude field",
+                                                "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lat",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Longitude field",
+                                                "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lng",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Radius",
+                                                "help": "Radius over which each point adds to the density, in pixels, from 5 to 100.",
+                                                "name": "radius",
+                                                "type": "integer",
+                                                "min": "5",
+                                                "max": "100",
+                                                "value": "20"
+                                            },
+                                            {
+                                                "label": "Weight by field",
+                                                "help": "Field whose values weight each point. Leave empty to weight all points equally.",
+                                                "name": "weight_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "value": "cluster",
+                                        "inputs": [
+                                            {
+                                                "label": "Latitude field",
+                                                "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lat",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Longitude field",
+                                                "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+                                                "name": "lng",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            },
+                                            {
+                                                "label": "Cluster radius",
+                                                "help": "Distance in pixels within which points are merged into one cluster, from 10 to 200.",
+                                                "name": "cluster_radius",
+                                                "type": "integer",
+                                                "min": "10",
+                                                "max": "200",
+                                                "value": "40"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "value": "geometry",
+                        "inputs": [
+                            {
+                                "label": "Layer type",
+                                "help": "How the geometries of the dataset are drawn.",
+                                "name": "layer",
+                                "type": "conditional",
+                                "test_param": {
+                                    "name": "type",
+                                    "type": "select",
+                                    "value": "geojson",
+                                    "data": [
+                                        {
+                                            "label": "GeoJSON: points, lines and polygons from GeoJSON geometries",
+                                            "value": "geojson"
+                                        }
+                                    ]
+                                },
+                                "cases": [
+                                    {
+                                        "value": "geojson",
+                                        "inputs": [
+                                            {
+                                                "label": "Line width",
+                                                "help": "Width of lines and polygon outlines in pixels, from 0.1 to 10.",
+                                                "name": "thickness",
+                                                "type": "float",
+                                                "min": "0.1",
+                                                "max": "10",
+                                                "value": "0.5"
+                                            },
+                                            {
+                                                "label": "Show in 3D",
+                                                "help": "Raise polygons by the height field. Tilt the map to see the heights.",
+                                                "name": "enable_3d",
+                                                "type": "boolean",
+                                                "value": "false"
+                                            },
+                                            {
+                                                "label": "Height by field",
+                                                "help": "Field whose values set the height of each polygon in 3D.",
+                                                "name": "height_field",
+                                                "type": "data_field",
+                                                "is_number": "true",
+                                                "optional": "true"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "specs": null
+    }
+}

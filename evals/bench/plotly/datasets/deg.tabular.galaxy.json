@@ -1,0 +1,22 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 1977,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "int",
+            "str",
+            "str",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "misc_blurb": "1,977 lines 8 columns",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th></tr><tr><td>ENTREZID</td><td>SYMBOL</td><td>GENENAME</td><td>logFC</td><td>AveExpr</td><td>t</td><td>P.Value</td><td>adj.P.Val</td></tr><tr><td>12992</td><td>Csn1s2b</td><td>casein alpha s2-like B</td><td>-8.603611114762</td><td>3.56295004142591</td><td>-43.7964980711435</td><td>3.83064977005569e-15</td><td>6.05395889659601e-11</td></tr><tr><td>19659</td><td>Rbp1</td><td>retinol binding protein 1, cellular</td><td>5.44304402150002</td><td>6.10703318183881</td><td>21.0523576693295</td><td>1.47914323855668e-11</td><td>2.36474559807046e-08</td></tr><tr><td>14598</td><td>Ggt1</td><td>gamma-glutamyltransferase 1</td><td>-3.01819177566823</td><td>6.09575392527724</td><td>-18.8509168394327</td><td>5.47272875410914e-11</td><td>5.08770618999652e-08</td></tr><tr><td>56072</td><td>Lgals12</td><td>lectin, galactose binding, soluble 12</td><td>-2.36670331390876</td><td>3.01334054334204</td><td>-17.3480405724431</td><td>1.51241057026553e-10</td><td>9.21056351570098e-08</td></tr></table>"
+    }
+}

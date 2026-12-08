@@ -1,0 +1,45 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 200,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 15,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "str",
+            "int",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "str"
+        ],
+        "metadata_column_names": [
+            "stateabbr",
+            "statedesc",
+            "locationname",
+            "totalpopulation",
+            "diabetes_adjprev",
+            "obesity_adjprev",
+            "bphigh_adjprev",
+            "casthma_adjprev",
+            "chd_adjprev",
+            "copd_adjprev",
+            "depression_adjprev",
+            "stroke_adjprev",
+            "cancer_adjprev",
+            "arthritis_adjprev",
+            "geolocation"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "GeoCSV",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: stateabbr. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">stateabbr</span></span></th><th class=\"column-index-header\" title=\"Column 2: statedesc. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">statedesc</span></span></th><th class=\"column-index-header\" title=\"Column 3: locationname. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">locationname</span></span></th><th class=\"column-index-header\" title=\"Column 4: totalpopulation. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">totalpopulation</span></span></th><th class=\"column-index-header\" title=\"Column 5: diabetes_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">diabetes_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 6: obesity_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">obesity_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 7: bphigh_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">bphigh_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 8: casthma_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">casthma_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 9: chd_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">chd_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 10: copd_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">copd_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 11: depression_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span> <span class=\"column-name\">depression_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 12: stroke_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span> <span class=\"column-name\">stroke_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 13: cancer_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">13</span> <span class=\"column-name\">cancer_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 14: arthritis_adjprev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">14</span> <span class=\"column-name\">arthritis_adjprev</span></span></th><th class=\"column-index-header\" title=\"Column 15: geolocation. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">15</span> <span class=\"column-name\">geolocation</span></span></th></tr><tr><td>&#34;stateabbr&#34;</td><td>&#34;statedesc&#34;</td><td>&#34;locationname&#34;</td><td>&#34;totalpopulation&#34;</td><td>&#34;diabetes_adjprev&#34;</td><td>&#34;obesity_adjprev&#34;</td><td>&#34;bphigh_adjprev&#34;</td><td>&#34;casthma_adjprev&#34;</td><td>&#34;chd_adjprev&#34;</td><td>&#34;copd_adjprev&#34;</td><td>&#34;depression_adjprev&#34;</td><td>&#34;stroke_adjprev&#34;</td><td>&#34;cancer_adjprev&#34;</td><td>&#34;arthritis_adjprev&#34;</td><td>&#34;geolocation&#34;</td></tr><tr><td>&#34;NY&#34;</td><td>&#34;New York&#34;</td><td>&#34;New York&#34;</td><td>&#34;8804190&#34;</td><td>&#34;11.5&#34;</td><td>&#34;25.2&#34;</td><td>&#34;29.3&#34;</td><td>&#34;10.2&#34;</td><td>&#34;5.1&#34;</td><td>&#34;5.2&#34;</td><td>&#34;16.4&#34;</td><td>&#34;3.2&#34;</td><td>&#34;5.5&#34;</td><td>&#34;19.2&#34;</td><td>&#34;POINT (-73.9386769 40.6627117)&#34;</td></tr><tr><td>&#34;CA&#34;</td><td>&#34;California&#34;</td><td>&#34;Los Angeles&#34;</td><td>&#34;3898747&#34;</td><td>&#34;11.9&#34;</td><td>&#34;27.4&#34;</td><td>&#34;29.0&#34;</td><td>&#34;9.4&#34;</td><td>&#34;5.0&#34;</td><td>&#34;4.9&#34;</td><td>&#34;20.2&#34;</td><td>&#34;3.1&#34;</td><td>&#34;5.4&#34;</td><td>&#34;18.9&#34;</td><td>&#34;POINT (-118.4108248 34.0193936)&#34;</td></tr><tr><td>&#34;IL&#34;</td><td>&#34;Illinois&#34;</td><td>&#34;Chicago&#34;</td><td>&#34;2746388&#34;</td><td>&#34;12.4&#34;</td><td>&#34;32.9&#34;</td><td>&#34;30.7&#34;</td><td>&#34;10.2&#34;</td><td>&#34;5.1&#34;</td><td>&#34;5.6&#34;</td><td>&#34;18.7&#34;</td><td>&#34;3.4&#34;</td><td>&#34;5.3&#34;</td><td>&#34;20.4&#34;</td><td>&#34;POINT (-87.6849386 41.8370453)&#34;</td></tr><tr><td>&#34;TX&#34;</td><td>&#34;Texas&#34;</td><td>&#34;Houston&#34;</td><td>&#34;2304580&#34;</td><td>&#34;14.4&#34;</td><td>&#34;38.2&#34;</td><td>&#34;34.1&#34;</td><td>&#34;9.4&#34;</td><td>&#34;5.9&#34;</td><td>&#34;6.0&#34;</td><td>&#34;19.5&#34;</td><td>&#34;3.7&#34;</td><td>&#34;5.3&#34;</td><td>&#34;20.0&#34;</td><td>&#34;POINT (-95.3888059 29.7857435)&#34;</td></tr></table>"
+    }
+}

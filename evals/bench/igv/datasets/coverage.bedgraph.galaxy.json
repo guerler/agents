@@ -1,0 +1,23 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 101,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 4,
+        "metadata_column_types": [
+            "str",
+            "int",
+            "int",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_chromCol": 1,
+        "metadata_startCol": 2,
+        "metadata_endCol": 3,
+        "metadata_strandCol": 0,
+        "metadata_nameCol": null,
+        "misc_blurb": "101 regions 4 columns",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 3: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th></tr><tr><td>track type=bedGraph</td><td></td><td></td><td></td></tr><tr><td>chr1</td><td>36425949</td><td>36426026</td><td>4.8386844109</td></tr><tr><td>chr1</td><td>46891971</td><td>46892996</td><td>8.4688567539</td></tr><tr><td>chr1</td><td>71654477</td><td>71654594</td><td>0.4686878995</td></tr><tr><td>chr1</td><td>72629844</td><td>72679706</td><td>4.0695297327</td></tr></table>"
+    }
+}

@@ -1,0 +1,167 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "plotly_pie",
+        "description": "Pie Chart from http://plotly.com",
+        "html": "Pie Chart",
+        "settings": [
+            {
+                "label": "Color Schema",
+                "name": "colorschema",
+                "help": "Select a color map",
+                "type": "select",
+                "value": "galaxy",
+                "data": [
+                    {
+                        "label": "Classic",
+                        "value": "classic"
+                    },
+                    {
+                        "label": "Earth",
+                        "value": "earth"
+                    },
+                    {
+                        "label": "Fire",
+                        "value": "fire"
+                    },
+                    {
+                        "label": "Forest",
+                        "value": "forest"
+                    },
+                    {
+                        "label": "Galaxy",
+                        "value": "galaxy"
+                    },
+                    {
+                        "label": "Muted",
+                        "value": "muted"
+                    },
+                    {
+                        "label": "Night",
+                        "value": "night"
+                    },
+                    {
+                        "label": "Ocean",
+                        "value": "ocean"
+                    },
+                    {
+                        "label": "Pastel",
+                        "value": "pastel"
+                    },
+                    {
+                        "label": "Plotly",
+                        "value": "plotly"
+                    },
+                    {
+                        "label": "Vibrant",
+                        "value": "vibrant"
+                    }
+                ]
+            },
+            {
+                "label": "Text Information",
+                "name": "textinfo",
+                "help": "Select text information.",
+                "type": "select",
+                "value": "label+percent",
+                "data": [
+                    {
+                        "label": "Label",
+                        "value": "label"
+                    },
+                    {
+                        "label": "Label+Percent",
+                        "value": "label+percent"
+                    },
+                    {
+                        "label": "Percent",
+                        "value": "percent"
+                    },
+                    {
+                        "label": "Value",
+                        "value": "value"
+                    }
+                ]
+            },
+            {
+                "label": "Hover Information",
+                "name": "hoverinfo",
+                "help": "Select hover information.",
+                "type": "select",
+                "value": "label+value+percent",
+                "data": [
+                    {
+                        "label": "Label",
+                        "value": "label"
+                    },
+                    {
+                        "label": "Label+Percent",
+                        "value": "label+percent"
+                    },
+                    {
+                        "label": "Label+Value",
+                        "value": "label+value"
+                    },
+                    {
+                        "label": "Label+Value+Percent",
+                        "value": "label+value+percent"
+                    },
+                    {
+                        "label": "Percent",
+                        "value": "percent"
+                    },
+                    {
+                        "label": "Value",
+                        "value": "value"
+                    }
+                ]
+            },
+            {
+                "label": "Donut",
+                "name": "hole",
+                "help": "Specify the hole size.",
+                "type": "float",
+                "min": "0",
+                "max": "0.9",
+                "value": "0"
+            },
+            {
+                "label": "Sort",
+                "name": "sort",
+                "help": "Sort labels by value or preserve original order.",
+                "type": "boolean",
+                "value": "true"
+            },
+            {
+                "label": "Legend",
+                "name": "showlegend",
+                "help": "Show or hide the legend.",
+                "type": "boolean",
+                "value": "true"
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Provide a label",
+                "name": "name",
+                "type": "text",
+                "placeholder": "Data label",
+                "value": "Data label"
+            },
+            {
+                "label": "Column of labels",
+                "name": "labels",
+                "type": "data_column"
+            },
+            {
+                "label": "Column of values",
+                "name": "values",
+                "type": "data_column",
+                "is_number": "true"
+            }
+        ],
+        "specs": {
+            "variant": "pie"
+        }
+    }
+}

@@ -1,0 +1,54 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_columns": 12,
+        "metadata_column_types": [
+            "str",
+            "int",
+            "str",
+            "int",
+            "int",
+            "str",
+            "str",
+            "int",
+            "int",
+            "str",
+            "str",
+            "str"
+        ],
+        "metadata_column_names": [
+            "QNAME",
+            "FLAG",
+            "RNAME",
+            "POS",
+            "MAPQ",
+            "CIGAR",
+            "MRNM",
+            "MPOS",
+            "ISIZE",
+            "SEQ",
+            "QUAL",
+            "OPT"
+        ],
+        "metadata_bam_version": null,
+        "metadata_sort_order": null,
+        "metadata_read_groups": [],
+        "metadata_reference_names": [
+            "chr21"
+        ],
+        "metadata_reference_lengths": [
+            46944323
+        ],
+        "metadata_bam_header": {
+            "SQ": [
+                {
+                    "SN": "chr21",
+                    "LN": 46944323
+                }
+            ]
+        },
+        "metadata_metadata_incomplete": false,
+        "misc_blurb": "1.0 KB",
+        "peek": "Binary bam alignments file"
+    }
+}

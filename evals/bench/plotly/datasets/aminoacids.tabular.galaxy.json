@@ -1,0 +1,22 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 20,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "str",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "misc_blurb": "20 lines 8 columns, 1 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th></tr><tr><td># Aminoacid</td><td>Hydrophobicity</td><td>Membrane</td><td>Flexibility</td><td>Volume</td><td>Buried</td><td>Helix</td><td>Beta</td></tr><tr><td>Alanine</td><td>0.61</td><td>1.56</td><td>0.357</td><td>52.6</td><td>91.5</td><td>1.42</td><td>0.83</td></tr><tr><td>Arginine</td><td>0.6</td><td>0.45</td><td>0.529</td><td>109.1</td><td>202</td><td>0.98</td><td>0.93</td></tr><tr><td>Asparagine</td><td>0.06</td><td>0.27</td><td>0.463</td><td>75.7</td><td>135.2</td><td>0.67</td><td>0.89</td></tr><tr><td>Aspartic</td><td>0.46</td><td>0.14</td><td>0.511</td><td>68.4</td><td>124.5</td><td>1.01</td><td>0.54</td></tr></table>"
+    }
+}

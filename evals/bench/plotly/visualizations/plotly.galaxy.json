@@ -1,0 +1,94 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "plotly",
+        "description": "Basic Diagrams from http://plotly.com",
+        "html": "Bar, Line and Scatter",
+        "settings": [
+            {
+                "name": "stack_bar",
+                "label": "Stack Bars",
+                "help": "Would you like to stack bars?",
+                "type": "boolean",
+                "value": "false"
+            },
+            {
+                "name": "stack_lines",
+                "label": "Stack Lines",
+                "help": "Would you like to stack lines and fill the area under the curve?",
+                "type": "boolean",
+                "value": "false"
+            },
+            {
+                "name": "x_axis_label",
+                "label": "X-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "X-axis",
+                "placeholder": "Axis label"
+            },
+            {
+                "name": "y_axis_label",
+                "label": "Y-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "Y-axis",
+                "placeholder": "Axis label"
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Pick a series color",
+                "name": "color",
+                "type": "color"
+            },
+            {
+                "name": "type",
+                "label": "Select type",
+                "type": "select",
+                "value": "bar",
+                "help": "Choose the chart type.",
+                "data": [
+                    {
+                        "label": "Bar",
+                        "value": "bar"
+                    },
+                    {
+                        "label": "Lines",
+                        "value": "lines"
+                    },
+                    {
+                        "label": "Scatter",
+                        "value": "scatter"
+                    }
+                ]
+            },
+            {
+                "label": "Provide a label",
+                "name": "name",
+                "type": "text",
+                "placeholder": "Track label",
+                "value": "Track label"
+            },
+            {
+                "name": "label",
+                "label": "Column of data labels",
+                "type": "data_column",
+                "is_auto": "true"
+            },
+            {
+                "name": "x",
+                "label": "Column of x-axis values",
+                "type": "data_column",
+                "is_auto": "true"
+            },
+            {
+                "name": "y",
+                "label": "Column of y-axis values",
+                "type": "data_column",
+                "is_number": "true"
+            }
+        ],
+        "specs": null
+    }
+}

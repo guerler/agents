@@ -1,0 +1,31 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 344,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "float",
+            "float",
+            "int",
+            "int",
+            "str",
+            "int"
+        ],
+        "metadata_column_names": [
+            "species",
+            "island",
+            "bill_length_mm",
+            "bill_depth_mm",
+            "flipper_length_mm",
+            "body_mass_g",
+            "sex",
+            "year"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "344 lines 8 columns, 1 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: species. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">species</span></span></th><th class=\"column-index-header\" title=\"Column 2: island. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">island</span></span></th><th class=\"column-index-header\" title=\"Column 3: bill_length_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">bill_length_mm</span></span></th><th class=\"column-index-header\" title=\"Column 4: bill_depth_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">bill_depth_mm</span></span></th><th class=\"column-index-header\" title=\"Column 5: flipper_length_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">flipper_length_mm</span></span></th><th class=\"column-index-header\" title=\"Column 6: body_mass_g. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">body_mass_g</span></span></th><th class=\"column-index-header\" title=\"Column 7: sex. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">sex</span></span></th><th class=\"column-index-header\" title=\"Column 8: year. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">year</span></span></th></tr><tr><td>species</td><td>island</td><td>bill_length_mm</td><td>bill_depth_mm</td><td>flipper_length_mm</td><td>body_mass_g</td><td>sex</td><td>year</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>39.1</td><td>18.7</td><td>181</td><td>3750</td><td>male</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>39.5</td><td>17.4</td><td>186</td><td>3800</td><td>female</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>40.3</td><td>18</td><td>195</td><td>3250</td><td>female</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>NA</td><td>NA</td><td>NA</td><td>NA</td><td>NA</td><td>2007</td></tr></table>"
+    }
+}

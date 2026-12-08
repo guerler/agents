@@ -1,0 +1,13 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 0,
+        "metadata_number_of_molecules": 0,
+        "metadata_chain_ids": [
+            "B",
+            "A"
+        ],
+        "misc_blurb": "486 atoms and 80 HET-atoms\nchain_ids: B,A",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    DNA                                     26-JAN-81   1BNA</td></tr><tr><td>TITLE     STRUCTURE OF A B-DNA DODECAMER. CONFORMATION AND DYNAMICS</td></tr><tr><td>COMPND    MOL_ID: 1;</td></tr><tr><td>COMPND   2 MOLECULE: DNA (5&#39;-D(*CP*GP*CP*GP*AP*AP*TP*TP*CP*GP*CP*G)-3&#39;);</td></tr><tr><td>COMPND   3 CHAIN: A, B;</td></tr></table>"
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 30,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "int",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "int",
+            "str"
+        ],
+        "metadata_column_names": [
+            "trip_id",
+            "pickup_lat",
+            "pickup_lng",
+            "dropoff_lat",
+            "dropoff_lng",
+            "fare",
+            "passengers",
+            "vendor"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "GeoCSV",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: trip_id. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">trip_id</span></span></th><th class=\"column-index-header\" title=\"Column 2: pickup_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">pickup_lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: pickup_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">pickup_lng</span></span></th><th class=\"column-index-header\" title=\"Column 4: dropoff_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">dropoff_lat</span></span></th><th class=\"column-index-header\" title=\"Column 5: dropoff_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">dropoff_lng</span></span></th><th class=\"column-index-header\" title=\"Column 6: fare. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">fare</span></span></th><th class=\"column-index-header\" title=\"Column 7: passengers. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">passengers</span></span></th><th class=\"column-index-header\" title=\"Column 8: vendor. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">vendor</span></span></th></tr><tr><td>trip_id</td><td>pickup_lat</td><td>pickup_lng</td><td>dropoff_lat</td><td>dropoff_lng</td><td>fare</td><td>passengers</td><td>vendor</td></tr><tr><td>1</td><td>40.73886</td><td>-74.00793</td><td>40.75717</td><td>-74.01189</td><td>45.66</td><td>3</td><td>A</td></tr><tr><td>2</td><td>40.80916</td><td>-74.00282</td><td>40.65547</td><td>-73.92546</td><td>23.81</td><td>5</td><td>B</td></tr><tr><td>3</td><td>40.70709</td><td>-73.97476</td><td>40.81054</td><td>-73.87234</td><td>49.14</td><td>1</td><td>B</td></tr><tr><td>4</td><td>40.70595</td><td>-74.00231</td><td>40.74020</td><td>-73.99671</td><td>37.02</td><td>5</td><td>A</td></tr></table>"
+    }
+}

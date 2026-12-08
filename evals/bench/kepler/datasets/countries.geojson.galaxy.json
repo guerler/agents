@@ -1,0 +1,30 @@
+{
+    "source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c for lib/galaxy/datatypes and lib/galaxy/config/sample/datatypes_conf.xml.sample; the rest galaxyproject/galaxy@92da2033e01fdbd6934de4c269a07fac47551aeb",
+    "dataset": {
+        "metadata_data_lines": 179,
+        "metadata_geometry_types": [
+            "MultiPolygon",
+            "Polygon"
+        ],
+        "metadata_property_names": [
+            "NAME",
+            "CONTINENT",
+            "SUBREGION",
+            "POP_EST",
+            "GDP_MD",
+            "INCOME_GRP",
+            "ECONOMY"
+        ],
+        "metadata_property_types": [
+            "str",
+            "str",
+            "str",
+            "float",
+            "int",
+            "str",
+            "str"
+        ],
+        "misc_blurb": "GeoJSON",
+        "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Fiji\",\"CONTINENT\":\"Oceania\",\"SUBREGION\":\"Melanesia\",\"POP_EST\":889953,\"GDP_MD\":5496,\"INCOME_GRP\":\"4. Lower middle income\",\"ECONOMY\":\"6. Developing region\"},\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[180,-16.0\n67133],[180,-16.555217],[179.364143,-16.801354],[178.725059,-17.012042],[178.596839,-16.63915],[179.096609,-16.433984],[179.413509,-16.379054],[180,-16.067133]]],[[[178.12557,-17.50481],[178.3736,-17.33992],[178.71806,-17.62846],[178.55271,-18.15059],[177.\n93266,-18.28799],[177.38146,-18.16432],[177.28504,-17.72465],[177.67087,-17.38114],[178.12557,-17.50481]]],[[[-179.79332,-16.020882],[-179.917369,-16.501783],[-180,-16.555217],[-180,-16.067133],[-179.79332,-16.020882]]]]}},\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Tanzania\",\"CONTINENT\":\"Africa\",\"SUBREGION\":\"Eastern Africa\",\"POP_EST\":58005463,\"GDP_MD\":63177,\"INCOME_GRP\":\"5. Low income\",\"ECONOMY\":\"7. Least developed region\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[33.90371"
+    }
+}

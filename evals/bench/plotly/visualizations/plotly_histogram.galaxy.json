@@ -1,0 +1,49 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "plotly_histogram",
+        "description": "based on Plotly",
+        "html": "Histogram",
+        "settings": [
+            {
+                "name": "x_axis_label",
+                "label": "X-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "X-axis",
+                "placeholder": "Axis label"
+            },
+            {
+                "name": "y_axis_label",
+                "label": "Y-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "Y-axis",
+                "placeholder": "Axis label"
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Pick a series color",
+                "name": "color",
+                "type": "color"
+            },
+            {
+                "label": "Provide a label",
+                "name": "name",
+                "type": "text",
+                "placeholder": "Data label",
+                "value": "Data label"
+            },
+            {
+                "name": "x",
+                "label": "Column of x-axis values",
+                "type": "data_column",
+                "is_number": "true"
+            }
+        ],
+        "specs": {
+            "variant": "histogram"
+        }
+    }
+}

@@ -199,8 +199,8 @@
             "intent": [
                 {
                     "path": "settings.assembly",
-                    "eq": "BU1",
-                    "why": "the biological unit"
+                    "in": ["BU1", "default"],
+                    "why": "the biological unit; in 4HHB the asymmetric unit already is the tetramer"
                 }
             ],
             "visualization": "ngl"

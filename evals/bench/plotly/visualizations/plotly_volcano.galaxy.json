@@ -1,0 +1,104 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "plotly_volcano",
+        "description": "Volcano plot of differential analysis results from http://plotly.com",
+        "html": "Volcano Plot",
+        "settings": [
+            {
+                "name": "fold_threshold",
+                "label": "Fold change threshold",
+                "help": "Minimum absolute log2 fold change for a feature to count as significant.",
+                "type": "float",
+                "min": "0",
+                "max": "20",
+                "value": "1"
+            },
+            {
+                "name": "p_threshold",
+                "label": "P-value threshold",
+                "help": "Maximum p-value (or adjusted p-value) for a feature to count as significant.",
+                "type": "float",
+                "min": "0",
+                "max": "1",
+                "value": "0.05"
+            },
+            {
+                "name": "label_count",
+                "label": "Labeled features",
+                "help": "Number of most significant features to label in each panel.",
+                "type": "integer",
+                "min": "0",
+                "max": "100",
+                "value": "10"
+            },
+            {
+                "name": "up_color",
+                "label": "Up color",
+                "help": "Color of significant features with a positive fold change.",
+                "type": "color",
+                "value": "#b2182b"
+            },
+            {
+                "name": "down_color",
+                "label": "Down color",
+                "help": "Color of significant features with a negative fold change.",
+                "type": "color",
+                "value": "#2166ac"
+            },
+            {
+                "name": "none_color",
+                "label": "Not significant color",
+                "help": "Color of all other features.",
+                "type": "color",
+                "value": "#bbbbbb"
+            },
+            {
+                "name": "x_axis_label",
+                "label": "X-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "log2 fold change",
+                "placeholder": "Axis label"
+            },
+            {
+                "name": "y_axis_label",
+                "label": "Y-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "-log10 p-value",
+                "placeholder": "Axis label"
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Provide a label",
+                "name": "name",
+                "type": "text",
+                "placeholder": "Contrast label",
+                "value": "Contrast"
+            },
+            {
+                "name": "label",
+                "label": "Column of feature names",
+                "type": "data_column",
+                "is_auto": "true"
+            },
+            {
+                "name": "x",
+                "label": "Column of log2 fold changes",
+                "type": "data_column",
+                "is_number": "true"
+            },
+            {
+                "name": "y",
+                "label": "Column of p-values",
+                "type": "data_column",
+                "is_number": "true"
+            }
+        ],
+        "specs": {
+            "variant": "volcano"
+        }
+    }
+}

@@ -576,6 +576,7 @@
         {
             "id": "genes-with-variants",
             "dataset": "genes_gff3",
+            "related_datasets": ["variants"],
             "request": "Show the genes together with the variants.",
             "tags": ["encoding"],
             "expect": ["config", "unable"],

@@ -1,0 +1,44 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 93,
+        "metadata_comment_lines": 7,
+        "metadata_columns": 9,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "str",
+            "int",
+            "int",
+            "str",
+            "str",
+            "str",
+            "str"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_attributes": 18,
+        "metadata_attribute_types": {
+            "ID": "str",
+            "gene_id": "str",
+            "gene_type": "str",
+            "gene_name": "str",
+            "level": "int",
+            "havana_gene": "str",
+            "Parent": "str",
+            "transcript_id": "str",
+            "transcript_type": "str",
+            "transcript_name": "str",
+            "transcript_support_level": "int",
+            "tag": "str",
+            "havana_transcript": "str",
+            "exon_number": "int",
+            "exon_id": "str",
+            "ont": "str",
+            "protein_id": "str",
+            "ccdsid": "str"
+        },
+        "misc_blurb": "93 lines 9 columns, 7 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Seqid. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Seqid</span></span></th><th class=\"column-index-header\" title=\"Column 2: Source. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Source</span></span></th><th class=\"column-index-header\" title=\"Column 3: Type. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">Type</span></span></th><th class=\"column-index-header\" title=\"Column 4: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 5: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 6: Score. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Score</span></span></th><th class=\"column-index-header\" title=\"Column 7: Strand. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Strand</span></span></th><th class=\"column-index-header\" title=\"Column 8: Phase. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Phase</span></span></th><th class=\"column-index-header\" title=\"Column 9: Attributes. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Attributes</span></span></th></tr><tr><td>##gff-version 3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#description: evidence-based annotation of the human genome (GRCh38), version 29 (Ensembl 94)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#provider: GENCODE</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#contact: gencode-help@ebi.ac.uk</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#format: gff3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+    }
+}

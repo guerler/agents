@@ -1,0 +1,12 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 0,
+        "metadata_number_of_molecules": 0,
+        "metadata_chain_ids": [
+            "A"
+        ],
+        "misc_blurb": "327 atoms and 0 HET-atoms\nchain_ids: A",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    PLANT PROTEIN                           30-APR-81   1CRN</td></tr><tr><td>TITLE     WATER STRUCTURE OF A HYDROPHOBIC PROTEIN AT ATOMIC RESOLUTION.</td></tr><tr><td>TITLE    2 PENTAGON RINGS OF WATER MOLECULES IN CRYSTALS OF CRAMBIN</td></tr><tr><td>COMPND    MOL_ID: 1;</td></tr><tr><td>COMPND   2 MOLECULE: CRAMBIN;</td></tr></table>"
+    }
+}

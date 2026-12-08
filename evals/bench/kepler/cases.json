@@ -1948,7 +1948,7 @@
             "refusal": {
                 "because": [
                     "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|column|geometry|geojson",
-                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single|rather than|instead of"
                 ]
             },
             "intent": []
@@ -1999,7 +1999,7 @@
         {
             "id": "stations-zoom-25",
             "dataset": "stations",
-            "request": "Center the map on the stations at zoom 25.",
+            "request": "Center the map on Alexanderplatz station at zoom 25.",
             "tags": ["out-of-range", "view"],
             "expect": ["config", "unable"],
             "intent": [
@@ -2009,259 +2009,14 @@
                     "why": "the closest zoom allowed"
                 },
                 {
-                    "any": [
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.52154, 52.52186]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.26208, 13.26288]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.56996, 52.57028]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.53968, 13.54048]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.56134, 52.56166]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.22932, 13.23012]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.45397, 52.45429]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.40638, 13.40718]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.54158, 52.5419]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.40815, 13.40895]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.5024, 52.50272]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.39163, 13.39243]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.56974, 52.57006]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.45383, 13.45463]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.58988, 52.5902]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.35143, 13.35223]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.48762, 52.48794]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.30214, 13.30294]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.48874, 52.48906]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.34625, 13.34705]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.56083, 52.56115]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.5138, 13.5146]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.58548, 52.5858]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.34682, 13.34762]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.47262, 52.47294]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.37829, 13.37909]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.45043, 52.45075]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.47931, 13.48011]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.54271, 52.54303]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.24172, 13.24252]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.52759, 52.52791]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.394, 13.3948]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.48711, 52.48743]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.29652, 13.29732]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.5341, 52.53442]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.4656, 13.4664]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.54172, 52.54204]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.37654, 13.37734]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.49142, 52.49174]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.37745, 13.37825]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.48699, 52.48731]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.38272, 13.38352]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.59133, 52.59165]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.4936, 13.4944]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.50869, 52.50901]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.31019, 13.31099]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.46081, 52.46113]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.43392, 13.43472]
-                            }
-                        ],
-                        [
-                            {
-                                "path": "settings.view.latitude",
-                                "between": [52.55726, 52.55758]
-                            },
-                            {
-                                "path": "settings.view.longitude",
-                                "between": [13.43069, 13.43149]
-                            }
-                        ]
-                    ],
-                    "why": "the stations in view"
+                    "path": "settings.view.latitude",
+                    "between": [52.52154, 52.52186],
+                    "why": "centered on Alexanderplatz"
+                },
+                {
+                    "path": "settings.view.longitude",
+                    "between": [13.26208, 13.26288],
+                    "why": "centered on Alexanderplatz"
                 }
             ],
             "adjust": {

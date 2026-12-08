@@ -1,0 +1,163 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "igv",
+        "description": "Explore Genomic Data",
+        "html": "Integrative Genomics Viewer",
+        "settings": [
+            {
+                "label": "Locus",
+                "help": "Select a gene locus e.g. chr1:1-100.",
+                "name": "locus",
+                "type": "text",
+                "deferred": "true",
+                "value": "all"
+            },
+            {
+                "label": "Source",
+                "help": "Pick a genome source.",
+                "name": "source",
+                "type": "conditional",
+                "test_param": {
+                    "name": "origin",
+                    "type": "select",
+                    "value": "igv",
+                    "data": [
+                        {
+                            "label": "IGV Remote Genome",
+                            "value": "igv"
+                        },
+                        {
+                            "label": "Galaxy Reference Genome",
+                            "value": "builtin"
+                        },
+                        {
+                            "label": "Galaxy History Dataset",
+                            "value": "history"
+                        }
+                    ]
+                },
+                "cases": [
+                    {
+                        "value": "builtin",
+                        "inputs": [
+                            {
+                                "label": "Genome",
+                                "help": "Select a reference genome.",
+                                "name": "genome",
+                                "type": "data_table",
+                                "tables": [
+                                    "fasta_indexes"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "value": "igv",
+                        "inputs": [
+                            {
+                                "label": "Genome",
+                                "help": "Select a reference genome from IGV.",
+                                "name": "genome",
+                                "type": "data_json",
+                                "url": "https://s3.amazonaws.com/igv.org.genomes/genomes.json"
+                            }
+                        ]
+                    },
+                    {
+                        "value": "history",
+                        "inputs": [
+                            {
+                                "label": "Genome",
+                                "help": "Select a `fasta` or `twobit` dataset from your History.",
+                                "name": "genome",
+                                "type": "data",
+                                "extension": "fasta,twobit"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Dataset",
+                "help": "Select or drag and drop a track dataset from your history.",
+                "name": "urlDataset",
+                "type": "data",
+                "extension": "bam,bcf,bed,bedgraph,bigbed,bigwig,cram,fasta,gff,gff3,gtf,twobit,vcf,vcf_bgzip,wig"
+            },
+            {
+                "label": "Index",
+                "help": "Select an index (or auto-detect from dataset metadata).",
+                "name": "indexUrlDataset",
+                "type": "data",
+                "optional": "true"
+            },
+            {
+                "label": "Type",
+                "help": "Select the track type (or auto-detect from dataset format).",
+                "name": "type",
+                "type": "select",
+                "value": "auto",
+                "data": [
+                    {
+                        "label": "Auto",
+                        "value": "auto"
+                    },
+                    {
+                        "label": "Annotation",
+                        "value": "annotation"
+                    },
+                    {
+                        "label": "Copy Number Variation (CNV)",
+                        "value": "cnv"
+                    },
+                    {
+                        "label": "SNP",
+                        "value": "snp"
+                    },
+                    {
+                        "label": "GA4GH",
+                        "value": "ga4gh"
+                    }
+                ]
+            },
+            {
+                "label": "Mode",
+                "help": "Select a display mode.",
+                "name": "displayMode",
+                "type": "select",
+                "value": "EXPANDED",
+                "data": [
+                    {
+                        "label": "Collapsed",
+                        "value": "COLLAPSED"
+                    },
+                    {
+                        "label": "Squished",
+                        "value": "SQUISHED"
+                    },
+                    {
+                        "label": "Expanded",
+                        "value": "EXPANDED"
+                    }
+                ]
+            },
+            {
+                "label": "Name",
+                "help": "Specify a track name.",
+                "name": "name",
+                "type": "text",
+                "value": null
+            },
+            {
+                "label": "Color",
+                "help": "Pick a color.",
+                "name": "color",
+                "type": "color"
+            }
+        ],
+        "specs": null
+    }
+}

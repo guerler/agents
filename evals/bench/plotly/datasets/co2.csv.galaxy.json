@@ -1,0 +1,31 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 824,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "int",
+            "int",
+            "float",
+            "float",
+            "float",
+            "int",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [
+            "year",
+            "month",
+            "decimal date",
+            "average",
+            "deseasonalized",
+            "ndays",
+            "sdev",
+            "unc"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "824 lines 8 columns, 1 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: year. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">year</span></span></th><th class=\"column-index-header\" title=\"Column 2: month. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">month</span></span></th><th class=\"column-index-header\" title=\"Column 3: decimal date. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">decimal date</span></span></th><th class=\"column-index-header\" title=\"Column 4: average. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">average</span></span></th><th class=\"column-index-header\" title=\"Column 5: deseasonalized. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">deseasonalized</span></span></th><th class=\"column-index-header\" title=\"Column 6: ndays. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">ndays</span></span></th><th class=\"column-index-header\" title=\"Column 7: sdev. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">sdev</span></span></th><th class=\"column-index-header\" title=\"Column 8: unc. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">unc</span></span></th></tr><tr><td>year</td><td>month</td><td>decimal date</td><td>average</td><td>deseasonalized</td><td>ndays</td><td>sdev</td><td>unc</td></tr><tr><td>1958</td><td>3</td><td>1958.2027</td><td>315.71</td><td>314.44</td><td>-1</td><td>-9.99</td><td>-0.99</td></tr><tr><td>1958</td><td>4</td><td>1958.2877</td><td>317.45</td><td>315.16</td><td>-1</td><td>-9.99</td><td>-0.99</td></tr><tr><td>1958</td><td>5</td><td>1958.3699</td><td>317.51</td><td>314.69</td><td>-1</td><td>-9.99</td><td>-0.99</td></tr><tr><td>1958</td><td>6</td><td>1958.4548</td><td>317.27</td><td>315.15</td><td>-1</td><td>-9.99</td><td>-0.99</td></tr></table>"
+    }
+}

@@ -1,0 +1,122 @@
+{
+    "source": "galaxyproject/galaxy@376e5801a9c37fbd2b5a7fcb600229f89ca3614c",
+    "plugin": {
+        "name": "plotly_groups",
+        "description": "Scatter plot colored by a group column from http://plotly.com",
+        "html": "Scatter Plot by Group",
+        "settings": [
+            {
+                "label": "Color scheme",
+                "name": "colorschema",
+                "help": "Colors for the groups.",
+                "type": "select",
+                "value": "classic",
+                "data": [
+                    {
+                        "label": "Classic",
+                        "value": "classic"
+                    },
+                    {
+                        "label": "Earth",
+                        "value": "earth"
+                    },
+                    {
+                        "label": "Fire",
+                        "value": "fire"
+                    },
+                    {
+                        "label": "Forest",
+                        "value": "forest"
+                    },
+                    {
+                        "label": "Galaxy",
+                        "value": "galaxy"
+                    },
+                    {
+                        "label": "Muted",
+                        "value": "muted"
+                    },
+                    {
+                        "label": "Night",
+                        "value": "night"
+                    },
+                    {
+                        "label": "Ocean",
+                        "value": "ocean"
+                    },
+                    {
+                        "label": "Pastel",
+                        "value": "pastel"
+                    },
+                    {
+                        "label": "Vibrant",
+                        "value": "vibrant"
+                    }
+                ]
+            },
+            {
+                "name": "point_size",
+                "label": "Point size",
+                "help": "Marker size in pixels.",
+                "type": "float",
+                "min": "1",
+                "max": "20",
+                "value": "4"
+            },
+            {
+                "name": "equal_axes",
+                "label": "Equal axis scales",
+                "help": "Keep one unit the same length on both axes, for coordinates and projections such as PCA.",
+                "type": "boolean",
+                "value": "false"
+            },
+            {
+                "name": "x_axis_label",
+                "label": "X-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "x",
+                "placeholder": "Axis label"
+            },
+            {
+                "name": "y_axis_label",
+                "label": "Y-Axis label",
+                "help": "Provide a label for the axis.",
+                "type": "text",
+                "value": "y",
+                "placeholder": "Axis label"
+            }
+        ],
+        "tracks": [
+            {
+                "label": "Provide a label",
+                "name": "name",
+                "type": "text",
+                "placeholder": "Panel label",
+                "value": "Panel"
+            },
+            {
+                "name": "group",
+                "label": "Column of groups",
+                "help": "Points are colored by the values of this column. With the default, no column is used and all points share one color.",
+                "type": "data_column",
+                "is_auto": "true"
+            },
+            {
+                "name": "x",
+                "label": "Column of x-axis values",
+                "type": "data_column",
+                "is_number": "true"
+            },
+            {
+                "name": "y",
+                "label": "Column of y-axis values",
+                "type": "data_column",
+                "is_number": "true"
+            }
+        ],
+        "specs": {
+            "variant": "groups"
+        }
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c for lib/galaxy/datatypes and lib/galaxy/config/sample/datatypes_conf.xml.sample; the rest galaxyproject/galaxy@92da2033e01fdbd6934de4c269a07fac47551aeb",
+    "dataset": {
+        "metadata_data_lines": 398,
+        "metadata_geometry_types": [
+            "Point"
+        ],
+        "metadata_property_names": [
+            "mag",
+            "place",
+            "time",
+            "sig",
+            "felt",
+            "tsunami",
+            "alert",
+            "magType"
+        ],
+        "metadata_property_types": [
+            "float",
+            "str",
+            "int",
+            "int",
+            "int",
+            "int",
+            "str",
+            "str"
+        ],
+        "misc_blurb": "GeoJSON",
+        "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.6,\"place\":\"67 km SSW of Tambolaka, Indonesia\",\"time\":1743436457424,\"sig\":483,\"felt\":3,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[119.0489,-10.0069,11.867]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"central Mid-Atlantic Ridge\",\"time\":1743428176026,\"sig\":416,\"felt\":null,\"tsunami\":0,\"alert\":null,\"magType\":\"mb\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-29.6505,0.7628,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"63 km SE of Pangai, Tonga\",\"time\":1743371501778,\"sig\":416,\"felt\":1,\"tsunami\":0,\"alert\":null,\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-173.978,-20.267,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.9,\"place\":\"53 km SSE of Pangai, Tonga\",\"time\":1743348829612,\"sig\":536,\"felt\":null,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-174.0813,-20.2249,27.136]}},\n"
+    }
+}

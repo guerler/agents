@@ -1,0 +1,21 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 5,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 3,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "int"
+        ],
+        "metadata_column_names": [
+            "species",
+            "island",
+            "count"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "5 lines 3 columns, 1 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: species. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">species</span></span></th><th class=\"column-index-header\" title=\"Column 2: island. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">island</span></span></th><th class=\"column-index-header\" title=\"Column 3: count. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">count</span></span></th></tr><tr><td>species</td><td>island</td><td>count</td></tr><tr><td>Adelie</td><td>Biscoe</td><td>44</td></tr><tr><td>Adelie</td><td>Dream</td><td>56</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>52</td></tr><tr><td>Chinstrap</td><td>Dream</td><td>68</td></tr></table>"
+    }
+}

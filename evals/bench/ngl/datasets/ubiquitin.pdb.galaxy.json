@@ -1,0 +1,12 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 0,
+        "metadata_number_of_molecules": 0,
+        "metadata_chain_ids": [
+            "A"
+        ],
+        "misc_blurb": "12310 atoms and 0 HET-atoms\nchain_ids: A",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    HYDROLASE                               01-OCT-99   1D3Z</td></tr><tr><td>TITLE     UBIQUITIN NMR STRUCTURE</td></tr><tr><td>COMPND    MOL_ID: 1;</td></tr><tr><td>COMPND   2 MOLECULE: PROTEIN (UBIQUITIN);</td></tr><tr><td>COMPND   3 CHAIN: A;</td></tr></table>"
+    }
+}

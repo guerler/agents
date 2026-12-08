@@ -1,0 +1,36 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 22,
+        "metadata_comment_lines": 28,
+        "metadata_columns": 13,
+        "metadata_column_types": [
+            "int",
+            "int",
+            "str",
+            "str",
+            "str",
+            "int",
+            "str",
+            "str",
+            "str",
+            "list",
+            "list",
+            "list",
+            "list"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_viz_filter_cols": [
+            5
+        ],
+        "metadata_sample_names": [
+            "HG00096",
+            "HG00097",
+            "HG00099",
+            "HG00100"
+        ],
+        "misc_blurb": "22 lines 13 columns, 28 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Pos. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Pos</span></span></th><th class=\"column-index-header\" title=\"Column 3: ID. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">ID</span></span></th><th class=\"column-index-header\" title=\"Column 4: Ref. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Ref</span></span></th><th class=\"column-index-header\" title=\"Column 5: Alt. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">Alt</span></span></th><th class=\"column-index-header\" title=\"Column 6: Qual. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Qual</span></span></th><th class=\"column-index-header\" title=\"Column 7: Filter. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Filter</span></span></th><th class=\"column-index-header\" title=\"Column 8: Info. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Info</span></span></th><th class=\"column-index-header\" title=\"Column 9: Format. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Format</span></span></th><th class=\"column-index-header\" title=\"Column 10: data. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">data</span></span></th><th class=\"column-index-header\" title=\"Column 11. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span></span></th><th class=\"column-index-header\" title=\"Column 12. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span></span></th><th class=\"column-index-header\" title=\"Column 13. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">13</span></span></th></tr><tr><td>##fileformat=VCFv4.1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=LDAF,Number=1,Type=Float,Description=&#34;MLE Allele Frequency Accounting for LD&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=AVGPOST,Number=1,Type=Float,Description=&#34;Average posterior probability from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=RSQ,Number=1,Type=Float,Description=&#34;Genotype imputation quality from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=ERATE,Number=1,Type=Float,Description=&#34;Per-marker Mutation rate from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+    }
+}

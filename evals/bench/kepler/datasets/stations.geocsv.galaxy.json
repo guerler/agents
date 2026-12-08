@@ -1,0 +1,27 @@
+{
+    "source": "galaxyproject/galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839",
+    "dataset": {
+        "metadata_data_lines": 25,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 6,
+        "metadata_column_types": [
+            "str",
+            "float",
+            "float",
+            "str",
+            "int",
+            "int"
+        ],
+        "metadata_column_names": [
+            "station",
+            "lat",
+            "lon",
+            "kind",
+            "riders",
+            "elevation_m"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "GeoCSV",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: station. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">station</span></span></th><th class=\"column-index-header\" title=\"Column 2: lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: lon. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">lon</span></span></th><th class=\"column-index-header\" title=\"Column 4: kind. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">kind</span></span></th><th class=\"column-index-header\" title=\"Column 5: riders. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">riders</span></span></th><th class=\"column-index-header\" title=\"Column 6: elevation_m. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">elevation_m</span></span></th></tr><tr><td>station</td><td>lat</td><td>lon</td><td>kind</td><td>riders</td><td>elevation_m</td></tr><tr><td>Alexanderplatz</td><td>52.52170</td><td>13.26248</td><td>bike</td><td>43783</td><td>32</td></tr><tr><td>Zoo</td><td>52.57012</td><td>13.54008</td><td>bus</td><td>60907</td><td>42</td></tr><tr><td>Ostkreuz</td><td>52.56150</td><td>13.22972</td><td>rail</td><td>22482</td><td>34</td></tr><tr><td>Hauptbahnhof</td><td>52.45413</td><td>13.40678</td><td>bus</td><td>86164</td><td>34</td></tr></table>"
+    }
+}
