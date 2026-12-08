@@ -161,7 +161,7 @@ def parse_args():
 
 def select(args):
     """The scenarios and models this invocation runs, or the exit code when there are none."""
-    with open(os.path.join(REPO, "evals", "models.json")) as f:
+    with open(os.path.join(REPO, "models.json")) as f:
         matrix = json.load(f)
     scenarios = load_scenarios(os.path.join(REPO, "evals", "scenarios"), args.scenario)
     if not args.only_local:

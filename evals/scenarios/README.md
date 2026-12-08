@@ -46,7 +46,7 @@ Optional settings, all read from the environment:
 | `GALAXY_USER`, `GALAXY_PASSWORD` | none | the account `--watch galaxy` signs in as |
 | `OLIT_WATCH_PORT` | 5180 | the dev server `--watch` starts |
 | `GALAXY_TEST_DATA`, `GALAXY_ROOT` | none | a galaxy-test-data clone, or a Galaxy checkout whose cache holds one |
-| `LOCAL_LLM_URL` | none | the endpoint of the `local-llama` model in `models.json` |
+| `LOCAL_LLM_URL` | none | the endpoint of the `local-llama` model in the root `models.json` |
 
 A scenario can say what it needs. `"requires": {"tools": [...]}` names tools by short id; a
 Galaxy without them skips the scenario and the header says which are missing. `"optIn": "<label>"`
@@ -114,7 +114,7 @@ plugin ships with.
 
 ## Models
 
-`models.json` is the matrix. A model whose `envRequires` are unset is **skipped, not
+The root `models.json` is the matrix. A model whose `envRequires` are unset is **skipped, not
 failed**, so a local run works without every credential. Every entry is
 OpenAI-compatible, which is also how olit reaches Galaxy's chat proxy in production,
 so adding a provider is a JSON entry and no code change.

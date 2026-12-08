@@ -60,8 +60,8 @@ src/
   bench/           the offline config benchmark: run.py, report.py, grading.py, oracle.mjs
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test)
+models.json        the models both evaluations run
 evals/
-  models.json      the models both evaluations run
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
   bench/           the config benchmark's cases, guards, pinned XMLs and datasets

@@ -37,7 +37,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 BENCH = REPO / "evals" / "bench"
 TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
-MODELS = REPO / "evals" / "models.json"
+MODELS = REPO / "models.json"
 RECORDS = REPO / "records" / "bench"
 SNAPSHOTS = REPO / "artifacts" / "bench"
 VARIANTS = ("full", "first", "none", "shuffled")
@@ -512,7 +512,7 @@ def write_snapshot(out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from evals/models.json")
+    parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from models.json")
     parser.add_argument("--temperature", type=float, help="sent with every request; left out, the provider decides")
     parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/bench")
     parser.add_argument("--variants", default=",".join(VARIANTS))

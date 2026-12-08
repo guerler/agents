@@ -9,7 +9,7 @@ import pathlib
 
 from shared import config
 
-MATRIX = json.loads((pathlib.Path(__file__).resolve().parents[2] / "evals/models.json").read_text())
+MATRIX = json.loads((pathlib.Path(__file__).resolve().parents[2] / "models.json").read_text())
 
 
 def test_a_registry_model_needs_the_variable_the_agent_names():
