@@ -16,9 +16,9 @@ import tempfile
 import time
 
 from shared import config as configuration
+from shared.entries import digest
 
 from . import harness, settings, staging, tooltests
-from .entries import digest
 
 HERE = pathlib.Path(__file__).resolve().parent
 PORT = int(os.environ.get("OLIT_WATCH_PORT", settings.WATCH_PORT))

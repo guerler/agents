@@ -12,9 +12,9 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from scenarios.lib.scripted import scripted, tool_results
-from scenarios.lib.session import Session
 from scenarios.lib.tooltests import Galaxy
+from shared.scripted import scripted, tool_results
+from shared.session import Session
 
 G = Galaxy(os.environ["GALAXY_URL"], os.environ["GALAXY_API_KEY"])
 TAG = os.environ.get("TAG", str(int(time.time()))[-6:])

@@ -5,6 +5,7 @@ Usage:
     python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz [...]
     python3 src/bench/report.py --by dataset artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
+    python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
 """
 
 import argparse
@@ -43,7 +44,9 @@ class Run:
         with opener(self.path, "rt") as handle:
             lines = [json.loads(line) for line in handle if line.strip()]
         self.meta = lines[0]["meta"]
-        self.records = [line for line in lines[1:] if "case" in line]
+        recorded = [line for line in lines[1:] if "case" in line]
+        self.records = [record for record in recorded if not record["environment"]]
+        self.environment = [record for record in recorded if record["environment"]]
         self.name = self.path.name.split(".jsonl")[0]
         self.model = self.meta["model"]["id"]
         self.repeat = self.meta["run"]["repeat"]
@@ -51,14 +54,13 @@ class Run:
         self.xml = ", ".join(sorted({entry["source"]["commit"][:8] for entry in self.meta["visualizations"].values()}))
 
     def definitions(self):
-        """Each case as run, with its dataset's hash, metadata and resolved options."""
+        """Each case as run, with its dataset's hash and Galaxy metadata."""
         datasets, grading = self.meta["datasets"], self.meta["grading"]
         return {
             case["id"]: {
                 **{key: case.get(key) for key in DEFINITION},
                 "dataset_sha256": datasets[case["dataset"]]["sha256"],
                 "dataset_metadata": grading["metadata"].get(case["dataset"]),
-                "dataset_options": grading["options"].get(case["dataset"]),
             }
             for case in self.meta["cases"]
         }
@@ -77,8 +79,8 @@ class Run:
         for name, entry in meta["visualizations"].items():
             flat[f"visualizations.{name}"] = digest(entry["xml"])
         flat["prompt.system"] = digest(meta["prompt"]["system"])
-        for variant, details in meta["prompt"]["visualization"].items():
-            flat[f"prompt.visualization.{variant}"] = digest(json.dumps(details, sort_keys=True))
+        for reference, calls in meta["prompt"]["contexts"].items():
+            flat[f"prompt.contexts.{reference}"] = digest(json.dumps(calls, sort_keys=True))
         for reference, text in meta["prompt"]["system_messages"].items():
             flat[f"prompt.system_messages.{reference}"] = digest(text)
         flat["grading.guards"] = digest(json.dumps(meta["grading"]["guards"], sort_keys=True))
@@ -95,16 +97,27 @@ def cell(row, column):
 
 
 def scores(run, records=None, title=None):
-    records = run.records if records is None else records
+    records = run.records + run.environment if records is None else records
     print(f"\n### {title or run.model} ({run.name}, xml {run.xml}, x{run.repeat})\n")
-    print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i | adjustments c/s |")
-    print("|---" * (len(COLUMNS) + 5) + "|")
+    print(
+        "| variant | runs | environment | "
+        + " | ".join(COLUMNS)
+        + " | pass 95% CI | refusals j/u/i | adjustments c/s |"
+    )
+    print("|---" * (len(COLUMNS) + 6) + "|")
     for row in bench.summarize(records, run.repeat):
-        cells = " | ".join(cell(row, column) for column in COLUMNS)
-        low, high = row["pass_95ci"]
-        refused = "/".join(str(row["refusals"][kind]) for kind in REFUSALS)
-        adjusted = "/".join(str(row["adjustments"][kind]) for kind in ADJUSTMENTS)
-        print(f"| {row['variant']} | {row['runs']} | {cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted} |")
+        if row["runs"]:
+            cells = " | ".join(cell(row, column) for column in COLUMNS)
+            low, high = row["pass_95ci"]
+            refused = "/".join(str(row["refusals"][kind]) for kind in REFUSALS)
+            adjusted = "/".join(str(row["adjustments"][kind]) for kind in ADJUSTMENTS)
+            rest = f"{cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted}"
+        else:
+            rest = " | ".join(["–"] * (len(COLUMNS) + 3))
+        print(f"| {row['variant']} | {row['runs']} | {row['environment']} | {rest} |")
+    unserved = sorted({request for record in run.environment for request in record["environment"]})
+    if unserved:
+        print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
 
 
 def failures(run):
@@ -125,13 +138,23 @@ def failures(run):
         print(f"| {case} | " + " | ".join(cells) + f" | {why} |")
 
 
+def verdict(attempt):
+    if attempt["environment"]:
+        shown = "environment"
+    else:
+        shown = "pass" if attempt["passed"] else "fail"
+    return shown
+
+
 def reason(attempt):
-    if attempt["answer_kind"] == "invalid_json":
+    if attempt["environment"]:
+        text = "not served: " + ", ".join(attempt["environment"])
+    elif attempt["answer_kind"] == "invalid_json":
         text = "no JSON"
     elif attempt["answer_kind"] == "unable":
         text = f"{attempt['refusal']} refusal: " + str(attempt["answer"].get("unable", ""))[:60]
     elif not attempt["valid"]:
-        text = "invalid: " + ", ".join(f"{issue['code']} {issue['path']}" for issue in attempt["issues"][:2])
+        text = "invalid: " + str(attempt["issues"])[:120]
     else:
         missed = [item["why"] for item in attempt["checks"] if not item["ok"]]
         changed = [item["id"] for item in attempt["unrequested"] if item["severity"] == "material"]
@@ -148,7 +171,7 @@ def reason(attempt):
 def grouped(run, by):
     groups = collections.defaultdict(list)
     datasets = {case["id"]: case["dataset"] for case in run.meta["cases"]}
-    for record in run.records:
+    for record in run.records + run.environment:
         keys = (record.get("tags") or ["untagged"]) if by == "tag" else [datasets[record["case"]]]
         for key in keys:
             groups[key].append(record)
@@ -213,6 +236,34 @@ def compare(a, b):
     print(f"- {b.name}: {', '.join(only_b) or 'none'}")
 
 
+def regrade(run):
+    """The run's final answers graded again with the bench as it is now, and each verdict that changes."""
+    loaded = bench.Bench(run.meta["run"]["plugin"])
+    cases = {case["id"]: case for case in loaded.cases}
+    changed = []
+    for record in run.records:
+        last = record["attempts"][-1]
+        case = cases.get(record["case"])
+        now = loaded.grade(case, last["answer"]) if case else None
+        if now is None or now["passed"] != last["passed"] or now["environment"]:
+            changed.append(
+                (
+                    record["case"],
+                    record["variant"],
+                    last["passed"],
+                    now and verdict(now),
+                    now and not now["passed"] and reason({**now, "answer": last["answer"]}),
+                )
+            )
+    loaded.close()
+    print(f"\n### {run.name} graded again: {len(changed)} of {len(run.records)} verdicts change\n")
+    if changed:
+        print("| case | variant | recorded | now | why now |\n|---|---|---|---|---|")
+        for case, variant, before, after, why in sorted(changed):
+            shown = "case removed" if after is None else after
+            print(f"| {case} | {variant} | {'pass' if before else 'fail'} | {shown} | {why or ''} |")
+
+
 def pass_rates(run):
     rates = collections.defaultdict(list)
     for record in run.records:
@@ -238,9 +289,15 @@ def main():
     parser.add_argument("runs", nargs="+", help="records or snapshots")
     parser.add_argument("--by", choices=("tag", "dataset"), help="group the scores by case tag or by dataset")
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
+    parser.add_argument(
+        "--regrade", action="store_true", help="grade the recorded answers again with the bench as it is"
+    )
     args = parser.parse_args()
     runs = [Run(path) for path in args.runs]
-    if args.compare:
+    if args.regrade:
+        for run in runs:
+            regrade(run)
+    elif args.compare:
         if len(runs) != 2:
             parser.error("--compare takes exactly two runs")
         compare(*runs)

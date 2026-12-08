@@ -9,8 +9,8 @@ import asyncio
 import pytest
 
 from scenarios.lib.harness import _settle
-from scenarios.lib.session import TurnFailed
 from scenarios.lib.staging import GalaxyClock
+from shared.session import TurnFailed
 
 
 class Session:

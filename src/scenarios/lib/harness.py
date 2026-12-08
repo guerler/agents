@@ -8,12 +8,12 @@ import time
 
 from shared import subject
 from shared.config import build_config, upstream
+from shared.entries import digest
+from shared.session import Session, TurnFailed
 
 from . import settings
-from .entries import digest
 from .plan import parse_latest_plan
 from .record import recording
-from .session import Session, TurnFailed
 from .side_effects import compare, snapshot
 from .staging import GalaxyClock, _empty_history, _stage, _timed, galaxy_wait_timeout
 

@@ -18,8 +18,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from scenarios.lib.grading import evaluate
 from scenarios.lib.harness import load_scenarios, run_scenario
-from scenarios.lib.scripted import scripted
 from scenarios.lib.tooltests import Galaxy
+from shared.scripted import scripted
 
 SCENARIO = "literature-nar-papers-downloaded"
 QUERY = 'JOURNAL:"Nucleic Acids Res" AND TITLE:"Galaxy"'

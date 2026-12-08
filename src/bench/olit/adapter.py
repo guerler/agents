@@ -1,0 +1,178 @@
+"""The bench's adapter for Olit: its headless build against the bench's Galaxy, with a scripted model making each
+tool call, so what the model under test is shown, and how a config is checked, is Olit's own.
+
+Context is what Olit's tools return: get_visualization_details, get_dataset_details for the dataset and any related
+datasets, and get_visualization_options for each property the schema marks with gx_source, once per conditional
+case. A config is checked by show_visualization, which runs the checks save_visualization runs and saves nothing.
+"""
+
+import asyncio
+import json
+import os
+import pathlib
+import subprocess
+import threading
+import time
+
+from shared import subject
+from shared.entries import messages
+from shared.scripted import scripted
+from shared.session import Session
+
+HERE = pathlib.Path(__file__).resolve().parent
+PRELOAD = HERE / "fetch.mjs"
+CAPABILITIES = ["llm", "read"]
+# The scripted model answers at once; Olit paces a model's requests at this many a minute.
+SCRIPTED_PER_MINUTE = 1000000
+# A session's conversation grows with every call; a fresh one keeps each turn small.
+CALLS_PER_SESSION = 40
+
+
+def option_calls(schema, here="", case=None, held=""):
+    """Each property marked gx_source, as get_visualization_options names it, with the config that selects its
+    conditional case. `held` is the path in that config, where `[]` marks a list such as tracks."""
+    found = []
+    for name, node in (schema.get("properties") or {}).items():
+        at = f"{here}.{name}" if here else name
+        inside = f"{held}.{name}" if held else name
+        if node.get("gx_source"):
+            found.append({"parameter": at, **({"case": case} if case else {})})
+        if node.get("type") == "array" and isinstance(node.get("items"), dict):
+            found += option_calls(node["items"], at, case, f"{inside}[]")
+        for branch in node.get("oneOf") or []:
+            test = {key: value["const"] for key, value in (branch.get("properties") or {}).items() if "const" in value}
+            selected = {f"{inside}.{key}": value for key, value in test.items()}
+            found += option_calls(branch, at, {**(case or {}), **selected}, inside)
+        if node.get("type") == "object" and node.get("properties"):
+            found += option_calls(node, at, case, inside)
+    return found
+
+
+def nested(case):
+    """A conditional case, {"tracks[].layer.type": "point"}, as the config that selects it."""
+    config = {}
+    for dotted, value in (case or {}).items():
+        steps = dotted.split(".")
+        holder = config
+        for step in steps[:-1]:
+            if step.endswith("[]"):
+                holder = holder.setdefault(step[:-2], [{}])[0]
+            else:
+                holder = holder.setdefault(step, {})
+        holder[steps[-1]] = value
+    return config
+
+
+class Olit:
+    """One headless Olit session at a time, driven call by call; calls are serialized."""
+
+    def __init__(self, galaxy_url, urls):
+        self.galaxy_url = galaxy_url
+        self.env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
+        self.lock = threading.Lock()
+        self.loop = asyncio.new_event_loop()
+        threading.Thread(target=self.loop.run_forever, daemon=True).start()
+        self.replies = []
+        self.model = scripted(self._reply)
+        self.model_url = self.model.__enter__()
+        self.session = None
+        self.calls = 0
+        self.timings = {"startups": [], "calls": []}
+
+    def _reply(self, request):
+        return self.replies.pop(0) if self.replies else "done"
+
+    def _run(self, coroutine):
+        return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result()
+
+    async def _open(self):
+        config = {
+            "galaxy_root": self.galaxy_url,
+            "galaxy_key": "bench",
+            "ai_model": "scripted",
+            "ai_base_url": self.model_url,
+            "ai_rate_limit": SCRIPTED_PER_MINUTE,
+            "capabilities": CAPABILITIES,
+        }
+        started = time.monotonic()
+        session = await Session(config, env=self.env).init()
+        self.timings["startups"].append(time.monotonic() - started)
+        return session
+
+    def call(self, tool, args):
+        """One Olit tool call and what it answered: the text the model would read, whether it failed, and the
+        structured details Olit keeps beside the text."""
+        with self.lock:
+            if self.session is None or self.calls >= CALLS_PER_SESSION:
+                if self.session is not None:
+                    self._run(self.session.close())
+                self.session = self._run(self._open())
+                self.calls = 0
+            self.replies = [[(tool, args)], "done"]
+            started = time.monotonic()
+            result = self._run(self.session.turn(f"call {tool}"))
+            self.timings["calls"].append(time.monotonic() - started)
+            self.calls += 1
+            answered = [
+                {
+                    "content": "".join(
+                        part.get("text", "") for part in message.get("content") or [] if part.get("type") == "text"
+                    ),
+                    "is_error": bool(message.get("isError")),
+                    "details": message.get("details") or {},
+                }
+                for message in messages(result["entries"])
+                if message.get("role") == "toolResult"
+            ]
+        if len(answered) != 1:
+            raise RuntimeError(f"{tool} answered {len(answered)} times: {answered}")
+        return answered[0]
+
+    def made(self, tool, arguments):
+        """A tool call as the model is shown it: the tool, its arguments, and Olit's answer."""
+        answered = self.call(tool, arguments)
+        return {"tool": tool, "arguments": arguments, "content": answered["content"], "is_error": answered["is_error"]}
+
+    def context(self, visualization, dataset_id, related=()):
+        """What the model under test is shown: each tool call made for the request, in call order."""
+        calls = [self.made("get_visualization_details", {"visualization": visualization})]
+        calls += [self.made("get_dataset_details", {"dataset_id": dataset}) for dataset in (dataset_id, *related)]
+        schema = (json.loads(calls[0]["content"]).get("data") or {}).get("parameters_schema") or {}
+        for wanted in option_calls(schema):
+            arguments = {"visualization": visualization, "parameter": wanted["parameter"], "dataset_id": dataset_id}
+            if wanted.get("case"):
+                arguments["config"] = nested(wanted["case"])
+            calls.append(self.made("get_visualization_options", arguments))
+        return calls
+
+    def check(self, visualization, dataset_id, config):
+        """show_visualization's verdict on a config: the settings and tracks of the artifact it shows, which are what
+        save_visualization would store, or Olit's refusal as the model reads it."""
+        arguments = {"dataset_id": dataset_id, "visualization": visualization, **config}
+        answered = self.call("show_visualization", arguments)
+        artifacts = [] if answered["is_error"] else answered["details"].get("artifacts") or []
+        shown = {key: artifacts[0][key] for key in ("settings", "tracks") if key in artifacts[0]} if artifacts else None
+        return {"saved": shown, "refusal": None if shown is not None else answered["content"]}
+
+    def versions(self):
+        root = subject.root()
+        build = root / "dist" / "session.mjs"
+
+        def git(*args):
+            return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True).stdout.strip()
+
+        return {
+            "agent": "olit",
+            "commit": git("rev-parse", "--short", "HEAD"),
+            "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+            "session_build": {"file": str(build.relative_to(root)), "modified": build.stat().st_mtime},
+            "capabilities": CAPABILITIES,
+        }
+
+    def close(self):
+        with self.lock:
+            if self.session is not None:
+                self._run(self.session.close())
+                self.session = None
+        self.model.__exit__(None, None, None)
+        self.loop.call_soon_threadsafe(self.loop.stop)

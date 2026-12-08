@@ -32,8 +32,9 @@ class Session:
     and its result is the line that answers it.
     """
 
-    def __init__(self, config):
+    def __init__(self, config, env=None):
         self.config = config
+        self.env = env
         self._process = None
         self._stderr = []
         self._drain = None
@@ -45,6 +46,7 @@ class Session:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             limit=LINE_LIMIT,
+            env=self.env,
         )
         self._drain = asyncio.create_task(self._keep_stderr())
         await self._request({"op": "create", "config": self.config})

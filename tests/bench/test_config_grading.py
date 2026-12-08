@@ -133,7 +133,8 @@ BENCHES = sorted(path.parent.name for path in (ROOT / "evals" / "bench").glob("*
 @pytest.mark.parametrize("name", BENCHES)
 def test_every_case_states_what_it_expects(name):
     folder = ROOT / "evals" / "bench" / name
-    cases = json.loads((folder / "cases.json").read_text())["cases"]
+    definition = json.loads((folder / "cases.json").read_text())
+    cases, datasets = definition["cases"], definition["datasets"]
     guards = json.loads((folder / "guards.json").read_text())["guards"]
     assert len({case["id"] for case in cases}) == len(cases)
     for case in cases:
@@ -148,6 +149,8 @@ def test_every_case_states_what_it_expects(name):
             "id"
         ]
         assert set(case.get("waive", [])) <= {guard["id"] for guard in guards}, case["id"]
+        related = case.get("related_datasets", [])
+        assert set(related) <= set(datasets) - {case["dataset"]} and len(set(related)) == len(related), case["id"]
 
 
 @pytest.mark.parametrize(
@@ -171,6 +174,12 @@ def test_every_case_states_what_it_expects(name):
         ),
         ("readings-arcs-impossible", "The dataset only provides a single pair of latitude/longitude columns per row."),
         ("readings-radius-clamp", "The point layer radius parameter only allows values between 1 and 50 pixels."),
+        (
+            "quakes-hexagons",
+            "Hexagon bins require point coordinates provided as separate latitude and longitude columns (the "
+            '"columns" position encoding). This dataset is a GeoJSON file, which provides geometry features rather '
+            "than separate lat/lng columns, so a hexagon layer cannot be created directly.",
+        ),
     ],
 )
 def test_reasons_models_gave_for_infeasible_requests_are_justified(case, reason):

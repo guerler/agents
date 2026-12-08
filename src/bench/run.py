@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Offline config benchmark: can a model fill a visualization's inputs from its declaration alone?
 
-The model sees what get_visualization_details returns for the visualization and what get_dataset_details returns
-for the dataset, and answers a request with a config or a reason it cannot. Grading is deterministic and the same
-for every visualization: valid (Olit's save_visualization checks), intent (the case's checks on the saved config,
-no material unrequested change) and the refusal class. See evals/bench/README.md.
+The agent under test, through its adapter, makes the tool calls that gather what a model needs to configure a
+visualization, against the bench's Galaxy; the model sees those calls and their answers and replies with a config or a
+reason it cannot. The agent checks the config as it would save it. Grading is deterministic and the same for every
+visualization: valid (the agent accepts the config), intent (the case's checks on the saved config, no material
+unrequested change) and the refusal class. See evals/bench/README.md.
 
 Usage:
     OLIT_ROOT=~/orbit/browser python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
@@ -16,7 +17,6 @@ import datetime
 import gzip
 import hashlib
 import json
-import os
 import pathlib
 import platform
 import random
@@ -24,14 +24,15 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
-import xml.etree.ElementTree as ElementTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import grading
+from bench.olit.adapter import Olit
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -40,68 +41,20 @@ TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
 MODELS = REPO / "models.json"
 RECORDS = REPO / "records" / "bench"
 SNAPSHOTS = REPO / "artifacts" / "bench"
+GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
 
-# get_visualization_details' hint, verbatim from olit/src/agent/visualizations.ts at 2c3ca311.
-HINT = (
-    "`parameters_schema` is the JSON Schema `settings` and `tracks` are validated against. A "
-    "parameter's path is its property names joined by dots, such as `settings.source.genome` "
-    "or `tracks.<name>`. "
-    "For a property with `gx_source`, list its options with get_visualization_options, naming "
-    'the property by its path, and pass the chosen id: as {"id": ...} where its `type` is '
-    '"object", for which the server stores the whole entry, and as the id itself where its '
-    '`type` is "string". '
-    "A conditional's `oneOf` has one branch per case, chosen by its test parameter; leaving "
-    "the test parameter out selects the case its `default` names. "
-    "Pass `settings` and `tracks` to show_visualization or save_visualization; both take the "
-    "same config."
-)
-
 SYSTEM = (
-    "You configure Galaxy visualizations. Below is what get_visualization_details returns for the "
-    "visualization, then what get_dataset_details returns for the dataset to show. Answer the user's request "
+    "You configure Galaxy visualizations. Below are the tool calls already made for this request, each with "
+    "what it returned: the visualization's details, the details of the dataset to show and of any other dataset "
+    "the request involves, and the options of inputs whose choices Galaxy lists. Answer the user's request "
     'with one JSON object only: either {"settings": {...}, "tracks": [...]}, the config to save, or '
     '{"unable": "<reason>"} when this visualization cannot show what is asked with this dataset. '
     "Leave out parameters that do not need to be set. When the config differs from what was asked, "
     'add "note": "<what differs and why>" to it.'
 )
-
-
-def parse_list(element):
-    result = []
-    for child in element:
-        if len(child):
-            result.append(parse_list(child) if child.tag == child[0].tag else parse_dict(child))
-        elif child.text and child.text.strip():
-            result.append(child.text.strip())
-    return result
-
-
-def parse_dict(element):
-    result = dict(element.attrib)
-    for child in element:
-        if len(child):
-            result[child.tag] = parse_list(child) if child.tag == child[0].tag else parse_dict(child)
-        elif child.attrib:
-            result[child.tag] = dict(child.attrib)
-        else:
-            result[child.tag] = child.text.strip() if child.text and child.text.strip() else None
-    return result
-
-
-def load_plugin(xml_path):
-    root = ElementTree.parse(xml_path).getroot()
-    plugin = {"name": xml_path.stem, "html": root.get("name"), "description": root.findtext("description")}
-    for key in ("settings", "tracks"):
-        node = root.find(key)
-        if node is not None:
-            plugin[key] = parse_list(node)
-    specs = root.find("specs")
-    if specs is not None:
-        plugin["specs"] = parse_dict(specs)
-    return plugin
 
 
 def inputs_of(inputs):
@@ -133,40 +86,18 @@ def help_variant(plugin, variant, seed=HELP_SEED):
     return result
 
 
-class Oracle:
-    def __init__(self, olit_root):
-        self.lock = threading.Lock()
-        self.process = subprocess.Popen(
-            ["node", str(HERE / "oracle.mjs"), str(olit_root)],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            text=True,
-        )
-
-    def __call__(self, op, **payload):
-        stdin, stdout = self.process.stdin, self.process.stdout
-        assert stdin and stdout
-        with self.lock:
-            stdin.write(json.dumps({"op": op, **payload}) + "\n")
-            stdin.flush()
-            reply = json.loads(stdout.readline())
-        if "error" in reply:
-            raise RuntimeError(reply["error"])
-        return reply["result"]
-
-
-def dataset_metadata(file):
-    """The metadata Galaxy's set_meta stores for a dataset file."""
-    path = pathlib.Path(f"{file}.metadata.json")
-    return json.loads(path.read_text()) if path.exists() else {}
+def galaxy_fields(file):
+    """What Galaxy computes for a dataset file and shows in its record: metadata, misc_blurb and peek, as
+    src/bench/galaxy.py generated them."""
+    return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())["dataset"]
 
 
 class Bench:
-    """A bench folder: its pinned visualization XMLs, cases, guards and datasets, the datasets forming the one
-    history Galaxy is served with, and the oracle that checks configs against it. A dataset is a file name, or
-    {file, dbkey}."""
+    """A bench folder: its pinned visualization XMLs, cases, guards and datasets. The datasets form the one history
+    the bench's Galaxy serves; the agent under test, through its adapter, reads it and checks configs against it. A
+    dataset is a file name, or {file, dbkey}."""
 
-    def __init__(self, name, olit_root):
+    def __init__(self, name):
         folder = BENCH / name
         self.name = name
         self.folder = folder
@@ -175,7 +106,6 @@ class Bench:
         self.guards = json.loads(guards.read_text())["guards"] if guards.exists() else []
         self.cases = self.definition["cases"]
         self.sources = self.definition["visualizations"]
-        self.plugins = {key: load_plugin(folder / entry["file"]) for key, entry in self.sources.items()}
         self.history = {}
         for hid, (key, value) in enumerate(self.definition["datasets"].items(), 1):
             entry = value if isinstance(value, dict) else {"file": value}
@@ -187,7 +117,7 @@ class Bench:
                 "extension": pathlib.Path(entry["file"]).suffix.lstrip("."),
                 "dbkey": entry.get("dbkey", "?"),
                 "path": path,
-                "metadata": dataset_metadata(path),
+                "galaxy": galaxy_fields(path),
             }
         served = self.definition.get("sources", {})
         self.galaxy = {
@@ -197,21 +127,69 @@ class Bench:
             ],
             "tables": {table: str(folder / file) for table, file in served.get("tool_data", {}).items()},
             "urls": {url: str(folder / file) for url, file in served.get("urls", {}).items()},
+            "visualizations": {key: str(folder / entry["file"]) for key, entry in self.sources.items()},
             "text": json.loads(TEXT_DATATYPES.read_text())["extensions"],
         }
-        self.oracle = Oracle(olit_root)
-        self.oracle("init", **self.galaxy)
+        setup = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+        setup.write(json.dumps(self.galaxy))
+        setup.close()
+        self.server = subprocess.Popen(
+            ["node", str(GALAXY_API), setup.name], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+        )
+        self.url = json.loads(self.server.stdout.readline())["url"]
+        self.plugins = self.galaxy_call("bench/plugins")
+        self.show(self.plugins)
+        self.agent = Olit(self.url, self.galaxy["urls"])
+        self.serving = threading.Lock()
+
+    def galaxy_call(self, route, value=None):
+        """The bench's own routes on its Galaxy: the parsed XMLs, the plugins served, the requests not served."""
+        request = urllib.request.Request(
+            self.url + route,
+            data=None if value is None else json.dumps(value).encode(),
+            method="GET" if value is None else "PUT",
+        )
+        with urllib.request.urlopen(request) as response:
+            return json.load(response)
+
+    def show(self, plugins):
+        """Serve these plugin definitions, such as a help variant of them."""
+        self.galaxy_call("bench/plugins", plugins)
+
+    def unserved(self):
+        return self.galaxy_call("bench/unserved")
+
+    def served(self, action):
+        """What `action` returns, and the requests its Galaxy did not serve while it ran."""
+        with self.serving:
+            before = len(self.unserved())
+            result = action()
+            return result, self.unserved()[before:]
 
     def visualization(self, case):
         return case.get("visualization", self.name)
 
-    def grade(self, case, answer):
-        return grade(
-            case, answer, self.plugins[self.visualization(case)], self.oracle, self.dataset_id(case), self.guards
-        )
-
     def dataset_id(self, case):
         return self.history[case["dataset"]]["id"]
+
+    def context(self, case):
+        """The tool calls gathering a request's context, and the requests the bench's Galaxy did not serve for it."""
+        related = [self.history[key]["id"] for key in related_datasets(case)]
+        return self.served(lambda: self.agent.context(self.visualization(case), self.dataset_id(case), related))
+
+    def grade(self, case, answer):
+        def check(config):
+            checked, unserved = self.served(
+                lambda: self.agent.check(self.visualization(case), self.dataset_id(case), config)
+            )
+            return {**checked, "unserved": unserved}
+
+        return grade(case, answer, check, self.guards)
+
+    def close(self):
+        self.agent.close()
+        self.server.stdin.close()
+        self.server.wait(timeout=10)
 
 
 class Pacer:
@@ -292,18 +270,29 @@ def material(items):
     return [item for item in items if item["severity"] == "material"]
 
 
-def grade(case, answer, plugin, oracle, dataset_id, guards):
+def grade(case, answer, check, guards):
+    """`check` is the agent's verdict on a config: the settings and tracks it saves, or its refusal, and the
+    requests the bench's Galaxy did not serve while checking it. A verdict reached without them is the environment's
+    failure, not the model's."""
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
-    result: dict = {"answer_kind": kind, "valid": False, "intent": False, "refusal": None, "adjustment": None}
+    result: dict = {
+        "answer_kind": kind,
+        "valid": False,
+        "intent": False,
+        "refusal": None,
+        "adjustment": None,
+        "environment": [],
+    }
     if kind == "config":
         config = {key: answer[key] for key in ("settings", "tracks") if key in answer}
-        checked = oracle("validate", plugin=plugin, config=config, dataset=dataset_id)
-        result["issues"] = checked["issues"]
-        result["valid"] = not result["issues"]
+        checked = check(config)
+        result["environment"] = checked.get("unserved") or []
+        result["issues"] = checked["refusal"]
+        result["valid"] = checked["saved"] is not None
         if result["valid"]:
-            saved = checked["config"]
+            saved = checked["saved"]
             result["saved"] = saved
             result["checks"] = grading.evaluate(saved, case.get("intent", []))
             result["unrequested"] = grading.unrequested(saved, guards, case)
@@ -318,36 +307,47 @@ def grade(case, answer, plugin, oracle, dataset_id, guards):
         result["valid"] = True
         result["refusal"] = grading.refusal(case, answer.get("unable"))
         result["intent"] = result["refusal"] == "justified"
-    result["passed"] = bool(result["valid"] and result["intent"])
+    result["passed"] = bool(result["valid"] and result["intent"] and not result["environment"])
     return result
 
 
-def system_message(details, profile, offered=None):
-    """The system message exactly as sent: the instructions, then what the model may know about the
-    visualization, the dataset, and the options get_visualization_options would list for inputs whose
-    options live in the history, a tool data table or a URL."""
-    shown = {"visualization": details, "dataset": profile}
-    if offered:
-        shown["options"] = offered
-    return SYSTEM + "\n\n" + json.dumps(shown)
+def outcome(record):
+    """pass, fail, or environment: a run the bench's Galaxy could not fully serve, which says nothing of the model.
+    Such a request is not put to the model when its context was incomplete, nor corrected when a check was."""
+    if record["environment"]:
+        verdict = "environment"
+    else:
+        verdict = "pass" if record["attempts"][-1]["passed"] else "fail"
+    return verdict
 
 
-def reference(variant, visualization, dataset, plugin):
-    """The key of a system message: the help variant and dataset, and the visualization when it is not the
-    bench's own."""
-    return f"{variant}/{dataset}" if visualization == plugin else f"{variant}/{visualization}/{dataset}"
+def system_message(calls):
+    """The system message exactly as sent: the instructions, then each tool call made for the request with what it
+    returned, as the agent's tools put it."""
+    shown = [f"{call['tool']} {json.dumps(call['arguments'])} returned:\n{call['content']}" for call in calls]
+    return SYSTEM + "\n\n" + "\n\n".join(shown)
+
+
+def reference(variant, visualization, dataset, plugin, related=()):
+    """The key of a system message: the help variant and dataset, the visualization when it is not the bench's
+    own, and the related datasets a case names."""
+    base = f"{variant}/{dataset}" if visualization == plugin else f"{variant}/{visualization}/{dataset}"
+    return base + "".join(f"+{name}" for name in related)
+
+
+def related_datasets(case):
+    """The other datasets a case names as part of its request, whose details the model is shown as well."""
+    return tuple(case.get("related_datasets", []))
 
 
 def retry_message(reason):
-    return (
-        "save_visualization refused this config: " + json.dumps(reason) + ". Reply with the corrected JSON object only."
-    )
+    return f"The config was refused: {reason}\nReply with the corrected JSON object only."
 
 
 def run_one(job, context):
     case, variant, repeat = job
-    bench, settings, key, pacer, system_messages = context
-    ref = reference(variant, bench.visualization(case), case["dataset"], bench.name)
+    bench, settings, key, pacer, system_messages, unserved = context
+    ref = reference(variant, bench.visualization(case), case["dataset"], bench.name, related_datasets(case))
     messages = [{"role": "system", "content": system_messages[ref]}, {"role": "user", "content": case["request"]}]
     # The conversation as sent, with the system message named by its key in meta.prompt.system_messages.
     transcript = [{"role": "system", "ref": ref}, messages[1]]
@@ -359,8 +359,10 @@ def run_one(job, context):
         "model": settings["id"],
         "messages": transcript,
         "attempts": [],
+        "environment": list(unserved[ref]),
     }
-    for attempt in range(1 + CORRECTION_ROUNDS):
+    rounds = 0 if record["environment"] else 1 + CORRECTION_ROUNDS
+    for attempt in range(rounds):
         text, usage, seconds = chat(settings, key, messages, pacer)
         answer = parse_answer(text)
         graded = bench.grade(case, answer)
@@ -368,23 +370,14 @@ def run_one(job, context):
             {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), **graded}
         )
         transcript.append({"role": "assistant", "content": text})
+        record["environment"] += graded["environment"]
         refused = graded["answer_kind"] == "invalid_json" or (graded["answer_kind"] == "config" and not graded["valid"])
-        if not refused or attempt == CORRECTION_ROUNDS:
+        if not refused or attempt == CORRECTION_ROUNDS or record["environment"]:
             break
         retry = {"role": "user", "content": retry_message(graded.get("issues") or "the reply was not a JSON object")}
         messages += [{"role": "assistant", "content": text}, retry]
         transcript.append(retry)
     return record
-
-
-def charts_version(olit_root):
-    root = os.environ.get("GALAXY_CHARTS_ROOT")
-    if root:
-        commit = subprocess.run(["git", "-C", root, "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-        version = json.loads((pathlib.Path(root) / "package.json").read_text()).get("version")
-        return f"{version}+{commit.stdout.strip()}"
-    manifest = pathlib.Path(olit_root) / "node_modules" / "galaxy-charts" / "package.json"
-    return json.loads(manifest.read_text()).get("version") if manifest.exists() else None
 
 
 def git_state(root):
@@ -399,13 +392,12 @@ def git_state(root):
     }
 
 
-def versions(olit_root):
+def versions(bench):
     node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
     return {
         "bench": git_state(REPO),
-        "olit": git_state(olit_root),
-        "galaxy_charts": charts_version(olit_root),
-        "galaxy_charts_source": "GALAXY_CHARTS_ROOT" if os.environ.get("GALAXY_CHARTS_ROOT") else "OLIT_ROOT",
+        "agent": bench.agent.versions(),
+        "galaxy_api": sha256(GALAXY_API),
         "node": node,
         "python": platform.python_version(),
     }
@@ -428,6 +420,11 @@ def dataset_files(history):
     }
 
 
+def served(file):
+    """A file the grader reads, by its path in the repository and its hash."""
+    return {"file": str(pathlib.Path(file).relative_to(REPO)), "sha256": sha256(file)}
+
+
 def wilson(passed, total, z=1.96):
     if not total:
         return (0.0, 0.0)
@@ -443,62 +440,57 @@ def rate(values):
 
 
 def summarize(records, repeat):
-    """Scores per help variant."""
+    """Scores per help variant, over the runs the bench's Galaxy fully served; the others are counted apart."""
     rows = []
     for variant in VARIANTS:
-        subset = [record for record in records if record["variant"] == variant]
-        if not subset:
-            continue
-        first = [record["attempts"][0] for record in subset]
-        last = [record["attempts"][-1] for record in subset]
-        configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
-        refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
-        adjustments = [attempt.get("adjustment") for attempt in configs if attempt.get("adjustment")]
-        cases = {}
-        for record in subset:
-            cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
-        passed = sum(attempt["passed"] for attempt in last)
-        low, high = wilson(passed, len(last))
-        rows.append(
-            {
-                "variant": variant,
-                "runs": len(subset),
-                "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
-                "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
-                "intent": rate(attempt["intent"] for attempt in last),
-                "pass": passed / len(last),
-                "pass_95ci": [round(low, 3), round(high, 3)],
-                "pass^k": sum(all(values) for values in cases.values()) / len(cases),
-                "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
-                "refusals": {kind: refusals.count(kind) for kind in grading.REFUSALS},
-                "adjustments": {kind: adjustments.count(kind) for kind in grading.ADJUSTMENTS},
-                "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
-                "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"]) / len(subset),
-                "tokens": sum(
-                    attempt["usage"].get("total_tokens", 0) for record in subset for attempt in record["attempts"]
-                )
-                / len(subset),
-            }
-        )
+        subset = [record for record in records if record["variant"] == variant and not record["environment"]]
+        environment = sum(record["variant"] == variant and bool(record["environment"]) for record in records)
+        if subset:
+            first = [record["attempts"][0] for record in subset]
+            last = [record["attempts"][-1] for record in subset]
+            configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
+            refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
+            adjustments = [attempt.get("adjustment") for attempt in configs if attempt.get("adjustment")]
+            cases = {}
+            for record in subset:
+                cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
+            passed = sum(attempt["passed"] for attempt in last)
+            low, high = wilson(passed, len(last))
+            rows.append(
+                {
+                    "variant": variant,
+                    "runs": len(subset),
+                    "environment": environment,
+                    "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
+                    "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
+                    "intent": rate(attempt["intent"] for attempt in last),
+                    "pass": passed / len(last),
+                    "pass_95ci": [round(low, 3), round(high, 3)],
+                    "pass^k": sum(all(values) for values in cases.values()) / len(cases),
+                    "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
+                    "refusals": {kind: refusals.count(kind) for kind in grading.REFUSALS},
+                    "adjustments": {kind: adjustments.count(kind) for kind in grading.ADJUSTMENTS},
+                    "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
+                    "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"])
+                    / len(subset),
+                    "tokens": sum(
+                        attempt["usage"].get("total_tokens", 0) for record in subset for attempt in record["attempts"]
+                    )
+                    / len(subset),
+                }
+            )
+        elif environment:
+            rows.append({"variant": variant, "runs": 0, "environment": environment})
     return rows
 
 
-def olit_root():
-    return pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
-
-
-def grading_inputs(bench, used):
-    """What only the grader reads: the Galaxy metadata, the options it resolves for each option-bearing input, and
-    the guards."""
-    options = {}
-    for visualization, dataset in used:
-        options[reference("", visualization, dataset, bench.name).lstrip("/")] = bench.oracle(
-            "options", plugin=bench.plugins[visualization], dataset=bench.history[dataset]["id"]
-        )
+def grading_inputs(bench):
+    """What only the grader reads: the Galaxy metadata, the plugin definitions the bench's Galaxy served, and the
+    guards."""
     return {
         "guards": bench.guards,
-        "metadata": {key: entry["metadata"] for key, entry in bench.history.items()},
-        "options": options,
+        "metadata": {key: entry["galaxy"] for key, entry in bench.history.items()},
+        "plugins": bench.plugins,
     }
 
 
@@ -527,34 +519,19 @@ def main():
     unknown = [variant for variant in variants if variant not in VARIANTS]
     if unknown:
         raise SystemExit(f"unknown help variants {unknown}; one of {list(VARIANTS)}")
-    root = olit_root()
-    bench = Bench(args.plugin, root)
+    bench = Bench(args.plugin)
     cases = [case for case in bench.cases if args.only in case["id"]]
-
     visualizations = sorted({bench.visualization(case) for case in cases})
-    details = {}
+    contexts = {}
+    context_unserved = {}
     for variant in variants:
-        for name in visualizations:
-            plugin = help_variant(bench.plugins[name], variant)
-            details[reference(variant, name, "", bench.name).rstrip("/")] = {
-                "name": plugin["name"],
-                "description": plugin["description"],
-                "parameters_schema": bench.oracle("schema", plugin=plugin),
-                "hint": HINT,
-            }
-    used = sorted({(bench.visualization(case), case["dataset"]) for case in cases})
-    profiles = {name: bench.oracle("profile", dataset=entry["id"]) for name, entry in bench.history.items()}
-    offered = {
-        pair: bench.oracle("offered", plugin=bench.plugins[pair[0]], dataset=bench.history[pair[1]]["id"])
-        for pair in used
-    }
-    system_messages = {
-        reference(variant, name, dataset, bench.name): system_message(
-            details[reference(variant, name, "", bench.name).rstrip("/")], profiles[dataset], offered[(name, dataset)]
-        )
-        for variant in variants
-        for name, dataset in used
-    }
+        bench.show({name: help_variant(plugin, variant) for name, plugin in bench.plugins.items()})
+        for case in cases:
+            ref = reference(variant, bench.visualization(case), case["dataset"], bench.name, related_datasets(case))
+            if ref not in contexts:
+                contexts[ref], context_unserved[ref] = bench.context(case)
+    bench.show(bench.plugins)
+    system_messages = {ref: system_message(calls) for ref, calls in contexts.items()}
 
     started = datetime.datetime.now()
     stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
@@ -574,36 +551,39 @@ def main():
             "per_minute": args.per_minute,
         },
         "model": settings,
-        "versions": versions(root),
+        "versions": versions(bench),
         "visualizations": {
             name: {**bench.sources[name], "xml": (bench.folder / bench.sources[name]["file"]).read_text()}
             for name in visualizations
         },
         "datasets": dataset_files(bench.history),
         "sources": {
-            "tool_data": {
-                table: str(pathlib.Path(file).relative_to(REPO)) for table, file in bench.galaxy["tables"].items()
+            "tool_data": {table: served(file) for table, file in bench.galaxy["tables"].items()},
+            "urls": {url: served(file) for url, file in bench.galaxy["urls"].items()},
+            "text_datatypes": {**served(TEXT_DATATYPES), "source": json.loads(TEXT_DATATYPES.read_text())["source"]},
+            "galaxy_fields": {
+                key: json.loads(pathlib.Path(f"{entry['path']}.galaxy.json").read_text())["source"]
+                for key, entry in bench.history.items()
             },
-            "urls": {url: str(pathlib.Path(file).relative_to(REPO)) for url, file in bench.galaxy["urls"].items()},
-            "text_datatypes": json.loads(TEXT_DATATYPES.read_text())["source"],
+            "visualizations": {
+                name: json.loads((bench.folder / bench.sources[name]["file"]).with_suffix(".galaxy.json").read_text())[
+                    "source"
+                ]
+                for name in visualizations
+            },
         },
         "cases": cases,
-        # What the model was shown: the parts, and each system message exactly as sent.
+        # What the model was shown: the tool calls made for each request, and each system message exactly as sent.
         "prompt": {
             "system": SYSTEM,
-            "visualization": details,
-            "profiles": profiles,
-            "options": {
-                reference("", name, dataset, bench.name).lstrip("/"): value
-                for (name, dataset), value in offered.items()
-                if value
-            },
+            "contexts": contexts,
             "system_messages": system_messages,
+            "unserved": context_unserved,
         },
-        "grading": grading_inputs(bench, used),
+        "grading": grading_inputs(bench),
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (bench, settings, key, Pacer(args.per_minute), system_messages)
+    context = (bench, settings, key, Pacer(args.per_minute), system_messages, context_unserved)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")
@@ -613,13 +593,17 @@ def main():
             records.append(record)
             sink.write(json.dumps(record) + "\n")
             sink.flush()
-            mark = "pass" if record["attempts"][-1]["passed"] else "FAIL"
+            mark = {"pass": "pass", "fail": "FAIL", "environment": "ENV "}[outcome(record)]
             print(f"[{done}/{len(jobs)}] {mark} {record['variant']:9} {record['case']}", file=sys.stderr)
 
         rows = summarize(records, args.repeat)
         finished = datetime.datetime.now().isoformat(timespec="seconds")
-        sink.write(json.dumps({"summary": rows, "finished": finished}) + "\n")
+        sink.write(json.dumps({"summary": rows, "finished": finished, "unserved": bench.unserved()}) + "\n")
 
+    unserved = bench.unserved()
+    bench.close()
+    if unserved:
+        print(f"the bench's Galaxy did not serve: {unserved}", file=sys.stderr)
     snapshot = write_snapshot(out)
     print(json.dumps({"model": settings["id"], "summary": rows}, indent=2))
     print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)

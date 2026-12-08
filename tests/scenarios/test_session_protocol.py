@@ -10,8 +10,8 @@ import json
 import os
 import subprocess
 
-from scenarios.lib.scripted import scripted, tool_results
 from shared import subject
+from shared.scripted import scripted, tool_results
 
 MEAN = "import numpy as np\nfloat(np.mean([3, 5, 10]))"
 ENV = "import js\nsorted(js.Object.keys(js.process.env).to_py())"

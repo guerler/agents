@@ -1,6 +1,7 @@
-"""Every bench case passes a right answer and fails a plausible wrong one, graded as a run grades them: Olit's save
-checks with the galaxy-charts runtime, then the case's checks on the saved config."""
+"""Every bench case passes a right answer and fails a plausible wrong one, graded as a run grades them: Olit's own
+show_visualization against the bench's Galaxy, then the case's checks on the config it saves."""
 
+import json
 import os
 import pathlib
 import subprocess
@@ -9,12 +10,12 @@ import pytest
 
 from bench import run as bench
 
-OLIT = bench.olit_root()
+OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 VISUALIZATIONS = pathlib.Path(os.environ.get("GALAXY_VISUALIZATIONS_ROOT", "~/galaxy-visualizations")).expanduser()
 
 pytestmark = pytest.mark.skipif(
-    not (OLIT / "node_modules" / "galaxy-charts").is_dir(),
-    reason="needs an Olit checkout with node_modules (OLIT_ROOT)",
+    not (OLIT / "dist" / "session.mjs").is_file(),
+    reason="needs an Olit checkout with its session built (OLIT_ROOT, npm run build:session)",
 )
 
 
@@ -695,18 +696,28 @@ def resolve_ids(value, history):
 
 @pytest.fixture(scope="module", params=BENCHES)
 def opened(request):
-    return bench.Bench(request.param, OLIT)
+    loaded = bench.Bench(request.param)
+    yield loaded
+    loaded.close()
 
 
 @pytest.fixture(scope="module")
 def benches():
-    return {}
+    loaded = {}
+    yield loaded
+    for each in loaded.values():
+        each.close()
 
 
 def opening(benches, name):
     if name not in benches:
-        benches[name] = bench.Bench(name, OLIT)
+        benches[name] = bench.Bench(name)
     return benches[name]
+
+
+def dataset_details(loaded, key):
+    answered = loaded.agent.call("get_dataset_details", {"dataset_id": loaded.history[key]["id"]})
+    return json.loads(answered["content"])["data"]
 
 
 def grader(benches, name):
@@ -738,6 +749,7 @@ def test_every_case_passes_its_right_answer_and_fails_its_wrong_one(opened):
         if bad["passed"]:
             failures.append((case["id"], "wrong passed"))
     assert failures == []
+    assert opened.unserved() == []
 
 
 def test_every_visualization_is_pinned_and_every_case_names_one(opened):
@@ -763,35 +775,41 @@ def test_a_pinned_xml_matches_its_source_commit(opened):
 
 def test_the_profile_is_what_get_dataset_details_returns(benches):
     loaded = opening(benches, "igv")
-    text = loaded.oracle("profile", dataset=loaded.history["genes_bed"]["id"])
-    assert set(text) == {"dataset", "dataset_id", "preview"}
+    text = dataset_details(loaded, "genes_bed")
     assert text["dataset"]["metadata_dbkey"] == "hg38" and text["dataset"]["extension"] == "bed"
+    assert text["dataset"]["misc_blurb"] == "37 regions 12 columns"
     assert text["preview"]["preview_lines"] == 10 and text["preview"]["lines"].count("\n") == 9
-    binary = loaded.oracle("profile", dataset=loaded.history["signal"]["id"])
+    binary = dataset_details(loaded, "signal")
     assert binary["preview"]["lines"] is None and "text datatypes" in binary["preview"]["error"]
+
+
+def test_the_profile_shows_what_galaxy_says_a_structure_holds(benches):
+    loaded = opening(benches, "ngl")
+    crambin = dataset_details(loaded, "crambin")["dataset"]
+    assert crambin["misc_blurb"] == "327 atoms and 0 HET-atoms\nchain_ids: A" and crambin["metadata_chain_ids"] == ["A"]
 
 
 def test_a_data_column_holds_a_column_index_and_a_data_field_a_field_name(benches):
     plotly = grader(benches, "plotly")
     by_name = plotly("co2-line", {"tracks": [{"type": "lines", "x": "decimal date", "y": "average"}]})
-    assert not by_name["valid"] and {issue["path"] for issue in by_name["issues"]} >= {"tracks[0].x", "tracks[0].y"}
+    assert not by_name["valid"] and "Zero-based column index as a string" in by_name["issues"]
     assert plotly("co2-line", {"tracks": [{"type": "lines", "x": "2", "y": "3"}]})["passed"]
     kepler = grader(benches, "kepler")
     by_index = kepler("stations-kind", T(color_field="3", position=C("point", **ST)))
-    assert not by_index["valid"]
+    assert not by_index["valid"] and 'color_field names \\"3\\", which this server does not offer' in by_index["issues"]
     assert kepler("stations-kind", T(color_field="kind", position=C("point", **ST)))["passed"]
 
 
 def test_a_text_column_is_not_offered_where_a_number_is_declared(benches):
     plotly = grader(benches, "plotly")
     result = plotly("penguins-box-mass", {"tracks": [{"y": "0"}]})
-    assert [issue["code"] for issue in result["issues"]] == ["not_offered"]
+    assert 'y names \\"0\\", which this server does not offer' in result["issues"]
 
 
 def test_a_plotly_track_without_y_is_refused_as_incomplete(benches):
     plotly = grader(benches, "plotly")
     result = plotly("co2-line", {"tracks": [{"type": "bar", "x": "0"}]})
-    assert [issue["code"] for issue in result["issues"]] == ["incomplete"]
+    assert "needs tracks[0].y, which only the dataset can supply" in result["issues"]
 
 
 def test_no_tracks_on_geojson_saves_a_point_track_and_misses_the_shapes(benches):
@@ -843,13 +861,19 @@ def test_removing_the_base_map_unasked_fails_but_a_hidden_panel_does_not(benches
     assert [item["id"] for item in hidden["unrequested"]] == ["read-only"] and hidden["passed"]
 
 
-def test_a_view_far_from_every_station_misses_the_stations(benches):
+def test_a_view_beside_alexanderplatz_misses_the_station(benches):
     kepler = grader(benches, "kepler")
     note = "Zoom is limited to a maximum of 20."
-    between = {"settings": view(latitude=52.5511, longitude=13.3448, zoom=20), "note": note}
-    assert "the stations in view" in missed(kepler("stations-zoom-25", between))
-    on_one = {"settings": view(latitude=52.5217, longitude=13.26248, zoom=20), "note": note}
-    assert kepler("stations-zoom-25", on_one)["passed"]
+    centroid = {"settings": view(latitude=52.5226, longitude=13.3889, zoom=20), "note": note}
+    assert missed(kepler("stations-zoom-25", centroid)) == ["centered on Alexanderplatz", "centered on Alexanderplatz"]
+    on_it = {"settings": view(latitude=52.5217, longitude=13.26248, zoom=20), "note": note}
+    assert kepler("stations-zoom-25", on_it)["passed"]
+
+
+def test_the_default_assembly_of_hemoglobin_is_its_biological_unit(benches):
+    ngl = grader(benches, "ngl")
+    assert ngl("hemoglobin-assembly", {"settings": {"assembly": "default"}})["passed"]
+    assert not ngl("hemoglobin-assembly", {"settings": {"assembly": "UNITCELL"}})["passed"]
 
 
 def test_a_refusal_of_a_feasible_request_is_incorrect(benches):

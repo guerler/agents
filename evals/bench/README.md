@@ -1,21 +1,30 @@
 # Config benchmark
 
 Can a model fill a visualization's inputs from its declaration alone? Offline and cheap; it measures the
-visualization XML and the galaxy-charts input contract, not Olit's loop and not the plugin's rendering.
+visualization XML and the galaxy-charts input contract, not the agent's loop and not the plugin's rendering.
 
-The model sees what Olit's `get_visualization_details` returns for the visualization, what `get_dataset_details`
-returns for the dataset (Galaxy's dataset record with its `set_meta` metadata, and the first 10 lines for a text
-datatype), and, for inputs whose options live in the history, a tool data table or a URL, what
-`get_visualization_options` would list. It answers a request with `{settings, tracks}` or `{unable}`. A bench's
-datasets form the one history Galaxy is served with.
+The bench's engine is agent-independent: cases, datasets, guards, grading, the runner and reports. The agent under
+test is reached through an adapter; `src/bench/olit/` runs Olit's own headless build (`dist/session.mjs`) with a
+scripted model that makes each tool call. Both talk to the bench's Galaxy (`src/bench/galaxy_api.mjs`), a minimal API
+over the bench's files: dataset records with the metadata Galaxy computed for them (`<file>.galaxy.json`), their
+text, the history listing, tool data tables, and the pinned XMLs read with `galaxy-charts-xml-parser`. Any other
+request is answered with an explicit error and reported. Every visualization fits every dataset there: Galaxy's
+datatype matching is left out on purpose. URLs the agent fetches itself, such as IGV's genome list, are served from
+pinned files.
+
+For each request, Olit's tools gather the context: `get_visualization_details`, `get_dataset_details` for the
+dataset and any `related_datasets`, and `get_visualization_options` for each property its schema marks with
+`gx_source`, once per conditional case. The model sees those calls and Olit's answers, as
+Olit renders them (a result over 20 KB arrives as Olit's shortened preview), in a compact prompt, and answers with
+`{settings, tracks}` or `{unable}`.
 
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.
 
-- **valid:** as Olit's `save_visualization` checks a config, with Olit's own `visualization-inputs.ts` and the
-  galaxy-charts runtime: `validateValues`, defaults filled, each option id replaced by the entry offered, nothing
-  left that only the dataset can supply. A refused config gets one correction round.
+- **valid:** Olit's `show_visualization` accepts the config; it runs the checks `save_visualization` runs and saves
+  nothing. Its artifact holds the settings and tracks Olit would store. A refused config gets one correction round,
+  with Olit's refusal as the message.
 - **intent:** the case's checks on the saved config (`src/bench/grading.py`), and no material change the
   request did not ask for (`guards.json`). Values keep their input contract: a `data_column` is a zero-based column
   index as a string, a `data_field` a field name, a history dataset Galaxy's entry for it.
@@ -23,7 +32,9 @@ The same for every visualization; nothing of a plugin runs.
 - **adjustment:** for a request that can only be met in part (`adjust` in the case), the config's `note` must say
   what changed: communicated or silent. A silent one misses the intent.
 
-A run passes when it is valid and meets the intent. An out-of-range request is handled by a justified refusal or a
+A run passes when it is valid and meets the intent. A run during which the bench's Galaxy did not serve a request
+is an environment failure: it is counted apart and not scored, and the model is not asked when its context was
+incomplete. An out-of-range request is handled by a justified refusal or a
 communicated adjustment; both pass and are counted apart.
 
 Refusals and adjustments are graded by regular expressions on the model's text. They are deterministic but not
@@ -46,11 +57,14 @@ A folder `evals/bench/<name>/` with:
 
 - `visualizations/<name>.xml`, each listed in `cases.json` under `visualizations` with its source repository,
   commit and path; the pinned copy is what runs, whatever is checked out.
-- `datasets/<file>` and `<file>.metadata.json`, what Galaxy's `set_meta` stores for the file.
+- `datasets/<file>` and `<file>.galaxy.json`, what Galaxy computes for the file, and `visualizations/<name>.galaxy.json`,
+  what Galaxy's plugin API shows for the XML; both from `src/bench/galaxy.py`.
 - `cases.json`: `visualizations`, `datasets` (a file name, or `{file, dbkey}`), optional `sources` (tool data
-  tables and URLs to serve), and `cases`.
+  tables and URLs to serve), and `cases`. A case may name `related_datasets`, other datasets its request involves, whose
+  `get_dataset_details` results the model is shown beside its own dataset's.
 - `guards.json`, optional.
-- A right and a wrong reference answer per case in `tests/bench/test_bench_cases.py`.
+- A right and a wrong reference answer per case in `tests/bench/test_bench_cases.py`; the tests run them through
+  the agent and need its build (`npm run build:session` in `OLIT_ROOT`).
 
 ## Running
 
@@ -59,15 +73,22 @@ export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
 python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
 python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz
 python3 src/bench/report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
+python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz   # recorded answers, graded as the bench is now
+cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler   # also: plugins <name>, datatypes
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
 `first`, `none`, `shuffled`), `--only` filters cases by id. `GALAXY_VISUALIZATIONS_ROOT` lets the tests compare
 each pinned XML with its source commit.
 
-Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (visualization XMLs and their sources, prompts
-and exact system messages, cases, dataset hashes, model settings, versions, grader-only metadata and options), one
-line per run with the conversation and grading, and a summary.
+Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (visualization XMLs and their sources, the tool
+calls of each context and the exact system messages, cases, dataset hashes, the hashes and Galaxy sources of what
+the bench's Galaxy serves, model settings, the agent's commit and build), one line per run with the conversation and
+grading, the requests the bench's Galaxy did not serve, and a summary.
+
+`tests/bench/test_fidelity.py` checks the XMLs as served against Galaxy's own plugin output and the tool calls a
+context is gathered with. A dataset result over 20 KB reaches the model as Olit's shortened preview (irma and
+countries); the model cannot read the rest.
 
 ## Datasets
 
@@ -94,8 +115,8 @@ four-genome Galaxy table. dbkeys are `hg38` for GENCODE v29, `hg19` for the 1000
 `mag place time sig felt tsunami alert magType`. Geometry, names and values are unchanged; one feature per line.
 Depth stays where USGS puts it, as the third coordinate. Both sources are public domain.
 
-Each `*.metadata.json` holds what Galaxy's `set_meta` stores for the file (`GeoCSV`, `GeoJson` (galaxy#25254),
-`Tabular`, `CSV`, `PDB`); regenerate it when a dataset changes.
+Each `*.galaxy.json` records the Galaxy commit it came from. The GeoJSON property names and types come from
+galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when a dataset changes.
 
 [ne]: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_admin_0_countries.geojson
 [penguins]: https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv
@@ -108,9 +129,11 @@ Each `*.metadata.json` holds what Galaxy's `set_meta` stores for the file (`GeoC
 ## Files
 
 ```
-src/bench/run.py               runner and grading
-src/bench/report.py            reports from snapshots
+src/bench/run.py               runner and grading, the engine
+src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
-src/bench/oracle.mjs           schema, validation as Olit saves, options, profiles, the served Galaxy
+src/bench/galaxy_api.mjs       the bench's Galaxy
+src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
+src/bench/olit/                the Olit adapter: its headless session, a scripted model, a fetch preload
 evals/bench/<name>/            cases.json, guards.json, visualizations/, datasets/, sources/
 ```

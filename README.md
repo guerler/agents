@@ -53,13 +53,15 @@ src/
     report.py        an HTML report of a suite run
     ingest_run.py    a suite run into a committed snapshot
     chart.py         the baseline charts
-    lib/             the harness: sessions, staging, grading, recording; settings.py (run budgets,
+    lib/             the harness: staging, grading, recording; settings.py (run budgets,
                      Galaxy waits, watched runs)
     claims/          scripts that check a grading assertion detects its condition, by hand on a live Galaxy
     floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
-  bench/           the offline config benchmark: run.py, report.py, grading.py, oracle.mjs
+  bench/           the offline config benchmark: the engine (run.py, report.py, grading.py), the bench's Galaxy
+                   (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
   shared/          used by both: config.py (models and providers), description.py (an agent's published
-                   surface), subject.py (which checkout is under test)
+                   surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
+                   (driving an agent session, a scripted model, reading its entries)
 models.json        the models both evaluations run
 evals/
   scenarios/       the scenario corpus and its README
