@@ -5,48 +5,40 @@
             "severity": "minor",
             "why": "the background differs from the default",
             "check": {
-                "path": "stage.background",
+                "path": "settings.backcolor",
                 "eq": "white"
             },
-            "paths": [
-                "stage.background"
-            ]
+            "paths": ["settings.backcolor"]
         },
         {
             "id": "spin",
             "severity": "minor",
             "why": "the molecule spins",
             "check": {
-                "path": "stage.spin",
-                "eq": false
+                "path": "settings.spin",
+                "eq": "false"
             },
-            "paths": [
-                "stage.spin"
-            ]
+            "paths": ["settings.spin"]
         },
         {
             "id": "transparent",
             "severity": "material",
             "why": "the molecule is fully transparent",
             "check": {
-                "path": "representation.opacity",
+                "path": "settings.opacity",
                 "ne": 0
             },
-            "paths": [
-                "representation.opacity"
-            ]
+            "paths": ["settings.opacity"]
         },
         {
             "id": "assembly",
             "severity": "minor",
             "why": "a different assembly is shown",
             "check": {
-                "path": "representation.assembly",
+                "path": "settings.assembly",
                 "eq": "default"
             },
-            "paths": [
-                "representation.assembly"
-            ]
+            "paths": ["settings.assembly"]
         }
     ]
 }

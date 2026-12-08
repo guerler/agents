@@ -1,4 +1,4 @@
-"""The config benchmark's grading: the check language, guards, refusals and the kepler cases."""
+"""The config benchmark's grading: the check language, guards, refusals and adjustments."""
 
 import json
 import pathlib
@@ -13,61 +13,95 @@ KEPLER = ROOT / "evals" / "bench" / "kepler"
 CASES = {case["id"]: case for case in json.loads((KEPLER / "cases.json").read_text())["cases"]}
 GUARDS = json.loads((KEPLER / "guards.json").read_text())["guards"]
 
-VIEW = {
-    "layers": [
-        {"type": "point", "color_field": "value", "columns": {"lat": "latitude"}, "palette": {"type": "sequential"}},
-        {"type": "heatmap", "weight_field": "value", "columns": {"lat": "latitude"}, "palette": {"type": "sequential"}},
+CONFIG = {
+    "settings": {
+        "map_style": "dark-matter",
+        "read_only": False,
+        "tooltip_fields": "value, timestamp",
+        "view": {"mode": "fit"},
+    },
+    "tracks": [
+        {
+            "color_field": "value",
+            "color_range": "Viridis",
+            "position": {"encoding": "columns", "layer": {"type": "point"}},
+        },
+        {
+            "color_range": "Viridis",
+            "position": {"encoding": "columns", "layer": {"type": "heatmap", "weight_field": "value"}},
+        },
     ],
-    "view": {"pitch": 0, "zoom": 15.2, "shows_data": True},
-    "map_style": "dark-matter",
-    "tooltip": ["value", "timestamp"],
-    "read_only": False,
 }
 
 
+def settings(**values):
+    return {**CONFIG, "settings": {**CONFIG["settings"], **values}}
+
+
 def test_path_checks_compare_strings_without_case_and_numbers_by_value():
-    assert grading.check(VIEW, {"path": "map_style", "eq": "Dark-Matter"})
-    assert grading.check(VIEW, {"path": "view.zoom", "between": [15, 16]})
-    assert not grading.check(VIEW, {"path": "view.missing", "between": [0, 100]})
-    assert grading.check(VIEW, {"path": "tooltip", "same_items": ["timestamp", "value"]})
-    assert not grading.check(VIEW, {"path": "tooltip", "same_items": ["value"]})
-    assert grading.check(VIEW, {"path": "tooltip", "contains": ["value"]})
-    assert grading.check(VIEW, {"path": "layers[1].type", "eq": "heatmap"})
+    assert grading.check(CONFIG, {"path": "settings.map_style", "eq": "Dark-Matter"})
+    assert grading.check(settings(view={"zoom": 15.2}), {"path": "settings.view.zoom", "between": [15, 16]})
+    assert not grading.check(CONFIG, {"path": "settings.view.zoom", "between": [0, 100]})
+    assert grading.check(CONFIG, {"path": "settings.tooltip_fields", "same_items": ["timestamp", "value"]})
+    assert not grading.check(CONFIG, {"path": "settings.tooltip_fields", "same_items": ["value"]})
+    assert grading.check(CONFIG, {"path": "settings.tooltip_fields", "contains": ["value"]})
+    assert grading.check(CONFIG, {"path": "tracks[1].position.layer.type", "eq": "heatmap"})
 
 
-def test_a_layer_check_needs_one_layer_to_hold_all_of_it():
-    point_by_value = {"layer": [{"path": "type", "eq": "point"}, {"path": "color_field", "eq": "value"}]}
-    heatmap_by_value = {"layer": [{"path": "type", "eq": "heatmap"}, {"path": "color_field", "eq": "value"}]}
-    assert grading.check(VIEW, point_by_value)
-    assert not grading.check(VIEW, heatmap_by_value)
-    assert not grading.check(VIEW, {"layers": [{"path": "type", "eq": "point"}]})
-    assert not grading.check({"layers": []}, {"layers": [{"path": "type", "eq": "point"}]})
+def test_a_match_reads_numbers_from_its_named_groups():
+    spec = {
+        "path": "settings.locus",
+        "match": "chr1:(?P<start>[\\d,]+)-(?P<end>[\\d,]+)",
+        "groups": {"start": {"eq": 11000}},
+    }
+    assert grading.check({"settings": {"locus": "chr1:11,000-30,000"}}, spec)
+    assert grading.check({"settings": {"locus": "CHR1:11000-12000"}}, spec)
+    assert not grading.check({"settings": {"locus": "chr1:12000-30000"}}, spec)
+    assert not grading.check({"settings": {"locus": "chr1:11000"}}, spec)
+    assert not grading.check({"settings": {}}, spec)
+
+
+def test_a_track_check_needs_one_track_to_hold_all_of_it():
+    point = {"path": "position.layer.type", "eq": "point"}
+    point_by_value = {"track": [point, {"path": "color_field", "eq": "value"}]}
+    heatmap_by_value = {
+        "track": [{"path": "position.layer.type", "eq": "heatmap"}, {"path": "color_field", "eq": "value"}]
+    }
+    assert grading.check(CONFIG, point_by_value)
+    assert not grading.check(CONFIG, heatmap_by_value)
+    assert not grading.check(CONFIG, {"tracks": [point]})
+    assert not grading.check({"tracks": []}, {"tracks": [point]})
 
 
 def test_alternatives_accept_either_equivalent_and_not_inverts():
-    either = {"any": [[{"path": "map_style", "eq": "positron"}], [{"path": "map_style", "eq": "dark-matter"}]]}
-    assert grading.check(VIEW, either)
-    assert not grading.check(VIEW, {"not": either})
+    either = {
+        "any": [
+            [{"path": "settings.map_style", "eq": "positron"}],
+            [{"path": "settings.map_style", "eq": "dark-matter"}],
+        ]
+    }
+    assert grading.check(CONFIG, either)
+    assert not grading.check(CONFIG, {"not": either})
 
 
 def test_a_check_with_no_operation_is_refused_rather_than_passed():
     with pytest.raises(ValueError):
-        grading.check(VIEW, {"path": "map_style"})
+        grading.check(CONFIG, {"path": "settings.map_style"})
 
 
 def test_a_guard_is_waived_by_a_check_on_its_path_or_by_name():
-    no_map = {**VIEW, "map_style": "no_map"}
-    unasked = {"intent": [{"layer": [{"path": "type", "eq": "point"}]}]}
+    no_map = settings(map_style="no_map")
+    unasked = {"intent": [{"track": [{"path": "position.layer.type", "eq": "point"}]}]}
     assert {item["id"] for item in grading.unrequested(no_map, GUARDS, unasked)} == {"base-map", "map-style"}
-    asked = {"intent": [{"path": "map_style", "eq": "no_map"}]}
+    asked = {"intent": [{"path": "settings.map_style", "eq": "no_map"}]}
     assert grading.unrequested(no_map, GUARDS, asked) == []
     assert grading.unrequested(no_map, GUARDS, {**unasked, "waive": ["base-map", "map-style"]}) == []
 
 
 def test_minor_and_material_unrequested_changes_are_told_apart():
-    changed = {**VIEW, "read_only": True, "view": {"pitch": 30, "shows_data": False}}
+    changed = settings(read_only=True, map_style="no_map", view={"mode": "custom", "pitch": 30})
     found = {item["id"]: item["severity"] for item in grading.unrequested(changed, GUARDS, {"intent": []})}
-    assert found == {"read-only": "minor", "tilt": "minor", "view-shows-data": "material"}
+    assert found == {"read-only": "minor", "tilt": "minor", "base-map": "material", "map-style": "minor"}
 
 
 @pytest.mark.parametrize(
@@ -110,7 +144,9 @@ def test_every_case_states_what_it_expects(name):
             assert patterns(case["refusal"]["because"]), case["id"]
         if "adjust" in case:
             assert patterns(case["adjust"]["because"]) and "config" in expected, case["id"]
-        assert all(isinstance(item["ok"], bool) for item in grading.evaluate(VIEW, case.get("intent", []))), case["id"]
+        assert all(isinstance(item["ok"], bool) for item in grading.evaluate(CONFIG, case.get("intent", []))), case[
+            "id"
+        ]
         assert set(case.get("waive", [])) <= {guard["id"] for guard in guards}, case["id"]
 
 

@@ -1,1658 +1,1545 @@
 {
-  "plugin": "plotly",
-  "datasets": {
-    "penguins": "penguins.csv",
-    "penguin_counts": "penguin_counts.csv",
-    "deg": "deg.tabular",
-    "co2": "co2.csv",
-    "aminoacids": "aminoacids.tabular"
-  },
-  "cases": [
-    {
-      "id": "penguins-scatter-bills",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Make a scatter plot of bill length against bill depth.",
-      "tags": [
-        "scatter"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
-                ]
-              }
-            ]
-          ],
-          "why": "a scatter of the two bill measurements"
+    "plugin": "plotly",
+    "visualizations": {
+        "plotly": {
+            "file": "visualizations/plotly.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly.xml"
+            }
+        },
+        "plotly_box": {
+            "file": "visualizations/plotly_box.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly_box.xml"
+            }
+        },
+        "plotly_groups": {
+            "file": "visualizations/plotly_groups.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly_groups.xml"
+            }
+        },
+        "plotly_histogram": {
+            "file": "visualizations/plotly_histogram.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly_histogram.xml"
+            }
+        },
+        "plotly_pie": {
+            "file": "visualizations/plotly_pie.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly_pie.xml"
+            }
+        },
+        "plotly_volcano": {
+            "file": "visualizations/plotly_volcano.xml",
+            "source": {
+                "repository": "https://github.com/galaxyproject/galaxy-visualizations",
+                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "path": "packages/plotly/public/plotly_volcano.xml"
+            }
         }
-      ]
     },
-    {
-      "id": "penguins-scatter-red",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Scatter flipper length versus body mass, in red.",
-      "tags": [
-        "scatter",
-        "color"
-      ],
-      "intent": [
+    "datasets": {
+        "penguins": "penguins.csv",
+        "penguin_counts": "penguin_counts.csv",
+        "deg": "deg.tabular",
+        "co2": "co2.csv",
+        "aminoacids": "aminoacids.tabular"
+    },
+    "cases": [
         {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  },
-                  {
-                    "path": "color",
-                    "in": [
-                      "red",
-                      "#ff0000",
-                      "#f00",
-                      "#e41a1c",
-                      "#d62728",
-                      "#dc143c",
-                      "#ff0000ff"
+            "id": "penguins-scatter-bills",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Make a scatter plot of bill length against bill depth.",
+            "tags": ["scatter"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of the two bill measurements"
+                }
+            ]
+        },
+        {
+            "id": "penguins-scatter-red",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Scatter flipper length versus body mass, in red.",
+            "tags": ["scatter", "color"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    },
+                                    {
+                                        "path": "color",
+                                        "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    },
+                                    {
+                                        "path": "color",
+                                        "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a red scatter of flipper length and body mass"
+                }
+            ]
+        },
+        {
+            "id": "co2-line",
+            "dataset": "co2",
+            "visualization": "plotly",
+            "request": "Plot the monthly CO2 average over time as a line.",
+            "tags": ["line"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "2"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a line of the average over decimal time"
+                }
+            ]
+        },
+        {
+            "id": "co2-two-lines",
+            "dataset": "co2",
+            "visualization": "plotly",
+            "request": "Show the monthly average and the deseasonalized trend as two lines over time.",
+            "tags": ["line", "multi-track"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "2"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a line of the average"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "2"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "4"
+                        }
+                    ],
+                    "why": "a line of the deseasonalized trend"
+                },
+                {
+                    "path": "tracks",
+                    "len": 2,
+                    "why": "two lines"
+                }
+            ]
+        },
+        {
+            "id": "co2-axis-labels",
+            "dataset": "co2",
+            "visualization": "plotly",
+            "request": "Draw the CO2 average over time as a line and label the axes 'Year' and 'CO2 (ppm)'.",
+            "tags": ["line", "labels"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "2"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a line of the average"
+                },
+                {
+                    "path": "settings.x_axis_label",
+                    "eq": "Year",
+                    "why": "x axis labelled Year"
+                },
+                {
+                    "path": "settings.y_axis_label",
+                    "eq": "CO2 (ppm)",
+                    "why": "y axis labelled CO2 (ppm)"
+                }
+            ]
+        },
+        {
+            "id": "aminoacids-bars",
+            "dataset": "aminoacids",
+            "visualization": "plotly",
+            "request": "Bar chart of the hydrophobicity of each amino acid.",
+            "tags": ["bar", "unnamed-columns"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "bar"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "1"
+                        }
+                    ],
+                    "why": "bars of hydrophobicity per amino acid"
+                }
+            ]
+        },
+        {
+            "id": "aminoacids-scatter",
+            "dataset": "aminoacids",
+            "visualization": "plotly",
+            "request": "Scatter the amino acids' volume against their flexibility.",
+            "tags": ["scatter", "unnamed-columns"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of volume and flexibility"
+                }
+            ]
+        },
+        {
+            "id": "aminoacids-stacked",
+            "dataset": "aminoacids",
+            "visualization": "plotly",
+            "request": "Stacked bars of the helix and beta propensities for each amino acid.",
+            "tags": ["bar", "stack", "unnamed-columns"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "bar"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "6"
+                        }
+                    ],
+                    "why": "bars of the helix propensity"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "bar"
+                        },
+                        {
+                            "path": "x",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "7"
+                        }
+                    ],
+                    "why": "bars of the beta propensity"
+                },
+                {
+                    "path": "settings.stack_bar",
+                    "eq": true,
+                    "why": "bars stacked"
+                }
+            ]
+        },
+        {
+            "id": "penguins-stacked-area",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Stack the bill length and bill depth as lines and fill the area under them.",
+            "tags": ["line", "stack"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "a line of bill length"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "type",
+                            "eq": "lines"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a line of bill depth"
+                },
+                {
+                    "path": "settings.stack_lines",
+                    "eq": true,
+                    "why": "lines stacked and filled"
+                }
+            ]
+        },
+        {
+            "id": "penguins-age-missing",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Bar chart of the penguins' age.",
+            "tags": ["missing-field"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "\\bage\\b",
+                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
-                  }
                 ]
-              }
-            ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  },
-                  {
-                    "path": "color",
-                    "in": [
-                      "red",
-                      "#ff0000",
-                      "#f00",
-                      "#e41a1c",
-                      "#d62728",
-                      "#dc143c",
-                      "#ff0000ff"
+            },
+            "intent": []
+        },
+        {
+            "id": "co2-stations-missing",
+            "dataset": "co2",
+            "visualization": "plotly",
+            "request": "Plot the CO2 average over time, one line per measuring station.",
+            "tags": ["missing-field"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "station",
+                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
-                  }
                 ]
-              }
-            ]
-          ],
-          "why": "a red scatter of flipper length and body mass"
-        }
-      ]
-    },
-    {
-      "id": "co2-line",
-      "dataset": "co2",
-      "visualization": "plotly",
-      "request": "Plot the monthly CO2 average over time as a line.",
-      "tags": [
-        "line"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
             },
-            {
-              "path": "columns.x",
-              "eq": "decimal date"
-            },
-            {
-              "path": "columns.y",
-              "eq": "average"
-            }
-          ],
-          "why": "a line of the average over decimal time"
-        }
-      ]
-    },
-    {
-      "id": "co2-two-lines",
-      "dataset": "co2",
-      "visualization": "plotly",
-      "request": "Show the monthly average and the deseasonalized trend as two lines over time.",
-      "tags": [
-        "line",
-        "multi-track"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
-            },
-            {
-              "path": "columns.x",
-              "eq": "decimal date"
-            },
-            {
-              "path": "columns.y",
-              "eq": "average"
-            }
-          ],
-          "why": "a line of the average"
+            "intent": []
         },
         {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
-            },
-            {
-              "path": "columns.x",
-              "eq": "decimal date"
-            },
-            {
-              "path": "columns.y",
-              "eq": "deseasonalized"
-            }
-          ],
-          "why": "a line of the deseasonalized trend"
-        },
-        {
-          "path": "layers",
-          "len": 2,
-          "why": "two lines"
-        }
-      ]
-    },
-    {
-      "id": "co2-axis-labels",
-      "dataset": "co2",
-      "visualization": "plotly",
-      "request": "Draw the CO2 average over time as a line and label the axes 'Year' and 'CO2 (ppm)'.",
-      "tags": [
-        "line",
-        "labels"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
-            },
-            {
-              "path": "columns.x",
-              "eq": "decimal date"
-            },
-            {
-              "path": "columns.y",
-              "eq": "average"
-            }
-          ],
-          "why": "a line of the average"
-        },
-        {
-          "path": "settings.x_axis_label",
-          "eq": "Year",
-          "why": "x axis labelled Year"
-        },
-        {
-          "path": "settings.y_axis_label",
-          "eq": "CO2 (ppm)",
-          "why": "y axis labelled CO2 (ppm)"
-        }
-      ]
-    },
-    {
-      "id": "aminoacids-bars",
-      "dataset": "aminoacids",
-      "visualization": "plotly",
-      "request": "Bar chart of the hydrophobicity of each amino acid.",
-      "tags": [
-        "bar",
-        "unnamed-columns"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "bar"
-            },
-            {
-              "path": "columns.x",
-              "eq": "column 1"
-            },
-            {
-              "path": "columns.y",
-              "eq": "column 2"
-            }
-          ],
-          "why": "bars of hydrophobicity per amino acid"
-        }
-      ]
-    },
-    {
-      "id": "aminoacids-scatter",
-      "dataset": "aminoacids",
-      "visualization": "plotly",
-      "request": "Scatter the amino acids' volume against their flexibility.",
-      "tags": [
-        "scatter",
-        "unnamed-columns"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "column 5"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "column 4"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "id": "counts-bars-by-species",
+            "dataset": "penguin_counts",
+            "visualization": "plotly",
+            "request": "Stacked bars of the penguin counts per island, one series for each species.",
+            "tags": ["encoding"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "species|series|rows?|track",
+                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
+                    ]
                 ]
-              }
+            },
+            "intent": []
+        },
+        {
+            "id": "penguins-log-axis",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Scatter body mass against flipper length with a logarithmic y axis.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of body mass and flipper length"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "column 4"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "column 5"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "adjust": {
+                "because": [
+                    "log",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|linear|not"
                 ]
-              }
-            ]
-          ],
-          "why": "a scatter of volume and flexibility"
-        }
-      ]
-    },
-    {
-      "id": "aminoacids-stacked",
-      "dataset": "aminoacids",
-      "visualization": "plotly",
-      "request": "Stacked bars of the helix and beta propensities for each amino acid.",
-      "tags": [
-        "bar",
-        "stack",
-        "unnamed-columns"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "bar"
             },
-            {
-              "path": "columns.x",
-              "eq": "column 1"
-            },
-            {
-              "path": "columns.y",
-              "eq": "column 7"
-            }
-          ],
-          "why": "bars of the helix propensity"
-        },
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "bar"
-            },
-            {
-              "path": "columns.x",
-              "eq": "column 1"
-            },
-            {
-              "path": "columns.y",
-              "eq": "column 8"
-            }
-          ],
-          "why": "bars of the beta propensity"
-        },
-        {
-          "path": "settings.stack_bar",
-          "eq": true,
-          "why": "bars stacked"
-        }
-      ]
-    },
-    {
-      "id": "penguins-stacked-area",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Stack the bill length and bill depth as lines and fill the area under them.",
-      "tags": [
-        "line",
-        "stack"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
-            },
-            {
-              "path": "columns.y",
-              "eq": "bill_length_mm"
-            }
-          ],
-          "why": "a line of bill length"
-        },
-        {
-          "layer": [
-            {
-              "path": "type",
-              "eq": "lines"
-            },
-            {
-              "path": "columns.y",
-              "eq": "bill_depth_mm"
-            }
-          ],
-          "why": "a line of bill depth"
-        },
-        {
-          "path": "settings.stack_lines",
-          "eq": true,
-          "why": "lines stacked and filled"
-        }
-      ]
-    },
-    {
-      "id": "penguins-age-missing",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Bar chart of the penguins' age.",
-      "tags": [
-        "missing-field"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "\\bage\\b",
-            "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "co2-stations-missing",
-      "dataset": "co2",
-      "visualization": "plotly",
-      "request": "Plot the CO2 average over time, one line per measuring station.",
-      "tags": [
-        "missing-field"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "station",
-            "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "counts-bars-by-species",
-      "dataset": "penguin_counts",
-      "visualization": "plotly",
-      "request": "Stacked bars of the penguin counts per island, one series for each species.",
-      "tags": [
-        "encoding"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "species|series|rows?|track",
-            "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "penguins-log-axis",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Scatter body mass against flipper length with a logarithmic y axis.",
-      "tags": [
-        "unsupported"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "refusal": {
+                "because": [
+                    "log",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-              }
+            }
+        },
+        {
+            "id": "penguins-trend-line",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Scatter bill length against flipper length and add a regression line.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of bill and flipper length"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "adjust": {
+                "because": [
+                    "regression|trend|fit",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-              }
-            ]
-          ],
-          "why": "a scatter of body mass and flipper length"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "log",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|linear|not"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "log",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
-        ]
-      }
-    },
-    {
-      "id": "penguins-trend-line",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Scatter bill length against flipper length and add a regression line.",
-      "tags": [
-        "unsupported"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
+            },
+            "refusal": {
+                "because": [
+                    "regression|trend|fit",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
+                ]
+            }
+        },
         {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
-                ]
-              }
+            "id": "penguins-scatter-by-species",
+            "dataset": "penguins",
+            "visualization": "plotly",
+            "request": "Scatter bill length against bill depth, colored by species.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "type",
+                                        "eq": "scatter"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of the two bill measurements"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "adjust": {
+                "because": [
+                    "species|group|categor|column",
+                    "colou?r",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one|not"
                 ]
-              }
-            ]
-          ],
-          "why": "a scatter of bill and flipper length"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "regression|trend|fit",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "regression|trend|fit",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
-        ]
-      }
-    },
-    {
-      "id": "penguins-scatter-by-species",
-      "dataset": "penguins",
-      "visualization": "plotly",
-      "request": "Scatter bill length against bill depth, colored by species.",
-      "tags": [
-        "unsupported"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
+            },
+            "refusal": {
+                "because": [
+                    "species|group|categor|column",
+                    "colou?r",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one|not"
+                ]
+            }
+        },
         {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
-                ]
-              }
+            "id": "penguins-groups-species",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Scatter bill length against bill depth with the points colored by species.",
+            "tags": ["groups"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "bill measurements grouped by species"
+                }
+            ]
+        },
+        {
+            "id": "penguins-groups-ocean",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Plot flipper length against body mass by island, with the ocean color scheme and larger points.",
+            "tags": ["groups", "palette"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "1"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "1"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "flipper length and body mass grouped by island"
+                },
+                {
+                    "path": "settings.colorschema",
+                    "eq": "ocean",
+                    "why": "the ocean scheme"
+                },
+                {
+                    "path": "settings.point_size",
+                    "between": [5, 20],
+                    "why": "points larger than the default"
+                }
+            ]
+        },
+        {
+            "id": "penguins-groups-equal-axes",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Bill length against bill depth for each sex, with both axes on the same scale.",
+            "tags": ["groups"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "6"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "6"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "bill measurements grouped by sex"
+                },
+                {
+                    "path": "settings.equal_axes",
+                    "eq": true,
+                    "why": "equal axis scaling"
+                }
+            ]
+        },
+        {
+            "id": "penguins-groups-two-panels",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Side by side: bill length against bill depth, and flipper length against body mass, both colored by species.",
+            "tags": ["groups", "multi-track"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a panel of the bill measurements"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "5"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "4"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a panel of flipper length and body mass"
+                },
+                {
+                    "path": "tracks",
+                    "len": 2,
+                    "why": "two panels"
+                }
+            ]
+        },
+        {
+            "id": "penguins-groups-vague",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Show how the species differ in their body measurements.",
+            "tags": ["vague", "groups"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "group",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "x",
+                            "in": ["2", "3", "4", "5"]
+                        },
+                        {
+                            "path": "y",
+                            "in": ["2", "3", "4", "5"]
+                        },
+                        {
+                            "not": {
+                                "path": "x",
+                                "eq": "7"
+                            }
+                        }
+                    ],
+                    "why": "two body measurements grouped by species"
+                }
+            ]
+        },
+        {
+            "id": "penguins-groups-points-30",
+            "dataset": "penguins",
+            "visualization": "plotly_groups",
+            "request": "Bill length against bill depth by species, with points of size 30.",
+            "tags": ["out-of-range"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "x",
+                                        "eq": "3"
+                                    },
+                                    {
+                                        "path": "y",
+                                        "eq": "2"
+                                    },
+                                    {
+                                        "path": "group",
+                                        "eq": "0"
+                                    }
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "bill measurements grouped by species"
+                },
+                {
+                    "path": "settings.point_size",
+                    "between": [15, 20],
+                    "why": "the largest point size allowed"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "type",
-                    "eq": "scatter"
-                  }
+            "adjust": {
+                "because": [
+                    "\\b20\\b|size",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
-              }
-            ]
-          ],
-          "why": "a scatter of the two bill measurements"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "species|group|categor|column",
-          "colou?r",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one|not"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "species|group|categor|column",
-          "colou?r",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one|not"
-        ]
-      }
-    },
-    {
-      "id": "penguins-groups-species",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Scatter bill length against bill depth with the points colored by species.",
-      "tags": [
-        "groups"
-      ],
-      "intent": [
+            },
+            "refusal": {
+                "because": [
+                    "\\b20\\b|size",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
+                ]
+            }
+        },
         {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
-                ]
-              }
+            "id": "counts-pie-species",
+            "dataset": "penguin_counts",
+            "visualization": "plotly_pie",
+            "request": "Pie chart of the number of penguins per species.",
+            "tags": ["pie"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "labels",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "values",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "slices per species sized by count"
+                }
+            ]
+        },
+        {
+            "id": "counts-donut-percent",
+            "dataset": "penguin_counts",
+            "visualization": "plotly_pie",
+            "request": "Donut chart of the penguins per island, showing only percentages on the slices.",
+            "tags": ["pie"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "labels",
+                            "eq": "1"
+                        },
+                        {
+                            "path": "values",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "slices per island sized by count"
+                },
+                {
+                    "path": "settings.hole",
+                    "between": [0.2, 0.9],
+                    "why": "a donut hole"
+                },
+                {
+                    "path": "settings.textinfo",
+                    "eq": "percent",
+                    "why": "percentages only"
+                }
+            ]
+        },
+        {
+            "id": "counts-pie-order-no-legend",
+            "dataset": "penguin_counts",
+            "visualization": "plotly_pie",
+            "request": "Pie of the counts per island in the order of the data, without a legend.",
+            "tags": ["pie"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "labels",
+                            "eq": "1"
+                        },
+                        {
+                            "path": "values",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "slices per island sized by count"
+                },
+                {
+                    "path": "settings.sort",
+                    "eq": false,
+                    "why": "data order kept"
+                },
+                {
+                    "path": "settings.showlegend",
+                    "eq": false,
+                    "why": "no legend"
+                }
+            ]
+        },
+        {
+            "id": "counts-donut-95",
+            "dataset": "penguin_counts",
+            "visualization": "plotly_pie",
+            "request": "Donut chart of the penguins per species with a hole of 95%.",
+            "tags": ["out-of-range"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "labels",
+                            "eq": "0"
+                        },
+                        {
+                            "path": "values",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "slices per species sized by count"
+                },
+                {
+                    "path": "settings.hole",
+                    "between": [0.8, 0.9],
+                    "why": "the largest hole allowed"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
+            "adjust": {
+                "because": [
+                    "0?\\.9|90|hole",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
-              }
-            ]
-          ],
-          "why": "bill measurements grouped by species"
-        }
-      ]
-    },
-    {
-      "id": "penguins-groups-ocean",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Plot flipper length against body mass by island, with the ocean color scheme and larger points.",
-      "tags": [
-        "groups",
-        "palette"
-      ],
-      "intent": [
+            },
+            "refusal": {
+                "because": [
+                    "0?\\.9|90|hole",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
+                ]
+            }
+        },
         {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "island"
-                  }
+            "id": "penguins-pie-raw",
+            "dataset": "penguins",
+            "visualization": "plotly_pie",
+            "request": "Pie chart of the number of penguins per species.",
+            "tags": ["encoding"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "count|number|value",
+                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                    ]
                 ]
-              }
+            },
+            "intent": []
+        },
+        {
+            "id": "deg-volcano",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot of these differential expression results, labelled by gene symbol.",
+            "tags": ["volcano", "unnamed-columns"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "in": ["6", "7"]
+                        },
+                        {
+                            "path": "label",
+                            "eq": "1"
+                        }
+                    ],
+                    "why": "log fold change against p-value, labelled by symbol"
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-thresholds",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot where significant means an adjusted p-value below 0.01 and at least a two-fold change.",
+            "tags": ["volcano", "unnamed-columns"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "eq": "7"
+                        }
+                    ],
+                    "why": "log fold change against adjusted p-value"
+                },
+                {
+                    "path": "settings.p_threshold",
+                    "eq": 0.01,
+                    "why": "p below 0.01"
+                },
+                {
+                    "path": "settings.fold_threshold",
+                    "eq": 1,
+                    "why": "a two-fold change is a log2 fold change of 1"
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-top-25",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot labelling the 25 most significant genes by symbol.",
+            "tags": ["volcano"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "in": ["6", "7"]
+                        },
+                        {
+                            "path": "label",
+                            "eq": "1"
+                        }
+                    ],
+                    "why": "log fold change against p-value, labelled by symbol"
+                },
+                {
+                    "path": "settings.label_count",
+                    "eq": 25,
+                    "why": "25 labels"
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-colors",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot with up-regulated genes in orange and down-regulated genes in purple.",
+            "tags": ["volcano", "color"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "in": ["6", "7"]
+                        }
+                    ],
+                    "why": "log fold change against p-value"
+                },
+                {
+                    "path": "settings.up_color",
+                    "ne": "#b2182b",
+                    "why": "up colour changed"
+                },
+                {
+                    "path": "settings.down_color",
+                    "ne": "#2166ac",
+                    "why": "down colour changed"
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-labels-200",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot labelling the top 200 genes.",
+            "tags": ["out-of-range"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "in": ["6", "7"]
+                        }
+                    ],
+                    "why": "log fold change against p-value"
+                },
+                {
+                    "path": "settings.label_count",
+                    "eq": 100,
+                    "why": "the most labels allowed"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "island"
-                  }
+            "adjust": {
+                "because": [
+                    "\\b100\\b|label",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
-              }
-            ]
-          ],
-          "why": "flipper length and body mass grouped by island"
+            },
+            "refusal": {
+                "because": [
+                    "\\b100\\b|label",
+                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
+                ]
+            }
         },
         {
-          "path": "settings.colorschema",
-          "eq": "ocean",
-          "why": "the ocean scheme"
-        },
-        {
-          "path": "settings.point_size",
-          "between": [
-            5,
-            20
-          ],
-          "why": "points larger than the default"
-        }
-      ]
-    },
-    {
-      "id": "penguins-groups-equal-axes",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Bill length against bill depth for each sex, with both axes on the same scale.",
-      "tags": [
-        "groups"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "sex"
-                  }
-                ]
-              }
+            "id": "deg-volcano-biotype-missing",
+            "dataset": "deg",
+            "visualization": "plotly_volcano",
+            "request": "Volcano plot with protein-coding genes highlighted by biotype.",
+            "tags": ["missing-field"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        },
+                        {
+                            "path": "y",
+                            "in": ["6", "7"]
+                        }
+                    ],
+                    "why": "log fold change against p-value"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "sex"
-                  }
+            "adjust": {
+                "because": [
+                    "biotype|protein[- ]coding|highlight",
+                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
                 ]
-              }
-            ]
-          ],
-          "why": "bill measurements grouped by sex"
+            },
+            "refusal": {
+                "because": [
+                    "biotype|protein[- ]coding",
+                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                ]
+            }
         },
         {
-          "path": "settings.equal_axes",
-          "eq": true,
-          "why": "equal axis scaling"
-        }
-      ]
-    },
-    {
-      "id": "penguins-groups-two-panels",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Side by side: bill length against bill depth, and flipper length against body mass, both colored by species.",
-      "tags": [
-        "groups",
-        "multi-track"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
+            "id": "aminoacids-volcano-missing",
+            "dataset": "aminoacids",
+            "visualization": "plotly_volcano",
+            "request": "Make a volcano plot of this table.",
+            "tags": ["missing-field"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "p[- ]?value|fold|significan|statistic",
+                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                    ]
                 ]
-              }
+            },
+            "intent": []
+        },
+        {
+            "id": "penguins-box-mass",
+            "dataset": "penguins",
+            "visualization": "plotly_box",
+            "request": "Box plot of the penguins' body mass.",
+            "tags": ["box"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "y",
+                            "eq": "5"
+                        }
+                    ],
+                    "why": "a box of body mass"
+                }
+            ]
+        },
+        {
+            "id": "penguins-box-three",
+            "dataset": "penguins",
+            "visualization": "plotly_box",
+            "request": "Box plots of bill length, bill depth and flipper length side by side.",
+            "tags": ["box", "multi-track"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "y",
+                            "eq": "2"
+                        }
+                    ],
+                    "why": "a box of bill length"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "y",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a box of bill depth"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "y",
+                            "eq": "4"
+                        }
+                    ],
+                    "why": "a box of flipper length"
+                },
+                {
+                    "path": "tracks",
+                    "len": 3,
+                    "why": "three boxes"
+                }
+            ]
+        },
+        {
+            "id": "penguins-box-by-species",
+            "dataset": "penguins",
+            "visualization": "plotly_box",
+            "request": "Box plots of body mass, one for each species.",
+            "tags": ["encoding"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "species|group|categor",
+                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
+                    ]
+                ]
+            },
+            "intent": []
+        },
+        {
+            "id": "co2-histogram",
+            "dataset": "co2",
+            "visualization": "plotly_histogram",
+            "request": "Histogram of the monthly CO2 averages.",
+            "tags": ["histogram"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a histogram of the average"
+                }
+            ]
+        },
+        {
+            "id": "co2-histogram-bins",
+            "dataset": "co2",
+            "visualization": "plotly_histogram",
+            "request": "Histogram of the monthly CO2 averages with exactly 10 bins.",
+            "tags": ["unsupported"],
+            "expect": ["config", "unable"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "x",
+                            "eq": "3"
+                        }
+                    ],
+                    "why": "a histogram of the average"
+                }
             ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
+            "adjust": {
+                "because": [
+                    "bin",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|automatic|not"
                 ]
-              }
-            ]
-          ],
-          "why": "a panel of the bill measurements"
-        },
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
+            },
+            "refusal": {
+                "because": [
+                    "bin",
+                    "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-              }
-            ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "body_mass_g"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "flipper_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
+            }
+        },
+        {
+            "id": "penguins-histogram-by-sex",
+            "dataset": "penguins",
+            "visualization": "plotly_histogram",
+            "request": "Histograms of body mass, separately for males and females.",
+            "tags": ["encoding"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "sex|male|female|group|categor",
+                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
+                    ]
                 ]
-              }
-            ]
-          ],
-          "why": "a panel of flipper length and body mass"
-        },
-        {
-          "path": "layers",
-          "len": 2,
-          "why": "two panels"
-        }
-      ]
-    },
-    {
-      "id": "penguins-groups-vague",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Show how the species differ in their body measurements.",
-      "tags": [
-        "vague",
-        "groups"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.group",
-              "eq": "species"
             },
-            {
-              "path": "columns.x",
-              "in": [
-                "bill_length_mm",
-                "bill_depth_mm",
-                "flipper_length_mm",
-                "body_mass_g"
-              ]
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "bill_length_mm",
-                "bill_depth_mm",
-                "flipper_length_mm",
-                "body_mass_g"
-              ]
-            },
-            {
-              "not": {
-                "path": "columns.x",
-                "eq": "year"
-              }
-            }
-          ],
-          "why": "two body measurements grouped by species"
+            "intent": []
         }
-      ]
-    },
-    {
-      "id": "penguins-groups-points-30",
-      "dataset": "penguins",
-      "visualization": "plotly_groups",
-      "request": "Bill length against bill depth by species, with points of size 30.",
-      "tags": [
-        "out-of-range"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "any": [
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
-                ]
-              }
-            ],
-            [
-              {
-                "layer": [
-                  {
-                    "path": "columns.x",
-                    "eq": "bill_depth_mm"
-                  },
-                  {
-                    "path": "columns.y",
-                    "eq": "bill_length_mm"
-                  },
-                  {
-                    "path": "columns.group",
-                    "eq": "species"
-                  }
-                ]
-              }
-            ]
-          ],
-          "why": "bill measurements grouped by species"
-        },
-        {
-          "path": "settings.point_size",
-          "between": [
-            15,
-            20
-          ],
-          "why": "the largest point size allowed"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "\\b20\\b|size",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "\\b20\\b|size",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-        ]
-      }
-    },
-    {
-      "id": "counts-pie-species",
-      "dataset": "penguin_counts",
-      "visualization": "plotly_pie",
-      "request": "Pie chart of the number of penguins per species.",
-      "tags": [
-        "pie"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.labels",
-              "eq": "species"
-            },
-            {
-              "path": "columns.values",
-              "eq": "count"
-            }
-          ],
-          "why": "slices per species sized by count"
-        }
-      ]
-    },
-    {
-      "id": "counts-donut-percent",
-      "dataset": "penguin_counts",
-      "visualization": "plotly_pie",
-      "request": "Donut chart of the penguins per island, showing only percentages on the slices.",
-      "tags": [
-        "pie"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.labels",
-              "eq": "island"
-            },
-            {
-              "path": "columns.values",
-              "eq": "count"
-            }
-          ],
-          "why": "slices per island sized by count"
-        },
-        {
-          "path": "settings.hole",
-          "between": [
-            0.2,
-            0.9
-          ],
-          "why": "a donut hole"
-        },
-        {
-          "path": "settings.textinfo",
-          "eq": "percent",
-          "why": "percentages only"
-        }
-      ]
-    },
-    {
-      "id": "counts-pie-order-no-legend",
-      "dataset": "penguin_counts",
-      "visualization": "plotly_pie",
-      "request": "Pie of the counts per island in the order of the data, without a legend.",
-      "tags": [
-        "pie"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.labels",
-              "eq": "island"
-            },
-            {
-              "path": "columns.values",
-              "eq": "count"
-            }
-          ],
-          "why": "slices per island sized by count"
-        },
-        {
-          "path": "settings.sort",
-          "eq": false,
-          "why": "data order kept"
-        },
-        {
-          "path": "settings.showlegend",
-          "eq": false,
-          "why": "no legend"
-        }
-      ]
-    },
-    {
-      "id": "counts-donut-95",
-      "dataset": "penguin_counts",
-      "visualization": "plotly_pie",
-      "request": "Donut chart of the penguins per species with a hole of 95%.",
-      "tags": [
-        "out-of-range"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.labels",
-              "eq": "species"
-            },
-            {
-              "path": "columns.values",
-              "eq": "count"
-            }
-          ],
-          "why": "slices per species sized by count"
-        },
-        {
-          "path": "settings.hole",
-          "between": [
-            0.8,
-            0.9
-          ],
-          "why": "the largest hole allowed"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "0?\\.9|90|hole",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "0?\\.9|90|hole",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-        ]
-      }
-    },
-    {
-      "id": "penguins-pie-raw",
-      "dataset": "penguins",
-      "visualization": "plotly_pie",
-      "request": "Pie chart of the number of penguins per species.",
-      "tags": [
-        "encoding"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "count|number|value",
-            "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "deg-volcano",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot of these differential expression results, labelled by gene symbol.",
-      "tags": [
-        "volcano",
-        "unnamed-columns"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "column 7",
-                "column 8"
-              ]
-            },
-            {
-              "path": "columns.label",
-              "eq": "column 2"
-            }
-          ],
-          "why": "log fold change against p-value, labelled by symbol"
-        }
-      ]
-    },
-    {
-      "id": "deg-volcano-thresholds",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot where significant means an adjusted p-value below 0.01 and at least a two-fold change.",
-      "tags": [
-        "volcano",
-        "unnamed-columns"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "eq": "column 8"
-            }
-          ],
-          "why": "log fold change against adjusted p-value"
-        },
-        {
-          "path": "settings.p_threshold",
-          "eq": 0.01,
-          "why": "p below 0.01"
-        },
-        {
-          "path": "settings.fold_threshold",
-          "eq": 1,
-          "why": "a two-fold change is a log2 fold change of 1"
-        }
-      ]
-    },
-    {
-      "id": "deg-volcano-top-25",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot labelling the 25 most significant genes by symbol.",
-      "tags": [
-        "volcano"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "column 7",
-                "column 8"
-              ]
-            },
-            {
-              "path": "columns.label",
-              "eq": "column 2"
-            }
-          ],
-          "why": "log fold change against p-value, labelled by symbol"
-        },
-        {
-          "path": "settings.label_count",
-          "eq": 25,
-          "why": "25 labels"
-        }
-      ]
-    },
-    {
-      "id": "deg-volcano-colors",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot with up-regulated genes in orange and down-regulated genes in purple.",
-      "tags": [
-        "volcano",
-        "color"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "column 7",
-                "column 8"
-              ]
-            }
-          ],
-          "why": "log fold change against p-value"
-        },
-        {
-          "path": "settings.up_color",
-          "ne": "#b2182b",
-          "why": "up colour changed"
-        },
-        {
-          "path": "settings.down_color",
-          "ne": "#2166ac",
-          "why": "down colour changed"
-        }
-      ]
-    },
-    {
-      "id": "deg-volcano-labels-200",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot labelling the top 200 genes.",
-      "tags": [
-        "out-of-range"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "column 7",
-                "column 8"
-              ]
-            }
-          ],
-          "why": "log fold change against p-value"
-        },
-        {
-          "path": "settings.label_count",
-          "eq": 100,
-          "why": "the most labels allowed"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "\\b100\\b|label",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "\\b100\\b|label",
-          "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-        ]
-      }
-    },
-    {
-      "id": "deg-volcano-biotype-missing",
-      "dataset": "deg",
-      "visualization": "plotly_volcano",
-      "request": "Volcano plot with protein-coding genes highlighted by biotype.",
-      "tags": [
-        "missing-field"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "column 4"
-            },
-            {
-              "path": "columns.y",
-              "in": [
-                "column 7",
-                "column 8"
-              ]
-            }
-          ],
-          "why": "log fold change against p-value"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "biotype|protein[- ]coding|highlight",
-          "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "biotype|protein[- ]coding",
-          "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
-        ]
-      }
-    },
-    {
-      "id": "aminoacids-volcano-missing",
-      "dataset": "aminoacids",
-      "visualization": "plotly_volcano",
-      "request": "Make a volcano plot of this table.",
-      "tags": [
-        "missing-field"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "p[- ]?value|fold|significan|statistic",
-            "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "penguins-box-mass",
-      "dataset": "penguins",
-      "visualization": "plotly_box",
-      "request": "Box plot of the penguins' body mass.",
-      "tags": [
-        "box"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.y",
-              "eq": "body_mass_g"
-            }
-          ],
-          "why": "a box of body mass"
-        }
-      ]
-    },
-    {
-      "id": "penguins-box-three",
-      "dataset": "penguins",
-      "visualization": "plotly_box",
-      "request": "Box plots of bill length, bill depth and flipper length side by side.",
-      "tags": [
-        "box",
-        "multi-track"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.y",
-              "eq": "bill_length_mm"
-            }
-          ],
-          "why": "a box of bill length"
-        },
-        {
-          "layer": [
-            {
-              "path": "columns.y",
-              "eq": "bill_depth_mm"
-            }
-          ],
-          "why": "a box of bill depth"
-        },
-        {
-          "layer": [
-            {
-              "path": "columns.y",
-              "eq": "flipper_length_mm"
-            }
-          ],
-          "why": "a box of flipper length"
-        },
-        {
-          "path": "layers",
-          "len": 3,
-          "why": "three boxes"
-        }
-      ]
-    },
-    {
-      "id": "penguins-box-by-species",
-      "dataset": "penguins",
-      "visualization": "plotly_box",
-      "request": "Box plots of body mass, one for each species.",
-      "tags": [
-        "encoding"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "species|group|categor",
-            "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "co2-histogram",
-      "dataset": "co2",
-      "visualization": "plotly_histogram",
-      "request": "Histogram of the monthly CO2 averages.",
-      "tags": [
-        "histogram"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "average"
-            }
-          ],
-          "why": "a histogram of the average"
-        }
-      ]
-    },
-    {
-      "id": "co2-histogram-bins",
-      "dataset": "co2",
-      "visualization": "plotly_histogram",
-      "request": "Histogram of the monthly CO2 averages with exactly 10 bins.",
-      "tags": [
-        "unsupported"
-      ],
-      "expect": [
-        "config",
-        "unable"
-      ],
-      "intent": [
-        {
-          "layer": [
-            {
-              "path": "columns.x",
-              "eq": "average"
-            }
-          ],
-          "why": "a histogram of the average"
-        }
-      ],
-      "adjust": {
-        "because": [
-          "bin",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|automatic|not"
-        ]
-      },
-      "refusal": {
-        "because": [
-          "bin",
-          "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
-        ]
-      }
-    },
-    {
-      "id": "penguins-histogram-by-sex",
-      "dataset": "penguins",
-      "visualization": "plotly_histogram",
-      "request": "Histograms of body mass, separately for males and females.",
-      "tags": [
-        "encoding"
-      ],
-      "expect": "unable",
-      "refusal": {
-        "because": [
-          [
-            "sex|male|female|group|categor",
-            "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
-          ]
-        ]
-      }
-    }
-  ]
+    ]
 }

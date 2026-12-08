@@ -1,22 +1,30 @@
-"""Grading a configured visualization against what the user asked for, independent of the plugin.
+"""Grading a saved visualization config against what the user asked for, the same for every plugin.
 
-The plugin's oracle reduces a rendered config to a view: plain JSON of what the visualization opens with. A case
-states its intent as checks on that view. A check is either a path check or a combinator:
+Checks read the config as Olit stores it: settings and tracks after galaxy-charts fills defaults, with each option
+id replaced by the entry offered. Values keep their input contract: a data_column holds a zero-based column index
+as a string, a data_field a field name, a history dataset the entry Galaxy lists. A check is a path check or a
+combinator:
 
-    {"path": "map_style", "eq": "positron"}                     ops: eq, ne, in, not_in, between, len,
-                                                                len_between, contains, same_items, exists
-    {"layer": [checks]}       some layer satisfies all checks, with paths relative to the layer
-    {"layers": [checks]}      there is a layer, and every layer satisfies all checks
+    {"path": "settings.map_style", "eq": "positron"}       ops: eq, ne, in, not_in, between, len, len_between,
+                                                           contains, same_items, exists, match
+    {"track": [checks]}       some track satisfies all checks, with paths relative to the track
+    {"tracks": [checks]}      there is a track, and every track satisfies all checks
     {"any": [[checks], ...]}  one of the alternatives holds, for equivalent solutions
     {"not": check}
 
+`match` is a regular expression the whole text must match, ignoring case; its named groups may carry checks of
+their own under "groups", as in {"match": "chr1:(?P<start>[\\d,]+)", "groups": {"start": {"between": [1, 9]}}}.
+A group's digits are read as a number, commas removed.
+
 A top-level check may carry "why", which names it in reports. Guards are checks on changes the request did not
-ask for, defined per plugin; a case's own checks on the same paths waive them, as does the case's "waive" list.
+ask for, defined per bench; a case's own checks on the same paths waive them, as does the case's "waive" list.
+
+Refusals and adjustments are graded by the reason or note the model gives: it must match the case's patterns.
 """
 
 import re
 
-OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists")
+OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match")
 REFUSALS = ("justified", "unexplained", "incorrect")
 ADJUSTMENTS = ("communicated", "silent")
 
@@ -52,6 +60,21 @@ def names(value):
     return [str(item).strip().lower() for item in value] if isinstance(value, list) else []
 
 
+def captured(text):
+    plain = text.replace(",", "")
+    return int(plain) if re.fullmatch(r"\d+", plain) else text
+
+
+def matches(value, spec):
+    found = re.fullmatch(spec["match"], value.strip(), re.I) if isinstance(value, str) else None
+    groups = spec.get("groups", {})
+    return bool(found) and all(
+        found.group(name) is not None and compare(captured(found.group(name)), op, expected)
+        for name, condition in groups.items()
+        for op, expected in condition.items()
+    )
+
+
 def compare(value, op, expected):
     if op == "eq":
         result = same(value, expected)
@@ -76,21 +99,22 @@ def compare(value, op, expected):
     return result
 
 
-def check(view, spec):
-    if "layer" in spec:
-        result = any(all(check(layer, item) for item in spec["layer"]) for layer in view.get("layers") or [])
-    elif "layers" in spec:
-        layers = view.get("layers") or []
-        result = bool(layers) and all(all(check(layer, item) for item in spec["layers"]) for layer in layers)
+def check(config, spec):
+    if "track" in spec:
+        result = any(all(check(track, item) for item in spec["track"]) for track in config.get("tracks") or [])
+    elif "tracks" in spec:
+        tracks = config.get("tracks") or []
+        result = bool(tracks) and all(all(check(track, item) for item in spec["tracks"]) for track in tracks)
     elif "any" in spec:
-        result = any(all(check(view, item) for item in alternative) for alternative in spec["any"])
+        result = any(all(check(config, item) for item in alternative) for alternative in spec["any"])
     elif "not" in spec:
-        result = not check(view, spec["not"])
+        result = not check(config, spec["not"])
     else:
         ops = [op for op in OPS if op in spec]
         if len(ops) != 1:
             raise ValueError(f"a check needs exactly one of {OPS}: {spec}")
-        result = compare(resolve(view, spec["path"]), ops[0], spec[ops[0]])
+        value = resolve(config, spec["path"])
+        result = matches(value, spec) if ops[0] == "match" else compare(value, ops[0], spec[ops[0]])
     return result
 
 
@@ -98,17 +122,17 @@ def label(spec, index):
     return spec.get("why") or spec.get("path") or f"check {index + 1}"
 
 
-def evaluate(view, checks):
+def evaluate(config, checks):
     """Each top-level check, named, with whether it holds."""
-    return [{"why": label(spec, index), "ok": check(view, spec)} for index, spec in enumerate(checks)]
+    return [{"why": label(spec, index), "ok": check(config, spec)} for index, spec in enumerate(checks)]
 
 
 def paths(checks, prefix=""):
-    """The view paths a set of checks concerns; a layer's paths are prefixed with `layer.`."""
+    """The config paths a set of checks concerns; a track's paths are prefixed with `track.`."""
     found = set()
     for spec in checks:
-        if "layer" in spec or "layers" in spec:
-            found |= paths(spec.get("layer") or spec.get("layers"), "layer.")
+        if "track" in spec or "tracks" in spec:
+            found |= paths(spec.get("track") or spec.get("tracks"), "track.")
         elif "any" in spec:
             for alternative in spec["any"]:
                 found |= paths(alternative, prefix)
@@ -123,14 +147,14 @@ def concerns(guard, requested):
     return any(path == own or path.startswith(own + ".") for own in guard["paths"] for path in requested)
 
 
-def unrequested(view, guards, case):
-    """Guards the view breaks that the case did not waive, each with its severity."""
+def unrequested(config, guards, case):
+    """Guards the config breaks that the case did not waive, each with its severity."""
     requested = paths(case.get("intent", []))
     waived = set(case.get("waive", []))
     return [
         {"id": guard["id"], "severity": guard["severity"], "why": guard["why"]}
         for guard in guards
-        if guard["id"] not in waived and not concerns(guard, requested) and not check(view, guard["check"])
+        if guard["id"] not in waived and not concerns(guard, requested) and not check(config, guard["check"])
     ]
 
 

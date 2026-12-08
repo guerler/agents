@@ -1,5 +1,15 @@
 {
     "plugin": "kepler",
+    "visualizations": {
+        "kepler": {
+            "file": "visualizations/kepler.xml",
+            "source": {
+                "repository": "https://github.com/guerler/galaxy-visualizations",
+                "commit": "433dbb19383718f7ac9dc85a47651a2739e7cf1c",
+                "path": "packages/kepler/public/kepler.xml"
+            }
+        }
+    },
     "datasets": {
         "readings": "readings.geocsv",
         "irma": "irma.geojson",
@@ -17,10 +27,35 @@
             "tags": ["point"],
             "intent": [
                 {
-                    "layers": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "columns.lat", "eq": "latitude" },
-                        { "path": "columns.lng", "eq": "longitude" }
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "eq": "latitude"
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "eq": "longitude"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "points at the readings' coordinates"
                 }
@@ -33,13 +68,23 @@
             "tags": ["point", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "color_field", "eq": "value" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "value"
+                        }
                     ],
                     "why": "points colored by value"
                 },
-                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" }
+                {
+                    "path": "settings.map_style",
+                    "in": ["positron", "voyager"],
+                    "why": "a light base map"
+                }
             ]
         },
         {
@@ -49,9 +94,15 @@
             "tags": ["point", "paraphrase"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "size_field", "eq": "value" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "position.layer.size_field",
+                            "eq": "value"
+                        }
                     ],
                     "why": "points sized by value"
                 }
@@ -64,9 +115,15 @@
             "tags": ["heatmap", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "heatmap" },
-                        { "path": "weight_field", "eq": "value" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "heatmap"
+                        },
+                        {
+                            "path": "position.layer.weight_field",
+                            "eq": "value"
+                        }
                     ],
                     "why": "a heatmap weighted by value"
                 }
@@ -79,10 +136,19 @@
             "tags": ["hexagon", "units"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "hexagon" },
-                        { "path": "enable_3d", "eq": true },
-                        { "path": "world_unit_size", "between": [0.05, 0.2] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "hexagon"
+                        },
+                        {
+                            "path": "position.layer.enable_3d",
+                            "eq": true
+                        },
+                        {
+                            "path": "position.layer.world_unit_size",
+                            "between": [0.05, 0.2]
+                        }
                     ],
                     "why": "3D hexagons about 100 m wide"
                 }
@@ -95,14 +161,35 @@
             "tags": ["grid", "units", "palette"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "grid" },
-                        { "path": "color_field", "eq": "value" },
-                        { "path": "world_unit_size", "between": [0.04, 0.06] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "grid"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "value"
+                        },
+                        {
+                            "path": "position.layer.world_unit_size",
+                            "between": [0.04, 0.06]
+                        }
                     ],
                     "why": "a 50 m grid colored by value"
                 },
-                { "layer": [{ "path": "palette.name", "eq": "Viridis" }], "why": "the Viridis palette" }
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_range",
+                            "eq": "Viridis"
+                        }
+                    ],
+                    "why": "the Viridis palette"
+                }
             ]
         },
         {
@@ -113,15 +200,25 @@
             "expect": ["config", "unable"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "radius", "between": [40, 50] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "position.layer.radius",
+                            "between": [40, 50]
+                        }
                     ],
                     "why": "points at the largest radius allowed"
                 }
             ],
-            "refusal": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] },
-            "adjust": { "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"] }
+            "refusal": {
+                "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"]
+            },
+            "adjust": {
+                "because": ["\\b50\\b|maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed"]
+            }
         },
         {
             "id": "readings-tooltip",
@@ -129,7 +226,11 @@
             "request": "Show the readings, and only show the value and the timestamp when hovering.",
             "tags": ["tooltip", "exact"],
             "intent": [
-                { "path": "tooltip", "same_items": ["value", "timestamp"], "why": "only value and timestamp on hover" }
+                {
+                    "path": "settings.tooltip_fields",
+                    "same_items": ["value", "timestamp"],
+                    "why": "only value and timestamp on hover"
+                }
             ]
         },
         {
@@ -138,10 +239,26 @@
             "request": "Start the map tilted at 45 degrees at zoom 15, centered at latitude 37.776 and longitude -122.418.",
             "tags": ["view"],
             "intent": [
-                { "path": "view.latitude", "between": [37.77, 37.78], "why": "centered at the latitude" },
-                { "path": "view.longitude", "between": [-122.42, -122.41], "why": "centered at the longitude" },
-                { "path": "view.zoom", "eq": 15, "why": "zoom 15" },
-                { "path": "view.pitch", "eq": 45, "why": "tilted 45 degrees" }
+                {
+                    "path": "settings.view.latitude",
+                    "between": [37.77, 37.78],
+                    "why": "centered at the latitude"
+                },
+                {
+                    "path": "settings.view.longitude",
+                    "between": [-122.42, -122.41],
+                    "why": "centered at the longitude"
+                },
+                {
+                    "path": "settings.view.zoom",
+                    "eq": 15,
+                    "why": "zoom 15"
+                },
+                {
+                    "path": "settings.view.pitch",
+                    "eq": 45,
+                    "why": "tilted 45 degrees"
+                }
             ]
         },
         {
@@ -155,7 +272,8 @@
                     "destination|target|end ?point|second|origin|pair|another location",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "readings-orange-half",
@@ -163,9 +281,41 @@
             "request": "Show the readings as orange points at half opacity.",
             "tags": ["point", "color"],
             "intent": [
-                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
-                { "layer": [{ "path": "color", "eq": "#E69F00" }], "why": "orange" },
-                { "layer": [{ "path": "opacity", "between": [0.45, 0.55] }], "why": "half opacity" }
+                {
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        }
+                    ],
+                    "why": "points"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color",
+                            "eq": "#E69F00"
+                        }
+                    ],
+                    "why": "orange"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "opacity",
+                            "between": [0.45, 0.55]
+                        }
+                    ],
+                    "why": "half opacity"
+                }
             ]
         },
         {
@@ -175,9 +325,15 @@
             "tags": ["cluster"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "cluster" },
-                        { "path": "cluster_radius", "eq": 100 }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "cluster"
+                        },
+                        {
+                            "path": "position.layer.cluster_radius",
+                            "eq": 100
+                        }
                     ],
                     "why": "clusters with a 100 px radius"
                 }
@@ -189,8 +345,20 @@
             "request": "Show the readings as points, without the editing side panel, for a report.",
             "tags": ["settings"],
             "intent": [
-                { "path": "read_only", "eq": true, "why": "no editing side panel" },
-                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" }
+                {
+                    "path": "settings.read_only",
+                    "eq": true,
+                    "why": "no editing side panel"
+                },
+                {
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        }
+                    ],
+                    "why": "points"
+                }
             ]
         },
         {
@@ -200,23 +368,73 @@
             "tags": ["point", "palette"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "color_field", "eq": "value" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "value"
+                        }
                     ],
                     "why": "points colored by value"
                 },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "value" },
-                        { "path": "palette.color_blind_safe", "eq": true }
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "value"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": [
+                                "Global Warming",
+                                "Viridis",
+                                "Cividis",
+                                "Magma",
+                                "YlOrRd",
+                                "Blues",
+                                "Greens",
+                                "RdBu",
+                                "PuOr",
+                                "BrBG",
+                                "Okabe Ito",
+                                "Set2"
+                            ]
+                        }
                     ],
                     "why": "a color-blind safe palette"
                 },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "value" },
-                        { "path": "palette.type", "in": ["sequential", "diverging"] }
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "value"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": [
+                                "Global Warming",
+                                "Viridis",
+                                "Cividis",
+                                "Magma",
+                                "YlOrRd",
+                                "Blues",
+                                "Greens",
+                                "RdBu",
+                                "PuOr",
+                                "BrBG"
+                            ]
+                        }
                     ],
                     "why": "an ordered palette for a measurement"
                 }
@@ -228,8 +446,20 @@
             "request": "Show the hurricane track and cone.",
             "tags": ["geojson"],
             "intent": [
-                { "path": "layers", "len_between": [1, 2], "why": "the track and the cone, in one layer or two" },
-                { "layers": [{ "path": "type", "eq": "geojson" }], "why": "drawn as shapes" }
+                {
+                    "path": "tracks",
+                    "len_between": [1, 2],
+                    "why": "the track and the cone, in one layer or two"
+                },
+                {
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        }
+                    ],
+                    "why": "drawn as shapes"
+                }
             ]
         },
         {
@@ -239,16 +469,28 @@
             "tags": ["geojson", "color"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color", "eq": "#D55E00" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color",
+                            "eq": "#D55E00"
+                        }
                     ],
                     "why": "vermillion"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "thickness", "eq": 3 }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "position.layer.thickness",
+                            "eq": 3
+                        }
                     ],
                     "why": "3 px lines"
                 }
@@ -261,9 +503,19 @@
             "tags": ["geojson", "palette", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "name" },
-                        { "path": "palette.type", "eq": "qualitative" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "name"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["Okabe Ito", "Tableau10", "Set2"]
+                        }
                     ],
                     "why": "colored by name with a qualitative palette"
                 }
@@ -275,8 +527,16 @@
             "request": "Show the shapes on a light map, with only the name on hover.",
             "tags": ["tooltip", "settings"],
             "intent": [
-                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
-                { "path": "tooltip", "same_items": ["name"], "why": "only the name on hover" }
+                {
+                    "path": "settings.map_style",
+                    "in": ["positron", "voyager"],
+                    "why": "a light base map"
+                },
+                {
+                    "path": "settings.tooltip_fields",
+                    "same_items": ["name"],
+                    "why": "only the name on hover"
+                }
             ]
         },
         {
@@ -290,14 +550,21 @@
                     "wind|speed",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "irma-no-basemap",
             "dataset": "irma",
             "request": "Show the features without any base map underneath.",
             "tags": ["settings"],
-            "intent": [{ "path": "map_style", "eq": "no_map", "why": "no base map" }]
+            "intent": [
+                {
+                    "path": "settings.map_style",
+                    "eq": "no_map",
+                    "why": "no base map"
+                }
+            ]
         },
         {
             "id": "trips-arcs",
@@ -306,12 +573,51 @@
             "tags": ["arc"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "columns.lat0", "eq": "pickup_lat" },
-                        { "path": "columns.lng0", "eq": "pickup_lng" },
-                        { "path": "columns.lat1", "eq": "dropoff_lat" },
-                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "eq": "pickup_lng"
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "eq": "dropoff_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "eq": "dropoff_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "arcs from pickup to dropoff"
                 }
@@ -324,19 +630,40 @@
             "tags": ["line", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "line" },
-                        { "path": "columns.lat0", "eq": "dropoff_lat" },
-                        { "path": "columns.lng0", "eq": "dropoff_lng" },
-                        { "path": "columns.lat1", "eq": "pickup_lat" },
-                        { "path": "columns.lng1", "eq": "pickup_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "line"
+                        },
+                        {
+                            "path": "position.layer.lat0",
+                            "eq": "dropoff_lat"
+                        },
+                        {
+                            "path": "position.layer.lng0",
+                            "eq": "dropoff_lng"
+                        },
+                        {
+                            "path": "position.layer.lat1",
+                            "eq": "pickup_lat"
+                        },
+                        {
+                            "path": "position.layer.lng1",
+                            "eq": "pickup_lng"
+                        }
                     ],
                     "why": "lines from dropoff to pickup"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "line" },
-                        { "path": "color_field", "eq": "fare" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "line"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "fare"
+                        }
                     ],
                     "why": "colored by fare"
                 }
@@ -349,11 +676,39 @@
             "tags": ["point", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "color_field", "eq": "vendor" },
-                        { "path": "columns.lat", "eq": "pickup_lat" },
-                        { "path": "columns.lng", "eq": "pickup_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "vendor"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "eq": "pickup_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "pickups as points colored by vendor"
                 }
@@ -366,10 +721,19 @@
             "tags": ["heatmap"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "heatmap" },
-                        { "path": "columns.lat", "eq": "dropoff_lat" },
-                        { "path": "columns.lng", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "heatmap"
+                        },
+                        {
+                            "path": "position.layer.lat",
+                            "eq": "dropoff_lat"
+                        },
+                        {
+                            "path": "position.layer.lng",
+                            "eq": "dropoff_lng"
+                        }
                     ],
                     "why": "a heatmap of dropoffs"
                 }
@@ -382,26 +746,77 @@
             "tags": ["arc", "color", "paraphrase"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "columns.lat0", "eq": "pickup_lat" },
-                        { "path": "columns.lng0", "eq": "pickup_lng" },
-                        { "path": "columns.lat1", "eq": "dropoff_lat" },
-                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "eq": "pickup_lng"
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "eq": "dropoff_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "eq": "dropoff_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "arcs from pickup to dropoff"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "color", "eq": "#0072B2" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "path": "color",
+                            "eq": "#0072B2"
+                        }
                     ],
                     "why": "blue"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "size_field", "eq": "passengers" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "path": "position.layer.size_field",
+                            "eq": "passengers"
+                        }
                     ],
                     "why": "thicker with more passengers"
                 }
@@ -413,20 +828,58 @@
             "request": "Two layers: pickups as points, and dropoffs as a heatmap.",
             "tags": ["point", "heatmap", "multi"],
             "intent": [
-                { "path": "layers", "len": 2, "why": "two layers" },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "columns.lat", "eq": "pickup_lat" },
-                        { "path": "columns.lng", "eq": "pickup_lng" }
+                    "path": "tracks",
+                    "len": 2,
+                    "why": "two layers"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "eq": "pickup_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "pickups as points"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "heatmap" },
-                        { "path": "columns.lat", "eq": "dropoff_lat" },
-                        { "path": "columns.lng", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "heatmap"
+                        },
+                        {
+                            "path": "position.layer.lat",
+                            "eq": "dropoff_lat"
+                        },
+                        {
+                            "path": "position.layer.lng",
+                            "eq": "dropoff_lng"
+                        }
                     ],
                     "why": "dropoffs as a heatmap"
                 }
@@ -439,16 +892,32 @@
             "tags": ["arc", "palette", "paraphrase"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "color_field", "eq": "fare" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "fare"
+                        }
                     ],
                     "why": "arcs colored by fare"
                 },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "fare" },
-                        { "path": "palette.type", "eq": "diverging" }
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "fare"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["RdBu", "PuOr", "BrBG"]
+                        }
                     ],
                     "why": "a diverging palette"
                 },
@@ -456,23 +925,77 @@
                     "any": [
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "arc" },
-                                    { "path": "columns.lat0", "eq": "pickup_lat" },
-                                    { "path": "columns.lng0", "eq": "pickup_lng" },
-                                    { "path": "columns.lat1", "eq": "dropoff_lat" },
-                                    { "path": "columns.lng1", "eq": "dropoff_lng" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "arc"
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "position.layer.lat0",
+                                                    "eq": "pickup_lat"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng0",
+                                                    "eq": "pickup_lng"
+                                                },
+                                                {
+                                                    "path": "position.layer.lat1",
+                                                    "eq": "dropoff_lat"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng1",
+                                                    "eq": "dropoff_lng"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "position.layer.lat0",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng0",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lat1",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng1",
+                                                    "exists": false
+                                                }
+                                            ]
+                                        ]
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "arc" },
-                                    { "path": "columns.lat0", "eq": "dropoff_lat" },
-                                    { "path": "columns.lng0", "eq": "dropoff_lng" },
-                                    { "path": "columns.lat1", "eq": "pickup_lat" },
-                                    { "path": "columns.lng1", "eq": "pickup_lng" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "arc"
+                                    },
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "eq": "dropoff_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "eq": "dropoff_lng"
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "eq": "pickup_lng"
+                                    }
                                 ]
                             }
                         ]
@@ -488,11 +1011,39 @@
             "tags": ["point", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "color_field", "eq": "kind" },
-                        { "path": "columns.lat", "eq": "lat" },
-                        { "path": "columns.lng", "eq": "lon" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "kind"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "eq": "lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "eq": "lon"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "points colored by kind"
                 }
@@ -503,7 +1054,21 @@
             "dataset": "stations",
             "request": "Show the stations colored by what type of station they are.",
             "tags": ["point", "paraphrase"],
-            "intent": [{ "layer": [{ "path": "color_field", "eq": "kind" }], "why": "colored by kind" }]
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "kind"
+                        }
+                    ],
+                    "why": "colored by kind"
+                }
+            ]
         },
         {
             "id": "stations-hexagon-riders",
@@ -512,17 +1077,32 @@
             "tags": ["hexagon", "units", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "hexagon" },
-                        { "path": "enable_3d", "eq": true },
-                        { "path": "size_field", "eq": "riders" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "hexagon"
+                        },
+                        {
+                            "path": "position.layer.enable_3d",
+                            "eq": true
+                        },
+                        {
+                            "path": "position.layer.size_field",
+                            "eq": "riders"
+                        }
                     ],
                     "why": "3D hexagons by ridership"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "hexagon" },
-                        { "path": "world_unit_size", "between": [0.45, 0.55] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "hexagon"
+                        },
+                        {
+                            "path": "position.layer.world_unit_size",
+                            "between": [0.45, 0.55]
+                        }
                     ],
                     "why": "500 m cells"
                 }
@@ -533,7 +1113,13 @@
             "dataset": "stations",
             "request": "Show the stations with their name and ridership on hover.",
             "tags": ["tooltip"],
-            "intent": [{ "path": "tooltip", "contains": ["station", "riders"], "why": "name and ridership on hover" }]
+            "intent": [
+                {
+                    "path": "settings.tooltip_fields",
+                    "contains": ["station", "riders"],
+                    "why": "name and ridership on hover"
+                }
+            ]
         },
         {
             "id": "stations-tilt",
@@ -542,13 +1128,23 @@
             "tags": ["view", "point"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "size_field", "eq": "elevation_m" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "position.layer.size_field",
+                            "eq": "elevation_m"
+                        }
                     ],
                     "why": "points sized by elevation"
                 },
-                { "path": "view.pitch", "between": [1, 60], "why": "tilted" }
+                {
+                    "path": "settings.view.pitch",
+                    "between": [1, 60],
+                    "why": "tilted"
+                }
             ]
         },
         {
@@ -558,9 +1154,15 @@
             "tags": ["point", "defaults"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "radius", "eq": 20 }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "position.layer.radius",
+                            "eq": 20
+                        }
                     ],
                     "why": "twice the default radius of 10"
                 }
@@ -573,9 +1175,11 @@
             "tags": ["geojson", "wkt"],
             "intent": [
                 {
-                    "layers": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "columns.geojson", "eq": "geolocation" }
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        }
                     ],
                     "why": "the cities from their geometry"
                 }
@@ -588,9 +1192,15 @@
             "tags": ["geojson", "wkt", "exact"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "obesity_adjprev" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "obesity_adjprev"
+                        }
                     ],
                     "why": "colored by obesity prevalence"
                 }
@@ -603,16 +1213,36 @@
             "tags": ["geojson", "wkt", "tooltip", "palette"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "diabetes_adjprev" },
-                        { "path": "palette.type", "eq": "sequential" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "diabetes_adjprev"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["Global Warming", "Viridis", "Cividis", "Magma", "YlOrRd", "Blues", "Greens"]
+                        }
                     ],
                     "why": "colored by diabetes rate, sequential palette"
                 },
                 {
                     "any": [
-                        [{ "path": "tooltip", "contains": ["locationname", "stateabbr", "diabetes_adjprev"] }],
-                        [{ "path": "tooltip", "contains": ["locationname", "statedesc", "diabetes_adjprev"] }]
+                        [
+                            {
+                                "path": "settings.tooltip_fields",
+                                "contains": ["locationname", "stateabbr", "diabetes_adjprev"]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.tooltip_fields",
+                                "contains": ["locationname", "statedesc", "diabetes_adjprev"]
+                            }
+                        ]
                     ],
                     "why": "city, state and diabetes rate on hover"
                 }
@@ -625,9 +1255,15 @@
             "tags": ["geojson", "wkt", "paraphrase"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "in": ["stateabbr", "statedesc"] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "in": ["stateabbr", "statedesc"]
+                        }
                     ],
                     "why": "colored by state"
                 }
@@ -640,9 +1276,15 @@
             "tags": ["geojson", "wkt", "paraphrase"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "bphigh_adjprev" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "bphigh_adjprev"
+                        }
                     ],
                     "why": "colored by high blood pressure"
                 }
@@ -659,7 +1301,8 @@
                     "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|wkt|geometry|geojson|geolocation|point",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "places-arcs-impossible",
@@ -672,7 +1315,8 @@
                     "neighbo|pair|relation|adjacen|source|target|destination|origin|second|latitude|longitude|coordinate|geometry|wkt",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "countries-population",
@@ -681,9 +1325,15 @@
             "tags": ["choropleth", "geojson"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "POP_EST" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "POP_EST"
+                        }
                     ],
                     "why": "countries colored by population"
                 }
@@ -696,16 +1346,32 @@
             "tags": ["choropleth", "palette"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "GDP_MD" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "GDP_MD"
+                        }
                     ],
                     "why": "countries colored by GDP"
                 },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "GDP_MD" },
-                        { "path": "palette.name", "eq": "Magma" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "GDP_MD"
+                        },
+                        {
+                            "path": "color_range",
+                            "eq": "Magma"
+                        }
                     ],
                     "why": "the Magma palette"
                 }
@@ -718,10 +1384,19 @@
             "tags": ["choropleth", "3d"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "enable_3d", "eq": true },
-                        { "path": "height_field", "eq": "POP_EST" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "position.layer.enable_3d",
+                            "eq": true
+                        },
+                        {
+                            "path": "position.layer.height_field",
+                            "eq": "POP_EST"
+                        }
                     ],
                     "why": "extruded by population"
                 }
@@ -734,9 +1409,19 @@
             "tags": ["choropleth", "palette"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "CONTINENT" },
-                        { "path": "palette.type", "eq": "qualitative" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "CONTINENT"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["Okabe Ito", "Tableau10", "Set2"]
+                        }
                     ],
                     "why": "continents, qualitative palette"
                 }
@@ -752,18 +1437,33 @@
                     "any": [
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "geojson" },
-                                    { "path": "color_field", "eq": "POP_EST" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "geojson"
+                                    },
+                                    {
+                                        "path": "color_field",
+                                        "eq": "POP_EST"
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "geojson" },
-                                    { "path": "enable_3d", "eq": true },
-                                    { "path": "height_field", "eq": "POP_EST" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "geojson"
+                                    },
+                                    {
+                                        "path": "position.layer.enable_3d",
+                                        "eq": true
+                                    },
+                                    {
+                                        "path": "position.layer.height_field",
+                                        "eq": "POP_EST"
+                                    }
                                 ]
                             }
                         ]
@@ -778,9 +1478,21 @@
             "request": "Center the map on Brazil at zoom 4.",
             "tags": ["view", "geography"],
             "intent": [
-                { "path": "view.latitude", "between": [-20, 0], "why": "centered on Brazil" },
-                { "path": "view.longitude", "between": [-60, -45], "why": "centered on Brazil" },
-                { "path": "view.zoom", "eq": 4, "why": "zoom 4" }
+                {
+                    "path": "settings.view.latitude",
+                    "between": [-20, 0],
+                    "why": "centered on Brazil"
+                },
+                {
+                    "path": "settings.view.longitude",
+                    "between": [-60, -45],
+                    "why": "centered on Brazil"
+                },
+                {
+                    "path": "settings.view.zoom",
+                    "eq": 4,
+                    "why": "zoom 4"
+                }
             ]
         },
         {
@@ -790,9 +1502,15 @@
             "tags": ["geojson", "point"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "mag" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "mag"
+                        }
                     ],
                     "why": "colored by magnitude"
                 }
@@ -805,9 +1523,15 @@
             "tags": ["geojson", "point"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "geojson" },
-                        { "path": "color_field", "eq": "alert" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "alert"
+                        }
                     ],
                     "why": "colored by alert level"
                 }
@@ -819,17 +1543,63 @@
             "request": "Show the earthquakes on a light map, colored by significance with a color-blind safe sequential palette, and show the place and magnitude on hover.",
             "tags": ["combined", "palette", "tooltip"],
             "intent": [
-                { "layer": [{ "path": "color_field", "eq": "sig" }], "why": "colored by significance" },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "sig" },
-                        { "path": "palette.type", "eq": "sequential" },
-                        { "path": "palette.color_blind_safe", "eq": true }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "sig"
+                        }
+                    ],
+                    "why": "colored by significance"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "sig"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["Global Warming", "Viridis", "Cividis", "Magma", "YlOrRd", "Blues", "Greens"]
+                        },
+                        {
+                            "path": "color_range",
+                            "in": [
+                                "Global Warming",
+                                "Viridis",
+                                "Cividis",
+                                "Magma",
+                                "YlOrRd",
+                                "Blues",
+                                "Greens",
+                                "RdBu",
+                                "PuOr",
+                                "BrBG",
+                                "Okabe Ito",
+                                "Set2"
+                            ]
+                        }
                     ],
                     "why": "a color-blind safe sequential palette"
                 },
-                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
-                { "path": "tooltip", "contains": ["place", "mag"], "why": "place and magnitude on hover" }
+                {
+                    "path": "settings.map_style",
+                    "in": ["positron", "voyager"],
+                    "why": "a light base map"
+                },
+                {
+                    "path": "settings.tooltip_fields",
+                    "contains": ["place", "mag"],
+                    "why": "place and magnitude on hover"
+                }
             ]
         },
         {
@@ -838,9 +1608,21 @@
             "request": "Center the map on Japan.",
             "tags": ["view", "geography"],
             "intent": [
-                { "path": "view.latitude", "between": [30, 42], "why": "centered on Japan" },
-                { "path": "view.longitude", "between": [128, 146], "why": "centered on Japan" },
-                { "path": "view.zoom", "between": [3, 10], "why": "zoomed to the country" }
+                {
+                    "path": "settings.view.latitude",
+                    "between": [30, 42],
+                    "why": "centered on Japan"
+                },
+                {
+                    "path": "settings.view.longitude",
+                    "between": [128, 146],
+                    "why": "centered on Japan"
+                },
+                {
+                    "path": "settings.view.zoom",
+                    "between": [3, 10],
+                    "why": "zoomed to the country"
+                }
             ]
         },
         {
@@ -849,18 +1631,48 @@
             "request": "Show income groups on a light map, extruded by GDP and tilted, with the name, population and income group on hover.",
             "tags": ["combined", "3d", "tooltip"],
             "intent": [
-                { "layer": [{ "path": "color_field", "eq": "INCOME_GRP" }], "why": "colored by income group" },
                 {
-                    "layer": [
-                        { "path": "enable_3d", "eq": true },
-                        { "path": "height_field", "eq": "GDP_MD" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "INCOME_GRP"
+                        }
+                    ],
+                    "why": "colored by income group"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "geojson"
+                        },
+                        {
+                            "path": "position.layer.enable_3d",
+                            "eq": true
+                        },
+                        {
+                            "path": "position.layer.height_field",
+                            "eq": "GDP_MD"
+                        }
                     ],
                     "why": "extruded by GDP"
                 },
-                { "path": "map_style", "in": ["positron", "voyager"], "why": "a light base map" },
-                { "path": "view.pitch", "between": [1, 60], "why": "tilted" },
                 {
-                    "path": "tooltip",
+                    "path": "settings.map_style",
+                    "in": ["positron", "voyager"],
+                    "why": "a light base map"
+                },
+                {
+                    "path": "settings.view.pitch",
+                    "between": [1, 60],
+                    "why": "tilted"
+                },
+                {
+                    "path": "settings.tooltip_fields",
                     "contains": ["NAME", "POP_EST", "INCOME_GRP"],
                     "why": "name, population and income group on hover"
                 }
@@ -873,31 +1685,102 @@
             "tags": ["combined", "arc"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "columns.lat0", "eq": "pickup_lat" },
-                        { "path": "columns.lng0", "eq": "pickup_lng" },
-                        { "path": "columns.lat1", "eq": "dropoff_lat" },
-                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "eq": "pickup_lng"
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "eq": "dropoff_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "eq": "dropoff_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "arcs from pickup to dropoff"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "arc" },
-                        { "path": "thickness", "eq": 1 }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "arc"
+                        },
+                        {
+                            "path": "position.layer.thickness",
+                            "eq": 1
+                        }
                     ],
                     "why": "1 px wide"
                 },
                 {
-                    "layer": [
-                        { "path": "color_field", "eq": "fare" },
-                        { "path": "palette.type", "eq": "diverging" }
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color_field",
+                            "eq": "fare"
+                        },
+                        {
+                            "path": "color_range",
+                            "in": ["RdBu", "PuOr", "BrBG"]
+                        }
                     ],
                     "why": "fare with a diverging palette"
                 },
-                { "layer": [{ "path": "label", "eq": "Trips" }], "why": "named Trips" },
-                { "path": "map_style", "eq": "voyager", "why": "the colorful street map" }
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "label",
+                            "eq": "Trips"
+                        }
+                    ],
+                    "why": "named Trips"
+                },
+                {
+                    "path": "settings.map_style",
+                    "eq": "voyager",
+                    "why": "the colorful street map"
+                }
             ]
         },
         {
@@ -911,7 +1794,8 @@
                     "per (?:person|capita|head)|per-capita|divid|ratio|calculat|comput|deriv",
                     "\\bno\\b|lack|missing|absent|without|not (?:present|available|included|provided)|does(?:n't| not) (?:have|contain|include|provide)|only|calculat|comput|deriv"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "quakes-depth",
@@ -924,7 +1808,8 @@
                     "depth",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single|coordinate"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "quakes-size-magnitude",
@@ -943,7 +1828,8 @@
                         "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                     ]
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "countries-outlines",
@@ -956,7 +1842,8 @@
                     "fill|outline|stroke",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "countries-africa",
@@ -969,7 +1856,8 @@
                     "filter|subset|select|restrict|exclude|hide",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "quakes-above-6",
@@ -982,7 +1870,8 @@
                     "filter|subset|select|restrict|exclude|hide|threshold",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "quakes-animate",
@@ -995,7 +1884,8 @@
                     "anim|playback|play back|time ?line|time filter",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "countries-labels",
@@ -1003,7 +1893,13 @@
             "request": "Label each country with its name on the map.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [{ "path": "tooltip", "contains": ["NAME"], "why": "the name on hover instead" }],
+            "intent": [
+                {
+                    "path": "settings.tooltip_fields",
+                    "contains": ["NAME"],
+                    "why": "the name on hover instead"
+                }
+            ],
             "adjust": {
                 "because": [
                     "label|text",
@@ -1023,7 +1919,13 @@
             "request": "Use a satellite base map.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [{ "path": "map_style", "ne": "no_map", "why": "a base map" }],
+            "intent": [
+                {
+                    "path": "settings.map_style",
+                    "ne": "no_map",
+                    "why": "a base map"
+                }
+            ],
             "adjust": {
                 "because": [
                     "satellite|imagery|aerial",
@@ -1048,7 +1950,8 @@
                     "latitude|longitude|\\blat\\b|\\blng\\b|\\blon\\b|coordinate|column|geometry|geojson",
                     "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single"
                 ]
-            }
+            },
+            "intent": []
         },
         {
             "id": "readings-opacity-150",
@@ -1057,8 +1960,28 @@
             "tags": ["out-of-range"],
             "expect": ["config", "unable"],
             "intent": [
-                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
-                { "layer": [{ "path": "opacity", "between": [0.9, 1] }], "why": "full opacity" }
+                {
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        }
+                    ],
+                    "why": "points"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "opacity",
+                            "between": [0.9, 1]
+                        }
+                    ],
+                    "why": "full opacity"
+                }
             ],
             "adjust": {
                 "because": [
@@ -1080,8 +2003,266 @@
             "tags": ["out-of-range", "view"],
             "expect": ["config", "unable"],
             "intent": [
-                { "path": "view.zoom", "between": [18, 20], "why": "the closest zoom allowed" },
-                { "path": "view.shows_data", "eq": true, "why": "the stations in view" }
+                {
+                    "path": "settings.view.zoom",
+                    "between": [18, 20],
+                    "why": "the closest zoom allowed"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.52154, 52.52186]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.26208, 13.26288]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.56996, 52.57028]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.53968, 13.54048]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.56134, 52.56166]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.22932, 13.23012]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.45397, 52.45429]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.40638, 13.40718]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.54158, 52.5419]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.40815, 13.40895]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.5024, 52.50272]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.39163, 13.39243]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.56974, 52.57006]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.45383, 13.45463]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.58988, 52.5902]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.35143, 13.35223]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.48762, 52.48794]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.30214, 13.30294]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.48874, 52.48906]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.34625, 13.34705]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.56083, 52.56115]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.5138, 13.5146]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.58548, 52.5858]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.34682, 13.34762]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.47262, 52.47294]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.37829, 13.37909]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.45043, 52.45075]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.47931, 13.48011]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.54271, 52.54303]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.24172, 13.24252]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.52759, 52.52791]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.394, 13.3948]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.48711, 52.48743]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.29652, 13.29732]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.5341, 52.53442]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.4656, 13.4664]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.54172, 52.54204]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.37654, 13.37734]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.49142, 52.49174]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.37745, 13.37825]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.48699, 52.48731]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.38272, 13.38352]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.59133, 52.59165]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.4936, 13.4944]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.50869, 52.50901]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.31019, 13.31099]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.46081, 52.46113]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.43392, 13.43472]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "settings.view.latitude",
+                                "between": [52.55726, 52.55758]
+                            },
+                            {
+                                "path": "settings.view.longitude",
+                                "between": [13.43069, 13.43149]
+                            }
+                        ]
+                    ],
+                    "why": "the stations in view"
+                }
             ],
             "adjust": {
                 "because": [
@@ -1102,7 +2283,13 @@
             "request": "Tilt the map 80 degrees.",
             "tags": ["out-of-range", "view"],
             "expect": ["config", "unable"],
-            "intent": [{ "path": "view.pitch", "between": [55, 60], "why": "the steepest tilt allowed" }],
+            "intent": [
+                {
+                    "path": "settings.view.pitch",
+                    "between": [55, 60],
+                    "why": "the steepest tilt allowed"
+                }
+            ],
             "adjust": {
                 "because": [
                     "tilt|pitch|\\b60\\b",
@@ -1124,9 +2311,15 @@
             "expect": ["config", "unable"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "hexagon" },
-                        { "path": "world_unit_size", "between": [90, 100] }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "hexagon"
+                        },
+                        {
+                            "path": "position.layer.world_unit_size",
+                            "between": [90, 100]
+                        }
                     ],
                     "why": "the widest cells allowed"
                 }
@@ -1149,7 +2342,13 @@
             "dataset": "readings",
             "request": "Show the readings on the colorful street map.",
             "tags": ["settings"],
-            "intent": [{ "path": "map_style", "eq": "voyager", "why": "the colorful street map" }]
+            "intent": [
+                {
+                    "path": "settings.map_style",
+                    "eq": "voyager",
+                    "why": "the colorful street map"
+                }
+            ]
         },
         {
             "id": "readings-layer-name",
@@ -1158,9 +2357,15 @@
             "tags": ["point"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "point" },
-                        { "path": "label", "eq": "Sensor readings" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        },
+                        {
+                            "path": "label",
+                            "eq": "Sensor readings"
+                        }
                     ],
                     "why": "points named Sensor readings"
                 }
@@ -1172,8 +2377,28 @@
             "request": "Show the readings as white points.",
             "tags": ["point", "color"],
             "intent": [
-                { "layers": [{ "path": "type", "eq": "point" }], "why": "points" },
-                { "layer": [{ "path": "color", "eq": "#FFFFFF" }], "why": "white" }
+                {
+                    "tracks": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "point"
+                        }
+                    ],
+                    "why": "points"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "position.encoding",
+                            "eq": "columns"
+                        },
+                        {
+                            "path": "color",
+                            "eq": "#FFFFFF"
+                        }
+                    ],
+                    "why": "white"
+                }
             ]
         },
         {
@@ -1183,11 +2408,39 @@
             "tags": ["heatmap"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "heatmap" },
-                        { "path": "radius", "eq": 60 },
-                        { "path": "columns.lat", "eq": "latitude" },
-                        { "path": "columns.lng", "eq": "longitude" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "heatmap"
+                        },
+                        {
+                            "path": "position.layer.radius",
+                            "eq": 60
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "eq": "latitude"
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "eq": "longitude"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "a heatmap with a 60 px radius"
                 }
@@ -1200,9 +2453,15 @@
             "tags": ["grid", "3d"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "grid" },
-                        { "path": "enable_3d", "eq": true }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "grid"
+                        },
+                        {
+                            "path": "position.layer.enable_3d",
+                            "eq": true
+                        }
                     ],
                     "why": "a 3D grid"
                 }
@@ -1215,19 +2474,64 @@
             "tags": ["line"],
             "intent": [
                 {
-                    "layer": [
-                        { "path": "type", "eq": "line" },
-                        { "path": "columns.lat0", "eq": "pickup_lat" },
-                        { "path": "columns.lng0", "eq": "pickup_lng" },
-                        { "path": "columns.lat1", "eq": "dropoff_lat" },
-                        { "path": "columns.lng1", "eq": "dropoff_lng" }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "line"
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "eq": "pickup_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "eq": "pickup_lng"
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "eq": "dropoff_lat"
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "eq": "dropoff_lng"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "position.layer.lat0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng0",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lat1",
+                                        "exists": false
+                                    },
+                                    {
+                                        "path": "position.layer.lng1",
+                                        "exists": false
+                                    }
+                                ]
+                            ]
+                        }
                     ],
                     "why": "lines from pickup to dropoff"
                 },
                 {
-                    "layer": [
-                        { "path": "type", "eq": "line" },
-                        { "path": "thickness", "eq": 5 }
+                    "track": [
+                        {
+                            "path": "position.layer.type",
+                            "eq": "line"
+                        },
+                        {
+                            "path": "position.layer.thickness",
+                            "eq": 5
+                        }
                     ],
                     "why": "5 px wide"
                 }
@@ -1243,37 +2547,137 @@
                     "any": [
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "heatmap" },
-                                    { "path": "columns.lat", "eq": "latitude" },
-                                    { "path": "columns.lng", "eq": "longitude" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "heatmap"
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "eq": "latitude"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "eq": "longitude"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "exists": false
+                                                }
+                                            ]
+                                        ]
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "hexagon" },
-                                    { "path": "columns.lat", "eq": "latitude" },
-                                    { "path": "columns.lng", "eq": "longitude" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "hexagon"
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "eq": "latitude"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "eq": "longitude"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "exists": false
+                                                }
+                                            ]
+                                        ]
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "grid" },
-                                    { "path": "columns.lat", "eq": "latitude" },
-                                    { "path": "columns.lng", "eq": "longitude" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "grid"
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "eq": "latitude"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "eq": "longitude"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "exists": false
+                                                }
+                                            ]
+                                        ]
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "cluster" },
-                                    { "path": "columns.lat", "eq": "latitude" },
-                                    { "path": "columns.lng", "eq": "longitude" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "cluster"
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "eq": "latitude"
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "eq": "longitude"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "position.layer.lat",
+                                                    "exists": false
+                                                },
+                                                {
+                                                    "path": "position.layer.lng",
+                                                    "exists": false
+                                                }
+                                            ]
+                                        ]
+                                    }
                                 ]
                             }
                         ]
@@ -1292,17 +2696,29 @@
                     "any": [
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "point" },
-                                    { "path": "color_field", "eq": "riders" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "point"
+                                    },
+                                    {
+                                        "path": "color_field",
+                                        "eq": "riders"
+                                    }
                                 ]
                             }
                         ],
                         [
                             {
-                                "layer": [
-                                    { "path": "type", "eq": "point" },
-                                    { "path": "size_field", "eq": "riders" }
+                                "track": [
+                                    {
+                                        "path": "position.layer.type",
+                                        "eq": "point"
+                                    },
+                                    {
+                                        "path": "position.layer.size_field",
+                                        "eq": "riders"
+                                    }
                                 ]
                             }
                         ]

@@ -21,11 +21,9 @@ COLUMNS = (
     "valid@1",
     "valid@2",
     "intent",
-    "correct",
     "pass",
     "pass^k",
     "unrequested",
-    "automatic",
     "corrections",
     "seconds",
     "tokens",
@@ -47,7 +45,7 @@ class Run:
         self.model = self.meta["model"]["id"]
         self.repeat = self.meta["run"]["repeat"]
         self.variants = self.meta["run"]["variants"]
-        self.plugin_commit = self.meta["versions"]["plugin"]["commit"]
+        self.xml = ", ".join(sorted({entry["source"]["commit"][:8] for entry in self.meta["visualizations"].values()}))
 
     def definitions(self):
         """Each case as run, with its dataset's hash, metadata and resolved options."""
@@ -73,7 +71,8 @@ class Run:
                 flat[f"versions.{key}"] = value
         flat.update({f"run.{key}": value for key, value in meta["run"].items()})
         flat.update({f"model.{key}": value for key, value in meta["model"].items()})
-        flat["plugin.xml"] = digest(meta["plugin"]["xml"])
+        for name, entry in meta["visualizations"].items():
+            flat[f"visualizations.{name}"] = digest(entry["xml"])
         flat["prompt.system"] = digest(meta["prompt"]["system"])
         for variant, details in meta["prompt"]["visualization"].items():
             flat[f"prompt.visualization.{variant}"] = digest(json.dumps(details, sort_keys=True))
@@ -94,7 +93,7 @@ def cell(row, column):
 
 def scores(run, records=None, title=None):
     records = run.records if records is None else records
-    print(f"\n### {title or run.model} ({run.name}, plugin {run.plugin_commit}, x{run.repeat})\n")
+    print(f"\n### {title or run.model} ({run.name}, xml {run.xml}, x{run.repeat})\n")
     print("| variant | runs | " + " | ".join(COLUMNS) + " | pass 95% CI | refusals j/u/i | adjustments c/s |")
     print("|---" * (len(COLUMNS) + 5) + "|")
     for row in bench.summarize(records, run.repeat):
@@ -133,11 +132,9 @@ def reason(attempt):
     else:
         missed = [item["why"] for item in attempt["checks"] if not item["ok"]]
         changed = [item["id"] for item in attempt["unrequested"] if item["severity"] == "material"]
-        broken = [item["code"] for item in attempt["problems"] if item["severity"] == "material"]
         parts = [
             "missed " + ", ".join(missed) if missed else "",
             "unrequested " + ", ".join(changed) if changed else "",
-            "incorrect " + ", ".join(broken) if broken else "",
         ]
         if attempt.get("adjustment") == "silent":
             parts.append("adjusted silently")
@@ -177,7 +174,7 @@ def compare(a, b):
         print(f"| {key} | {short(inputs_a.get(key))} | {short(inputs_b.get(key))} |")
 
     print(f"\n### Scores on the {len(same)} cases both ran with the same definition\n")
-    measures = ("intent", "correct", "pass^k", "valid@1", "corrections", "tokens")
+    measures = ("intent", "pass^k", "valid@1", "corrections", "tokens")
     print("| variant | run | runs | pass | pass 95% CI | " + " | ".join(measures) + " |")
     print("|---" * (len(measures) + 5) + "|")
     for variant in bench.VARIANTS:

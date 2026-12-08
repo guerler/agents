@@ -20,9 +20,7 @@
                     ]
                 ]
             },
-            "paths": [
-                "settings.stack_bar"
-            ]
+            "paths": ["settings.stack_bar"]
         },
         {
             "id": "stack-lines",
@@ -44,9 +42,7 @@
                     ]
                 ]
             },
-            "paths": [
-                "settings.stack_lines"
-            ]
+            "paths": ["settings.stack_lines"]
         },
         {
             "id": "equal-axes",
@@ -68,9 +64,7 @@
                     ]
                 ]
             },
-            "paths": [
-                "settings.equal_axes"
-            ]
+            "paths": ["settings.equal_axes"]
         },
         {
             "id": "pie-hole",
@@ -92,9 +86,7 @@
                     ]
                 ]
             },
-            "paths": [
-                "settings.hole"
-            ]
+            "paths": ["settings.hole"]
         },
         {
             "id": "legend",
@@ -116,9 +108,7 @@
                     ]
                 ]
             },
-            "paths": [
-                "settings.showlegend"
-            ]
+            "paths": ["settings.showlegend"]
         }
     ]
 }

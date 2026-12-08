@@ -5,39 +5,28 @@
             "severity": "minor",
             "why": "a track's display mode differs from the default",
             "check": {
-                "layers": [
+                "tracks": [
                     {
-                        "path": "display_mode",
-                        "in": [
-                            "EXPANDED",
-                            null
-                        ]
+                        "path": "displayMode",
+                        "eq": "EXPANDED"
                     }
                 ]
             },
-            "paths": [
-                "layer.display_mode"
-            ]
+            "paths": ["track.displayMode"]
         },
         {
             "id": "track-type",
             "severity": "minor",
             "why": "a track's type was set instead of detected",
             "check": {
-                "layers": [
+                "tracks": [
                     {
                         "path": "type",
-                        "in": [
-                            "auto",
-                            null
-                        ]
+                        "eq": "auto"
                     }
                 ]
             },
-            "paths": [
-                "layer.type",
-                "layer.resolved_type"
-            ]
+            "paths": ["track.type"]
         }
     ]
 }

@@ -1,9 +1,8 @@
 // Deterministic side of the config benchmark, as JSON lines on stdin and stdout.
-// Schema, validation and options use the galaxy-charts runtime of the agent under test, and a config is checked as
+// Schema, options and validation use the galaxy-charts runtime of the agent under test, and a config is checked as
 // Olit's save_visualization checks it, with Olit's own visualization-inputs module. Galaxy is served from the
-// bench's files: its datasets as one history, and any tool data tables and URLs the bench pins. Loading, profiling
-// and rendering a dataset are the plugin's own, in plugins/<plugin>.mjs.
-import { existsSync, readFileSync } from "node:fs";
+// bench's files: its datasets as one history, and any tool data tables and URLs the bench pins.
+import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import readline from "node:readline";
@@ -11,21 +10,19 @@ import { pathToFileURL } from "node:url";
 
 // stdout carries the replies; anything a library logs goes to stderr.
 console.log = (...args) => process.stderr.write(args.map(String).join(" ") + "\n");
-// A library's own background request, such as kepler fetching a base-map style, may fail offline; it is logged.
-process.on("unhandledRejection", (error) => process.stderr.write(`unhandled rejection: ${error?.stack || error}\n`));
 
 const ROW_CAP = 100;
+const PREVIEW_LINES = 10;
+const PREVIEW_BYTES = 1000000;
 const PROMPT_KINDS = new Set(["history_dataset", "data_table", "data_json"]);
 
-const [olitRoot, pluginRoot, pluginName] = process.argv.slice(2);
+const [olitRoot] = process.argv.slice(2);
 const chartsRoot = process.env.GALAXY_CHARTS_ROOT || path.join(olitRoot, "node_modules/galaxy-charts");
 const runtime = await import(pathToFileURL(path.join(chartsRoot, "dist/galaxy-charts.runtime.js")).href);
 const { types } = JSON.parse(readFileSync(path.join(chartsRoot, "dist/galaxy-charts.inputs.json"), "utf8"));
 const olit = await olitInputs();
-const plugin = await import(pathToFileURL(path.join(import.meta.dirname, "plugins", `${pluginName}.mjs`)).href);
-await plugin.setup(pluginRoot, runtime);
 
-let galaxy = { history: [], tables: {}, urls: {} };
+let galaxy = { history: [], tables: {}, urls: {}, text: new Set() };
 
 // Olit's visualization-inputs.ts, bundled with Olit's esbuild, so offered values and completeness are Olit's.
 async function olitInputs() {
@@ -43,20 +40,41 @@ async function olitInputs() {
     return import("data:text/javascript," + encodeURIComponent(built.outputFiles[0].text));
 }
 
-function metadata(file) {
-    return existsSync(`${file}.metadata.json`) ? JSON.parse(readFileSync(`${file}.metadata.json`, "utf8")) : {};
-}
-
-function details(entry) {
+// Galaxy's dataset record: what /api/datasets/{id} returns for the fields the bench holds, with the metadata
+// Galaxy's set_meta stored for the file.
+function record(entry) {
     return {
         id: entry.id,
         hid: entry.hid,
         name: entry.name,
         extension: entry.extension,
+        state: "ok",
         history_id: "history",
+        genome_build: entry.dbkey,
+        file_size: statSync(entry.file).size,
         metadata_dbkey: entry.dbkey,
-        ...metadata(entry.file),
+        ...entry.metadata,
     };
+}
+
+// get_dataset_details' preview: Galaxy's text route for a text datatype, sliced to its default line count.
+function preview(entry) {
+    let result = { lines: null, error: "No text preview: Galaxy previews text datatypes only", content_truncated_by_galaxy: false };
+    if (galaxy.text.has(entry.extension)) {
+        const all = readFileSync(entry.file).subarray(0, PREVIEW_BYTES).toString("utf8").split("\n");
+        result = {
+            lines: all.slice(0, PREVIEW_LINES).join("\n"),
+            preview_lines: Math.min(PREVIEW_LINES, all.length),
+            truncated: all.length > PREVIEW_LINES,
+            content_truncated_by_galaxy: statSync(entry.file).size > PREVIEW_BYTES,
+        };
+    }
+    return result;
+}
+
+// What get_dataset_details returns to Olit for a dataset.
+function profile(entry) {
+    return { dataset: record(entry), dataset_id: entry.id, preview: preview(entry) };
 }
 
 // Galaxy's history contents listing, with the filters galaxy-charts sends.
@@ -84,11 +102,11 @@ const client = {
         const table = /^\/api\/tool_data\/([^/]+)$/.exec(address.pathname);
         let result;
         if (dataset) {
-            const entry = galaxy.history.find((item) => item.id === dataset[1]);
+            const entry = entryFor(dataset[1]);
             if (!entry) {
                 throw new Error(`no dataset ${dataset[1]}`);
             }
-            result = details(entry);
+            result = record(entry);
         } else if (history) {
             result = contents(address);
         } else if (table && galaxy.tables[table[1]]) {
@@ -200,11 +218,12 @@ async function validate(xml, config, datasetId) {
     return { issues, config: issues.length === 0 ? resolved : null };
 }
 
-function init({ history, tables, urls }) {
+function init({ history, tables, urls, text }) {
     galaxy = {
         history,
         tables: Object.fromEntries(Object.entries(tables || {}).map(([name, file]) => [name, { ...JSON.parse(readFileSync(file, "utf8")), table: name }])),
         urls: Object.fromEntries(Object.entries(urls || {}).map(([url, file]) => [url, JSON.parse(readFileSync(file, "utf8"))])),
+        text: new Set(text),
     };
     return { datasets: history.length };
 }
@@ -212,12 +231,10 @@ function init({ history, tables, urls }) {
 const handlers = {
     init,
     schema: ({ plugin: xml }) => runtime.parametersSchema(xml),
-    levels: () => plugin.levels,
-    profile: ({ dataset }) => plugin.profile(entryFor(dataset).file, entryFor(dataset)),
+    profile: ({ dataset }) => profile(entryFor(dataset)),
     options: ({ plugin: xml, dataset }) => options(xml, dataset),
     offered: ({ plugin: xml, dataset }) => prompted(xml, dataset),
     validate: ({ plugin: xml, config, dataset }) => validate(xml, config, dataset),
-    render: ({ plugin: xml, config, dataset }) => plugin.render(xml, config, entryFor(dataset).file, { history: galaxy.history, dataset: entryFor(dataset) }),
 };
 
 for await (const line of readline.createInterface({ input: process.stdin })) {
