@@ -60,5 +60,6 @@ def test_environment_runs_are_counted_apart_from_the_scores():
         {"case": "c", "variant": "none", "attempts": [], "environment": ["GET /api/jobs"]},
     ]
     rows = {row["variant"]: row for row in bench.summarize(records, 1)}
-    assert (rows["full"]["runs"], rows["full"]["environment"], rows["full"]["pass"]) == (2, 1, 0.5)
-    assert rows["none"] == {"variant": "none", "runs": 0, "environment": 1}
+    full = rows["full"]
+    assert (full["attempted"], full["environment"], full["runs"], full["pass"]) == (3, 1, 2, 0.5)
+    assert rows["none"] == {"variant": "none", "attempted": 1, "environment": 1, "runs": 0}

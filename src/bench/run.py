@@ -459,8 +459,9 @@ def summarize(records, repeat):
             rows.append(
                 {
                     "variant": variant,
-                    "runs": len(subset),
+                    "attempted": len(subset) + environment,
                     "environment": environment,
+                    "runs": len(subset),
                     "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
                     "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
                     "intent": rate(attempt["intent"] for attempt in last),
@@ -480,7 +481,7 @@ def summarize(records, repeat):
                 }
             )
         elif environment:
-            rows.append({"variant": variant, "runs": 0, "environment": environment})
+            rows.append({"variant": variant, "attempted": environment, "environment": environment, "runs": 0})
     return rows
 
 

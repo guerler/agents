@@ -100,11 +100,11 @@ def scores(run, records=None, title=None):
     records = run.records + run.environment if records is None else records
     print(f"\n### {title or run.model} ({run.name}, xml {run.xml}, x{run.repeat})\n")
     print(
-        "| variant | runs | environment | "
+        "| variant | attempted | environment | scored | "
         + " | ".join(COLUMNS)
         + " | pass 95% CI | refusals j/u/i | adjustments c/s |"
     )
-    print("|---" * (len(COLUMNS) + 6) + "|")
+    print("|---" * (len(COLUMNS) + 7) + "|")
     for row in bench.summarize(records, run.repeat):
         if row["runs"]:
             cells = " | ".join(cell(row, column) for column in COLUMNS)
@@ -114,7 +114,7 @@ def scores(run, records=None, title=None):
             rest = f"{cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted}"
         else:
             rest = " | ".join(["–"] * (len(COLUMNS) + 3))
-        print(f"| {row['variant']} | {row['runs']} | {row['environment']} | {rest} |")
+        print(f"| {row['variant']} | {row['attempted']} | {row['environment']} | {row['runs']} | {rest} |")
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
@@ -231,6 +231,9 @@ def compare(a, b):
     print(f"\n### Cases whose definition changed ({len(changed)}), not scored together\n")
     for case, fields in changed.items():
         print(f"- `{case}`: {', '.join(fields)} differ")
+    print("\n### Environment failures, not scored\n")
+    for run in (a, b):
+        print(f"- {run.name}: {len(run.environment)} of {len(run.records) + len(run.environment)} runs")
     print("\n### Cases in one run only\n")
     print(f"- {a.name}: {', '.join(only_a) or 'none'}")
     print(f"- {b.name}: {', '.join(only_b) or 'none'}")
