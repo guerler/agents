@@ -3089,6 +3089,691 @@
                     }
                 }
             ]
+        },
+        {
+            "id": "deg-qq-plot",
+            "dataset": "deg",
+            "request": "QQ plot of the p-values: the observed -log10 p-values against those expected under a uniform distribution.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:7']) && isFinite(datum['col:7'])"},
+                            {
+                                "window": [{"op": "row_number", "as": "i"}],
+                                "sort": [{"field": "col:7", "order": "ascending"}]
+                            },
+                            {"joinaggregate": [{"op": "count", "as": "n"}]},
+                            {"calculate": "-log((datum.i - 0.5) / datum.n)/LN10", "as": "expected"},
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "observed"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "expected", "type": "quantitative"},
+                            "y": {"field": "observed", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:7']) && isFinite(datum['col:7'])"},
+                            {
+                                "window": [{"op": "row_number", "as": "i"}],
+                                "sort": [{"field": "col:7", "order": "ascending"}]
+                            },
+                            {"joinaggregate": [{"op": "count", "as": "n"}]},
+                            {"calculate": "-log(datum.i / (datum.n + 1))/LN10", "as": "expected"},
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "observed"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "expected", "type": "quantitative"},
+                            "y": {"field": "observed", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:7']) && isFinite(datum['col:7'])"},
+                            {
+                                "window": [{"op": "row_number", "as": "i"}],
+                                "sort": [{"field": "col:7", "order": "ascending"}]
+                            },
+                            {"joinaggregate": [{"op": "count", "as": "n"}]},
+                            {"calculate": "(datum.i - 0.5) / datum.n", "as": "expected"},
+                            {"calculate": "datum['col:7']", "as": "observed"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "expected", "type": "quantitative"},
+                            "y": {"field": "observed", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "penguins-ecdf",
+            "dataset": "penguins",
+            "request": "Plot the empirical cumulative distribution of the penguins' body mass.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {"window": [{"op": "cume_dist", "as": "share"}], "sort": [{"field": "body_mass_g"}]}
+                        ],
+                        "mark": {"type": "line", "interpolate": "step-after"},
+                        "encoding": {
+                            "x": {"field": "body_mass_g", "type": "quantitative"},
+                            "y": {"field": "share", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {"window": [{"op": "row_number", "as": "rank"}], "sort": [{"field": "body_mass_g"}]},
+                            {"joinaggregate": [{"op": "count", "as": "n"}]},
+                            {"calculate": "datum.rank / datum.n", "as": "share"}
+                        ],
+                        "mark": {"type": "line", "interpolate": "step-after"},
+                        "encoding": {
+                            "x": {"field": "body_mass_g", "type": "quantitative"},
+                            "y": {"field": "share", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "body_mass_g", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "deg-top-genes",
+            "dataset": "deg",
+            "request": "Bar chart of the log fold change of the 20 genes with the largest absolute log fold change, labelled by gene symbol.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:4']) && isFinite(datum['col:4'])"},
+                            {"calculate": "abs(datum['col:4'])", "as": "size"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "sort": [{"field": "size", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 20"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "col:4", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:4']) && isFinite(datum['col:4'])"},
+                            {"calculate": "abs(datum['col:4'])", "as": "size"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "sort": [{"field": "size", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 20"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:4", "type": "quantitative"},
+                            "y": {"field": "col:2", "type": "nominal", "sort": "-y"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['col:7']) && isFinite(datum['col:7'])"},
+                            {"window": [{"op": "row_number", "as": "rank"}], "sort": [{"field": "col:7"}]},
+                            {"filter": "datum.rank <= 20"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "col:4", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "counts-normalized-bars",
+            "dataset": "penguin_counts",
+            "request": "Stacked bars of the penguin counts per island normalized to 100%, with one segment per species.",
+            "tags": ["vega-only"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {"not": {"path": "spec.encoding.y.stack", "eq": false}},
+                            {"not": {"path": "spec.encoding.y.stack", "null": true}},
+                            {"not": {"path": "spec.encoding.x.stack", "null": true}}
+                        ]
+                    ],
+                    "why": "segments stacked"
+                }
+            ],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "island", "type": "nominal"},
+                            "y": {"field": "count", "type": "quantitative", "stack": "normalize"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"joinaggregate": [{"op": "sum", "field": "count", "as": "total"}], "groupby": ["island"]},
+                            {"calculate": "100 * datum.count / datum.total", "as": "percent"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "island", "type": "nominal"},
+                            "y": {"field": "percent", "type": "quantitative"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "island", "type": "nominal"},
+                            "y": {"field": "count", "type": "quantitative"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "penguins-dumbbell",
+            "dataset": "penguins",
+            "request": "Dumbbell chart of the mean body mass of female and male penguins for each species.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": {"field": "sex", "oneOf": ["female", "male"]}},
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {
+                                "aggregate": [{"op": "mean", "field": "body_mass_g", "as": "mean"}],
+                                "groupby": ["species", "sex"]
+                            }
+                        ],
+                        "layer": [
+                            {
+                                "transform": [
+                                    {
+                                        "aggregate": [
+                                            {"op": "min", "field": "mean", "as": "low"},
+                                            {"op": "max", "field": "mean", "as": "high"}
+                                        ],
+                                        "groupby": ["species"]
+                                    }
+                                ],
+                                "mark": "rule",
+                                "encoding": {
+                                    "y": {"field": "species", "type": "nominal"},
+                                    "x": {"field": "low", "type": "quantitative"},
+                                    "x2": {"field": "high"}
+                                }
+                            },
+                            {
+                                "mark": "point",
+                                "encoding": {
+                                    "y": {"field": "species", "type": "nominal"},
+                                    "x": {"field": "mean", "type": "quantitative"},
+                                    "color": {"field": "sex", "type": "nominal"}
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": {"field": "sex", "oneOf": ["female", "male"]}},
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {
+                                "aggregate": [{"op": "mean", "field": "body_mass_g", "as": "mean"}],
+                                "groupby": ["species", "sex"]
+                            }
+                        ],
+                        "layer": [
+                            {
+                                "transform": [
+                                    {
+                                        "aggregate": [
+                                            {"op": "min", "field": "mean", "as": "low"},
+                                            {"op": "max", "field": "mean", "as": "high"}
+                                        ],
+                                        "groupby": ["species"]
+                                    }
+                                ],
+                                "mark": "rule",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "low", "type": "quantitative"},
+                                    "y2": {"field": "high"}
+                                }
+                            },
+                            {
+                                "mark": "point",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "mean", "type": "quantitative"},
+                                    "color": {"field": "sex", "type": "nominal"}
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [{"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"}],
+                        "mark": "point",
+                        "encoding": {
+                            "y": {"field": "species", "type": "nominal"},
+                            "x": {"field": "body_mass_g", "type": "quantitative", "aggregate": "mean"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "penguins-violin",
+            "dataset": "penguins",
+            "request": "Violin plots of body mass, one for each species.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {"density": "body_mass_g", "groupby": ["species"]}
+                        ],
+                        "mark": {"type": "area", "orient": "horizontal"},
+                        "encoding": {
+                            "y": {"field": "value", "type": "quantitative"},
+                            "x": {"field": "density", "type": "quantitative", "stack": "center"},
+                            "column": {"field": "species", "type": "nominal"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"filter": "isValid(datum['body_mass_g']) && isFinite(datum['body_mass_g'])"},
+                            {"density": "body_mass_g", "groupby": ["species"]}
+                        ],
+                        "mark": {"type": "area", "orient": "vertical"},
+                        "encoding": {
+                            "x": {"field": "value", "type": "quantitative"},
+                            "y": {"field": "density", "type": "quantitative", "stack": "center"},
+                            "row": {"field": "species", "type": "nominal"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "species", "type": "nominal"},
+                            "y": {"field": "body_mass_g", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-diverging",
+            "dataset": "deg",
+            "request": "Volcano plot with the points colored by log fold change on a diverging color scale centred at zero.",
+            "tags": ["vega-only"],
+            "intent": [
+                {
+                    "any": [
+                        [{"path": "spec.encoding.color.scale.domainMid", "eq": 0}],
+                        [{"path": "spec.encoding.color.scale.type", "eq": "diverging"}]
+                    ],
+                    "why": "centred at zero"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "path": "spec.encoding.color.scale.scheme",
+                                "in": [
+                                    "blueorange",
+                                    "brownbluegreen",
+                                    "purplegreen",
+                                    "pinkyellowgreen",
+                                    "purpleorange",
+                                    "redblue",
+                                    "redgrey",
+                                    "redyellowblue",
+                                    "redyellowgreen",
+                                    "spectral"
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.encoding.color.scale.scheme.name",
+                                "in": [
+                                    "blueorange",
+                                    "brownbluegreen",
+                                    "purplegreen",
+                                    "pinkyellowgreen",
+                                    "purpleorange",
+                                    "redblue",
+                                    "redgrey",
+                                    "redyellowblue",
+                                    "redyellowgreen",
+                                    "spectral"
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a diverging scheme"
+                }
+            ],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": "isValid(datum['col:7']) && isFinite(datum['col:7']) && isValid(datum['col:4']) && isFinite(datum['col:4'])"
+                            },
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:4", "type": "quantitative"},
+                            "y": {"field": "minus_log10_p", "type": "quantitative"},
+                            "color": {"field": "col:4", "type": "quantitative", "scale": {"scheme": "redblue", "domainMid": 0}}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": "isValid(datum['col:8']) && isFinite(datum['col:8']) && isValid(datum['col:4']) && isFinite(datum['col:4'])"
+                            },
+                            {"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:4", "type": "quantitative"},
+                            "y": {"field": "minus_log10_p", "type": "quantitative"},
+                            "color": {"field": "col:4", "type": "quantitative", "scale": {"scheme": "redblue", "domainMid": 0}}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": "isValid(datum['col:7']) && isFinite(datum['col:7']) && isValid(datum['col:4']) && isFinite(datum['col:4'])"
+                            },
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:4", "type": "quantitative"},
+                            "y": {"field": "minus_log10_p", "type": "quantitative"},
+                            "color": {"field": "col:4", "type": "quantitative", "scale": {"scheme": "viridis"}}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "penguins-binned-heatmap",
+            "dataset": "penguins",
+            "request": "Heatmap of bill length against bill depth in cells 2 mm long and 1 mm deep, colored by the number of penguins in each cell.",
+            "tags": ["vega-only"],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative", "bin": {"step": 2}},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative", "bin": {"step": 1}},
+                            "color": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "bill_depth_mm", "type": "quantitative", "bin": {"step": 1}},
+                            "y": {"field": "bill_length_mm", "type": "quantitative", "bin": {"step": 2}},
+                            "color": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "penguins-species-dropdown",
+            "dataset": "penguins",
+            "request": "Scatter bill length against bill depth with a dropdown to choose the species shown.",
+            "tags": ["vega-only"],
+            "intent": [
+                {
+                    "any": [
+                        [{"path": "spec.mark", "in": ["point", "circle"]}],
+                        [{"path": "spec.mark.type", "in": ["point", "circle"]}]
+                    ],
+                    "why": "a scatter"
+                },
+                {
+                    "any": [
+                        [
+                            {"path": "spec.encoding.x.field", "eq": "bill_length_mm"},
+                            {"path": "spec.encoding.y.field", "eq": "bill_depth_mm"}
+                        ],
+                        [
+                            {"path": "spec.encoding.x.field", "eq": "bill_depth_mm"},
+                            {"path": "spec.encoding.y.field", "eq": "bill_length_mm"}
+                        ]
+                    ],
+                    "why": "bill length against bill depth"
+                },
+                {"track": [{"path": "bind.input", "eq": "select"}], "of": "spec.params", "why": "a dropdown"},
+                {
+                    "any": [
+                        [{"path": "spec.transform", "exists": true}],
+                        [{"path": "spec.encoding.opacity.condition", "exists": true}],
+                        [{"path": "spec.encoding.color.condition", "exists": true}]
+                    ],
+                    "why": "the choice changes what is shown"
+                }
+            ],
+            "plotted": false,
+            "right": [
+                {
+                    "spec": {
+                        "params": [
+                            {
+                                "name": "chosen",
+                                "value": "Adelie",
+                                "bind": {"input": "select", "options": ["Adelie", "Chinstrap", "Gentoo"], "name": "Species "}
+                            }
+                        ],
+                        "transform": [{"filter": "datum.species == chosen"}],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "params": [
+                            {
+                                "name": "pick",
+                                "select": {"type": "point", "fields": ["species"]},
+                                "bind": {"input": "select", "options": [null, "Adelie", "Chinstrap", "Gentoo"]}
+                            }
+                        ],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"},
+                            "opacity": {"condition": {"param": "pick", "value": 1}, "value": 0.1}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "params": [
+                            {
+                                "name": "chosen",
+                                "value": "Adelie",
+                                "bind": {"input": "radio", "options": ["Adelie", "Chinstrap", "Gentoo"]}
+                            }
+                        ],
+                        "transform": [{"filter": "datum.species == chosen"}],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "co2-overview-detail",
+            "dataset": "co2",
+            "request": "Plot the monthly CO2 average over time as a large line chart, with a small overview line below it where I can drag to zoom the large chart to the selected range.",
+            "tags": ["vega-only"],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "track": [
+                                {
+                                    "any": [
+                                        [{"path": "select", "eq": "interval"}],
+                                        [{"path": "select.type", "eq": "interval"}]
+                                    ]
+                                }
+                            ],
+                            "of": "params"
+                        }
+                    ],
+                    "of": "spec.vconcat",
+                    "why": "a brush in the overview"
+                },
+                {
+                    "track": [{"path": "encoding.x.scale.domain.param", "exists": true}],
+                    "of": "spec.vconcat",
+                    "why": "the detail follows the brush"
+                }
+            ],
+            "right": [
+                {
+                    "spec": {
+                        "vconcat": [
+                            {
+                                "mark": "line",
+                                "encoding": {
+                                    "x": {
+                                        "field": "decimal date",
+                                        "type": "quantitative",
+                                        "scale": {"domain": {"param": "brush"}}
+                                    },
+                                    "y": {"field": "average", "type": "quantitative"}
+                                }
+                            },
+                            {
+                                "height": 60,
+                                "mark": "line",
+                                "params": [{"name": "brush", "select": {"type": "interval", "encodings": ["x"]}}],
+                                "encoding": {
+                                    "x": {"field": "decimal date", "type": "quantitative"},
+                                    "y": {"field": "average", "type": "quantitative"}
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "params": [{"name": "zoom", "select": "interval", "bind": "scales"}],
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "decimal date", "type": "quantitative"},
+                            "y": {"field": "average", "type": "quantitative"}
+                        }
+                    }
+                }
+            ]
         }
     ]
 }
