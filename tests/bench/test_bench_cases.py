@@ -708,6 +708,109 @@ LABELS = {
     "encoding": E(x={"field": "col:4", "type": Q}, y={"field": "minus_log10_p", "type": Q}, text="col:2"),
 }
 
+
+def SUMMED(group, op="sum", **spec):
+    return V(
+        transform=[{"aggregate": [{"op": op, "field": "count", "as": "total"}], "groupby": [group]}],
+        mark="arc",
+        **spec,
+    )
+
+
+PILOT_PIE_SPECIES = V(
+    **{"$schema": "https://vega.github.io/schema/vega-lite/v5.json"},
+    title="Number of penguins per species",
+    transform=[{"aggregate": [{"op": "sum", "field": "count", "as": "total"}], "groupby": ["species"]}],
+    mark={"type": "arc", "tooltip": True},
+    encoding={
+        "theta": {"field": "total", "type": Q},
+        "color": {"field": "species", "type": N},
+        "tooltip": [
+            {"field": "species", "type": N, "title": "Species"},
+            {"field": "total", "type": Q, "title": "Total count"},
+        ],
+    },
+)
+
+PILOT_ISLAND_SHARES = [
+    {"aggregate": [{"op": "sum", "field": "count", "as": "island_count"}], "groupby": ["island"]},
+    {"joinaggregate": [{"op": "sum", "field": "island_count", "as": "total"}]},
+    {"calculate": "datum.island_count / datum.total", "as": "percent"},
+]
+
+PILOT_DONUT_PERCENT = V(
+    **{"$schema": "https://vega.github.io/schema/vega-lite/v5.json"},
+    title="Penguins per Island",
+    width=300,
+    height=300,
+    layer=[
+        {
+            "transform": PILOT_ISLAND_SHARES,
+            "mark": {"type": "arc", "innerRadius": 80, "tooltip": True},
+            "encoding": {
+                "theta": {"field": "percent", "type": Q},
+                "color": {"field": "island", "type": N, "legend": {"title": "Island"}},
+            },
+        },
+        {
+            "transform": PILOT_ISLAND_SHARES,
+            "mark": {"type": "text", "radius": 110, "fontSize": 12, "fontWeight": "bold", "color": "black"},
+            "encoding": {
+                "theta": {"field": "percent", "type": Q},
+                "text": {"field": "percent", "type": Q, "format": ".0%"},
+            },
+        },
+    ],
+)
+
+PILOT_PIE_ORDER = V(
+    **{"$schema": "https://vega.github.io/schema/vega-lite/v5.json"},
+    mark={"type": "arc", "tooltip": True},
+    transform=[
+        {"aggregate": [{"op": "sum", "field": "count", "as": "total"}], "groupby": ["island"]},
+        {"calculate": "indexof(['Biscoe','Dream','Torgersen'], datum.island)", "as": "order"},
+    ],
+    encoding={
+        "theta": {"field": "total", "type": Q, "sort": {"field": "order", "order": "ascending"}},
+        "color": {"field": "island", "type": N, "legend": None},
+    },
+)
+
+PILOT_HEATMAP = V(
+    mark="rect",
+    width=400,
+    height=300,
+    transform=[{"fold": ["col:2", "col:3", "col:4", "col:5", "col:6", "col:7", "col:8"], "as": ["property", "value"]}],
+    encoding={
+        "y": {"field": "col:1", "type": N, "title": "Amino Acid"},
+        "x": {"field": "property", "type": N, "title": "Property"},
+        "color": {"field": "value", "type": Q, "title": "Value", "scale": {"scheme": "viridis"}},
+    },
+    config={"view": {"stroke": "transparent"}},
+)
+
+PILOT_LOESS = V(
+    **{"$schema": "https://vega.github.io/schema/vega-lite/v5.json"},
+    title="Monthly CO₂ Average with Smoothed Trend",
+    encoding={
+        "x": {"field": "decimal date", "type": Q, "title": "Decimal Date"},
+        "y": {"field": "average", "type": Q, "title": "CO₂ Average (ppm)"},
+        "tooltip": [
+            {"field": "year", "type": "ordinal", "title": "Year"},
+            {"field": "month", "type": "ordinal", "title": "Month"},
+            {"field": "average", "type": Q, "title": "Average CO₂"},
+        ],
+    },
+    layer=[
+        {"mark": {"type": "line", "point": True, "tooltip": True, "strokeWidth": 1.5, "color": "#1f77b4"}},
+        {
+            "transform": [{"loess": "average", "on": "decimal date", "bandwidth": 0.3, "as": "trend"}],
+            "mark": {"type": "line", "stroke": "firebrick", "strokeWidth": 2, "strokeDash": [5, 5], "tooltip": False},
+            "encoding": {"y": {"field": "trend", "type": Q}},
+        },
+    ],
+)
+
 VEGA = {
     "penguins-scatter-bills": (
         [
@@ -1070,41 +1173,70 @@ VEGA = {
                     theta={"field": "count", "type": Q, "aggregate": "sum"}, color={"field": "species", "type": N}
                 ),
             ),
+            PILOT_PIE_SPECIES,
         ],
-        V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+        [
+            V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+            SUMMED("species", op="count", encoding=E(theta={"field": "total", "type": Q}, color="species")),
+            SUMMED("island", encoding=E(theta={"field": "total", "type": Q}, color="species")),
+            SUMMED("species", encoding=E(theta={"field": "species", "type": N}, color="species")),
+        ],
     ),
     "counts-donut-percent": (
-        V(
-            transform=[
-                {"joinaggregate": [{"op": "sum", "field": "count", "as": "total"}]},
-                {"calculate": "datum.count / datum.total", "as": "share"},
-            ],
-            layer=[
-                {
-                    "mark": {"type": "arc", "innerRadius": 50},
-                    "encoding": E(
-                        theta={"field": "count", "type": Q, "stack": True}, color={"field": "island", "type": N}
-                    ),
-                },
-                {
-                    "mark": {"type": "text", "radius": 90},
-                    "encoding": E(
-                        theta={"field": "count", "type": Q, "stack": True}, text={"field": "share", "format": ".0%"}
-                    ),
-                },
-            ],
-        ),
-        V(
-            mark={"type": "arc", "innerRadius": 50},
-            encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N}),
-        ),
+        [
+            V(
+                transform=[
+                    {"joinaggregate": [{"op": "sum", "field": "count", "as": "total"}]},
+                    {"calculate": "datum.count / datum.total", "as": "share"},
+                ],
+                layer=[
+                    {
+                        "mark": {"type": "arc", "innerRadius": 50},
+                        "encoding": E(
+                            theta={"field": "count", "type": Q, "stack": True}, color={"field": "island", "type": N}
+                        ),
+                    },
+                    {
+                        "mark": {"type": "text", "radius": 90},
+                        "encoding": E(
+                            theta={"field": "count", "type": Q, "stack": True}, text={"field": "share", "format": ".0%"}
+                        ),
+                    },
+                ],
+            ),
+            PILOT_DONUT_PERCENT,
+        ],
+        [
+            V(
+                mark={"type": "arc", "innerRadius": 50},
+                encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N}),
+            ),
+            V(
+                layer=[
+                    {
+                        **layer,
+                        "transform": [{**PILOT_ISLAND_SHARES[0], "aggregate": [{"op": "count", "as": "island_count"}]}]
+                        + PILOT_ISLAND_SHARES[1:],
+                    }
+                    for layer in PILOT_DONUT_PERCENT["spec"]["layer"]
+                ],
+            ),
+        ],
     ),
     "counts-pie-order-no-legend": (
-        V(
-            mark="arc",
-            encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N, "legend": None}),
-        ),
-        V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+        [
+            V(
+                mark="arc",
+                encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N, "legend": None}),
+            ),
+            PILOT_PIE_ORDER,
+        ],
+        [
+            V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+            SUMMED(
+                "island", encoding=E(theta={"field": "island", "type": N}, color={"field": "island", "legend": None})
+            ),
+        ],
     ),
     "counts-donut-95": (
         V(
@@ -1388,20 +1520,43 @@ VEGA_ONLY = {
         V(mark="bar", encoding=E(x={"field": "col:1", "type": N, "sort": "y"}, y={"field": "col:2", "type": Q})),
     ),
     "aminoacids-heatmap": (
-        V(
-            transform=[{"fold": PROPERTIES}],
-            mark="rect",
-            encoding=E(
-                x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+        [
+            V(
+                transform=[{"fold": PROPERTIES}],
+                mark="rect",
+                encoding=E(
+                    x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+                ),
             ),
-        ),
-        V(
-            transform=[{"fold": PROPERTIES[:2]}],
-            mark="rect",
-            encoding=E(
-                x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+            PILOT_HEATMAP,
+        ],
+        [
+            V(
+                transform=[{"fold": PROPERTIES[:2]}],
+                mark="rect",
+                encoding=E(
+                    x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+                ),
             ),
-        ),
+            V(
+                transform=[{"fold": PROPERTIES, "as": ["property", "value"]}],
+                mark="rect",
+                encoding=E(
+                    x={"field": "col:1", "type": N},
+                    y={"field": "value", "type": Q},
+                    color={"field": "property", "type": N},
+                ),
+            ),
+            V(
+                transform=[{"fold": PROPERTIES, "as": ["property", "value"]}],
+                mark="rect",
+                encoding=E(
+                    x={"field": "col:1", "type": N},
+                    y={"field": "property", "type": N},
+                    color={"field": "col:2", "type": Q},
+                ),
+            ),
+        ],
     ),
     "penguins-mean-errorbars": (
         V(
@@ -1546,32 +1701,48 @@ VEGA_ONLY = {
         ),
     ),
     "co2-loess": (
-        V(
-            layer=[
-                {
-                    "mark": "line",
-                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
-                },
-                {
-                    "mark": "line",
-                    "transform": [{"loess": "average", "on": "decimal date"}],
-                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
-                },
-            ]
-        ),
-        V(
-            layer=[
-                {
-                    "mark": "line",
-                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
-                },
-                {
-                    "mark": "line",
-                    "transform": [{"regression": "average", "on": "decimal date"}],
-                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
-                },
-            ]
-        ),
+        [
+            V(
+                layer=[
+                    {
+                        "mark": "line",
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                    },
+                    {
+                        "mark": "line",
+                        "transform": [{"loess": "average", "on": "decimal date"}],
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                    },
+                ]
+            ),
+            PILOT_LOESS,
+        ],
+        [
+            V(
+                encoding=PILOT_LOESS["spec"]["encoding"],
+                layer=[
+                    {"mark": "line", "encoding": {"y": {"field": "deseasonalized", "type": Q}}},
+                    PILOT_LOESS["spec"]["layer"][1],
+                ],
+            ),
+            V(
+                encoding=PILOT_LOESS["spec"]["encoding"],
+                layer=[{"mark": "bar"}, PILOT_LOESS["spec"]["layer"][1]],
+            ),
+            V(
+                layer=[
+                    {
+                        "mark": "line",
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                    },
+                    {
+                        "mark": "line",
+                        "transform": [{"regression": "average", "on": "decimal date"}],
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                    },
+                ]
+            ),
+        ],
     ),
     "penguins-bubble": (
         V(
@@ -1691,9 +1862,10 @@ def test_every_case_passes_its_right_answer_and_fails_its_wrong_one(opened):
                 failures.append(
                     (case["id"], "right failed", good.get("issues"), good.get("checks"), good.get("unrequested"))
                 )
-        bad = opened.grade(case, resolve_ids(wrong, opened.history))
-        if bad["passed"]:
-            failures.append((case["id"], "wrong passed"))
+        for index, answer in enumerate(wrong if isinstance(wrong, list) else [wrong]):
+            bad = opened.grade(case, resolve_ids(answer, opened.history))
+            if bad["passed"]:
+                failures.append((case["id"], "wrong passed", index))
     assert failures == []
     assert opened.unserved() == []
 
