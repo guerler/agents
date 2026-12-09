@@ -17,6 +17,10 @@
             "id": "hemoglobin-surface",
             "dataset": "hemoglobin",
             "request": "Show hemoglobin as a molecular surface.",
+            "phrasings": {
+                "domain": "Render the solvent-accessible molecular surface of hemoglobin.",
+                "goal": "Show the surface that other molecules meet when they bind to hemoglobin."
+            },
             "tags": ["representation"],
             "intent": [{"path": "settings.mode", "eq": "surface", "why": "a surface"}],
             "visualization": "ngl",
@@ -27,6 +31,10 @@
             "id": "hemoglobin-chains",
             "dataset": "hemoglobin",
             "request": "Give each chain its own color.",
+            "phrasings": {
+                "domain": "Color hemoglobin by chain to distinguish its subunits.",
+                "goal": "Which part of the structure belongs to which subunit?"
+            },
             "tags": ["color"],
             "intent": [{"path": "settings.colorscheme", "in": ["chainindex", "chainname", "chainid"], "why": "colored by chain"}],
             "visualization": "ngl",
@@ -86,6 +94,10 @@
             "id": "crambin-secondary-structure",
             "dataset": "crambin",
             "request": "Cartoon colored by secondary structure.",
+            "phrasings": {
+                "domain": "Show the ribbon diagram with helices and sheets distinguished.",
+                "goal": "Show crambin's fold so that its helices and sheets stand out."
+            },
             "tags": ["representation", "color"],
             "intent": [
                 {"path": "settings.mode", "eq": "cartoon", "why": "a cartoon"},
@@ -109,6 +121,10 @@
             "id": "crambin-flexibility",
             "dataset": "crambin",
             "request": "Color by B-factor so the flexible regions stand out.",
+            "phrasings": {
+                "domain": "Color crambin by its temperature factors.",
+                "goal": "Which parts of crambin are the most flexible?"
+            },
             "tags": ["color"],
             "intent": [{"path": "settings.colorscheme", "eq": "bfactor", "why": "colored by B-factor"}],
             "visualization": "ngl",

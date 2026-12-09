@@ -1,5 +1,5 @@
 {
-  "_comment": "Model matrix for the eval suite. Endpoint facts (base URL, key env var, rate limit, context window) come from the agent's provider registry in core/src/agent/providers.ts, published by its --describe, so the evals resolve an endpoint exactly the way the app does. A model whose key variable (the registry's, as --describe names it) or envRequires are unset is skipped, not failed, so a local run works without every credential (loom's rule). To use an endpoint the registry does not know, give baseUrl instead of provider. The openrouter entries reach several vendors on one key, which is what makes a cross-model leaderboard a config change; requests transit a third party, so use an institutional endpoint for live runs on real Galaxy data. The or-free-* entries run on OpenRouter's :free variants, which need no credits but carry a low daily request cap; the other openrouter entries need a credit balance and will 402 without one. The js2-* entry uses Jetstream2's inference service: free for ACCESS accounts, no credits, and processing stays inside the IU Bloomington data centre — the right endpoint for runs touching real Galaxy data, where OpenRouter's proxy hop is not. The galaxy-ai entry goes through Galaxy's own chat proxy, as Olit's default provider does: Galaxy picks the model and holds its key, the harness authenticates with GALAXY_API_KEY, and it is the default unless --model or --all-models says otherwise.",
+  "_comment": "Model matrix for the eval suite. Endpoint facts (base URL, key env var, rate limit, context window) come from the agent's provider registry in core/src/agent/providers.ts, published by its --describe, so the evals resolve an endpoint exactly the way the app does. A model whose key variable (the registry's, as --describe names it) or envRequires are unset is skipped, not failed, so a local run works without every credential (loom's rule). To use an endpoint the registry does not know, give baseUrl instead of provider. The openrouter entries reach several vendors on one key, which is what makes a cross-model leaderboard a config change; requests transit a third party, so use an institutional endpoint for live runs on real Galaxy data. The or-free-* entries run on OpenRouter's :free variants, which need no credits but carry a low daily request cap; the other openrouter entries need a credit balance and will 402 without one. The js2-* entry uses Jetstream2's inference service: free for ACCESS accounts, no credits, and processing stays inside the IU Bloomington data centre — the right endpoint for runs touching real Galaxy data, where OpenRouter's proxy hop is not. The galaxy-ai entry goes through Galaxy's own chat proxy, as Olit's default provider does: Galaxy picks the model and holds its key, the harness authenticates with GALAXY_API_KEY, and it is the default unless --model or --all-models says otherwise. A model's `request` holds the sampling and reasoning settings its publisher recommends, sent with every bench request and recorded in each snapshot; `request_source` says where they come from.",
   "default": [
     "galaxy-ai"
   ],
@@ -71,17 +71,38 @@
     {
       "id": "js2-gpt-oss-120b",
       "provider": "jetstream2",
-      "model": "gpt-oss-120b"
+      "model": "gpt-oss-120b",
+      "request": {
+        "temperature": 1.0,
+        "top_p": 1.0,
+        "reasoning_effort": "medium"
+      },
+      "request_source": "https://github.com/openai/gpt-oss (Recommended Sampling Parameters); reasoning effort medium is the bench's choice, no model default is stated"
     },
     {
       "id": "js2-gemma-4-31b-it",
       "provider": "jetstream2",
-      "model": "gemma-4-31b-it"
+      "model": "gemma-4-31b-it",
+      "request": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64
+      },
+      "request_source": "https://gemma.ai/models/gemma-4/model-card/ (Google DeepMind; thinking off: no <|think|> token in the system prompt)"
     },
     {
       "id": "js2-qwen-3.8-27b",
       "provider": "jetstream2",
-      "model": "qwen-3.8-27b"
+      "model": "qwen-3.8-27b",
+      "request": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      },
+      "request_source": "https://huggingface.co/Qwen/Qwen3.8-27B (thinking mode, the default; reasoning effort left at its default, xhigh)"
     },
     {
       "id": "or-ox-alpha",

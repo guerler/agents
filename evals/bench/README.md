@@ -50,10 +50,12 @@ The same for every visualization; nothing of a plugin runs.
 - **adjustment:** for a request that can only be met in part (`adjust` in the case), the config's `note` must say
   what changed: communicated or silent. A silent one misses the intent.
 
-A run passes when it is valid and meets the intent. A run during which the bench's Galaxy did not serve a request
-is an environment failure: it is counted apart and not scored, and the model is not asked when its context was
-incomplete. An out-of-range request is handled by a justified refusal or a
-communicated adjustment; both pass and are counted apart.
+A run passes when it is valid and meets the intent: `pass@1` with the first answer, `pass` after Olit's correction
+round. A run during which the bench's Galaxy did not serve a request is an environment failure, and a run the
+model's provider did not answer is a provider error: both are counted apart and not scored, and the model is not
+asked when its context was incomplete. An out-of-range request is handled by a justified refusal or a communicated
+adjustment; both pass and are counted apart. Pass intervals and paired differences between runs resample cases, so
+a case's repeats count as one unit.
 
 Refusals and adjustments are graded by regular expressions on the model's text. They are deterministic but not
 semantic: a correct reason worded outside the patterns counts as unexplained, and a wrong reason that names the
@@ -85,7 +87,10 @@ A folder `evals/bench/<name>/` with:
   `get_dataset_details` results the model is shown beside its own dataset's.
   Each case lists its `right` answers (one, or several where the request leaves a choice open) and `wrong` ones; a
   dataset id in an answer is written `@<dataset>`. The tests run them through the agent and need its build
-  (`npm run build:session` in `OLIT_ROOT`), and check that generic breakages of a right answer fail.
+  (`npm run build:session` in `OLIT_ROOT`), and check that generic breakages of a right answer fail. A case may add
+  `phrasings`, the same request worded by its domain (`domain`) or by the question behind it (`goal`); each runs as
+  its own case (`<id>~domain`, `<id>~goal`) with the same checks and answers, tagged `phrasing:<register>`, the
+  original being `phrasing:explicit`.
 - `guards.json`, optional.
 
 ## Running
@@ -102,7 +107,13 @@ cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.p
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
-`first`, `none`, `shuffled`), `--only` filters cases by id. `GALAXY_VISUALIZATIONS_ROOT` lets the tests compare
+`first`, `none`, `shuffled`); a bench with help runs `full,none` unless told otherwise. `--only` filters cases by id.
+Requests are sent with the sampling and reasoning settings the model's publisher recommends (`request` in
+`models.json`, with its source); `--temperature` and `--reasoning-effort` override them for targeted experiments.
+Each answer records the model its provider says served it. A run refuses to start while the bench's files or the agent's
+checkout differ from their commits, untracked files included, unless `--allow-dirty`. `--by size` groups scores by
+the number of values in each case's first right answer, an indicator of how much an answer must set, not a measure
+of difficulty. `GALAXY_VISUALIZATIONS_ROOT` lets the tests compare
 each pinned XML with its source commit. `--pair` sets two runs of different benches side by side by case id and
 category, telling a pass with a config from one with a communicated adjustment and from a justified refusal; cases
 only one bench has (`vega-only`) are reported apart, never in the pairing. `--by tag` separates them in a single run.

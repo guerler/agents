@@ -26,6 +26,7 @@ COLUMNS = (
     "valid@1",
     "valid@2",
     "intent",
+    "pass@1",
     "pass",
     "pass^k",
     "unrequested",
@@ -41,6 +42,7 @@ CATEGORIES = {
     "data-limit": "data limitations",
 }
 OUTCOMES = ("configured", "adjusted", "refused", "failed", "environment")
+SIZES = ((1, 2), (3, 5), (6, 10), (11, None))
 
 
 class Run:
@@ -53,8 +55,9 @@ class Run:
             lines = [json.loads(line) for line in handle if line.strip()]
         self.meta = lines[0]["meta"]
         recorded = [line for line in lines[1:] if "case" in line]
-        self.records = [record for record in recorded if not record["environment"]]
-        self.environment = [record for record in recorded if record["environment"]]
+        self.errors = [record for record in recorded if record.get("error")]
+        self.records = [record for record in recorded if not record["environment"] and not record.get("error")]
+        self.environment = [record for record in recorded if record["environment"] and not record.get("error")]
         self.name = self.path.name.split(".jsonl")[0]
         self.model = self.meta["model"]["id"]
         self.repeat = self.meta["run"]["repeat"]
@@ -106,14 +109,14 @@ def cell(row, column):
 
 
 def scores(run, records=None, title=None):
-    records = run.records + run.environment if records is None else records
+    records = run.records + run.environment + run.errors if records is None else records
     print(f"\n### {title or run.model} ({run.name}, xml {run.xml}, x{run.repeat})\n")
     print(
-        "| variant | attempted | environment | scored | "
+        "| variant | attempted | environment | provider errors | scored | cases | "
         + " | ".join(COLUMNS)
-        + " | pass 95% CI | refusals j/u/i | adjustments c/s |"
+        + " | pass 95% CI over cases | refusals j/u/i | adjustments c/s |"
     )
-    print("|---" * (len(COLUMNS) + 7) + "|")
+    print("|---" * (len(COLUMNS) + 9) + "|")
     for row in bench.summarize(records, run.repeat):
         if row["runs"]:
             cells = " | ".join(cell(row, column) for column in COLUMNS)
@@ -123,7 +126,9 @@ def scores(run, records=None, title=None):
             rest = f"{cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted}"
         else:
             rest = " | ".join(["–"] * (len(COLUMNS) + 3))
-        print(f"| {row['variant']} | {row['attempted']} | {row['environment']} | {row['runs']} | {rest} |")
+        counted = (row["attempted"], row["environment"], row.get("errors", 0), row["runs"], row.get("cases", "–"))
+        counts = " | ".join(str(value) for value in counted)
+        print(f"| {row['variant']} | {counts} | {rest} |")
     show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
@@ -189,11 +194,24 @@ def reason(attempt):
     return text
 
 
+def band(case):
+    """The answer-size band a case falls in, a complexity indicator; unknown for a run that did not record answers."""
+    size = bench.answer_size(case)
+    found = [f"{low}-{high}" if high else f"{low}+" for low, high in SIZES if size and low <= size <= (high or size)]
+    return found[0] if found else ("refusal" if case.get("right") else "unknown")
+
+
 def grouped(run, by):
     groups = collections.defaultdict(list)
     datasets = {case["id"]: case["dataset"] for case in run.meta["cases"]}
-    for record in run.records + run.environment:
-        keys = (record.get("tags") or ["untagged"]) if by == "tag" else [datasets[record["case"]]]
+    sizes = {case["id"]: band(case) for case in run.meta["cases"]}
+    for record in run.records + run.environment + run.errors:
+        if by == "tag":
+            keys = record.get("tags") or ["untagged"]
+        elif by == "size":
+            keys = [f"answer size {sizes[record['case']]}"]
+        else:
+            keys = [datasets[record["case"]]]
         for key in keys:
             groups[key].append(record)
     for key in sorted(groups):
@@ -236,6 +254,15 @@ def compare(a, b):
                 )
 
     rates_a, rates_b = pass_rates(a), pass_rates(b)
+    print("\n### Paired difference on the same cases, " + b.name + " minus " + a.name + "\n")
+    print("| variant | cases | difference | 95% CI over cases |\n|---|---|---|---|")
+    for variant in bench.VARIANTS:
+        both = [case for case in same if (case, variant) in rates_a and (case, variant) in rates_b]
+        if both:
+            differences = [ratio(rates_b[case, variant]) - ratio(rates_a[case, variant]) for case in both]
+            low, high = bench.bootstrap(differences)
+            mean = sum(differences) / len(differences)
+            print(f"| {variant} | {len(both)} | {mean:+.2f} | {low:+.2f} to {high:+.2f} |")
     moved = [
         (case, variant)
         for case in same
@@ -403,7 +430,11 @@ def short(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("runs", nargs="+", help="records or snapshots")
-    parser.add_argument("--by", choices=("tag", "dataset"), help="group the scores by case tag or by dataset")
+    parser.add_argument(
+        "--by",
+        choices=("tag", "dataset", "size"),
+        help="group the scores by case tag, by dataset, or by the size of the case's right answer",
+    )
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
     parser.add_argument("--pair", action="store_true", help="pair exactly two runs of different benches by case id")
     parser.add_argument(

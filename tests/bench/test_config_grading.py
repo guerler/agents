@@ -161,6 +161,7 @@ def test_every_case_states_what_it_expects(name):
             "id"
         ]
         assert set(case.get("waive", [])) <= {guard["id"] for guard in guards}, case["id"]
+        assert set(case.get("phrasings", {})) <= {"domain", "goal"}, case["id"]
         related = case.get("related_datasets", [])
         assert set(related) <= set(datasets) - {case["dataset"]} and len(set(related)) == len(related), case["id"]
 

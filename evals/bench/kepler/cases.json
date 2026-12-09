@@ -581,6 +581,10 @@
             "id": "irma-shapes",
             "dataset": "irma",
             "request": "Show the hurricane track and cone.",
+            "phrasings": {
+                "domain": "Show Irma's forecast track and its cone of uncertainty.",
+                "goal": "Where was Hurricane Irma expected to go?"
+            },
             "tags": ["geojson"],
             "intent": [
                 {"path": "tracks", "len_between": [1, 2], "why": "the track and the cone, in one layer or two"},
@@ -1148,6 +1152,10 @@
             "id": "stations-kind",
             "dataset": "stations",
             "request": "Show stations as points colored by kind.",
+            "phrasings": {
+                "domain": "Map the station locations as points, with a categorical color for the station kind.",
+                "goal": "Where are the different kinds of stations?"
+            },
             "tags": ["point", "exact"],
             "intent": [
                 {
@@ -1463,6 +1471,10 @@
             "id": "places-by-state",
             "dataset": "places",
             "request": "Show the cities colored by state.",
+            "phrasings": {
+                "domain": "Map the cities with a categorical color for their state.",
+                "goal": "Show at a glance which state each city belongs to."
+            },
             "tags": ["geojson", "wkt", "paraphrase"],
             "intent": [
                 {
@@ -1649,6 +1661,10 @@
             "id": "countries-continents",
             "dataset": "countries",
             "request": "Color the countries by continent with a qualitative palette.",
+            "phrasings": {
+                "domain": "Make a choropleth of the continents with a categorical color scheme.",
+                "goal": "Which continent does each country belong to? Make them easy to tell apart."
+            },
             "tags": ["choropleth", "palette"],
             "intent": [
                 {

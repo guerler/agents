@@ -152,6 +152,10 @@
             "id": "co2-line",
             "dataset": "co2",
             "request": "Plot the monthly CO2 average over time as a line.",
+            "phrasings": {
+                "domain": "Show the Mauna Loa monthly CO2 record as a time series.",
+                "goal": "How has the monthly CO2 average changed over time?"
+            },
             "tags": ["shared"],
             "right": [
                 {
@@ -180,6 +184,10 @@
             "id": "co2-two-lines",
             "dataset": "co2",
             "request": "Show the monthly average and the deseasonalized trend as two lines over time.",
+            "phrasings": {
+                "domain": "Plot the observed monthly CO2 and the seasonally adjusted series over time.",
+                "goal": "How does the observed monthly CO2 compare with its seasonally adjusted trend over time?"
+            },
             "tags": ["shared"],
             "right": [
                 {
@@ -321,6 +329,10 @@
             "id": "aminoacids-bars",
             "dataset": "aminoacids",
             "request": "Bar chart of the hydrophobicity of each amino acid.",
+            "phrasings": {
+                "domain": "Show the hydrophobicity scale value of every amino acid as bars.",
+                "goal": "Which amino acids are the most hydrophobic?"
+            },
             "tags": ["shared"],
             "right": [
                 {
@@ -662,6 +674,10 @@
             "id": "penguins-groups-species",
             "dataset": "penguins",
             "request": "Scatter bill length against bill depth with the points colored by species.",
+            "phrasings": {
+                "domain": "Scatter of bill length against bill depth, stratified by species.",
+                "goal": "Do the penguin species form separate clusters when bill length is compared with bill depth?"
+            },
             "tags": ["shared"],
             "right": [
                 {
@@ -2144,6 +2160,10 @@
             "id": "aminoacids-sorted-bars",
             "dataset": "aminoacids",
             "request": "Bar chart of the amino acids' hydrophobicity, sorted from most to least hydrophobic.",
+            "phrasings": {
+                "domain": "Rank the amino acids by their hydrophobicity scale value in a bar chart.",
+                "goal": "Order the amino acids from most to least hydrophobic so I can compare them."
+            },
             "tags": ["vega-only"],
             "intent": [
                 {
@@ -2553,6 +2573,10 @@
             "id": "co2-seasonal-cycle",
             "dataset": "co2",
             "request": "Show the average seasonal cycle: the mean CO2 level for each calendar month across all years.",
+            "phrasings": {
+                "domain": "Show the monthly climatology of CO2 across all years.",
+                "goal": "Which months of the year have the highest CO2 on average?"
+            },
             "tags": ["vega-only"],
             "right": [
                 {
@@ -2569,6 +2593,15 @@
                         "transform": [{"aggregate": [{"op": "mean", "field": "average", "as": "mean_co2"}], "groupby": ["month"]}],
                         "mark": "line",
                         "encoding": {"x": {"field": "month", "type": "ordinal"}, "y": {"field": "mean_co2", "type": "quantitative"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "month", "type": "ordinal"},
+                            "y": {"field": "average", "type": "quantitative", "aggregate": "mean"}
+                        }
                     }
                 }
             ],

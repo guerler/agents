@@ -101,6 +101,7 @@
             "id": "genes-brca1",
             "dataset": "genes_gff3",
             "request": "Show the genes around BRCA1.",
+            "phrasings": {"domain": "Show the BRCA1 locus.", "goal": "What other genes lie close to BRCA1?"},
             "tags": ["locus"],
             "intent": [
                 {
@@ -543,6 +544,10 @@
             "id": "variants-squished",
             "dataset": "variants",
             "request": "Show the variants squished.",
+            "phrasings": {
+                "domain": "Show the VCF track in squished display mode.",
+                "goal": "Show each variant on its own thin row so that many fit on the screen."
+            },
             "tags": ["track"],
             "intent": [
                 {
@@ -581,6 +586,7 @@
             "id": "variants-position",
             "dataset": "variants",
             "request": "Go to position 10,583 on chromosome 1.",
+            "phrasings": {"domain": "Jump to chr1:10583.", "goal": "I want to inspect the variant at base 10,583 of chromosome 1."},
             "tags": ["locus"],
             "intent": [
                 {
@@ -690,6 +696,10 @@
             "id": "coverage-mm10",
             "dataset": "coverage",
             "request": "Show this coverage on the mouse mm10 genome.",
+            "phrasings": {
+                "domain": "Load this coverage track against the GRCm38 (mm10) mouse assembly.",
+                "goal": "This read depth comes from a mouse sample aligned to mm10. Show it along the genome."
+            },
             "tags": ["genome"],
             "intent": [
                 {

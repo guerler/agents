@@ -132,6 +132,10 @@
             "dataset": "co2",
             "visualization": "plotly",
             "request": "Plot the monthly CO2 average over time as a line.",
+            "phrasings": {
+                "domain": "Show the Mauna Loa monthly CO2 record as a time series.",
+                "goal": "How has the monthly CO2 average changed over time?"
+            },
             "tags": ["line"],
             "intent": [
                 {
@@ -147,6 +151,10 @@
             "dataset": "co2",
             "visualization": "plotly",
             "request": "Show the monthly average and the deseasonalized trend as two lines over time.",
+            "phrasings": {
+                "domain": "Plot the observed monthly CO2 and the seasonally adjusted series over time.",
+                "goal": "How does the observed monthly CO2 compare with its seasonally adjusted trend over time?"
+            },
             "tags": ["line", "multi-track"],
             "intent": [
                 {
@@ -194,6 +202,10 @@
             "dataset": "aminoacids",
             "visualization": "plotly",
             "request": "Bar chart of the hydrophobicity of each amino acid.",
+            "phrasings": {
+                "domain": "Show the hydrophobicity scale value of every amino acid as bars.",
+                "goal": "Which amino acids are the most hydrophobic?"
+            },
             "tags": ["bar", "unnamed-columns"],
             "intent": [
                 {
@@ -462,6 +474,10 @@
             "dataset": "penguins",
             "visualization": "plotly_groups",
             "request": "Scatter bill length against bill depth with the points colored by species.",
+            "phrasings": {
+                "domain": "Scatter of bill length against bill depth, stratified by species.",
+                "goal": "Do the penguin species form separate clusters when bill length is compared with bill depth?"
+            },
             "tags": ["groups"],
             "intent": [
                 {

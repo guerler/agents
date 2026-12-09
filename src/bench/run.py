@@ -43,6 +43,9 @@ RECORDS = REPO / "records" / "bench"
 SNAPSHOTS = REPO / "artifacts" / "bench"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
+MAIN_VARIANTS = ("full", "none")
+BOOTSTRAP = 2000
+BOOTSTRAP_SEED = 0
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
 
@@ -114,10 +117,11 @@ class Bench:
         self.definition = json.loads((folder / "cases.json").read_text())
         guards = folder / "guards.json"
         self.guards = json.loads(guards.read_text())["guards"] if guards.exists() else []
-        self.cases = self.definition["cases"]
+        self.cases = phrased(self.definition["cases"])
         self.tool = self.definition["tool"]
         self.sources = self.definition.get("visualizations", {})
         self.variants = VARIANTS if self.sources else ("full",)
+        self.main_variants = MAIN_VARIANTS if self.sources else ("full",)
         self.history = {}
         for hid, (key, value) in enumerate(self.definition["datasets"].items(), 1):
             entry = value if isinstance(value, dict) else {"file": value}
@@ -216,15 +220,16 @@ class Bench:
 
     def references(self, case):
         """What each of the case's right answers plots, evaluated once."""
+        key = case.get("phrasing_of", case["id"])
         with self.referencing:
-            if case["id"] not in self.plots:
+            if key not in self.plots:
                 plots = []
                 for answer in configs(case.get("right", [])):
                     fields = {key: value for key, value in self.resolve(answer).items() if key in self.tool["answer"]}
                     saved = self.check(case, fields)["saved"]
                     plots.append(None if saved is None else self.agent.plotted(self.tool["name"], saved, self.files))
-                self.plots[case["id"]] = plots
-            return self.plots[case["id"]]
+                self.plots[key] = plots
+            return self.plots[key]
 
     def compare(self, case, saved):
         """Whether an accepted answer plots what one of the case's right answers plots."""
@@ -264,7 +269,7 @@ class Pacer:
         time.sleep(max(0.0, start - now))
 
 
-def resolve_model(model_id, temperature):
+def resolve_model(model_id, temperature, reasoning_effort=None):
     """A models.json entry with the endpoint and key the agent's provider registry gives it, and the
     request settings sent with every call. The key itself is returned apart, never recorded."""
     from shared import config
@@ -280,9 +285,11 @@ def resolve_model(model_id, temperature):
     key = config._api_key(entry)
     if not key:
         raise SystemExit(f"set {provider.get('auth_env') or 'the key'} for {model_id}")
-    request = {"response_format": {"type": "json_object"}}
+    request = {"response_format": {"type": "json_object"}, **entry.get("request", {})}
     if temperature is not None:
         request["temperature"] = temperature
+    if reasoning_effort is not None:
+        request["reasoning_effort"] = reasoning_effort
     settings = {
         "id": model_id,
         "provider": entry.get("provider"),
@@ -290,6 +297,7 @@ def resolve_model(model_id, temperature):
         "endpoint": base.rstrip("/") + "/chat/completions",
         "key_env": provider.get("auth_env"),
         "request": request,
+        "request_source": entry.get("request_source"),
     }
     return settings, key
 
@@ -307,7 +315,9 @@ def chat(settings, key, messages, pacer, attempts=4):
         try:
             with urllib.request.urlopen(request, timeout=300) as response:
                 reply = json.load(response)
-            return reply["choices"][0]["message"]["content"] or "", reply.get("usage", {}), time.monotonic() - started
+            served = {key: reply[key] for key in ("model", "system_fingerprint") if reply.get(key)}
+            content = reply["choices"][0]["message"]["content"] or ""
+            return content, reply.get("usage", {}), time.monotonic() - started, served
         except Exception:
             if attempt == attempts - 1:
                 raise
@@ -326,6 +336,29 @@ def parse_answer(text):
 
 def material(items):
     return [item for item in items if item["severity"] == "material"]
+
+
+def phrased(cases):
+    """Each case, and a case for each other phrasing of its request (`phrasings`, by register), with the same checks
+    and answers. The original request is the explicit one; every case of a phrased intent is tagged with its
+    register."""
+    expanded = []
+    for case in cases:
+        phrasings = case.get("phrasings") or {}
+        own = {key: value for key, value in case.items() if key != "phrasings"}
+        tags = own.get("tags", []) + (["phrasing:explicit"] if phrasings else [])
+        expanded.append({**own, "tags": tags})
+        for register, request in phrasings.items():
+            expanded.append(
+                {
+                    **own,
+                    "id": f"{case['id']}~{register}",
+                    "request": request,
+                    "tags": own.get("tags", []) + [f"phrasing:{register}"],
+                    "phrasing_of": case["id"],
+                }
+            )
+    return expanded
 
 
 def configs(answers):
@@ -401,9 +434,12 @@ def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=No
 
 
 def outcome(record):
-    """pass, fail, or environment: a run the bench's Galaxy could not fully serve, which says nothing of the model.
-    Such a request is not put to the model when its context was incomplete, nor corrected when a check was."""
-    if record["environment"]:
+    """pass, fail, environment: a run the bench's Galaxy could not fully serve, which says nothing of the model, or
+    error: a run the model's provider did not answer. Such a request is not put to the model when its context was
+    incomplete, nor corrected when a check was."""
+    if record.get("error"):
+        verdict = "error"
+    elif record["environment"]:
         verdict = "environment"
     else:
         verdict = "pass" if record["attempts"][-1]["passed"] else "fail"
@@ -459,11 +495,15 @@ def run_one(job, context):
     }
     rounds = 0 if record["environment"] else 1 + CORRECTION_ROUNDS
     for attempt in range(rounds):
-        text, usage, seconds = chat(settings, key, messages, pacer)
+        try:
+            text, usage, seconds, served = chat(settings, key, messages, pacer)
+        except Exception as error:
+            record["error"] = f"{type(error).__name__}: {error}"
+            break
         answer = parse_answer(text)
         graded = bench.grade(case, answer)
         record["attempts"].append(
-            {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), **graded}
+            {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), "served": served, **graded}
         )
         transcript.append({"role": "assistant", "content": text})
         record["environment"] += graded["environment"]
@@ -474,6 +514,16 @@ def run_one(job, context):
         messages += [{"role": "assistant", "content": text}, retry]
         transcript.append(retry)
     return record
+
+
+def uncommitted():
+    """The bench's own files that differ from its commit, untracked ones included."""
+    listed = subprocess.run(
+        ["git", "-C", str(REPO), "status", "--porcelain", "--", "evals/bench", "src/bench", "models.json"],
+        capture_output=True,
+        text=True,
+    ).stdout
+    return [line[3:] for line in listed.splitlines() if "__pycache__" not in line]
 
 
 def git_state(root):
@@ -521,13 +571,33 @@ def served(file):
     return {"file": str(pathlib.Path(file).relative_to(REPO)), "sha256": sha256(file)}
 
 
-def wilson(passed, total, z=1.96):
-    if not total:
-        return (0.0, 0.0)
-    p = passed / total
-    centre = (p + z * z / (2 * total)) / (1 + z * z / total)
-    spread = z * ((p * (1 - p) / total + z * z / (4 * total * total)) ** 0.5) / (1 + z * z / total)
-    return (max(0.0, centre - spread), min(1.0, centre + spread))
+def bootstrap(values, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP):
+    """A 95% interval for the mean of `values`, one per case, resampling cases with replacement."""
+    chance = random.Random(seed)
+    means = sorted(sum(chance.choice(values) for _ in values) / len(values) for _ in range(draws if values else 0))
+    return (means[int(0.025 * draws)], means[int(0.975 * draws) - 1]) if means else (0.0, 0.0)
+
+
+def cluster_interval(cases):
+    """The pass rate's interval with a case's repeats as one unit: each case contributes its share of passed runs."""
+    return bootstrap([sum(results) / len(results) for results in cases])
+
+
+def leaves(value):
+    if isinstance(value, dict):
+        counted = sum(leaves(item) for item in value.values())
+    elif isinstance(value, list):
+        counted = sum(leaves(item) for item in value) or 1
+    else:
+        counted = 1
+    return counted
+
+
+def answer_size(case):
+    """The number of values in the case's first right config: an indicator of how much an answer has to set, not a
+    measure of difficulty. None for a case that expects a refusal."""
+    right = configs(case.get("right", []))
+    return leaves(right[0]) if right else None
 
 
 def rate(values):
@@ -536,11 +606,15 @@ def rate(values):
 
 
 def summarize(records, repeat):
-    """Scores per help variant, over the runs the bench's Galaxy fully served; the others are counted apart."""
+    """Scores per help variant, over the runs the bench's Galaxy fully served and the provider answered; the others are
+    counted apart. pass@1 is the first answer's verdict, pass the verdict after Olit's correction round. The interval
+    resamples cases, not runs, since a case's repeats are not independent."""
     rows = []
     for variant in VARIANTS:
-        subset = [record for record in records if record["variant"] == variant and not record["environment"]]
-        environment = sum(record["variant"] == variant and bool(record["environment"]) for record in records)
+        mine = [record for record in records if record["variant"] == variant]
+        subset = [record for record in mine if not record["environment"] and not record.get("error")]
+        environment = sum(bool(record["environment"]) and not record.get("error") for record in mine)
+        errors = sum(bool(record.get("error")) for record in mine)
         if subset:
             first = [record["attempts"][0] for record in subset]
             last = [record["attempts"][-1] for record in subset]
@@ -551,16 +625,19 @@ def summarize(records, repeat):
             for record in subset:
                 cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
             passed = sum(attempt["passed"] for attempt in last)
-            low, high = wilson(passed, len(last))
+            low, high = cluster_interval(list(cases.values()))
             rows.append(
                 {
                     "variant": variant,
-                    "attempted": len(subset) + environment,
+                    "attempted": len(subset) + environment + errors,
                     "environment": environment,
+                    "errors": errors,
                     "runs": len(subset),
+                    "cases": len(cases),
                     "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
                     "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
                     "intent": rate(attempt["intent"] for attempt in last),
+                    "pass@1": sum(attempt["passed"] for attempt in first) / len(first),
                     "pass": passed / len(last),
                     "pass_95ci": [round(low, 3), round(high, 3)],
                     "pass^k": sum(all(values) for values in cases.values()) / len(cases),
@@ -576,8 +653,16 @@ def summarize(records, repeat):
                     / len(subset),
                 }
             )
-        elif environment:
-            rows.append({"variant": variant, "attempted": environment, "environment": environment, "runs": 0})
+        elif environment or errors:
+            rows.append(
+                {
+                    "variant": variant,
+                    "attempted": environment + errors,
+                    "environment": environment,
+                    "errors": errors,
+                    "runs": 0,
+                }
+            )
     return rows
 
 
@@ -602,18 +687,31 @@ def write_snapshot(out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from models.json")
-    parser.add_argument("--temperature", type=float, help="sent with every request; left out, the provider decides")
+    parser.add_argument("--temperature", type=float, help="in place of the model's recommended temperature")
+    parser.add_argument("--reasoning-effort", help="in place of the model's recommended reasoning effort")
+    parser.add_argument(
+        "--allow-dirty", action="store_true", help="run although the bench or the agent differ from their commits"
+    )
     parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/bench")
-    parser.add_argument("--variants", help=f"help variants, of {','.join(VARIANTS)}; all the bench takes by default")
+    parser.add_argument(
+        "--variants",
+        help=f"help variants, of {','.join(VARIANTS)}; {','.join(MAIN_VARIANTS)} by default where the bench has help",
+    )
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--per-minute", type=int, default=30)
     args = parser.parse_args()
 
-    settings, key = resolve_model(args.model, args.temperature)
+    settings, key = resolve_model(args.model, args.temperature, args.reasoning_effort)
+    changed = uncommitted()
+    if changed and not args.allow_dirty:
+        raise SystemExit(f"the bench differs from its commit: {changed}; commit it, or pass --allow-dirty")
     bench = Bench(args.plugin)
-    variants = [variant for variant in (args.variants or ",".join(bench.variants)).split(",") if variant]
+    if bench.agent.versions()["dirty"] and not args.allow_dirty:
+        bench.close()
+        raise SystemExit("the agent's checkout differs from its commit; commit it, or pass --allow-dirty")
+    variants = [variant for variant in (args.variants or ",".join(bench.main_variants)).split(",") if variant]
     unknown = [variant for variant in variants if variant not in bench.variants]
     if unknown:
         bench.close()
@@ -648,6 +746,7 @@ def main():
             "correction_rounds": CORRECTION_ROUNDS,
             "workers": args.workers,
             "per_minute": args.per_minute,
+            "allow_dirty": args.allow_dirty,
         },
         "model": settings,
         "versions": versions(bench),
@@ -696,7 +795,7 @@ def main():
             records.append(record)
             sink.write(json.dumps(record) + "\n")
             sink.flush()
-            mark = {"pass": "pass", "fail": "FAIL", "environment": "ENV "}[outcome(record)]
+            mark = {"pass": "pass", "fail": "FAIL", "environment": "ENV ", "error": "ERR "}[outcome(record)]
             print(f"[{done}/{len(jobs)}] {mark} {record['variant']:9} {record['case']}", file=sys.stderr)
 
         rows = summarize(records, args.repeat)

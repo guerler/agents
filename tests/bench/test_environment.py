@@ -62,4 +62,53 @@ def test_environment_runs_are_counted_apart_from_the_scores():
     rows = {row["variant"]: row for row in bench.summarize(records, 1)}
     full = rows["full"]
     assert (full["attempted"], full["environment"], full["runs"], full["pass"]) == (3, 1, 2, 0.5)
-    assert rows["none"] == {"variant": "none", "attempted": 1, "environment": 1, "runs": 0}
+    assert rows["none"] == {"variant": "none", "attempted": 1, "environment": 1, "errors": 0, "runs": 0}
+
+
+def test_a_provider_that_does_not_answer_is_an_error_counted_apart_and_the_run_goes_on(monkeypatch):
+    def chat(*args):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(bench, "chat", chat)
+    ref = bench.reference("full", "stub", "data", "stub")
+    context = (Stub(), {"id": "model"}, None, None, {ref: "system"}, {ref: []})
+    record = bench.run_one((CASE, "full", 0), context)
+    assert record["error"] == "TimeoutError: timed out" and bench.outcome(record) == "error"
+    rows = bench.summarize(
+        [record, {"case": "a", "variant": "full", "attempts": [attempt(True)], "environment": []}], 1
+    )
+    assert (rows[0]["attempted"], rows[0]["errors"], rows[0]["runs"], rows[0]["pass"]) == (2, 1, 1, 1.0)
+
+
+def test_pass_at_one_is_the_first_answer_and_pass_the_corrected_one():
+    corrected = {"case": "a", "variant": "full", "attempts": [attempt(False), attempt(True)], "environment": []}
+    row = bench.summarize([corrected], 1)[0]
+    assert (row["pass@1"], row["pass"]) == (0.0, 1.0)
+
+
+def test_the_interval_treats_a_cases_repeats_as_one_unit():
+    steady = [[True] * 5 for _ in range(10)] + [[False] * 5 for _ in range(10)]
+    low, high = bench.cluster_interval(steady)
+    assert low < 0.35 and high > 0.65
+    assert bench.cluster_interval(steady) == (low, high)
+    assert bench.cluster_interval([[True, False]] * 20) == (0.5, 0.5)
+
+
+def test_a_bench_with_help_runs_full_and_none_unless_asked():
+    assert bench.MAIN_VARIANTS == ("full", "none") and set(bench.MAIN_VARIANTS) < set(bench.VARIANTS)
+
+
+def test_each_phrasing_is_its_own_case_with_the_same_answers_and_a_register_tag():
+    case = {**CASE, "tags": ["line"], "right": [SAVED], "phrasings": {"goal": "How did it change?"}}
+    explicit, goal = bench.phrased([case])
+    assert explicit["tags"] == ["line", "phrasing:explicit"] and "phrasings" not in explicit
+    assert goal["id"] == "plain~goal" and goal["request"] == "How did it change?" and goal["phrasing_of"] == "plain"
+    assert goal["tags"] == ["line", "phrasing:goal"] and goal["right"] == explicit["right"]
+
+
+def test_the_bench_models_send_their_recommended_settings_with_a_source():
+    import json
+
+    models = {entry["id"]: entry for entry in json.loads(bench.MODELS.read_text())["models"]}
+    for name in ("js2-gpt-oss-120b", "js2-qwen-3.8-27b", "js2-gemma-4-31b-it"):
+        assert models[name]["request"]["temperature"] == 1.0 and models[name]["request_source"].startswith("https://")
