@@ -46,7 +46,8 @@ VARIANTS = ("full", "first", "none", "shuffled")
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
 
-SYSTEM = (
+SYSTEMS = {}
+SYSTEMS["show_visualization"] = (
     "You configure Galaxy visualizations. Below are the tool calls already made for this request, each with "
     "what it returned: the visualization's details, the details of the dataset to show and of any other dataset "
     "the request involves, and the options of inputs whose choices Galaxy lists. Answer the user's request "
@@ -54,6 +55,14 @@ SYSTEM = (
     '{"unable": "<reason>"} when this visualization cannot show what is asked with this dataset. '
     "Leave out parameters that do not need to be set. When the config differs from what was asked, "
     'add "note": "<what differs and why>" to it.'
+)
+SYSTEMS["vega_dataset"] = (
+    "You chart Galaxy datasets with Vega-Lite. Below are the tool calls already made for this request, each with "
+    "what it returned: the details of the dataset to chart and of any other dataset the request involves, and "
+    "the definition of the tool your chart is passed to. Answer the user's request with one JSON object only: "
+    'either {"spec": {...}}, the Vega-Lite specification to chart, or {"unable": "<reason>"} when this dataset '
+    'cannot be charted as asked. When the chart differs from what was asked, add "note": "<what differs and why>" '
+    "to it."
 )
 
 
@@ -93,9 +102,10 @@ def galaxy_fixture(file):
 
 
 class Bench:
-    """A bench folder: its pinned visualization XMLs, cases, guards and datasets. The datasets form the one history
-    the bench's Galaxy serves; the agent under test, through its adapter, reads it and checks configs against it. A
-    dataset is a file name, or {file, dbkey}."""
+    """A bench folder: the tool its answers are passed to, its pinned visualization XMLs if it has any, cases, guards
+    and datasets. The datasets form the one history the bench's Galaxy serves; the agent under test, through its
+    adapter, reads it and checks answers against it. A dataset is a file name, or {file, dbkey, bench}, where `bench`
+    names the bench folder whose dataset it is. Help variants apply to benches with XMLs; the others run `full`."""
 
     def __init__(self, name):
         folder = BENCH / name
@@ -105,11 +115,13 @@ class Bench:
         guards = folder / "guards.json"
         self.guards = json.loads(guards.read_text())["guards"] if guards.exists() else []
         self.cases = self.definition["cases"]
-        self.sources = self.definition["visualizations"]
+        self.tool = self.definition["tool"]
+        self.sources = self.definition.get("visualizations", {})
+        self.variants = VARIANTS if self.sources else ("full",)
         self.history = {}
         for hid, (key, value) in enumerate(self.definition["datasets"].items(), 1):
             entry = value if isinstance(value, dict) else {"file": value}
-            path = folder / "datasets" / entry["file"]
+            path = BENCH / entry.get("bench", name) / "datasets" / entry["file"]
             self.history[key] = {
                 "id": hashlib.sha256(f"{name}/{key}".encode()).hexdigest()[:16],
                 "hid": hid,
@@ -176,16 +188,21 @@ class Bench:
     def context(self, case):
         """The tool calls gathering a request's context, and the requests the bench's Galaxy did not serve for it."""
         related = [self.history[key]["id"] for key in related_datasets(case)]
-        return self.served(lambda: self.agent.context(self.visualization(case), self.dataset_id(case), related))
+        return self.served(
+            lambda: self.agent.context(self.tool["name"], self.visualization(case), self.dataset_id(case), related)
+        )
 
     def grade(self, case, answer):
         def check(config):
+            arguments = {"dataset_id": self.dataset_id(case), **config}
+            if self.sources:
+                arguments["visualization"] = self.visualization(case)
             checked, unserved = self.served(
-                lambda: self.agent.check(self.visualization(case), self.dataset_id(case), config)
+                lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"])
             )
             return {**checked, "unserved": unserved}
 
-        return grade(case, answer, check, self.guards)
+        return grade(case, answer, check, self.guards, self.tool["answer"])
 
     def close(self):
         self.agent.close()
@@ -271,10 +288,10 @@ def material(items):
     return [item for item in items if item["severity"] == "material"]
 
 
-def grade(case, answer, check, guards):
-    """`check` is the agent's verdict on a config: the settings and tracks it saves, or its refusal, and the
-    requests the bench's Galaxy did not serve while checking it. A verdict reached without them is the environment's
-    failure, not the model's."""
+def grade(case, answer, check, guards, fields=("settings", "tracks")):
+    """`check` is the agent's verdict on the answer's `fields`: what it accepts, or its refusal, and the requests the
+    bench's Galaxy did not serve while checking it. A verdict reached without them is the environment's failure, not
+    the model's."""
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
@@ -287,7 +304,7 @@ def grade(case, answer, check, guards):
         "environment": [],
     }
     if kind == "config":
-        config = {key: answer[key] for key in ("settings", "tracks") if key in answer}
+        config = {key: answer[key] for key in fields if key in answer}
         checked = check(config)
         result["environment"] = checked.get("unserved") or []
         result["issues"] = checked["refusal"]
@@ -322,11 +339,18 @@ def outcome(record):
     return verdict
 
 
-def system_message(calls):
-    """The system message exactly as sent: the instructions, then each tool call made for the request with what it
-    returned, as the agent's tools put it."""
-    shown = [f"{call['tool']} {json.dumps(call['arguments'])} returned:\n{call['content']}" for call in calls]
-    return SYSTEM + "\n\n" + "\n\n".join(shown)
+def system_message(calls, tool):
+    """The system message exactly as sent: the instructions for answering `tool`, then each tool call made for the
+    request with what it returned, as the agent's tools put it, and any tool definition as the agent offers it."""
+    shown = [
+        (
+            f"{call['tool']} is defined as:\n{json.dumps(call['definition'])}"
+            if "definition" in call
+            else f"{call['tool']} {json.dumps(call['arguments'])} returned:\n{call['content']}"
+        )
+        for call in calls
+    ]
+    return SYSTEMS[tool] + "\n\n" + "\n\n".join(shown)
 
 
 def reference(variant, visualization, dataset, plugin, related=()):
@@ -509,7 +533,7 @@ def main():
     parser.add_argument("--model", default="js2-gpt-oss-120b", help="an id from models.json")
     parser.add_argument("--temperature", type=float, help="sent with every request; left out, the provider decides")
     parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/bench")
-    parser.add_argument("--variants", default=",".join(VARIANTS))
+    parser.add_argument("--variants", help=f"help variants, of {','.join(VARIANTS)}; all the bench takes by default")
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
     parser.add_argument("--workers", type=int, default=4)
@@ -517,13 +541,14 @@ def main():
     args = parser.parse_args()
 
     settings, key = resolve_model(args.model, args.temperature)
-    variants = [variant for variant in args.variants.split(",") if variant]
-    unknown = [variant for variant in variants if variant not in VARIANTS]
-    if unknown:
-        raise SystemExit(f"unknown help variants {unknown}; one of {list(VARIANTS)}")
     bench = Bench(args.plugin)
+    variants = [variant for variant in (args.variants or ",".join(bench.variants)).split(",") if variant]
+    unknown = [variant for variant in variants if variant not in bench.variants]
+    if unknown:
+        bench.close()
+        raise SystemExit(f"help variants {unknown} do not apply to {bench.name}; one of {list(bench.variants)}")
     cases = [case for case in bench.cases if args.only in case["id"]]
-    visualizations = sorted({bench.visualization(case) for case in cases})
+    visualizations = sorted({bench.visualization(case) for case in cases} & set(bench.sources))
     contexts = {}
     context_unserved = {}
     for variant in variants:
@@ -533,7 +558,7 @@ def main():
             if ref not in contexts:
                 contexts[ref], context_unserved[ref] = bench.context(case)
     bench.show(bench.plugins)
-    system_messages = {ref: system_message(calls) for ref, calls in contexts.items()}
+    system_messages = {ref: system_message(calls, bench.tool["name"]) for ref, calls in contexts.items()}
 
     started = datetime.datetime.now()
     stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
@@ -544,6 +569,7 @@ def main():
         "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
         "run": {
             "plugin": bench.name,
+            "tool": bench.tool,
             "variants": variants,
             "repeat": args.repeat,
             "only": args.only,
@@ -580,7 +606,7 @@ def main():
         "cases": cases,
         # What the model was shown: the tool calls made for each request, and each system message exactly as sent.
         "prompt": {
-            "system": SYSTEM,
+            "system": SYSTEMS[bench.tool["name"]],
             "contexts": contexts,
             "system_messages": system_messages,
             "unserved": context_unserved,

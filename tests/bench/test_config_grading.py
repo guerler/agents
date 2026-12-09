@@ -203,3 +203,31 @@ def test_a_refusal_may_be_justified_by_either_of_two_true_reasons():
         == "justified"
     )
     assert grading.refusal(case, "Points sized by magnitude cannot be shown.") == "unexplained"
+
+
+def test_a_track_check_ranges_over_the_list_its_of_names():
+    spec = {"spec": {"layer": [{"mark": "point"}, {"mark": "text", "encoding": {"text": {"field": "col:2"}}}]}}
+    layered = {
+        "track": [{"path": "mark", "eq": "text"}, {"path": "encoding.text.field", "eq": "col:2"}],
+        "of": "spec.layer",
+    }
+    assert grading.check(spec, layered)
+    assert not grading.check({"spec": {"mark": "text"}}, layered)
+    assert grading.paths([layered]) == {"spec.layer.mark", "spec.layer.encoding.text.field"}
+
+
+def test_null_tells_a_value_set_to_null_from_one_left_out():
+    removed = {"spec": {"encoding": {"color": {"field": "island", "legend": None}}}}
+    kept = {"spec": {"encoding": {"color": {"field": "island"}}}}
+    check = {"path": "spec.encoding.color.legend", "null": True}
+    assert grading.check(removed, check) and not grading.check(kept, check)
+    assert not grading.check(removed, {"path": "spec.encoding.color.legend", "exists": True})
+
+
+def test_every_vega_case_has_a_category_the_paired_report_reads():
+    cases = json.loads((ROOT / "evals" / "bench" / "vega" / "cases.json").read_text())["cases"]
+    plotly = [
+        case["id"] for case in json.loads((ROOT / "evals" / "bench" / "plotly" / "cases.json").read_text())["cases"]
+    ]
+    assert [case["id"] for case in cases] == plotly
+    assert all(len(set(case["tags"]) & {"shared", "extension", "adapted", "data-limit"}) == 1 for case in cases)

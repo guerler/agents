@@ -6,6 +6,7 @@ Usage:
     python3 src/bench/report.py --by dataset artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
     python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
+    python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
 """
 
 import argparse
@@ -33,6 +34,13 @@ COLUMNS = (
     "tokens",
 )
 DEFINITION = ("dataset", "request", "expect", "intent", "refusal", "adjust", "waive")
+CATEGORIES = {
+    "shared": "shared capabilities",
+    "extension": "capability extensions",
+    "adapted": "adapted requests",
+    "data-limit": "data limitations",
+}
+OUTCOMES = ("configured", "adjusted", "refused", "failed", "environment")
 
 
 class Run:
@@ -51,7 +59,8 @@ class Run:
         self.model = self.meta["model"]["id"]
         self.repeat = self.meta["run"]["repeat"]
         self.variants = self.meta["run"]["variants"]
-        self.xml = ", ".join(sorted({entry["source"]["commit"][:8] for entry in self.meta["visualizations"].values()}))
+        pins = sorted({entry["source"]["commit"][:8] for entry in self.meta["visualizations"].values()})
+        self.xml = ", ".join(pins) or "none"
 
     def definitions(self):
         """Each case as run, with its dataset's hash and Galaxy metadata."""
@@ -267,6 +276,75 @@ def regrade(run):
             print(f"| {case} | {variant} | {'pass' if before else 'fail'} | {shown} | {why or ''} |")
 
 
+def outcome(record):
+    """For a pass, configured, adjusted (a config with a communicated adjustment) or refused (a justified refusal)."""
+    last = record["attempts"][-1] if record["attempts"] else {}
+    if record["environment"]:
+        shown = "environment"
+    elif not last["passed"]:
+        shown = "failed"
+    elif last["answer_kind"] != "config":
+        shown = "refused"
+    else:
+        shown = "adjusted" if last.get("adjustment") == "communicated" else "configured"
+    return shown
+
+
+def category(*cases):
+    tags = {tag for case in cases if case for tag in case.get("tags", [])}
+    return next((key for key in CATEGORIES if key in tags), "uncategorized")
+
+
+def expected(case):
+    expect = case.get("expect", "config")
+    return "/".join(expect) if isinstance(expect, list) else expect
+
+
+def pair(a, b):
+    """Two runs of different benches on cases with the same ids, such as plotly configs and Vega-Lite specs, under
+    the help variants both ran, by the category of each case and by how each run passed: with a config or with a
+    justified refusal, or with a config that says what it adjusted."""
+    cases_a = {case["id"]: case for case in a.meta["cases"]}
+    cases_b = {case["id"]: case for case in b.meta["cases"]}
+    shared = sorted(set(cases_a) & set(cases_b))
+    variants = [variant for variant in a.variants if variant in b.variants]
+    seen = {run.name: collections.defaultdict(list) for run in (a, b)}
+    for run in (a, b):
+        for record in run.records + run.environment:
+            if record["variant"] in variants:
+                seen[run.name][record["case"]].append(outcome(record))
+    print(f"\n## {a.name} paired with {b.name}: {len(shared)} cases by id, help variants {', '.join(variants)}\n")
+    print(
+        "| category | cases | "
+        + " | ".join(f"{run.meta['run']['plugin']} {kind}" for run in (a, b) for kind in OUTCOMES)
+        + " |"
+    )
+    print("|---" * (2 + 2 * len(OUTCOMES)) + "|")
+    for key in [*CATEGORIES, "uncategorized"]:
+        ids = [case for case in shared if category(cases_a[case], cases_b[case]) == key]
+        if ids:
+            counts = [str(sum(seen[run.name][case].count(kind) for case in ids)) for run in (a, b) for kind in OUTCOMES]
+            label = CATEGORIES.get(key, key)
+            print(f"| {label} | {len(ids)} | " + " | ".join(counts) + " |")
+    names = [run.meta["run"]["plugin"] for run in (a, b)]
+    print(f"\n| case | category | {names[0]} expects | {names[0]} | {names[1]} expects | {names[1]} |")
+    print("|---|---|---|---|---|---|")
+    for case in shared:
+        cells = []
+        for run, cases in ((a, cases_a), (b, cases_b)):
+            counts = collections.Counter(seen[run.name][case])
+            shown = ", ".join(f"{kind} {counts[kind]}" for kind in OUTCOMES if counts[kind]) or "not run"
+            cells += [expected(cases[case]), shown]
+        print(
+            f"| {case} | {CATEGORIES.get(category(cases_a[case], cases_b[case]), 'uncategorized')} | "
+            + " | ".join(cells)
+            + " |"
+        )
+    for run, others in ((a, cases_b), (b, cases_a)):
+        only = sorted(set(case["id"] for case in run.meta["cases"]) - set(others))
+        print(f"\n- only in {run.name}: {', '.join(only) or 'none'}")
+
+
 def pass_rates(run):
     rates = collections.defaultdict(list)
     for record in run.records:
@@ -292,6 +370,7 @@ def main():
     parser.add_argument("runs", nargs="+", help="records or snapshots")
     parser.add_argument("--by", choices=("tag", "dataset"), help="group the scores by case tag or by dataset")
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
+    parser.add_argument("--pair", action="store_true", help="pair exactly two runs of different benches by case id")
     parser.add_argument(
         "--regrade", action="store_true", help="grade the recorded answers again with the bench as it is"
     )
@@ -300,6 +379,10 @@ def main():
     if args.regrade:
         for run in runs:
             regrade(run)
+    elif args.pair:
+        if len(runs) != 2:
+            parser.error("--pair takes exactly two runs")
+        pair(*runs)
     elif args.compare:
         if len(runs) != 2:
             parser.error("--compare takes exactly two runs")

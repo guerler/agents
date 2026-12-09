@@ -1,5 +1,6 @@
 {
     "plugin": "ngl",
+    "tool": {"name": "show_visualization", "answer": ["settings", "tracks"], "accepted": ["settings", "tracks"]},
     "visualizations": {
         "ngl": {
             "file": "visualizations/ngl.xml",

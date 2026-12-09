@@ -66,7 +66,7 @@ models.json        the models both evaluations run
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
-  bench/           the config benchmark's cases, guards, pinned XMLs and datasets
+  bench/           the config benchmark's cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
 artifacts/         what the scripts produce, committed
   scenarios/       baseline snapshots and charts of the scenario suite
   bench/           config benchmark snapshots, one per run

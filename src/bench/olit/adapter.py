@@ -1,9 +1,11 @@
 """The bench's adapter for Olit: its headless build against the bench's Galaxy, with a scripted model making each
 tool call, so what the model under test is shown, and how a config is checked, is Olit's own.
 
-Context is what Olit's tools return: get_visualization_details, get_dataset_details for the dataset and any related
-datasets, and get_visualization_options for each property the schema marks with gx_source, once per conditional
-case. A config is checked by show_visualization, which runs the checks save_visualization runs and saves nothing.
+Context is what Olit's tools return. For show_visualization: get_visualization_details, get_dataset_details for the
+dataset and any related datasets, and get_visualization_options for each property the schema marks with gx_source,
+once per conditional case. For vega_dataset: get_dataset_details, and the tool's definition as Olit offers it to the
+model. An answer is checked by the tool it is meant for; show_visualization runs the checks save_visualization runs
+and saves nothing.
 """
 
 import asyncio
@@ -22,6 +24,7 @@ from shared.session import Session
 HERE = pathlib.Path(__file__).resolve().parent
 PRELOAD = HERE / "fetch.mjs"
 CAPABILITIES = ["llm", "read"]
+LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
 # The scripted model answers at once; Olit paces a model's requests at this many a minute.
 SCRIPTED_PER_MINUTE = 1000000
 # A session's conversation grows with every call; a fresh one keeps each turn small.
@@ -74,6 +77,7 @@ class Olit:
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self.loop.run_forever, daemon=True).start()
         self.replies = []
+        self.offered = {}
         self.model = scripted(self._reply)
         self.model_url = self.model.__enter__()
         self.session = None
@@ -81,6 +85,8 @@ class Olit:
         self.timings = {"startups": [], "calls": []}
 
     def _reply(self, request):
+        for tool in request.get("tools") or []:
+            self.offered[tool["function"]["name"]] = tool["function"]
         return self.replies.pop(0) if self.replies else "done"
 
     def _run(self, coroutine):
@@ -134,10 +140,21 @@ class Olit:
         answered = self.call(tool, arguments)
         return {"tool": tool, "arguments": arguments, "content": answered["content"], "is_error": answered["is_error"]}
 
-    def context(self, visualization, dataset_id, related=()):
-        """What the model under test is shown: each tool call made for the request, in call order."""
+    def context(self, tool, visualization, dataset_id, related=()):
+        """What the model under test is shown for an answer to `tool`: each tool call made for the request, in call
+        order, and for vega_dataset the tool's definition."""
+        if tool == "vega_dataset":
+            shown = self.dataset_context(dataset_id, related) + [{"tool": tool, "definition": self.offered[tool]}]
+        else:
+            shown = self.visualization_context(visualization, dataset_id, related)
+        return shown
+
+    def dataset_context(self, dataset_id, related):
+        return [self.made("get_dataset_details", {"dataset_id": dataset}) for dataset in (dataset_id, *related)]
+
+    def visualization_context(self, visualization, dataset_id, related):
         calls = [self.made("get_visualization_details", {"visualization": visualization})]
-        calls += [self.made("get_dataset_details", {"dataset_id": dataset}) for dataset in (dataset_id, *related)]
+        calls += self.dataset_context(dataset_id, related)
         schema = (json.loads(calls[0]["content"]).get("data") or {}).get("parameters_schema") or {}
         for wanted in option_calls(schema):
             arguments = {"visualization": visualization, "parameter": wanted["parameter"], "dataset_id": dataset_id}
@@ -146,13 +163,12 @@ class Olit:
             calls.append(self.made("get_visualization_options", arguments))
         return calls
 
-    def check(self, visualization, dataset_id, config):
-        """show_visualization's verdict on a config: the settings and tracks of the artifact it shows, which are what
-        save_visualization would store, or Olit's refusal as the model reads it."""
-        arguments = {"dataset_id": dataset_id, "visualization": visualization, **config}
-        answered = self.call("show_visualization", arguments)
+    def check(self, tool, arguments, accepted):
+        """The tool's verdict on an answer: the `accepted` fields of the artifact it shows, such as the settings and
+        tracks save_visualization would store or the Vega-Lite spec, or Olit's refusal as the model reads it."""
+        answered = self.call(tool, arguments)
         artifacts = [] if answered["is_error"] else answered["details"].get("artifacts") or []
-        shown = {key: artifacts[0][key] for key in ("settings", "tracks") if key in artifacts[0]} if artifacts else None
+        shown = {key: artifacts[0][key] for key in accepted if key in artifacts[0]} if artifacts else None
         return {"saved": shown, "refusal": None if shown is not None else answered["content"]}
 
     def versions(self):
@@ -168,6 +184,10 @@ class Olit:
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
             "session_build": {"file": str(build.relative_to(root)), "modified": build.stat().st_mtime},
             "capabilities": CAPABILITIES,
+            "libraries": {
+                name: json.loads((root / "node_modules" / name / "package.json").read_text())["version"]
+                for name in LIBRARIES
+            },
         }
 
     def close(self):

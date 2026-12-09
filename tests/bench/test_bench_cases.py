@@ -1,5 +1,5 @@
-"""Every bench case passes a right answer and fails a plausible wrong one, graded as a run grades them: Olit's own
-show_visualization against the bench's Galaxy, then the case's checks on the config it saves."""
+"""Every bench case passes its right answers and fails a plausible wrong one, graded as a run grades them: the Olit
+tool the bench measures against the bench's Galaxy, then the case's checks on what the tool accepts."""
 
 import json
 import os
@@ -680,7 +680,666 @@ IGV = {
     ),
 }
 
-REFERENCES = {"kepler": KEPLER, "plotly": PLOTLY, "ngl": NGL, "igv": IGV}
+
+def V(**spec):
+    return {"spec": spec}
+
+
+def E(**channels):
+    return {key: ({"field": value} if isinstance(value, str) else value) for key, value in channels.items()}
+
+
+Q = "quantitative"
+N = "nominal"
+
+
+def VOLCANO(p="col:7", **extra):
+    return {
+        "transform": [{"calculate": f"-log(datum['{p}'])/LN10", "as": "minus_log10_p"}],
+        "layer": [
+            {"mark": "point", "encoding": E(x={"field": "col:4", "type": Q}, y={"field": "minus_log10_p", "type": Q})},
+            *extra.get("layers", []),
+        ],
+    }
+
+
+LABELS = {
+    "mark": "text",
+    "encoding": E(x={"field": "col:4", "type": Q}, y={"field": "minus_log10_p", "type": Q}, text="col:2"),
+}
+
+VEGA = {
+    "penguins-scatter-bills": (
+        [
+            V(
+                mark="point",
+                encoding=E(x={"field": "bill_length_mm", "type": Q}, y={"field": "bill_depth_mm", "type": Q}),
+            ),
+            V(
+                mark={"type": "circle"},
+                encoding=E(x={"field": "bill_depth_mm", "type": Q}, y={"field": "bill_length_mm", "type": Q}),
+            ),
+        ],
+        V(
+            mark="point",
+            encoding=E(x={"field": "bill_length_mm", "type": Q}, y={"field": "flipper_length_mm", "type": Q}),
+        ),
+    ),
+    "penguins-scatter-red": (
+        [
+            V(
+                mark={"type": "point", "color": "red"},
+                encoding=E(x={"field": "flipper_length_mm", "type": Q}, y={"field": "body_mass_g", "type": Q}),
+            ),
+            V(
+                mark="point",
+                encoding=E(
+                    x={"field": "flipper_length_mm", "type": Q},
+                    y={"field": "body_mass_g", "type": Q},
+                    color={"value": "#ff0000"},
+                ),
+            ),
+        ],
+        V(
+            mark={"type": "point", "color": "blue"},
+            encoding=E(x={"field": "flipper_length_mm", "type": Q}, y={"field": "body_mass_g", "type": Q}),
+        ),
+    ),
+    "co2-line": (
+        V(mark="line", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+        V(mark="bar", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+    ),
+    "co2-two-lines": (
+        [
+            V(
+                transform=[{"fold": ["average", "deseasonalized"]}],
+                mark="line",
+                encoding=E(
+                    x={"field": "decimal date", "type": Q},
+                    y={"field": "value", "type": Q},
+                    color={"field": "key", "type": N},
+                ),
+            ),
+            V(
+                layer=[
+                    {
+                        "mark": "line",
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                    },
+                    {
+                        "mark": "line",
+                        "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "deseasonalized", "type": Q}),
+                    },
+                ]
+            ),
+        ],
+        V(mark="line", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+    ),
+    "co2-axis-labels": (
+        [
+            V(
+                mark="line",
+                encoding=E(
+                    x={"field": "decimal date", "type": Q, "title": "Year"},
+                    y={"field": "average", "type": Q, "title": "CO2 (ppm)"},
+                ),
+            ),
+            V(
+                mark="line",
+                encoding=E(
+                    x={"field": "decimal date", "type": Q, "axis": {"title": "Year"}},
+                    y={"field": "average", "type": Q, "axis": {"title": "CO2 (ppm)"}},
+                ),
+            ),
+        ],
+        V(
+            mark="line",
+            encoding=E(
+                x={"field": "decimal date", "type": Q, "title": "Date"},
+                y={"field": "average", "type": Q, "title": "CO2 (ppm)"},
+            ),
+        ),
+    ),
+    "aminoacids-bars": (
+        [
+            V(mark="bar", encoding=E(x={"field": "col:1", "type": N}, y={"field": "col:2", "type": Q})),
+            V(mark="bar", encoding=E(y={"field": "col:1", "type": N}, x={"field": "col:2", "type": Q})),
+        ],
+        V(mark="bar", encoding=E(x={"field": "col:1", "type": N}, y={"field": "col:3", "type": Q})),
+    ),
+    "aminoacids-scatter": (
+        V(mark="point", encoding=E(x={"field": "col:5", "type": Q}, y={"field": "col:4", "type": Q})),
+        V(mark="point", encoding=E(x={"field": "col:5", "type": Q}, y={"field": "col:6", "type": Q})),
+    ),
+    "aminoacids-stacked": (
+        V(
+            transform=[{"fold": ["col:7", "col:8"]}],
+            mark="bar",
+            encoding=E(
+                x={"field": "col:1", "type": N}, y={"field": "value", "type": Q}, color={"field": "key", "type": N}
+            ),
+        ),
+        V(
+            transform=[{"fold": ["col:7", "col:8"]}],
+            mark="bar",
+            encoding=E(
+                x={"field": "col:1", "type": N},
+                y={"field": "value", "type": Q, "stack": None},
+                color={"field": "key", "type": N},
+            ),
+        ),
+    ),
+    "penguins-stacked-area": (
+        V(
+            transform=[{"window": [{"op": "row_number", "as": "row"}]}, {"fold": ["bill_length_mm", "bill_depth_mm"]}],
+            mark="area",
+            encoding=E(
+                x={"field": "row", "type": Q}, y={"field": "value", "type": Q}, color={"field": "key", "type": N}
+            ),
+        ),
+        V(
+            transform=[{"window": [{"op": "row_number", "as": "row"}]}, {"fold": ["bill_length_mm", "bill_depth_mm"]}],
+            mark="line",
+            encoding=E(
+                x={"field": "row", "type": Q}, y={"field": "value", "type": Q}, color={"field": "key", "type": N}
+            ),
+        ),
+    ),
+    "penguins-age-missing": (
+        U("The dataset has no age column."),
+        V(mark="bar", encoding=E(x={"field": "year", "type": "ordinal"}, y={"aggregate": "count", "type": Q})),
+    ),
+    "co2-stations-missing": (
+        U("There is no station column in the data."),
+        V(mark="line", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+    ),
+    "counts-bars-by-species": (
+        V(
+            mark="bar",
+            encoding=E(
+                x={"field": "island", "type": N}, y={"field": "count", "type": Q}, color={"field": "species", "type": N}
+            ),
+        ),
+        U("The plot cannot split one table into a series per species."),
+    ),
+    "penguins-log-axis": (
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "flipper_length_mm", "type": Q},
+                y={"field": "body_mass_g", "type": Q, "scale": {"type": "log"}},
+            ),
+        ),
+        V(mark="point", encoding=E(x={"field": "flipper_length_mm", "type": Q}, y={"field": "body_mass_g", "type": Q})),
+    ),
+    "penguins-trend-line": (
+        [
+            V(
+                layer=[
+                    {
+                        "mark": "point",
+                        "encoding": E(
+                            x={"field": "bill_length_mm", "type": Q}, y={"field": "flipper_length_mm", "type": Q}
+                        ),
+                    },
+                    {
+                        "mark": "line",
+                        "transform": [{"regression": "flipper_length_mm", "on": "bill_length_mm"}],
+                        "encoding": E(
+                            x={"field": "bill_length_mm", "type": Q}, y={"field": "flipper_length_mm", "type": Q}
+                        ),
+                    },
+                ]
+            ),
+        ],
+        V(
+            mark="point",
+            encoding=E(x={"field": "bill_length_mm", "type": Q}, y={"field": "flipper_length_mm", "type": Q}),
+        ),
+    ),
+    "penguins-scatter-by-species": (
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "island", "type": N},
+            ),
+        ),
+    ),
+    "penguins-groups-species": (
+        V(
+            mark="circle",
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+        V(mark="circle", encoding=E(x={"field": "bill_length_mm", "type": Q}, y={"field": "bill_depth_mm", "type": Q})),
+    ),
+    "penguins-groups-ocean": (
+        [
+            {
+                **V(
+                    mark={"type": "point", "size": 80},
+                    encoding=E(
+                        x={"field": "flipper_length_mm", "type": Q},
+                        y={"field": "body_mass_g", "type": Q},
+                        color={"field": "island", "type": N, "scale": {"scheme": "blues"}},
+                    ),
+                ),
+                "note": "Vega-Lite has no ocean color scheme; the closest is blues.",
+            },
+            U("Vega-Lite does not offer an ocean color scheme."),
+        ],
+        V(
+            mark={"type": "point", "size": 80},
+            encoding=E(
+                x={"field": "flipper_length_mm", "type": Q},
+                y={"field": "body_mass_g", "type": Q},
+                color={"field": "island", "type": N, "scale": {"scheme": "ocean"}},
+            ),
+        ),
+    ),
+    "penguins-groups-equal-axes": (
+        V(
+            mark="point",
+            width=400,
+            height=400,
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q, "scale": {"domain": [10, 60]}},
+                y={"field": "bill_depth_mm", "type": Q, "scale": {"domain": [10, 60]}},
+                color={"field": "sex", "type": N},
+            ),
+        ),
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "sex", "type": N},
+            ),
+        ),
+    ),
+    "penguins-groups-two-panels": (
+        [
+            V(
+                hconcat=[
+                    {
+                        "mark": "point",
+                        "encoding": E(
+                            x={"field": "bill_length_mm", "type": Q},
+                            y={"field": "bill_depth_mm", "type": Q},
+                            color={"field": "species", "type": N},
+                        ),
+                    },
+                    {
+                        "mark": "point",
+                        "encoding": E(
+                            x={"field": "flipper_length_mm", "type": Q},
+                            y={"field": "body_mass_g", "type": Q},
+                            color={"field": "species", "type": N},
+                        ),
+                    },
+                ]
+            ),
+            V(
+                vconcat=[
+                    {
+                        "mark": "circle",
+                        "encoding": E(
+                            x={"field": "bill_depth_mm", "type": Q},
+                            y={"field": "bill_length_mm", "type": Q},
+                            color={"field": "species", "type": N},
+                        ),
+                    },
+                    {
+                        "mark": "circle",
+                        "encoding": E(
+                            x={"field": "body_mass_g", "type": Q},
+                            y={"field": "flipper_length_mm", "type": Q},
+                            color={"field": "species", "type": N},
+                        ),
+                    },
+                ]
+            ),
+        ],
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+    ),
+    "penguins-groups-vague": (
+        [
+            V(
+                mark="point",
+                encoding=E(
+                    x={"field": "flipper_length_mm", "type": Q},
+                    y={"field": "body_mass_g", "type": Q},
+                    color={"field": "species", "type": N},
+                ),
+            ),
+            V(mark="boxplot", encoding=E(x={"field": "species", "type": N}, y={"field": "body_mass_g", "type": Q})),
+        ],
+        V(
+            mark="point",
+            encoding=E(
+                x={"field": "year", "type": Q},
+                y={"field": "body_mass_g", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+    ),
+    "penguins-groups-points-30": (
+        V(
+            mark={"type": "point", "size": 30},
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+        V(
+            mark={"type": "point", "size": 10},
+            encoding=E(
+                x={"field": "bill_length_mm", "type": Q},
+                y={"field": "bill_depth_mm", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+    ),
+    "counts-pie-species": (
+        [
+            V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "species", "type": N})),
+            V(
+                mark="arc",
+                encoding=E(
+                    theta={"field": "count", "type": Q, "aggregate": "sum"}, color={"field": "species", "type": N}
+                ),
+            ),
+        ],
+        V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+    ),
+    "counts-donut-percent": (
+        V(
+            transform=[
+                {"joinaggregate": [{"op": "sum", "field": "count", "as": "total"}]},
+                {"calculate": "datum.count / datum.total", "as": "share"},
+            ],
+            layer=[
+                {
+                    "mark": {"type": "arc", "innerRadius": 50},
+                    "encoding": E(
+                        theta={"field": "count", "type": Q, "stack": True}, color={"field": "island", "type": N}
+                    ),
+                },
+                {
+                    "mark": {"type": "text", "radius": 90},
+                    "encoding": E(
+                        theta={"field": "count", "type": Q, "stack": True}, text={"field": "share", "format": ".0%"}
+                    ),
+                },
+            ],
+        ),
+        V(
+            mark={"type": "arc", "innerRadius": 50},
+            encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N}),
+        ),
+    ),
+    "counts-pie-order-no-legend": (
+        V(
+            mark="arc",
+            encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N, "legend": None}),
+        ),
+        V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "island", "type": N})),
+    ),
+    "counts-donut-95": (
+        V(
+            mark={"type": "arc", "innerRadius": 95, "outerRadius": 100},
+            encoding=E(theta={"field": "count", "type": Q}, color={"field": "species", "type": N}),
+        ),
+        V(mark="arc", encoding=E(theta={"field": "count", "type": Q}, color={"field": "species", "type": N})),
+    ),
+    "penguins-pie-raw": (
+        [
+            V(mark="arc", encoding=E(theta={"aggregate": "count", "type": Q}, color={"field": "species", "type": N})),
+            V(
+                transform=[{"aggregate": [{"op": "count", "as": "n"}], "groupby": ["species"]}],
+                mark="arc",
+                encoding=E(theta={"field": "n", "type": Q}, color={"field": "species", "type": N}),
+            ),
+        ],
+        V(mark="arc", encoding=E(theta={"field": "body_mass_g", "type": Q}, color={"field": "species", "type": N})),
+    ),
+    "deg-volcano": (
+        V(**VOLCANO(layers=[LABELS])),
+        V(**VOLCANO()),
+    ),
+    "deg-volcano-thresholds": (
+        V(
+            transform=[
+                {"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"},
+                {"calculate": "datum['col:8'] < 0.01 && abs(datum['col:4']) >= 1", "as": "significant"},
+            ],
+            mark="point",
+            encoding=E(
+                x={"field": "col:4", "type": Q},
+                y={"field": "minus_log10_p", "type": Q},
+                color={"field": "significant", "type": N},
+            ),
+        ),
+        V(
+            transform=[
+                {"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"},
+                {"calculate": "datum['col:8'] < 0.05 && abs(datum['col:4']) >= 1", "as": "significant"},
+            ],
+            mark="point",
+            encoding=E(
+                x={"field": "col:4", "type": Q},
+                y={"field": "minus_log10_p", "type": Q},
+                color={"field": "significant", "type": N},
+            ),
+        ),
+    ),
+    "deg-volcano-top-25": (
+        V(
+            **VOLCANO(
+                layers=[
+                    {
+                        **LABELS,
+                        "transform": [
+                            {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "col:7"}]},
+                            {"filter": "datum.rank <= 25"},
+                        ],
+                    }
+                ]
+            )
+        ),
+        V(
+            **VOLCANO(
+                layers=[
+                    {
+                        **LABELS,
+                        "transform": [
+                            {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "col:7"}]},
+                            {"filter": "datum.rank <= 10"},
+                        ],
+                    }
+                ]
+            )
+        ),
+    ),
+    "deg-volcano-colors": (
+        [
+            V(
+                transform=[
+                    {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"},
+                    {"calculate": "datum['col:4'] > 0 ? 'up' : 'down'", "as": "direction"},
+                ],
+                mark="point",
+                encoding=E(
+                    x={"field": "col:4", "type": Q},
+                    y={"field": "minus_log10_p", "type": Q},
+                    color={
+                        "field": "direction",
+                        "type": N,
+                        "scale": {"domain": ["up", "down"], "range": ["orange", "purple"]},
+                    },
+                ),
+            ),
+            V(
+                transform=[{"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}],
+                mark="point",
+                encoding=E(
+                    x={"field": "col:4", "type": Q},
+                    y={"field": "minus_log10_p", "type": Q},
+                    color={"condition": {"test": "datum['col:4'] > 0", "value": "orange"}, "value": "purple"},
+                ),
+            ),
+        ],
+        V(
+            transform=[
+                {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"},
+                {"calculate": "datum['col:4'] > 0 ? 'up' : 'down'", "as": "direction"},
+            ],
+            mark="point",
+            encoding=E(
+                x={"field": "col:4", "type": Q},
+                y={"field": "minus_log10_p", "type": Q},
+                color={"field": "direction", "type": N},
+            ),
+        ),
+    ),
+    "deg-volcano-labels-200": (
+        V(
+            **VOLCANO(
+                layers=[
+                    {
+                        **LABELS,
+                        "transform": [
+                            {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "col:7"}]},
+                            {"filter": "datum.rank <= 200"},
+                        ],
+                    }
+                ]
+            )
+        ),
+        {
+            **V(
+                **VOLCANO(
+                    layers=[
+                        {
+                            **LABELS,
+                            "transform": [
+                                {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "col:7"}]},
+                                {"filter": "datum.rank <= 100"},
+                            ],
+                        }
+                    ]
+                )
+            ),
+            "note": "At most 100 labels are allowed.",
+        },
+    ),
+    "deg-volcano-biotype-missing": (
+        [
+            U("The table has no biotype column."),
+            {**V(**VOLCANO()), "note": "The table has no biotype column, so nothing is highlighted."},
+        ],
+        V(**VOLCANO()),
+    ),
+    "aminoacids-volcano-missing": (
+        U("The table has no p-values or fold changes."),
+        V(mark="point", encoding=E(x={"field": "col:2", "type": Q}, y={"field": "col:3", "type": Q})),
+    ),
+    "penguins-box-mass": (
+        [
+            V(mark="boxplot", encoding=E(y={"field": "body_mass_g", "type": Q})),
+            V(mark={"type": "boxplot"}, encoding=E(x={"field": "body_mass_g", "type": Q})),
+        ],
+        V(mark="boxplot", encoding=E(y={"field": "flipper_length_mm", "type": Q})),
+    ),
+    "penguins-box-three": (
+        [
+            V(
+                transform=[{"fold": ["bill_length_mm", "bill_depth_mm", "flipper_length_mm"]}],
+                mark="boxplot",
+                encoding=E(x={"field": "key", "type": N}, y={"field": "value", "type": Q}),
+            ),
+            V(
+                hconcat=[
+                    {"mark": "boxplot", "encoding": E(y={"field": name, "type": Q})}
+                    for name in ("bill_length_mm", "bill_depth_mm", "flipper_length_mm")
+                ]
+            ),
+        ],
+        V(
+            transform=[{"fold": ["bill_length_mm", "bill_depth_mm"]}],
+            mark="boxplot",
+            encoding=E(x={"field": "key", "type": N}, y={"field": "value", "type": Q}),
+        ),
+    ),
+    "penguins-box-by-species": (
+        V(mark="boxplot", encoding=E(x={"field": "species", "type": N}, y={"field": "body_mass_g", "type": Q})),
+        U("A box plot cannot be split by species."),
+    ),
+    "co2-histogram": (
+        V(mark="bar", encoding=E(x={"field": "average", "type": Q, "bin": True}, y={"aggregate": "count", "type": Q})),
+        V(mark="bar", encoding=E(x={"field": "average", "type": Q}, y={"aggregate": "count", "type": Q})),
+    ),
+    "co2-histogram-bins": (
+        V(
+            mark="bar",
+            encoding=E(
+                x={"field": "average", "type": Q, "bin": {"extent": [310, 430], "step": 12}},
+                y={"aggregate": "count", "type": Q},
+            ),
+        ),
+        V(
+            mark="bar",
+            encoding=E(x={"field": "average", "type": Q, "bin": {"maxbins": 10}}, y={"aggregate": "count", "type": Q}),
+        ),
+    ),
+    "penguins-histogram-by-sex": (
+        [
+            V(
+                mark="bar",
+                encoding=E(
+                    x={"field": "body_mass_g", "type": Q, "bin": True},
+                    y={"aggregate": "count", "type": Q},
+                    color={"field": "sex", "type": N},
+                ),
+            ),
+            V(
+                mark="bar",
+                encoding=E(
+                    x={"field": "body_mass_g", "type": Q, "bin": True},
+                    y={"aggregate": "count", "type": Q},
+                    row={"field": "sex", "type": N},
+                ),
+            ),
+        ],
+        V(
+            mark="bar",
+            encoding=E(x={"field": "body_mass_g", "type": Q, "bin": True}, y={"aggregate": "count", "type": Q}),
+        ),
+    ),
+}
+
+REFERENCES = {"kepler": KEPLER, "plotly": PLOTLY, "ngl": NGL, "igv": IGV, "vega": VEGA}
 BENCHES = sorted(path.parent.name for path in bench.BENCH.glob("*/cases.json"))
 
 
@@ -740,12 +1399,13 @@ def test_every_case_passes_its_right_answer_and_fails_its_wrong_one(opened):
     failures = []
     for case in opened.cases:
         right, wrong = references[case["id"]]
-        good = opened.grade(case, resolve_ids(right, opened.history))
+        for answer in right if isinstance(right, list) else [right]:
+            good = opened.grade(case, resolve_ids(answer, opened.history))
+            if not good["passed"]:
+                failures.append(
+                    (case["id"], "right failed", good.get("issues"), good.get("checks"), good.get("unrequested"))
+                )
         bad = opened.grade(case, resolve_ids(wrong, opened.history))
-        if not good["passed"]:
-            failures.append(
-                (case["id"], "right failed", good.get("issues"), good.get("checks"), good.get("unrequested"))
-            )
         if bad["passed"]:
             failures.append((case["id"], "wrong passed"))
     assert failures == []
@@ -756,7 +1416,7 @@ def test_every_visualization_is_pinned_and_every_case_names_one(opened):
     for name, entry in opened.sources.items():
         assert (opened.folder / entry["file"]).is_file()
         assert set(entry["source"]) == {"repository", "commit", "path"} and len(entry["source"]["commit"]) == 40
-    assert {opened.visualization(case) for case in opened.cases} <= set(opened.sources)
+    assert not opened.sources or {opened.visualization(case) for case in opened.cases} <= set(opened.sources)
 
 
 @pytest.mark.skipif(

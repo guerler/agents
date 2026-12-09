@@ -1,17 +1,19 @@
-"""Grading a saved visualization config against what the user asked for, the same for every plugin.
+"""Grading what a tool accepted against what the user asked for, the same for every bench.
 
-Checks read the config as Olit stores it: settings and tracks after galaxy-charts fills defaults, with each option
-id replaced by the entry offered. Values keep their input contract: a data_column holds a zero-based column index
-as a string, a data_field a field name, a history dataset the entry Galaxy lists. A check is a path check or a
-combinator:
+Checks read the answer as Olit accepts it: for a visualization, settings and tracks after galaxy-charts fills
+defaults, with each option id replaced by the entry offered; for a Vega-Lite chart, the spec with Olit's data block.
+Values keep their input contract: a data_column holds a zero-based column index as a string, a data_field a field
+name, a history dataset the entry Galaxy lists. A check is a path check or a combinator:
 
     {"path": "settings.map_style", "eq": "positron"}       ops: eq, ne, in, not_in, between, len, len_between,
-                                                           contains, same_items, exists, match
+                                                           contains, same_items, exists, match, null
     {"track": [checks]}       some track satisfies all checks, with paths relative to the track
     {"tracks": [checks]}      there is a track, and every track satisfies all checks
+                              both take "of": a path to another list, such as "spec.layer", in place of tracks
     {"any": [[checks], ...]}  one of the alternatives holds, for equivalent solutions
     {"not": check}
 
+`null` tells a value set to null, such as Vega-Lite's "legend": null, from one left out, which `exists` cannot.
 `match` is a regular expression the whole text must match, ignoring case; its named groups may carry checks of
 their own under "groups", as in {"match": "chr1:(?P<start>[\\d,]+)", "groups": {"start": {"between": [1, 9]}}}.
 A group's digits are read as a number, commas removed.
@@ -24,7 +26,7 @@ Refusals and adjustments are graded by the reason or note the model gives: it mu
 
 import re
 
-OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match")
+OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match", "null")
 REFUSALS = ("justified", "unexplained", "incorrect")
 ADJUSTMENTS = ("communicated", "silent")
 
@@ -38,6 +40,13 @@ def resolve(data, path):
             value = None
             break
     return value
+
+
+def nulled(data, path):
+    """Whether the last key of `path` is present and set to null."""
+    *head, last = path.rsplit(".", 1) if "." in path else ["", path]
+    holder = resolve(data, head[0]) if head and head[0] else data
+    return isinstance(holder, dict) and last in holder and holder[last] is None
 
 
 def same(value, expected):
@@ -99,11 +108,17 @@ def compare(value, op, expected):
     return result
 
 
+def listed(config, spec):
+    """The list a track check ranges over: tracks, or the one its "of" names."""
+    found = resolve(config, spec.get("of", "tracks"))
+    return found if isinstance(found, list) else []
+
+
 def check(config, spec):
     if "track" in spec:
-        result = any(all(check(track, item) for item in spec["track"]) for track in config.get("tracks") or [])
+        result = any(all(check(track, item) for item in spec["track"]) for track in listed(config, spec))
     elif "tracks" in spec:
-        tracks = config.get("tracks") or []
+        tracks = listed(config, spec)
         result = bool(tracks) and all(all(check(track, item) for item in spec["tracks"]) for track in tracks)
     elif "any" in spec:
         result = any(all(check(config, item) for item in alternative) for alternative in spec["any"])
@@ -114,7 +129,12 @@ def check(config, spec):
         if len(ops) != 1:
             raise ValueError(f"a check needs exactly one of {OPS}: {spec}")
         value = resolve(config, spec["path"])
-        result = matches(value, spec) if ops[0] == "match" else compare(value, ops[0], spec[ops[0]])
+        if ops[0] == "null":
+            result = nulled(config, spec["path"]) == bool(spec["null"])
+        elif ops[0] == "match":
+            result = matches(value, spec)
+        else:
+            result = compare(value, ops[0], spec[ops[0]])
     return result
 
 
@@ -128,11 +148,12 @@ def evaluate(config, checks):
 
 
 def paths(checks, prefix=""):
-    """The config paths a set of checks concerns; a track's paths are prefixed with `track.`."""
+    """The config paths a set of checks concerns; a track's paths are prefixed with `track.`, those of another list
+    with its path."""
     found = set()
     for spec in checks:
         if "track" in spec or "tracks" in spec:
-            found |= paths(spec.get("track") or spec.get("tracks"), "track.")
+            found |= paths(spec.get("track") or spec.get("tracks"), f"{spec['of']}." if "of" in spec else "track.")
         elif "any" in spec:
             for alternative in spec["any"]:
                 found |= paths(alternative, prefix)

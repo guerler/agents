@@ -1,5 +1,6 @@
 {
     "plugin": "plotly",
+    "tool": {"name": "show_visualization", "answer": ["settings", "tracks"], "accepted": ["settings", "tracks"]},
     "visualizations": {
         "plotly": {
             "file": "visualizations/plotly.xml",

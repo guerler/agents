@@ -1,0 +1,66 @@
+{
+    "guards": [
+        {
+            "id": "x-scale",
+            "severity": "material",
+            "why": "the x scale is not linear",
+            "check": {
+                "any": [
+                    [
+                        {
+                            "path": "spec.encoding.x.scale.type",
+                            "exists": false
+                        }
+                    ],
+                    [
+                        {
+                            "path": "spec.encoding.x.scale.type",
+                            "eq": "linear"
+                        }
+                    ]
+                ]
+            },
+            "paths": [
+                "spec.encoding.x.scale.type"
+            ]
+        },
+        {
+            "id": "y-scale",
+            "severity": "material",
+            "why": "the y scale is not linear",
+            "check": {
+                "any": [
+                    [
+                        {
+                            "path": "spec.encoding.y.scale.type",
+                            "exists": false
+                        }
+                    ],
+                    [
+                        {
+                            "path": "spec.encoding.y.scale.type",
+                            "eq": "linear"
+                        }
+                    ]
+                ]
+            },
+            "paths": [
+                "spec.encoding.y.scale.type"
+            ]
+        },
+        {
+            "id": "legend",
+            "severity": "minor",
+            "why": "the legend is removed",
+            "check": {
+                "not": {
+                    "path": "spec.encoding.color.legend",
+                    "null": true
+                }
+            },
+            "paths": [
+                "spec.encoding.color.legend"
+            ]
+        }
+    ]
+}

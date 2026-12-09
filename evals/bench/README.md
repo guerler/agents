@@ -1,7 +1,8 @@
 # Config benchmark
 
-Can a model fill a visualization's inputs from its declaration alone? Offline and cheap; it measures the
-visualization XML and the galaxy-charts input contract, not the agent's loop and not the plugin's rendering.
+Can a model fill a visualization's inputs from its declaration alone, or write a Vega-Lite chart for the same
+request? Offline and cheap; it measures the visualization XML and the galaxy-charts input contract, or the agent's
+Vega-Lite tool, not the agent's loop and not any rendering.
 
 The bench's engine is agent-independent: cases, datasets, guards, grading, the runner and reports. The agent under
 test is reached through an adapter; `src/bench/olit/` runs Olit's own headless build (`dist/session.mjs`) with a
@@ -18,13 +19,20 @@ dataset and any `related_datasets`, and `get_visualization_options` for each pro
 Olit renders them (a result over 20 KB arrives as Olit's shortened preview), in a compact prompt, and answers with
 `{settings, tracks}` or `{unable}`.
 
+Each bench names the tool its answers are passed to (`tool` in `cases.json`): `show_visualization` with
+`{settings, tracks}` for the plugin benches, `vega_dataset` with `{spec}` for `vega`. For `vega` the context is
+`get_dataset_details` and the tool's definition as Olit offers it to the model; the tool checks the spec (fields
+the dataset holds, vega-lite compiles) without loading data. `vega` reuses plotly's datasets and its 39 requests
+under the same case ids, each tagged `shared`, `extension` (the plugin cannot, Vega-Lite can), `adapted` (the
+request names a plotly feature) or `data-limit`; help variants apply only to benches with XMLs.
+
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.
 
-- **valid:** Olit's `show_visualization` accepts the config; it runs the checks `save_visualization` runs and saves
-  nothing. Its artifact holds the settings and tracks Olit would store. A refused config gets one correction round,
-  with Olit's refusal as the message.
+- **valid:** the bench's tool accepts the answer. `show_visualization` runs the checks `save_visualization` runs and
+  saves nothing; its artifact holds the settings and tracks Olit would store. `vega_dataset`'s artifact holds the spec
+  with Olit's data block. A refused answer gets one correction round, with Olit's refusal as the message.
 - **intent:** the case's checks on the saved config (`src/bench/grading.py`), and no material change the
   request did not ask for (`guards.json`). Values keep their input contract: a `data_column` is a zero-based column
   index as a string, a `data_field` a field name, a history dataset Galaxy's entry for it.
@@ -61,11 +69,12 @@ A folder `evals/bench/<name>/` with:
   whole `/api/datasets/<id>` record a running Galaxy showed for it, with its instance's ids, paths and times as
   placeholders. `visualizations/<name>.galaxy.json` is what Galaxy's plugin API shows for the XML. All from
   `src/bench/galaxy.py`.
-- `cases.json`: `visualizations`, `datasets` (a file name, or `{file, dbkey}`), optional `sources` (tool data
+- `cases.json`: `tool`, `visualizations` (none for `vega`), `datasets` (a file name, or `{file, dbkey, bench}`, where
+  `bench` names the folder whose dataset it is), optional `sources` (tool data
   tables and URLs to serve), and `cases`. A case may name `related_datasets`, other datasets its request involves, whose
   `get_dataset_details` results the model is shown beside its own dataset's.
 - `guards.json`, optional.
-- A right and a wrong reference answer per case in `tests/bench/test_bench_cases.py`; the tests run them through
+- Right answers (one, or several where equivalent forms are likely) and a wrong one per case in `tests/bench/test_bench_cases.py`; the tests run them through
   the agent and need its build (`npm run build:session` in `OLIT_ROOT`).
 
 ## Running
@@ -76,13 +85,15 @@ python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
 python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz
 python3 src/bench/report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
 python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz   # recorded answers, graded as the bench is now
+python3 src/bench/report.py --pair artifacts/bench/<plotly>.jsonl.gz artifacts/bench/<vega>.jsonl.gz
 cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler   # also: plugins <name>, datatypes
 cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record kepler   # a running Galaxy
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
 `first`, `none`, `shuffled`), `--only` filters cases by id. `GALAXY_VISUALIZATIONS_ROOT` lets the tests compare
-each pinned XML with its source commit.
+each pinned XML with its source commit. `--pair` sets two runs of different benches side by side by case id and
+category, telling a pass with a config from one with a communicated adjustment and from a justified refusal.
 
 Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (visualization XMLs and their sources, the tool
 calls of each context and the exact system messages, cases, dataset hashes, the hashes and Galaxy sources of what
