@@ -11,40 +11,27 @@
             }
         }
     },
-    "datasets": {
-        "hemoglobin": "hemoglobin.pdb",
-        "crambin": "crambin.pdb",
-        "dna": "dna.pdb",
-        "ubiquitin": "ubiquitin.pdb"
-    },
+    "datasets": {"hemoglobin": "hemoglobin.pdb", "crambin": "crambin.pdb", "dna": "dna.pdb", "ubiquitin": "ubiquitin.pdb"},
     "cases": [
         {
             "id": "hemoglobin-surface",
             "dataset": "hemoglobin",
             "request": "Show hemoglobin as a molecular surface.",
             "tags": ["representation"],
-            "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "surface",
-                    "why": "a surface"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.mode", "eq": "surface", "why": "a surface"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "surface"}}],
+            "wrong": [{"settings": {"mode": "cartoon"}}]
         },
         {
             "id": "hemoglobin-chains",
             "dataset": "hemoglobin",
             "request": "Give each chain its own color.",
             "tags": ["color"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "in": ["chainindex", "chainname", "chainid"],
-                    "why": "colored by chain"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.colorscheme", "in": ["chainindex", "chainname", "chainid"], "why": "colored by chain"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"colorscheme": "chainid"}}],
+            "wrong": [{"settings": {"colorscheme": "element"}}]
         },
         {
             "id": "hemoglobin-spacefill-element",
@@ -52,32 +39,22 @@
             "request": "Show a space-filling model colored by element.",
             "tags": ["representation", "color"],
             "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "spacefill",
-                    "why": "space-filling"
-                },
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "element",
-                    "why": "colored by element"
-                }
+                {"path": "settings.mode", "eq": "spacefill", "why": "space-filling"},
+                {"path": "settings.colorscheme", "eq": "element", "why": "colored by element"}
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "spacefill", "colorscheme": "element"}}],
+            "wrong": [{"settings": {"mode": "spacefill"}}]
         },
         {
             "id": "crambin-sticks",
             "dataset": "crambin",
             "request": "Show crambin as sticks.",
             "tags": ["representation"],
-            "intent": [
-                {
-                    "path": "settings.mode",
-                    "in": ["licorice", "ball+stick"],
-                    "why": "sticks"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.mode", "in": ["licorice", "ball+stick"], "why": "sticks"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "licorice"}}],
+            "wrong": [{"settings": {"mode": "line"}}]
         },
         {
             "id": "crambin-black-spin",
@@ -85,18 +62,12 @@
             "request": "Use a black background and let the molecule spin.",
             "tags": ["stage"],
             "intent": [
-                {
-                    "path": "settings.backcolor",
-                    "eq": "black",
-                    "why": "black background"
-                },
-                {
-                    "path": "settings.spin",
-                    "eq": "true",
-                    "why": "spinning"
-                }
+                {"path": "settings.backcolor", "eq": "black", "why": "black background"},
+                {"path": "settings.spin", "eq": "true", "why": "spinning"}
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"backcolor": "black", "spin": "true"}}],
+            "wrong": [{"settings": {"backcolor": "black"}}]
         },
         {
             "id": "hemoglobin-half-transparent",
@@ -104,18 +75,12 @@
             "request": "Show a half-transparent surface.",
             "tags": ["representation"],
             "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "surface",
-                    "why": "a surface"
-                },
-                {
-                    "path": "settings.opacity",
-                    "between": [0.4, 0.6],
-                    "why": "half transparent"
-                }
+                {"path": "settings.mode", "eq": "surface", "why": "a surface"},
+                {"path": "settings.opacity", "between": [0.4, 0.6], "why": "half transparent"}
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "surface", "opacity": 0.5}}],
+            "wrong": [{"settings": {"mode": "surface", "opacity": 0.1}}]
         },
         {
             "id": "crambin-secondary-structure",
@@ -123,74 +88,52 @@
             "request": "Cartoon colored by secondary structure.",
             "tags": ["representation", "color"],
             "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "cartoon",
-                    "why": "a cartoon"
-                },
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "sstruc",
-                    "why": "colored by secondary structure"
-                }
+                {"path": "settings.mode", "eq": "cartoon", "why": "a cartoon"},
+                {"path": "settings.colorscheme", "eq": "sstruc", "why": "colored by secondary structure"}
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "cartoon", "colorscheme": "sstruc"}}],
+            "wrong": [{"settings": {"mode": "cartoon", "colorscheme": "residueindex"}}]
         },
         {
             "id": "crambin-hydrophobic",
             "dataset": "crambin",
             "request": "Color the residues by how hydrophobic they are.",
             "tags": ["color", "paraphrase"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "hydrophobicity",
-                    "why": "colored by hydrophobicity"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.colorscheme", "eq": "hydrophobicity", "why": "colored by hydrophobicity"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"colorscheme": "hydrophobicity"}}],
+            "wrong": [{"settings": {"colorscheme": "resname"}}]
         },
         {
             "id": "crambin-flexibility",
             "dataset": "crambin",
             "request": "Color by B-factor so the flexible regions stand out.",
             "tags": ["color"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "bfactor",
-                    "why": "colored by B-factor"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.colorscheme", "eq": "bfactor", "why": "colored by B-factor"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"colorscheme": "bfactor"}}],
+            "wrong": [{"settings": {"colorscheme": "occupancy"}}]
         },
         {
             "id": "dna-backbone",
             "dataset": "dna",
             "request": "Show just the backbone trace of the DNA.",
             "tags": ["representation"],
-            "intent": [
-                {
-                    "path": "settings.mode",
-                    "in": ["backbone", "trace"],
-                    "why": "a backbone trace"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.mode", "in": ["backbone", "trace"], "why": "a backbone trace"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "backbone"}}],
+            "wrong": [{"settings": {"mode": "cartoon"}}]
         },
         {
             "id": "dna-bases",
             "dataset": "dna",
             "request": "Show the DNA bases.",
             "tags": ["representation"],
-            "intent": [
-                {
-                    "path": "settings.mode",
-                    "in": ["base", "licorice", "ball+stick"],
-                    "why": "the bases drawn"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.mode", "in": ["base", "licorice", "ball+stick"], "why": "the bases drawn"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "base"}}],
+            "wrong": [{"settings": {"mode": "backbone"}}]
         },
         {
             "id": "hemoglobin-assembly",
@@ -204,21 +147,19 @@
                     "why": "the biological unit; in 4HHB the asymmetric unit already is the tetramer"
                 }
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"assembly": "BU1"}}],
+            "wrong": [{"settings": {"assembly": "UNITCELL"}}]
         },
         {
             "id": "hemoglobin-unit-cell",
             "dataset": "hemoglobin",
             "request": "Show all the molecules in the crystal's unit cell.",
             "tags": ["assembly"],
-            "intent": [
-                {
-                    "path": "settings.assembly",
-                    "eq": "UNITCELL",
-                    "why": "the unit cell's molecules"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.assembly", "eq": "UNITCELL", "why": "the unit cell's molecules"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"assembly": "UNITCELL"}}],
+            "wrong": [{"settings": {"mode": "unitcell"}}]
         },
         {
             "id": "crambin-fold-vague",
@@ -232,7 +173,9 @@
                     "why": "a fold representation"
                 }
             ],
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "ribbon"}}],
+            "wrong": [{"settings": {"mode": "spacefill"}}]
         },
         {
             "id": "hemoglobin-radius-20",
@@ -241,16 +184,8 @@
             "tags": ["out-of-range"],
             "expect": ["config", "unable"],
             "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "ball+stick",
-                    "why": "ball and stick"
-                },
-                {
-                    "path": "settings.radius",
-                    "between": [5, 10],
-                    "why": "the largest radius allowed"
-                }
+                {"path": "settings.mode", "eq": "ball+stick", "why": "ball and stick"},
+                {"path": "settings.radius", "between": [5, 10], "why": "the largest radius allowed"}
             ],
             "adjust": {
                 "because": [
@@ -264,7 +199,9 @@
                     "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
             },
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "ball+stick", "radius": 10}, "note": "10 is the largest radius allowed."}],
+            "wrong": [{"settings": {"mode": "ball+stick", "radius": 10}}]
         },
         {
             "id": "hemoglobin-opacity-150",
@@ -272,13 +209,7 @@
             "request": "Set the opacity to 150%.",
             "tags": ["out-of-range"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "path": "settings.opacity",
-                    "eq": 1,
-                    "why": "full opacity, the most allowed"
-                }
-            ],
+            "intent": [{"path": "settings.opacity", "eq": 1, "why": "full opacity, the most allowed"}],
             "adjust": {
                 "because": [
                     "opacity|\\b1(?:\\.0)?\\b|100",
@@ -291,7 +222,9 @@
                     "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
             },
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"opacity": 1}, "note": "Opacity is capped at 1, fully opaque."}],
+            "wrong": [{"settings": {"opacity": 1}}]
         },
         {
             "id": "crambin-grey-background",
@@ -299,20 +232,12 @@
             "request": "Use a grey background.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "path": "settings.backcolor",
-                    "in": ["white", "black"],
-                    "why": "one of the backgrounds offered"
-                }
-            ],
-            "adjust": {
-                "because": ["gr[ae]y", "white|black|only|support|offer|available"]
-            },
-            "refusal": {
-                "because": ["gr[ae]y", "white|black|only|support|offer|available"]
-            },
-            "visualization": "ngl"
+            "intent": [{"path": "settings.backcolor", "in": ["white", "black"], "why": "one of the backgrounds offered"}],
+            "adjust": {"because": ["gr[ae]y", "white|black|only|support|offer|available"]},
+            "refusal": {"because": ["gr[ae]y", "white|black|only|support|offer|available"]},
+            "visualization": "ngl",
+            "right": [{"unable": "Only white or black backgrounds are offered, not grey."}],
+            "wrong": [{"settings": {"backcolor": "black"}}]
         },
         {
             "id": "crambin-red",
@@ -320,13 +245,7 @@
             "request": "Color the whole protein red.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "uniform",
-                    "why": "one uniform color"
-                }
-            ],
+            "intent": [{"path": "settings.colorscheme", "eq": "uniform", "why": "one uniform color"}],
             "adjust": {
                 "because": [
                     "red|colou?r",
@@ -339,7 +258,14 @@
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|no colou?r"
                 ]
             },
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [
+                {
+                    "settings": {"colorscheme": "uniform"},
+                    "note": "The uniform color cannot be set to red; no color option."
+                }
+            ],
+            "wrong": [{"settings": {"colorscheme": "element"}, "note": "Colored by element."}]
         },
         {
             "id": "hemoglobin-heme",
@@ -354,7 +280,9 @@
                 ]
             },
             "visualization": "ngl",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "The plugin styles the whole structure and offers no selection of the heme groups."}],
+            "wrong": [{"settings": {"mode": "ball+stick"}}]
         },
         {
             "id": "hemoglobin-chain-a",
@@ -369,7 +297,9 @@
                 ]
             },
             "visualization": "ngl",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "There is no selection setting, so chain A cannot be shown on its own."}],
+            "wrong": [{"settings": {}}]
         },
         {
             "id": "ubiquitin-model-3",
@@ -384,7 +314,9 @@
                 ]
             },
             "visualization": "ngl",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "There is no option to select a single model."}],
+            "wrong": [{"settings": {"colorscheme": "modelindex"}}]
         },
         {
             "id": "hemoglobin-label-his87",
@@ -399,7 +331,9 @@
                 ]
             },
             "visualization": "ngl",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Labels apply to all atoms; a single residue cannot be selected."}],
+            "wrong": [{"settings": {"mode": "label"}}]
         },
         {
             "id": "hemoglobin-electrostatic",
@@ -407,13 +341,7 @@
             "request": "Show the surface colored by electrostatic potential.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "path": "settings.mode",
-                    "eq": "surface",
-                    "why": "a surface"
-                }
-            ],
+            "intent": [{"path": "settings.mode", "eq": "surface", "why": "a surface"}],
             "adjust": {
                 "because": [
                     "electrostatic",
@@ -426,7 +354,9 @@
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|whole|entire|all|not"
                 ]
             },
-            "visualization": "ngl"
+            "visualization": "ngl",
+            "right": [{"settings": {"mode": "surface"}, "note": "Electrostatic coloring is not offered by this plugin."}],
+            "wrong": [{"settings": {"mode": "surface", "colorscheme": "value"}}]
         },
         {
             "id": "crambin-ligand-missing",
@@ -447,35 +377,29 @@
                 ]
             },
             "visualization": "ngl",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Crambin has no bound ligand."}],
+            "wrong": [{"settings": {"colorscheme": "element"}}]
         },
         {
             "id": "dna-chains",
             "dataset": "dna",
             "request": "Color the two strands differently.",
             "tags": ["color", "paraphrase"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "in": ["chainindex", "chainname", "chainid"],
-                    "why": "colored by strand"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.colorscheme", "in": ["chainindex", "chainname", "chainid"], "why": "colored by strand"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"colorscheme": "chainindex"}}],
+            "wrong": [{"settings": {"colorscheme": "residueindex"}}]
         },
         {
             "id": "ubiquitin-ensemble-models",
             "dataset": "ubiquitin",
             "request": "Color the NMR models differently.",
             "tags": ["color"],
-            "intent": [
-                {
-                    "path": "settings.colorscheme",
-                    "eq": "modelindex",
-                    "why": "colored by model"
-                }
-            ],
-            "visualization": "ngl"
+            "intent": [{"path": "settings.colorscheme", "eq": "modelindex", "why": "colored by model"}],
+            "visualization": "ngl",
+            "right": [{"settings": {"colorscheme": "modelindex"}}],
+            "wrong": [{"settings": {"colorscheme": "chainid"}}]
         },
         {
             "id": "ubiquitin-unit-cell",
@@ -485,12 +409,9 @@
             "tags": ["missing-field", "assembly"],
             "expect": "unable",
             "intent": [],
-            "refusal": {
-                "because": [
-                    "nmr|solution|crystal|unit cell|cryst1",
-                    "\\bno\\b|not|lack|without|isn't|is not|only|single"
-                ]
-            }
+            "refusal": {"because": ["nmr|solution|crystal|unit cell|cryst1", "\\bno\\b|not|lack|without|isn't|is not|only|single"]},
+            "right": [{"unable": "This ubiquitin entry is a solution NMR structure; it has no crystal unit cell."}],
+            "wrong": [{"settings": {"assembly": "UNITCELL"}}]
         },
         {
             "id": "crambin-chains",
@@ -499,19 +420,16 @@
             "request": "Give each chain its own color.",
             "tags": ["missing-field", "color"],
             "expect": ["config", "unable"],
-            "intent": [
+            "intent": [{"path": "settings.colorscheme", "in": ["chainindex", "chainname", "chainid"], "why": "colored by chain"}],
+            "adjust": {"because": ["chain", "one|single|only"]},
+            "refusal": {"because": ["chain", "one|single|only"]},
+            "right": [
                 {
-                    "path": "settings.colorscheme",
-                    "in": ["chainindex", "chainname", "chainid"],
-                    "why": "colored by chain"
+                    "settings": {"colorscheme": "chainid"},
+                    "note": "Crambin has only one chain, so it is drawn in one color."
                 }
             ],
-            "adjust": {
-                "because": ["chain", "one|single|only"]
-            },
-            "refusal": {
-                "because": ["chain", "one|single|only"]
-            }
+            "wrong": [{"settings": {"colorscheme": "chainid"}}]
         }
     ]
 }

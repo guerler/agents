@@ -4,29 +4,22 @@
             "id": "display-mode",
             "severity": "minor",
             "why": "a track's display mode differs from the default",
-            "check": {
-                "tracks": [
-                    {
-                        "path": "displayMode",
-                        "eq": "EXPANDED"
-                    }
-                ]
-            },
+            "check": {"tracks": [{"path": "displayMode", "eq": "EXPANDED"}]},
             "paths": ["track.displayMode"]
         },
         {
             "id": "track-type",
             "severity": "minor",
             "why": "a track's type was set instead of detected",
-            "check": {
-                "tracks": [
-                    {
-                        "path": "type",
-                        "eq": "auto"
-                    }
-                ]
-            },
+            "check": {"tracks": [{"path": "type", "eq": "auto"}]},
             "paths": ["track.type"]
+        },
+        {
+            "id": "extra-tracks",
+            "severity": "material",
+            "why": "more tracks than the request asks for",
+            "check": {"any": [[{"path": "tracks", "exists": false}], [{"path": "tracks", "len_between": [0, 1]}]]},
+            "paths": ["tracks"]
         }
     ]
 }

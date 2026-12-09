@@ -124,9 +124,18 @@ def scores(run, records=None, title=None):
         else:
             rest = " | ".join(["–"] * (len(COLUMNS) + 3))
         print(f"| {row['variant']} | {row['attempted']} | {row['environment']} | {row['runs']} | {rest} |")
+    show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
+
+
+def show_basis(name, found):
+    if found:
+        listed = ", ".join(f"`{case}`" for case in found["checks_only"]) or "none"
+        total = len(found["plotted"]) + len(found["checks_only"])
+        counted = f"{len(found['plotted'])} of {total} config cases graded by plotted data"
+        print(f"\n{name}: {counted}; by checks alone: {listed}")
 
 
 def failures(run):
@@ -173,6 +182,9 @@ def reason(attempt):
         ]
         if attempt.get("adjustment") == "silent":
             parts.append("adjusted silently")
+        plotted = attempt.get("plotted") or {}
+        if plotted and plotted.get("reference") is None:
+            parts.append("plots " + (f"nothing: {plotted['error'][:60]}" if plotted.get("error") else "other data"))
         text = "; ".join(part for part in parts if part) or "configured a request that needed a refusal"
     return text
 
@@ -267,8 +279,10 @@ def regrade(run):
                     now and not now["passed"] and reason({**now, "answer": last["answer"]}),
                 )
             )
+    found = bench.basis(loaded.tool, loaded.cases)
     loaded.close()
     print(f"\n### {run.name} graded again: {len(changed)} of {len(run.records)} verdicts change\n")
+    show_basis("graded now", found)
     if changed:
         print("| case | variant | recorded | now | why now |\n|---|---|---|---|---|")
         for case, variant, before, after, why in sorted(changed):
@@ -306,6 +320,8 @@ def pair(a, b):
     justified refusal, or with a config that says what it adjusted."""
     cases_a = {case["id"]: case for case in a.meta["cases"]}
     cases_b = {case["id"]: case for case in b.meta["cases"]}
+    for run in (a, b):
+        show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     shared = sorted(set(cases_a) & set(cases_b))
     variants = [variant for variant in a.variants if variant in b.variants]
     seen = {run.name: collections.defaultdict(list) for run in (a, b)}

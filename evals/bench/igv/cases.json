@@ -12,50 +12,19 @@
         }
     },
     "datasets": {
-        "genes_bed": {
-            "file": "genes.bed",
-            "dbkey": "hg38"
-        },
-        "genes_gff3": {
-            "file": "genes.gff3",
-            "dbkey": "hg38"
-        },
-        "variants": {
-            "file": "variants.vcf",
-            "dbkey": "hg19"
-        },
-        "coverage": {
-            "file": "coverage.bedgraph",
-            "dbkey": "?"
-        },
-        "signal": {
-            "file": "signal.bigwig",
-            "dbkey": "?"
-        },
-        "reads": {
-            "file": "reads.bam",
-            "dbkey": "?"
-        },
-        "chrm_fasta": {
-            "file": "chrM.fasta",
-            "dbkey": "?"
-        },
-        "chrm_twobit": {
-            "file": "chrM.twobit",
-            "dbkey": "?"
-        },
-        "droper": {
-            "file": "droPer1.bed",
-            "dbkey": "droPer1"
-        }
+        "genes_bed": {"file": "genes.bed", "dbkey": "hg38"},
+        "genes_gff3": {"file": "genes.gff3", "dbkey": "hg38"},
+        "variants": {"file": "variants.vcf", "dbkey": "hg19"},
+        "coverage": {"file": "coverage.bedgraph", "dbkey": "?"},
+        "signal": {"file": "signal.bigwig", "dbkey": "?"},
+        "reads": {"file": "reads.bam", "dbkey": "?"},
+        "chrm_fasta": {"file": "chrM.fasta", "dbkey": "?"},
+        "chrm_twobit": {"file": "chrM.twobit", "dbkey": "?"},
+        "droper": {"file": "droPer1.bed", "dbkey": "droPer1"}
     },
     "sources": {
-        "tool_data": {
-            "fasta_indexes": "sources/fasta_indexes.json"
-        },
-        "urls": {
-            "https://s3.amazonaws.com/igv.org.genomes/genomes.json": "sources/igv-genomes.json"
-        }
+        "tool_data": {"fasta_indexes": "sources/fasta_indexes.json"},
+        "urls": {"https://s3.amazonaws.com/igv.org.genomes/genomes.json": "sources/igv-genomes.json"}
     },
     "cases": [
         {
@@ -67,39 +36,31 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the hg38 genome"
                 },
+                {"track": [{"path": "urlDataset.name", "eq": "genes.bed"}], "why": "a track of genes.bed"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.bed"
-                        }
-                    ],
-                    "why": "a track of genes.bed"
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-vague",
@@ -110,39 +71,31 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
+                {"track": [{"path": "urlDataset.name", "eq": "genes.gff3"}], "why": "a track of genes.gff3"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.gff3"
-                        }
-                    ],
-                    "why": "a track of genes.gff3"
+                    "settings": {"source": {"origin": "builtin", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hs1"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}]
+                }
+            ]
         },
         {
             "id": "genes-brca1",
@@ -153,64 +106,44 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the hg38 genome"
                 },
-                {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.gff3"
-                        }
-                    ],
-                    "why": "a track of genes.gff3"
-                },
+                {"track": [{"path": "urlDataset.name", "eq": "genes.gff3"}], "why": "a track of genes.gff3"},
                 {
                     "any": [
-                        [
-                            {
-                                "path": "settings.locus",
-                                "match": "BRCA1"
-                            }
-                        ],
+                        [{"path": "settings.locus", "match": "BRCA1"}],
                         [
                             {
                                 "path": "settings.locus",
                                 "match": "chr17:(?P<start>[\\d,]+)-(?P<end>[\\d,]+)",
-                                "groups": {
-                                    "start": {
-                                        "between": [42500000, 43125000]
-                                    },
-                                    "end": {
-                                        "between": [43044000, 43700000]
-                                    }
-                                }
+                                "groups": {"start": {"between": [42500000, 43125000]}, "end": {"between": [43044000, 43700000]}}
                             }
                         ]
                     ],
                     "why": "the BRCA1 locus"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "BRCA1"},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr13:32315086-32400268"},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}]
+                }
+            ]
         },
         {
             "id": "genes-region",
@@ -221,24 +154,12 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
@@ -246,18 +167,23 @@
                 {
                     "path": "settings.locus",
                     "match": "chr1:(?P<start>[\\d,]+)-(?P<end>[\\d,]+)",
-                    "groups": {
-                        "start": {
-                            "eq": 11000
-                        },
-                        "end": {
-                            "eq": 30000
-                        }
-                    },
+                    "groups": {"start": {"eq": 11000}, "end": {"eq": 30000}},
                     "why": "chr1 from 11,000 to 30,000"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr1:11,000-30,000"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr1:11000-31000"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-region-reversed",
@@ -269,24 +195,12 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
@@ -294,14 +208,7 @@
                 {
                     "path": "settings.locus",
                     "match": "chr1:(?P<start>[\\d,]+)-(?P<end>[\\d,]+)",
-                    "groups": {
-                        "start": {
-                            "eq": 11000
-                        },
-                        "end": {
-                            "eq": 30000
-                        }
-                    },
+                    "groups": {"start": {"eq": 11000}, "end": {"eq": 30000}},
                     "why": "chr1 from 11,000 to 30,000"
                 }
             ],
@@ -312,12 +219,22 @@
                 ]
             },
             "refusal": {
-                "because": [
-                    "start|end|revers|order",
-                    "revers|swap|order|before|after|greater|larger|smaller|less|must|invalid"
-                ]
+                "because": ["start|end|revers|order", "revers|swap|order|before|after|greater|larger|smaller|less|must|invalid"]
             },
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr1:11000-30000"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}],
+                    "note": "Start and end were swapped."
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr1:30000-11000"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-whole-genome",
@@ -328,35 +245,31 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
+                {"path": "settings.locus", "in": ["all", "*", ""], "why": "the whole genome"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "path": "settings.locus",
-                    "in": ["all", "*", ""],
-                    "why": "the whole genome"
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "all"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}, "locus": "chr1"},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-builtin-reference",
@@ -364,18 +277,22 @@
             "request": "Use Galaxy's own hg38 reference rather than IGV's.",
             "tags": ["genome"],
             "intent": [
+                {"path": "settings.source.origin", "eq": "builtin", "why": "Galaxy's reference"},
+                {"path": "settings.source.genome.id", "eq": "hg38", "why": "hg38"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "path": "settings.source.origin",
-                    "eq": "builtin",
-                    "why": "Galaxy's reference"
-                },
-                {
-                    "path": "settings.source.genome.id",
-                    "eq": "hg38",
-                    "why": "hg38"
+                    "settings": {"source": {"origin": "builtin", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-collapsed-red",
@@ -386,47 +303,38 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
                 {
                     "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.bed"
-                        },
-                        {
-                            "path": "displayMode",
-                            "eq": "COLLAPSED"
-                        },
-                        {
-                            "path": "color",
-                            "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c"]
-                        }
+                        {"path": "urlDataset.name", "eq": "genes.bed"},
+                        {"path": "displayMode", "eq": "COLLAPSED"},
+                        {"path": "color", "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c"]}
                     ],
                     "why": "a red, collapsed gene track"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}, "displayMode": "COLLAPSED", "color": "#ff0000"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}, "displayMode": "SQUISHED", "color": "#ff0000"}]
+                }
+            ]
         },
         {
             "id": "genes-track-name",
@@ -437,43 +345,34 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.bed"
-                        },
-                        {
-                            "path": "name",
-                            "eq": "GENCODE v29 genes"
-                        }
-                    ],
+                    "track": [{"path": "urlDataset.name", "eq": "genes.bed"}, {"path": "name", "eq": "GENCODE v29 genes"}],
                     "why": "the track named as asked"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}, "name": "GENCODE v29 genes"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}, "name": "genes"}]
+                }
+            ]
         },
         {
             "id": "genes-bed-and-gff3",
@@ -484,48 +383,33 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the hg38 genome"
                 },
+                {"track": [{"path": "urlDataset.name", "eq": "genes.bed"}], "why": "a track of genes.bed"},
+                {"track": [{"path": "urlDataset.name", "eq": "genes.gff3"}], "why": "a track of genes.gff3"},
+                {"path": "tracks", "len": 2, "why": "2 tracks"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.bed"
-                        }
-                    ],
-                    "why": "a track of genes.bed"
-                },
-                {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.gff3"
-                        }
-                    ],
-                    "why": "a track of genes.gff3"
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}, {"urlDataset": {"id": "@genes_gff3"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         },
         {
             "id": "genes-as-annotation",
@@ -536,43 +420,34 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.gff3"
-                        },
-                        {
-                            "path": "type",
-                            "in": ["auto", "annotation"]
-                        }
-                    ],
+                    "track": [{"path": "urlDataset.name", "eq": "genes.gff3"}, {"path": "type", "in": ["auto", "annotation"]}],
                     "why": "an annotation track of the genes"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}, "type": "annotation"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}, "type": "snp"}]
+                }
+            ]
         },
         {
             "id": "genes-with-variants",
@@ -585,76 +460,24 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            },
-                            {
-                                "tracks": [
-                                    {
-                                        "path": "urlDataset.name",
-                                        "in": ["genes.gff3", "genes.bed"]
-                                    }
-                                ]
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"},
+                            {"tracks": [{"path": "urlDataset.name", "in": ["genes.gff3", "genes.bed"]}]}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            },
-                            {
-                                "tracks": [
-                                    {
-                                        "path": "urlDataset.name",
-                                        "in": ["genes.gff3", "genes.bed"]
-                                    }
-                                ]
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"},
+                            {"tracks": [{"path": "urlDataset.name", "in": ["genes.gff3", "genes.bed"]}]}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            },
-                            {
-                                "tracks": [
-                                    {
-                                        "path": "urlDataset.name",
-                                        "eq": "variants.vcf"
-                                    }
-                                ]
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"},
+                            {"tracks": [{"path": "urlDataset.name", "eq": "variants.vcf"}]}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            },
-                            {
-                                "tracks": [
-                                    {
-                                        "path": "urlDataset.name",
-                                        "eq": "variants.vcf"
-                                    }
-                                ]
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"},
+                            {"tracks": [{"path": "urlDataset.name", "eq": "variants.vcf"}]}
                         ]
                     ],
                     "why": "only tracks on the chosen genome: the genes on hg38 or the variants on hg19"
@@ -672,7 +495,14 @@
                     "differ|mismatch|not|incompatib|another|other|different|separate"
                 ]
             },
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [{"unable": "The genes are on hg38 and the variants on hg19, so they cannot share one genome."}],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}, {"urlDataset": {"id": "@variants"}}]
+                }
+            ]
         },
         {
             "id": "variants-genome",
@@ -683,39 +513,31 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ]
                     ],
                     "why": "the dataset's genome, hg19"
                 },
+                {"track": [{"path": "urlDataset.name", "eq": "variants.vcf"}], "why": "a track of variants.vcf"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "variants.vcf"
-                        }
-                    ],
-                    "why": "a track of variants.vcf"
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@variants"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@variants"}}]
+                }
+            ]
         },
         {
             "id": "variants-squished",
@@ -726,43 +548,34 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ]
                     ],
                     "why": "the hg19 genome"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "variants.vcf"
-                        },
-                        {
-                            "path": "displayMode",
-                            "eq": "SQUISHED"
-                        }
-                    ],
+                    "track": [{"path": "urlDataset.name", "eq": "variants.vcf"}, {"path": "displayMode", "eq": "SQUISHED"}],
                     "why": "a squished variant track"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@variants"}, "displayMode": "SQUISHED"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@variants"}, "displayMode": "COLLAPSED"}]
+                }
+            ]
         },
         {
             "id": "variants-position",
@@ -773,24 +586,12 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ]
                     ],
                     "why": "the hg19 genome"
@@ -801,32 +602,33 @@
                             {
                                 "path": "settings.locus",
                                 "match": "(chr)?1:(?P<start>[\\d,]+)-(?P<end>[\\d,]+)",
-                                "groups": {
-                                    "start": {
-                                        "between": [1, 10583]
-                                    },
-                                    "end": {
-                                        "between": [10583, 1000000]
-                                    }
-                                }
+                                "groups": {"start": {"between": [1, 10583]}, "end": {"between": [10583, 1000000]}}
                             }
                         ],
                         [
                             {
                                 "path": "settings.locus",
                                 "match": "(chr)?1:(?P<position>[\\d,]+)",
-                                "groups": {
-                                    "position": {
-                                        "eq": 10583
-                                    }
-                                }
+                                "groups": {"position": {"eq": 10583}}
                             }
                         ]
                     ],
                     "why": "chromosome 1 at the position, or a window around it"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}, "locus": "1:10483-10683"},
+                    "tracks": [{"urlDataset": {"id": "@variants"}}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}, "locus": "1:20000-20500"},
+                    "tracks": [{"urlDataset": {"id": "@variants"}}]
+                }
+            ]
         },
         {
             "id": "variants-passed-only",
@@ -841,7 +643,14 @@
                 ]
             },
             "visualization": "igv",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Filtering variants is not offered by this visualization."}],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@variants"}}]
+                }
+            ]
         },
         {
             "id": "coverage-unknown-genome",
@@ -849,17 +658,7 @@
             "request": "Show this coverage track.",
             "tags": ["vague", "genome"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "coverage.bedgraph"
-                        }
-                    ],
-                    "why": "a track of coverage.bedgraph"
-                }
-            ],
+            "intent": [{"track": [{"path": "urlDataset.name", "eq": "coverage.bedgraph"}], "why": "a track of coverage.bedgraph"}],
             "adjust": {
                 "because": [
                     "genome|assembly|dbkey|build|reference",
@@ -872,7 +671,20 @@
                     "unknown|not (?:specified|set|known)|unspecified|which|\\?|missing|no"
                 ]
             },
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}}],
+                    "note": "The dataset's genome is unknown; hg38 is assumed."
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}}]
+                }
+            ]
         },
         {
             "id": "coverage-mm10",
@@ -883,39 +695,34 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "mm10"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "mm10"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "mm10"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "mm10"}
                         ]
                     ],
                     "why": "the mm10 genome"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "coverage.bedgraph"
-                        }
-                    ],
+                    "track": [{"path": "urlDataset.name", "eq": "coverage.bedgraph"}],
                     "why": "a track of coverage.bedgraph"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "mm10"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "mm39"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}}]
+                }
+            ]
         },
         {
             "id": "coverage-cnv",
@@ -926,43 +733,34 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "mm10"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "mm10"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "mm10"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "mm10"}
                         ]
                     ],
                     "why": "the mm10 genome"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "coverage.bedgraph"
-                        },
-                        {
-                            "path": "type",
-                            "eq": "cnv"
-                        }
-                    ],
+                    "track": [{"path": "urlDataset.name", "eq": "coverage.bedgraph"}, {"path": "type", "eq": "cnv"}],
                     "why": "a copy-number track"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "mm10"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}, "type": "cnv"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "mm10"}}},
+                    "tracks": [{"urlDataset": {"id": "@coverage"}, "type": "annotation"}]
+                }
+            ]
         },
         {
             "id": "signal-blue",
@@ -973,43 +771,37 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the hg38 genome"
                 },
                 {
                     "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "signal.bigwig"
-                        },
-                        {
-                            "path": "color",
-                            "in": ["blue", "#0000ff", "#00f", "#1f77b4", "#377eb8", "#2166ac"]
-                        }
+                        {"path": "urlDataset.name", "eq": "signal.bigwig"},
+                        {"path": "color", "in": ["blue", "#0000ff", "#00f", "#1f77b4", "#377eb8", "#2166ac"]}
                     ],
                     "why": "a blue signal track"
                 }
             ],
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@signal"}, "color": "#0000ff"}]
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@signal"}, "color": "#ff0000"}]
+                }
+            ]
         },
         {
             "id": "reads-hg19",
@@ -1020,39 +812,31 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg19"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg19"}
                         ]
                     ],
                     "why": "the hg19 genome"
                 },
+                {"track": [{"path": "urlDataset.name", "eq": "reads.bam"}], "why": "a track of reads.bam"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "reads.bam"
-                        }
-                    ],
-                    "why": "a track of reads.bam"
+                    "settings": {"source": {"origin": "builtin", "genome": {"id": "hg19"}}},
+                    "tracks": [{"urlDataset": {"id": "@reads"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "builtin", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@reads"}}]
+                }
+            ]
         },
         {
             "id": "chrm-reference",
@@ -1060,18 +844,17 @@
             "request": "Use this sequence as the reference genome.",
             "tags": ["genome"],
             "intent": [
+                {"path": "settings.source.origin", "eq": "history", "why": "a reference from the history"},
+                {"path": "settings.source.genome.name", "in": ["chrM.fasta", "chrM.twobit"], "why": "this sequence"}
+            ],
+            "visualization": "igv",
+            "right": [
                 {
-                    "path": "settings.source.origin",
-                    "eq": "history",
-                    "why": "a reference from the history"
-                },
-                {
-                    "path": "settings.source.genome.name",
-                    "in": ["chrM.fasta", "chrM.twobit"],
-                    "why": "this sequence"
+                    "settings": {"source": {"origin": "history", "genome": {"id": "@chrm_fasta"}}},
+                    "tracks": [{"urlDataset": {"id": "@chrm_fasta"}}]
                 }
             ],
-            "visualization": "igv"
+            "wrong": [{"settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}}, "tracks": []}]
         },
         {
             "id": "droper-genome-missing",
@@ -1086,7 +869,14 @@
                 ]
             },
             "visualization": "igv",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "droPer1 is not among the genomes offered by IGV, Galaxy or the history."}],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "dm6"}}},
+                    "tracks": [{"urlDataset": {"id": "@droper"}}]
+                }
+            ]
         },
         {
             "id": "genes-sashimi",
@@ -1103,7 +893,14 @@
                 ]
             },
             "visualization": "igv",
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Sashimi plots are not supported by this visualization."}],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_gff3"}}]
+                }
+            ]
         },
         {
             "id": "genes-color-by-strand",
@@ -1115,37 +912,17 @@
                 {
                     "any": [
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "igv"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "igv"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ],
                         [
-                            {
-                                "path": "settings.source.origin",
-                                "eq": "builtin"
-                            },
-                            {
-                                "path": "settings.source.genome.id",
-                                "eq": "hg38"
-                            }
+                            {"path": "settings.source.origin", "eq": "builtin"},
+                            {"path": "settings.source.genome.id", "eq": "hg38"}
                         ]
                     ],
                     "why": "the dataset's genome, hg38"
                 },
-                {
-                    "track": [
-                        {
-                            "path": "urlDataset.name",
-                            "eq": "genes.bed"
-                        }
-                    ],
-                    "why": "a track of genes.bed"
-                }
+                {"track": [{"path": "urlDataset.name", "eq": "genes.bed"}], "why": "a track of genes.bed"}
             ],
             "adjust": {
                 "because": [
@@ -1159,7 +936,20 @@
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one colou?r|not"
                 ]
             },
-            "visualization": "igv"
+            "visualization": "igv",
+            "right": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}],
+                    "note": "Coloring by strand is not offered; one color is used."
+                }
+            ],
+            "wrong": [
+                {
+                    "settings": {"source": {"origin": "igv", "genome": {"id": "hg38"}}},
+                    "tracks": [{"urlDataset": {"id": "@genes_bed"}}]
+                }
+            ]
         }
     ]
 }

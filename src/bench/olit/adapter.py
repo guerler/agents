@@ -9,6 +9,7 @@ and saves nothing.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import pathlib
@@ -23,6 +24,7 @@ from shared.session import Session
 
 HERE = pathlib.Path(__file__).resolve().parent
 PRELOAD = HERE / "fetch.mjs"
+PLOTTED = HERE / "plotted.mjs"
 CAPABILITIES = ["llm", "read"]
 LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
 # The scripted model answers at once; Olit paces a model's requests at this many a minute.
@@ -83,6 +85,8 @@ class Olit:
         self.session = None
         self.calls = 0
         self.timings = {"startups": [], "calls": []}
+        self.plotter = None
+        self.plotting = threading.Lock()
 
     def _reply(self, request):
         for tool in request.get("tools") or []:
@@ -171,6 +175,25 @@ class Olit:
         shown = {key: artifacts[0][key] for key in accepted if key in artifacts[0]} if artifacts else None
         return {"saved": shown, "refusal": None if shown is not None else answered["content"]}
 
+    def plotted(self, tool, saved, files):
+        """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
+        items, grouped and with their values, read through the compiled encodings. None for a tool whose answers are
+        not Vega-Lite. `files` maps each dataset URL a spec names to the bench's file."""
+        result = None
+        if tool == "vega_dataset":
+            with self.plotting:
+                if self.plotter is None:
+                    self.plotter = subprocess.Popen(
+                        ["node", str(PLOTTED), str(subject.root())],
+                        stdin=subprocess.PIPE,
+                        stdout=subprocess.PIPE,
+                        text=True,
+                    )
+                self.plotter.stdin.write(json.dumps({"spec": saved["spec"], "files": files}) + "\n")
+                self.plotter.stdin.flush()
+                result = json.loads(self.plotter.stdout.readline())
+        return result
+
     def versions(self):
         root = subject.root()
         build = root / "dist" / "session.mjs"
@@ -184,6 +207,7 @@ class Olit:
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
             "session_build": {"file": str(build.relative_to(root)), "modified": build.stat().st_mtime},
             "capabilities": CAPABILITIES,
+            "plotted": hashlib.sha256(PLOTTED.read_bytes()).hexdigest(),
             "libraries": {
                 name: json.loads((root / "node_modules" / name / "package.json").read_text())["version"]
                 for name in LIBRARIES
@@ -191,6 +215,11 @@ class Olit:
         }
 
     def close(self):
+        with self.plotting:
+            if self.plotter is not None:
+                self.plotter.stdin.close()
+                self.plotter.wait(timeout=10)
+                self.plotter = None
         with self.lock:
             if self.session is not None:
                 self._run(self.session.close())

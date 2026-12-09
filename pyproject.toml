@@ -20,7 +20,6 @@ select = ["E", "F", "I"]
 [tool.ruff.lint.per-file-ignores]
 "src/scenarios/falsify.py" = ["E501", "E402"]
 "src/scenarios/report.py" = ["E501", "E402"]
-"evals/bench/vega/author.py" = ["E501"]
 # Entry scripts put src on the path before importing from it, so their imports cannot come first.
 "src/scenarios/*.py" = ["E402"]
 "src/scenarios/claims/*.py" = ["E402"]

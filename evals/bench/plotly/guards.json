@@ -4,22 +4,7 @@
             "id": "stack-bars",
             "severity": "minor",
             "why": "bars are stacked",
-            "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.stack_bar",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.stack_bar",
-                            "eq": false
-                        }
-                    ]
-                ]
-            },
+            "check": {"any": [[{"path": "settings.stack_bar", "exists": false}], [{"path": "settings.stack_bar", "eq": false}]]},
             "paths": ["settings.stack_bar"]
         },
         {
@@ -27,20 +12,7 @@
             "severity": "minor",
             "why": "lines are stacked and filled",
             "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.stack_lines",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.stack_lines",
-                            "eq": false
-                        }
-                    ]
-                ]
+                "any": [[{"path": "settings.stack_lines", "exists": false}], [{"path": "settings.stack_lines", "eq": false}]]
             },
             "paths": ["settings.stack_lines"]
         },
@@ -49,20 +21,7 @@
             "severity": "minor",
             "why": "the axes are forced to the same scale",
             "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.equal_axes",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.equal_axes",
-                            "eq": false
-                        }
-                    ]
-                ]
+                "any": [[{"path": "settings.equal_axes", "exists": false}], [{"path": "settings.equal_axes", "eq": false}]]
             },
             "paths": ["settings.equal_axes"]
         },
@@ -70,45 +29,22 @@
             "id": "pie-hole",
             "severity": "minor",
             "why": "the pie has a hole",
-            "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.hole",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.hole",
-                            "eq": 0
-                        }
-                    ]
-                ]
-            },
+            "check": {"any": [[{"path": "settings.hole", "exists": false}], [{"path": "settings.hole", "eq": 0}]]},
             "paths": ["settings.hole"]
         },
         {
             "id": "legend",
             "severity": "minor",
             "why": "the legend is hidden",
-            "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.showlegend",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.showlegend",
-                            "eq": true
-                        }
-                    ]
-                ]
-            },
+            "check": {"any": [[{"path": "settings.showlegend", "exists": false}], [{"path": "settings.showlegend", "eq": true}]]},
             "paths": ["settings.showlegend"]
+        },
+        {
+            "id": "extra-tracks",
+            "severity": "material",
+            "why": "more tracks than the request asks for",
+            "check": {"any": [[{"path": "tracks", "exists": false}], [{"path": "tracks", "len_between": [0, 1]}]]},
+            "paths": ["tracks"]
         }
     ]
 }

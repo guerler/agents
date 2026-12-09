@@ -4,53 +4,36 @@
             "id": "base-map",
             "severity": "material",
             "why": "the base map is removed, so the data loses its geographic context",
-            "check": {
-                "path": "settings.map_style",
-                "ne": "no_map"
-            },
+            "check": {"path": "settings.map_style", "ne": "no_map"},
             "paths": ["settings.map_style"]
         },
         {
             "id": "map-style",
             "severity": "minor",
             "why": "the base map style differs from the default",
-            "check": {
-                "path": "settings.map_style",
-                "eq": "dark-matter"
-            },
+            "check": {"path": "settings.map_style", "eq": "dark-matter"},
             "paths": ["settings.map_style"]
         },
         {
             "id": "tilt",
             "severity": "minor",
             "why": "the map is tilted",
-            "check": {
-                "any": [
-                    [
-                        {
-                            "path": "settings.view.pitch",
-                            "exists": false
-                        }
-                    ],
-                    [
-                        {
-                            "path": "settings.view.pitch",
-                            "eq": 0
-                        }
-                    ]
-                ]
-            },
+            "check": {"any": [[{"path": "settings.view.pitch", "exists": false}], [{"path": "settings.view.pitch", "eq": 0}]]},
             "paths": ["settings.view"]
         },
         {
             "id": "read-only",
             "severity": "minor",
             "why": "the side panel is hidden",
-            "check": {
-                "path": "settings.read_only",
-                "eq": false
-            },
+            "check": {"path": "settings.read_only", "eq": false},
             "paths": ["settings.read_only"]
+        },
+        {
+            "id": "extra-tracks",
+            "severity": "material",
+            "why": "more tracks than the request asks for",
+            "check": {"any": [[{"path": "tracks", "exists": false}], [{"path": "tracks", "len_between": [0, 1]}]]},
+            "paths": ["tracks"]
         }
     ]
 }

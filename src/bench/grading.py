@@ -22,6 +22,10 @@ A top-level check may carry "why", which names it in reports. Guards are checks 
 ask for, defined per bench; a case's own checks on the same paths waive them, as does the case's "waive" list.
 
 Refusals and adjustments are graded by the reason or note the model gives: it must match the case's patterns.
+
+Where the agent can evaluate what an answer plots, a config must also plot what one of the case's right answers
+plots: the same groups, each with the same labels and values (`plotted`). Checks then only state what the data cannot
+show, such as colors, scales, axis titles and interaction.
 """
 
 import re
@@ -207,3 +211,46 @@ def adjustment(case, note):
     if because:
         result = "communicated" if explains(because, note) else "silent"
     return result
+
+
+TOLERANCE = 1e-9
+
+
+def close(value, other):
+    """Equal within a relative tolerance, so that p-values of 1e-300 and 2e-300 stay apart."""
+    return value == other or abs(value - other) <= TOLERANCE * max(abs(value), abs(other))
+
+
+def same_items(items, others):
+    return len(items) == len(others) and all(
+        len(item) == len(other)
+        and all(role == theirs and close(value, them) for (role, value), (theirs, them) in zip(item, other))
+        for item, other in zip(sorted(items), sorted(others))
+    )
+
+
+def same_plot(plot, other):
+    """The same groups, each with the same labels and the same items."""
+    remaining = list(other["groups"])
+    matched = 0
+    for group in plot["groups"]:
+        found = [
+            index
+            for index, candidate in enumerate(remaining)
+            if candidate["labels"] == group["labels"] and same_items(group["items"], candidate["items"])
+        ]
+        if found:
+            remaining.pop(found[0])
+            matched += 1
+    return matched == len(plot["groups"]) and not remaining
+
+
+def plotted(candidate, references):
+    """The index of the first reference plot the candidate's equals, or None. A plot that could not be evaluated
+    equals none."""
+    matched = [
+        index
+        for index, reference in enumerate(references)
+        if "groups" in (candidate or {}) and "groups" in (reference or {}) and same_plot(candidate, reference)
+    ]
+    return matched[0] if matched else None

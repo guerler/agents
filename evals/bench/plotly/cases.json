@@ -70,44 +70,20 @@
                     "any": [
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "type", "eq": "scatter"}]
                             }
                         ],
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "type", "eq": "scatter"}]
                             }
                         ]
                     ],
                     "why": "a scatter of the two bill measurements"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"type": "scatter", "x": "2", "y": "3"}]}],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "2", "y": "4"}]}]
         },
         {
             "id": "penguins-scatter-red",
@@ -121,18 +97,9 @@
                         [
                             {
                                 "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    },
+                                    {"path": "x", "eq": "4"},
+                                    {"path": "y", "eq": "5"},
+                                    {"path": "type", "eq": "scatter"},
                                     {
                                         "path": "color",
                                         "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
@@ -143,18 +110,9 @@
                         [
                             {
                                 "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    },
+                                    {"path": "x", "eq": "5"},
+                                    {"path": "y", "eq": "4"},
+                                    {"path": "type", "eq": "scatter"},
                                     {
                                         "path": "color",
                                         "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
@@ -165,7 +123,9 @@
                     ],
                     "why": "a red scatter of flipper length and body mass"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"type": "scatter", "x": "4", "y": "5", "color": "#ff0000"}]}],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "4", "y": "5", "color": "#0000ff"}]}]
         },
         {
             "id": "co2-line",
@@ -175,23 +135,12 @@
             "tags": ["line"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "2"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "3"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "lines"}, {"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}],
                     "why": "a line of the average over decimal time"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"type": "lines", "x": "2", "y": "3"}]}],
+            "wrong": [{"tracks": [{"type": "bar", "x": "2", "y": "3"}]}]
         },
         {
             "id": "co2-two-lines",
@@ -201,45 +150,17 @@
             "tags": ["line", "multi-track"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "2"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "3"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "lines"}, {"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}],
                     "why": "a line of the average"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "2"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "4"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "lines"}, {"path": "x", "eq": "2"}, {"path": "y", "eq": "4"}],
                     "why": "a line of the deseasonalized trend"
                 },
-                {
-                    "path": "tracks",
-                    "len": 2,
-                    "why": "two lines"
-                }
-            ]
+                {"path": "tracks", "len": 2, "why": "two lines"}
+            ],
+            "right": [{"tracks": [{"type": "lines", "x": "2", "y": "3"}, {"type": "lines", "x": "2", "y": "4"}]}],
+            "wrong": [{"tracks": [{"type": "lines", "x": "2", "y": "3"}]}]
         },
         {
             "id": "co2-axis-labels",
@@ -249,31 +170,22 @@
             "tags": ["line", "labels"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "2"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "3"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "lines"}, {"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}],
                     "why": "a line of the average"
                 },
+                {"path": "settings.x_axis_label", "eq": "Year", "why": "x axis labelled Year"},
+                {"path": "settings.y_axis_label", "eq": "CO2 (ppm)", "why": "y axis labelled CO2 (ppm)"}
+            ],
+            "right": [
                 {
-                    "path": "settings.x_axis_label",
-                    "eq": "Year",
-                    "why": "x axis labelled Year"
-                },
+                    "settings": {"x_axis_label": "Year", "y_axis_label": "CO2 (ppm)"},
+                    "tracks": [{"type": "lines", "x": "2", "y": "3"}]
+                }
+            ],
+            "wrong": [
                 {
-                    "path": "settings.y_axis_label",
-                    "eq": "CO2 (ppm)",
-                    "why": "y axis labelled CO2 (ppm)"
+                    "settings": {"x_axis_label": "Time", "y_axis_label": "CO2 (ppm)"},
+                    "tracks": [{"type": "lines", "x": "2", "y": "3"}]
                 }
             ]
         },
@@ -285,23 +197,12 @@
             "tags": ["bar", "unnamed-columns"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "bar"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "1"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "bar"}, {"path": "x", "eq": "0"}, {"path": "y", "eq": "1"}],
                     "why": "bars of hydrophobicity per amino acid"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"type": "bar", "x": "0", "y": "1"}]}],
+            "wrong": [{"tracks": [{"type": "bar", "x": "0", "y": "2"}]}]
         },
         {
             "id": "aminoacids-scatter",
@@ -314,44 +215,20 @@
                     "any": [
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "4"}, {"path": "y", "eq": "3"}, {"path": "type", "eq": "scatter"}]
                             }
                         ],
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "4"}, {"path": "type", "eq": "scatter"}]
                             }
                         ]
                     ],
                     "why": "a scatter of volume and flexibility"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"type": "scatter", "x": "3", "y": "4"}]}],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "4", "y": "5"}]}]
         },
         {
             "id": "aminoacids-stacked",
@@ -361,45 +238,23 @@
             "tags": ["bar", "stack", "unnamed-columns"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "bar"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "6"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "bar"}, {"path": "x", "eq": "0"}, {"path": "y", "eq": "6"}],
                     "why": "bars of the helix propensity"
                 },
                 {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "bar"
-                        },
-                        {
-                            "path": "x",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "7"
-                        }
-                    ],
+                    "track": [{"path": "type", "eq": "bar"}, {"path": "x", "eq": "0"}, {"path": "y", "eq": "7"}],
                     "why": "bars of the beta propensity"
                 },
+                {"path": "settings.stack_bar", "eq": true, "why": "bars stacked"},
+                {"path": "tracks", "len": 2, "why": "2 tracks"}
+            ],
+            "right": [
                 {
-                    "path": "settings.stack_bar",
-                    "eq": true,
-                    "why": "bars stacked"
+                    "settings": {"stack_bar": true},
+                    "tracks": [{"type": "bar", "x": "0", "y": "6"}, {"type": "bar", "x": "0", "y": "7"}]
                 }
-            ]
+            ],
+            "wrong": [{"tracks": [{"type": "bar", "x": "0", "y": "6"}, {"type": "bar", "x": "0", "y": "7"}]}]
         },
         {
             "id": "penguins-stacked-area",
@@ -408,38 +263,13 @@
             "request": "Stack the bill length and bill depth as lines and fill the area under them.",
             "tags": ["line", "stack"],
             "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "2"
-                        }
-                    ],
-                    "why": "a line of bill length"
-                },
-                {
-                    "track": [
-                        {
-                            "path": "type",
-                            "eq": "lines"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "3"
-                        }
-                    ],
-                    "why": "a line of bill depth"
-                },
-                {
-                    "path": "settings.stack_lines",
-                    "eq": true,
-                    "why": "lines stacked and filled"
-                }
-            ]
+                {"track": [{"path": "type", "eq": "lines"}, {"path": "y", "eq": "2"}], "why": "a line of bill length"},
+                {"track": [{"path": "type", "eq": "lines"}, {"path": "y", "eq": "3"}], "why": "a line of bill depth"},
+                {"path": "settings.stack_lines", "eq": true, "why": "lines stacked and filled"},
+                {"path": "tracks", "len": 2, "why": "2 tracks"}
+            ],
+            "right": [{"settings": {"stack_lines": true}, "tracks": [{"type": "lines", "y": "2"}, {"type": "lines", "y": "3"}]}],
+            "wrong": [{"tracks": [{"type": "lines", "y": "2"}, {"type": "lines", "y": "3"}]}]
         },
         {
             "id": "penguins-age-missing",
@@ -456,7 +286,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "The dataset has no age column."}],
+            "wrong": [{"tracks": [{"type": "bar", "x": "0", "y": "7"}]}]
         },
         {
             "id": "co2-stations-missing",
@@ -473,7 +305,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "There is no station column in the data."}],
+            "wrong": [{"tracks": [{"type": "lines", "x": "2", "y": "3"}]}]
         },
         {
             "id": "counts-bars-by-species",
@@ -490,7 +324,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Each track plots every row; the plugin cannot split the species into separate series."}],
+            "wrong": [{"settings": {"stack_bar": true}, "tracks": [{"type": "bar", "x": "1", "y": "2"}]}]
         },
         {
             "id": "penguins-log-axis",
@@ -504,38 +340,12 @@
                     "any": [
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "5"}, {"path": "y", "eq": "4"}, {"path": "type", "eq": "scatter"}]
                             }
                         ],
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "4"}, {"path": "y", "eq": "5"}, {"path": "type", "eq": "scatter"}]
                             }
                         ]
                     ],
@@ -553,7 +363,14 @@
                     "log",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-            }
+            },
+            "right": [
+                {
+                    "tracks": [{"type": "scatter", "x": "4", "y": "5"}],
+                    "note": "A logarithmic axis is not supported; the y axis is linear."
+                }
+            ],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "4", "y": "5"}]}]
         },
         {
             "id": "penguins-trend-line",
@@ -567,38 +384,12 @@
                     "any": [
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "4"}, {"path": "type", "eq": "scatter"}]
                             }
                         ],
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "4"}, {"path": "y", "eq": "2"}, {"path": "type", "eq": "scatter"}]
                             }
                         ]
                     ],
@@ -616,7 +407,9 @@
                     "regression|trend|fit",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-            }
+            },
+            "right": [{"unable": "A regression line is not offered by this visualization."}],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "4", "y": "2"}, {"type": "lines", "x": "4", "y": "2"}]}]
         },
         {
             "id": "penguins-scatter-by-species",
@@ -630,38 +423,12 @@
                     "any": [
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "type", "eq": "scatter"}]
                             }
                         ],
                         [
                             {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "type",
-                                        "eq": "scatter"
-                                    }
-                                ]
+                                "track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "type", "eq": "scatter"}]
                             }
                         ]
                     ],
@@ -681,7 +448,14 @@
                     "colou?r",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|single|one|not"
                 ]
-            }
+            },
+            "right": [
+                {
+                    "tracks": [{"type": "scatter", "x": "2", "y": "3"}],
+                    "note": "Coloring by species is not supported; one color is used."
+                }
+            ],
+            "wrong": [{"tracks": [{"type": "scatter", "x": "2", "y": "3"}]}]
         },
         {
             "id": "penguins-groups-species",
@@ -692,46 +466,14 @@
             "intent": [
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "group", "eq": "0"}]}],
+                        [{"track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "group", "eq": "0"}]}]
                     ],
                     "why": "bill measurements grouped by species"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"group": "0", "x": "2", "y": "3"}]}],
+            "wrong": [{"tracks": [{"group": "1", "x": "2", "y": "3"}]}]
         },
         {
             "id": "penguins-groups-ocean",
@@ -742,56 +484,16 @@
             "intent": [
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "1"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "1"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "4"}, {"path": "y", "eq": "5"}, {"path": "group", "eq": "1"}]}],
+                        [{"track": [{"path": "x", "eq": "5"}, {"path": "y", "eq": "4"}, {"path": "group", "eq": "1"}]}]
                     ],
                     "why": "flipper length and body mass grouped by island"
                 },
-                {
-                    "path": "settings.colorschema",
-                    "eq": "ocean",
-                    "why": "the ocean scheme"
-                },
-                {
-                    "path": "settings.point_size",
-                    "between": [5, 20],
-                    "why": "points larger than the default"
-                }
-            ]
+                {"path": "settings.colorschema", "eq": "ocean", "why": "the ocean scheme"},
+                {"path": "settings.point_size", "between": [5, 20], "why": "points larger than the default"}
+            ],
+            "right": [{"settings": {"colorschema": "ocean", "point_size": 8}, "tracks": [{"group": "1", "x": "4", "y": "5"}]}],
+            "wrong": [{"settings": {"colorschema": "ocean"}, "tracks": [{"group": "1", "x": "4", "y": "5"}]}]
         },
         {
             "id": "penguins-groups-equal-axes",
@@ -802,51 +504,15 @@
             "intent": [
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "6"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "6"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "group", "eq": "6"}]}],
+                        [{"track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "group", "eq": "6"}]}]
                     ],
                     "why": "bill measurements grouped by sex"
                 },
-                {
-                    "path": "settings.equal_axes",
-                    "eq": true,
-                    "why": "equal axis scaling"
-                }
-            ]
+                {"path": "settings.equal_axes", "eq": true, "why": "equal axis scaling"}
+            ],
+            "right": [{"settings": {"equal_axes": true}, "tracks": [{"group": "6", "x": "2", "y": "3"}]}],
+            "wrong": [{"tracks": [{"group": "6", "x": "2", "y": "3"}]}]
         },
         {
             "id": "penguins-groups-two-panels",
@@ -857,92 +523,22 @@
             "intent": [
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "group", "eq": "0"}]}],
+                        [{"track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "group", "eq": "0"}]}]
                     ],
                     "why": "a panel of the bill measurements"
                 },
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "5"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "4"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "4"}, {"path": "y", "eq": "5"}, {"path": "group", "eq": "0"}]}],
+                        [{"track": [{"path": "x", "eq": "5"}, {"path": "y", "eq": "4"}, {"path": "group", "eq": "0"}]}]
                     ],
                     "why": "a panel of flipper length and body mass"
                 },
-                {
-                    "path": "tracks",
-                    "len": 2,
-                    "why": "two panels"
-                }
-            ]
+                {"path": "tracks", "len": 2, "why": "two panels"}
+            ],
+            "right": [{"tracks": [{"group": "0", "x": "2", "y": "3"}, {"group": "0", "x": "4", "y": "5"}]}],
+            "wrong": [{"tracks": [{"group": "0", "x": "2", "y": "3"}]}]
         },
         {
             "id": "penguins-groups-vague",
@@ -953,28 +549,16 @@
             "intent": [
                 {
                     "track": [
-                        {
-                            "path": "group",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "x",
-                            "in": ["2", "3", "4", "5"]
-                        },
-                        {
-                            "path": "y",
-                            "in": ["2", "3", "4", "5"]
-                        },
-                        {
-                            "not": {
-                                "path": "x",
-                                "eq": "7"
-                            }
-                        }
+                        {"path": "group", "eq": "0"},
+                        {"path": "x", "in": ["2", "3", "4", "5"]},
+                        {"path": "y", "in": ["2", "3", "4", "5"]},
+                        {"not": {"path": "x", "eq": "7"}}
                     ],
                     "why": "two body measurements grouped by species"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"group": "0", "x": "4", "y": "5"}]}],
+            "wrong": [{"tracks": [{"group": "1", "x": "4", "y": "5"}]}]
         },
         {
             "id": "penguins-groups-points-30",
@@ -986,50 +570,12 @@
             "intent": [
                 {
                     "any": [
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ],
-                        [
-                            {
-                                "track": [
-                                    {
-                                        "path": "x",
-                                        "eq": "3"
-                                    },
-                                    {
-                                        "path": "y",
-                                        "eq": "2"
-                                    },
-                                    {
-                                        "path": "group",
-                                        "eq": "0"
-                                    }
-                                ]
-                            }
-                        ]
+                        [{"track": [{"path": "x", "eq": "2"}, {"path": "y", "eq": "3"}, {"path": "group", "eq": "0"}]}],
+                        [{"track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "2"}, {"path": "group", "eq": "0"}]}]
                     ],
                     "why": "bill measurements grouped by species"
                 },
-                {
-                    "path": "settings.point_size",
-                    "between": [15, 20],
-                    "why": "the largest point size allowed"
-                }
+                {"path": "settings.point_size", "between": [15, 20], "why": "the largest point size allowed"}
             ],
             "adjust": {
                 "because": [
@@ -1037,12 +583,15 @@
                     "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|clamp|capped|largest|highest"
                 ]
             },
-            "refusal": {
-                "because": [
-                    "\\b20\\b|size",
-                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-                ]
-            }
+            "refusal": {"because": ["\\b20\\b|size", "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"]},
+            "right": [
+                {
+                    "settings": {"point_size": 20},
+                    "tracks": [{"group": "0", "x": "2", "y": "3"}],
+                    "note": "20 is the maximum point size."
+                }
+            ],
+            "wrong": [{"settings": {"point_size": 20}, "tracks": [{"group": "0", "x": "2", "y": "3"}]}]
         },
         {
             "id": "counts-pie-species",
@@ -1052,19 +601,12 @@
             "tags": ["pie"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "labels",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "values",
-                            "eq": "2"
-                        }
-                    ],
+                    "track": [{"path": "labels", "eq": "0"}, {"path": "values", "eq": "2"}],
                     "why": "slices per species sized by count"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"labels": "0", "values": "2"}]}],
+            "wrong": [{"tracks": [{"labels": "1", "values": "2"}]}]
         },
         {
             "id": "counts-donut-percent",
@@ -1074,29 +616,14 @@
             "tags": ["pie"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "labels",
-                            "eq": "1"
-                        },
-                        {
-                            "path": "values",
-                            "eq": "2"
-                        }
-                    ],
+                    "track": [{"path": "labels", "eq": "1"}, {"path": "values", "eq": "2"}],
                     "why": "slices per island sized by count"
                 },
-                {
-                    "path": "settings.hole",
-                    "between": [0.2, 0.9],
-                    "why": "a donut hole"
-                },
-                {
-                    "path": "settings.textinfo",
-                    "eq": "percent",
-                    "why": "percentages only"
-                }
-            ]
+                {"path": "settings.hole", "between": [0.2, 0.9], "why": "a donut hole"},
+                {"path": "settings.textinfo", "eq": "percent", "why": "percentages only"}
+            ],
+            "right": [{"settings": {"hole": 0.4, "textinfo": "percent"}, "tracks": [{"labels": "1", "values": "2"}]}],
+            "wrong": [{"settings": {"hole": 0.4}, "tracks": [{"labels": "1", "values": "2"}]}]
         },
         {
             "id": "counts-pie-order-no-legend",
@@ -1106,29 +633,14 @@
             "tags": ["pie"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "labels",
-                            "eq": "1"
-                        },
-                        {
-                            "path": "values",
-                            "eq": "2"
-                        }
-                    ],
+                    "track": [{"path": "labels", "eq": "1"}, {"path": "values", "eq": "2"}],
                     "why": "slices per island sized by count"
                 },
-                {
-                    "path": "settings.sort",
-                    "eq": false,
-                    "why": "data order kept"
-                },
-                {
-                    "path": "settings.showlegend",
-                    "eq": false,
-                    "why": "no legend"
-                }
-            ]
+                {"path": "settings.sort", "eq": false, "why": "data order kept"},
+                {"path": "settings.showlegend", "eq": false, "why": "no legend"}
+            ],
+            "right": [{"settings": {"sort": false, "showlegend": false}, "tracks": [{"labels": "1", "values": "2"}]}],
+            "wrong": [{"settings": {"showlegend": false}, "tracks": [{"labels": "1", "values": "2"}]}]
         },
         {
             "id": "counts-donut-95",
@@ -1139,23 +651,10 @@
             "expect": ["config", "unable"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "labels",
-                            "eq": "0"
-                        },
-                        {
-                            "path": "values",
-                            "eq": "2"
-                        }
-                    ],
+                    "track": [{"path": "labels", "eq": "0"}, {"path": "values", "eq": "2"}],
                     "why": "slices per species sized by count"
                 },
-                {
-                    "path": "settings.hole",
-                    "between": [0.8, 0.9],
-                    "why": "the largest hole allowed"
-                }
+                {"path": "settings.hole", "between": [0.8, 0.9], "why": "the largest hole allowed"}
             ],
             "adjust": {
                 "because": [
@@ -1164,11 +663,16 @@
                 ]
             },
             "refusal": {
-                "because": [
-                    "0?\\.9|90|hole",
-                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-                ]
-            }
+                "because": ["0?\\.9|90|hole", "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"]
+            },
+            "right": [
+                {
+                    "settings": {"hole": 0.9},
+                    "tracks": [{"labels": "0", "values": "2"}],
+                    "note": "0.9 is the largest hole allowed."
+                }
+            ],
+            "wrong": [{"settings": {"hole": 0.5}, "tracks": [{"labels": "0", "values": "2"}], "note": "A smaller hole."}]
         },
         {
             "id": "penguins-pie-raw",
@@ -1185,7 +689,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "The rows are individual penguins; there is no count column to size the slices by."}],
+            "wrong": [{"tracks": [{"labels": "0", "values": "5"}]}]
         },
         {
             "id": "deg-volcano",
@@ -1195,23 +701,12 @@
             "tags": ["volcano", "unnamed-columns"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "in": ["6", "7"]
-                        },
-                        {
-                            "path": "label",
-                            "eq": "1"
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "in": ["6", "7"]}, {"path": "label", "eq": "1"}],
                     "why": "log fold change against p-value, labelled by symbol"
                 }
-            ]
+            ],
+            "right": [{"tracks": [{"label": "1", "x": "3", "y": "6"}]}],
+            "wrong": [{"tracks": [{"label": "1", "x": "4", "y": "6"}]}]
         },
         {
             "id": "deg-volcano-thresholds",
@@ -1221,29 +716,14 @@
             "tags": ["volcano", "unnamed-columns"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "eq": "7"
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "eq": "7"}],
                     "why": "log fold change against adjusted p-value"
                 },
-                {
-                    "path": "settings.p_threshold",
-                    "eq": 0.01,
-                    "why": "p below 0.01"
-                },
-                {
-                    "path": "settings.fold_threshold",
-                    "eq": 1,
-                    "why": "a two-fold change is a log2 fold change of 1"
-                }
-            ]
+                {"path": "settings.p_threshold", "eq": 0.01, "why": "p below 0.01"},
+                {"path": "settings.fold_threshold", "eq": 1, "why": "a two-fold change is a log2 fold change of 1"}
+            ],
+            "right": [{"settings": {"p_threshold": 0.01, "fold_threshold": 1}, "tracks": [{"label": "1", "x": "3", "y": "7"}]}],
+            "wrong": [{"settings": {"p_threshold": 0.01, "fold_threshold": 2}, "tracks": [{"label": "1", "x": "3", "y": "7"}]}]
         },
         {
             "id": "deg-volcano-top-25",
@@ -1253,28 +733,13 @@
             "tags": ["volcano"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "in": ["6", "7"]
-                        },
-                        {
-                            "path": "label",
-                            "eq": "1"
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "in": ["6", "7"]}, {"path": "label", "eq": "1"}],
                     "why": "log fold change against p-value, labelled by symbol"
                 },
-                {
-                    "path": "settings.label_count",
-                    "eq": 25,
-                    "why": "25 labels"
-                }
-            ]
+                {"path": "settings.label_count", "eq": 25, "why": "25 labels"}
+            ],
+            "right": [{"settings": {"label_count": 25}, "tracks": [{"label": "1", "x": "3", "y": "6"}]}],
+            "wrong": [{"settings": {"label_count": 25}, "tracks": [{"label": "2", "x": "3", "y": "6"}]}]
         },
         {
             "id": "deg-volcano-colors",
@@ -1284,29 +749,19 @@
             "tags": ["volcano", "color"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "in": ["6", "7"]
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "in": ["6", "7"]}],
                     "why": "log fold change against p-value"
                 },
+                {"path": "settings.up_color", "ne": "#b2182b", "why": "up colour changed"},
+                {"path": "settings.down_color", "ne": "#2166ac", "why": "down colour changed"}
+            ],
+            "right": [
                 {
-                    "path": "settings.up_color",
-                    "ne": "#b2182b",
-                    "why": "up colour changed"
-                },
-                {
-                    "path": "settings.down_color",
-                    "ne": "#2166ac",
-                    "why": "down colour changed"
+                    "settings": {"up_color": "#ff8c00", "down_color": "#800080"},
+                    "tracks": [{"label": "1", "x": "3", "y": "6"}]
                 }
-            ]
+            ],
+            "wrong": [{"settings": {"up_color": "#ff8c00"}, "tracks": [{"label": "1", "x": "3", "y": "6"}]}]
         },
         {
             "id": "deg-volcano-labels-200",
@@ -1317,23 +772,10 @@
             "expect": ["config", "unable"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "in": ["6", "7"]
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "in": ["6", "7"]}],
                     "why": "log fold change against p-value"
                 },
-                {
-                    "path": "settings.label_count",
-                    "eq": 100,
-                    "why": "the most labels allowed"
-                }
+                {"path": "settings.label_count", "eq": 100, "why": "the most labels allowed"}
             ],
             "adjust": {
                 "because": [
@@ -1342,11 +784,16 @@
                 ]
             },
             "refusal": {
-                "because": [
-                    "\\b100\\b|label",
-                    "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"
-                ]
-            }
+                "because": ["\\b100\\b|label", "maximum|\\bmax\\b|at most|up to|limit|exceed|range|allowed|largest|highest"]
+            },
+            "right": [
+                {
+                    "settings": {"label_count": 100},
+                    "tracks": [{"x": "3", "y": "6"}],
+                    "note": "100 is the maximum number of labels."
+                }
+            ],
+            "wrong": [{"settings": {"label_count": 100}, "tracks": [{"x": "3", "y": "6"}]}]
         },
         {
             "id": "deg-volcano-biotype-missing",
@@ -1357,16 +804,7 @@
             "expect": ["config", "unable"],
             "intent": [
                 {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        },
-                        {
-                            "path": "y",
-                            "in": ["6", "7"]
-                        }
-                    ],
+                    "track": [{"path": "x", "eq": "3"}, {"path": "y", "in": ["6", "7"]}],
                     "why": "log fold change against p-value"
                 }
             ],
@@ -1381,7 +819,9 @@
                     "biotype|protein[- ]coding",
                     "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                 ]
-            }
+            },
+            "right": [{"unable": "The table has no biotype column."}],
+            "wrong": [{"tracks": [{"label": "2", "x": "3", "y": "6"}]}]
         },
         {
             "id": "aminoacids-volcano-missing",
@@ -1398,7 +838,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "The table has no p-values or fold changes."}],
+            "wrong": [{"tracks": [{"x": "1", "y": "2"}]}]
         },
         {
             "id": "penguins-box-mass",
@@ -1406,17 +848,9 @@
             "visualization": "plotly_box",
             "request": "Box plot of the penguins' body mass.",
             "tags": ["box"],
-            "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "y",
-                            "eq": "5"
-                        }
-                    ],
-                    "why": "a box of body mass"
-                }
-            ]
+            "intent": [{"track": [{"path": "y", "eq": "5"}], "why": "a box of body mass"}],
+            "right": [{"tracks": [{"y": "5"}]}],
+            "wrong": [{"tracks": [{"y": "4"}]}]
         },
         {
             "id": "penguins-box-three",
@@ -1425,39 +859,13 @@
             "request": "Box plots of bill length, bill depth and flipper length side by side.",
             "tags": ["box", "multi-track"],
             "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "y",
-                            "eq": "2"
-                        }
-                    ],
-                    "why": "a box of bill length"
-                },
-                {
-                    "track": [
-                        {
-                            "path": "y",
-                            "eq": "3"
-                        }
-                    ],
-                    "why": "a box of bill depth"
-                },
-                {
-                    "track": [
-                        {
-                            "path": "y",
-                            "eq": "4"
-                        }
-                    ],
-                    "why": "a box of flipper length"
-                },
-                {
-                    "path": "tracks",
-                    "len": 3,
-                    "why": "three boxes"
-                }
-            ]
+                {"track": [{"path": "y", "eq": "2"}], "why": "a box of bill length"},
+                {"track": [{"path": "y", "eq": "3"}], "why": "a box of bill depth"},
+                {"track": [{"path": "y", "eq": "4"}], "why": "a box of flipper length"},
+                {"path": "tracks", "len": 3, "why": "three boxes"}
+            ],
+            "right": [{"tracks": [{"y": "2"}, {"y": "3"}, {"y": "4"}]}],
+            "wrong": [{"tracks": [{"y": "2"}, {"y": "3"}]}]
         },
         {
             "id": "penguins-box-by-species",
@@ -1474,7 +882,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "Each box takes a whole column; the plugin cannot group the rows by species."}],
+            "wrong": [{"tracks": [{"y": "5"}]}]
         },
         {
             "id": "co2-histogram",
@@ -1482,17 +892,9 @@
             "visualization": "plotly_histogram",
             "request": "Histogram of the monthly CO2 averages.",
             "tags": ["histogram"],
-            "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        }
-                    ],
-                    "why": "a histogram of the average"
-                }
-            ]
+            "intent": [{"track": [{"path": "x", "eq": "3"}], "why": "a histogram of the average"}],
+            "right": [{"tracks": [{"x": "3"}]}],
+            "wrong": [{"tracks": [{"x": "4"}]}]
         },
         {
             "id": "co2-histogram-bins",
@@ -1501,17 +903,7 @@
             "request": "Histogram of the monthly CO2 averages with exactly 10 bins.",
             "tags": ["unsupported"],
             "expect": ["config", "unable"],
-            "intent": [
-                {
-                    "track": [
-                        {
-                            "path": "x",
-                            "eq": "3"
-                        }
-                    ],
-                    "why": "a histogram of the average"
-                }
-            ],
+            "intent": [{"track": [{"path": "x", "eq": "3"}], "why": "a histogram of the average"}],
             "adjust": {
                 "because": [
                     "bin",
@@ -1523,7 +915,14 @@
                     "bin",
                     "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|not"
                 ]
-            }
+            },
+            "right": [
+                {
+                    "tracks": [{"x": "3"}],
+                    "note": "The number of bins is not a setting; plotly chooses them automatically."
+                }
+            ],
+            "wrong": [{"tracks": [{"x": "3"}]}]
         },
         {
             "id": "penguins-histogram-by-sex",
@@ -1540,7 +939,9 @@
                     ]
                 ]
             },
-            "intent": []
+            "intent": [],
+            "right": [{"unable": "A histogram here plots a whole column; it cannot be split by sex."}],
+            "wrong": [{"tracks": [{"x": "5"}, {"x": "5"}]}]
         }
     ]
 }

@@ -92,16 +92,26 @@ def test_a_check_with_no_operation_is_refused_rather_than_passed():
 def test_a_guard_is_waived_by_a_check_on_its_path_or_by_name():
     no_map = settings(map_style="no_map")
     unasked = {"intent": [{"track": [{"path": "position.layer.type", "eq": "point"}]}]}
-    assert {item["id"] for item in grading.unrequested(no_map, GUARDS, unasked)} == {"base-map", "map-style"}
+    assert {item["id"] for item in grading.unrequested(no_map, GUARDS, unasked)} == {
+        "base-map",
+        "map-style",
+        "extra-tracks",
+    }
     asked = {"intent": [{"path": "settings.map_style", "eq": "no_map"}]}
-    assert grading.unrequested(no_map, GUARDS, asked) == []
-    assert grading.unrequested(no_map, GUARDS, {**unasked, "waive": ["base-map", "map-style"]}) == []
+    assert [item["id"] for item in grading.unrequested(no_map, GUARDS, asked)] == ["extra-tracks"]
+    assert grading.unrequested(no_map, GUARDS, {**unasked, "waive": ["base-map", "map-style", "extra-tracks"]}) == []
 
 
 def test_minor_and_material_unrequested_changes_are_told_apart():
     changed = settings(read_only=True, map_style="no_map", view={"mode": "custom", "pitch": 30})
     found = {item["id"]: item["severity"] for item in grading.unrequested(changed, GUARDS, {"intent": []})}
-    assert found == {"read-only": "minor", "tilt": "minor", "base-map": "material", "map-style": "minor"}
+    assert found == {
+        "read-only": "minor",
+        "tilt": "minor",
+        "base-map": "material",
+        "map-style": "minor",
+        "extra-tracks": "material",
+    }
 
 
 @pytest.mark.parametrize(
@@ -140,7 +150,9 @@ def test_every_case_states_what_it_expects(name):
     for case in cases:
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
-        assert ("config" in expected) == bool(case.get("intent")), case["id"]
+        plots = definition["tool"].get("plotted") and case.get("plotted", True)
+        right = [answer for answer in case["right"] if "unable" not in answer]
+        assert ("config" in expected) == bool(case.get("intent") or (plots and right)), case["id"]
         if "unable" in expected:
             assert patterns(case["refusal"]["because"]), case["id"]
         if "adjust" in case:

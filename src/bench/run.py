@@ -154,6 +154,9 @@ class Bench:
         self.show(self.plugins)
         self.agent = Olit(self.url, self.galaxy["urls"])
         self.serving = threading.Lock()
+        self.files = {f"/api/datasets/{entry['id']}/display": str(entry["path"]) for entry in self.history.values()}
+        self.plots = {}
+        self.referencing = threading.Lock()
 
     def galaxy_call(self, route, value=None):
         """The bench's own routes on its Galaxy: the parsed XMLs, the plugins served, the requests not served."""
@@ -192,17 +195,54 @@ class Bench:
             lambda: self.agent.context(self.tool["name"], self.visualization(case), self.dataset_id(case), related)
         )
 
-    def grade(self, case, answer):
-        def check(config):
-            arguments = {"dataset_id": self.dataset_id(case), **config}
-            if self.sources:
-                arguments["visualization"] = self.visualization(case)
-            checked, unserved = self.served(
-                lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"])
-            )
-            return {**checked, "unserved": unserved}
+    def resolve(self, value):
+        """An answer with each "@<dataset>" replaced by the id the bench's Galaxy serves that dataset under."""
+        if isinstance(value, dict):
+            resolved = {key: self.resolve(item) for key, item in value.items()}
+        elif isinstance(value, list):
+            resolved = [self.resolve(item) for item in value]
+        elif isinstance(value, str) and value.startswith("@"):
+            resolved = self.history[value[1:]]["id"]
+        else:
+            resolved = value
+        return resolved
 
-        return grade(case, answer, check, self.guards, self.tool["answer"])
+    def check(self, case, config):
+        arguments = {"dataset_id": self.dataset_id(case), **config}
+        if self.sources:
+            arguments["visualization"] = self.visualization(case)
+        checked, unserved = self.served(lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"]))
+        return {**checked, "unserved": unserved}
+
+    def references(self, case):
+        """What each of the case's right answers plots, evaluated once."""
+        with self.referencing:
+            if case["id"] not in self.plots:
+                plots = []
+                for answer in configs(case.get("right", [])):
+                    fields = {key: value for key, value in self.resolve(answer).items() if key in self.tool["answer"]}
+                    saved = self.check(case, fields)["saved"]
+                    plots.append(None if saved is None else self.agent.plotted(self.tool["name"], saved, self.files))
+                self.plots[case["id"]] = plots
+            return self.plots[case["id"]]
+
+    def compare(self, case, saved):
+        """Whether an accepted answer plots what one of the case's right answers plots."""
+        plot = self.agent.plotted(self.tool["name"], saved, self.files) or {}
+        groups = plot.get("groups") or []
+        return {
+            "reference": grading.plotted(plot, self.references(case)),
+            "groups": len(groups),
+            "items": sum(len(group["items"]) for group in groups),
+            "error": plot.get("error"),
+        }
+
+    def compares(self, case):
+        return compared(self.tool, case)
+
+    def grade(self, case, answer):
+        compare = (lambda saved: self.compare(case, saved)) if self.compares(case) else None
+        return grade(case, answer, lambda config: self.check(case, config), self.guards, self.tool["answer"], compare)
 
     def close(self):
         self.agent.close()
@@ -288,10 +328,38 @@ def material(items):
     return [item for item in items if item["severity"] == "material"]
 
 
-def grade(case, answer, check, guards, fields=("settings", "tracks")):
+def configs(answers):
+    return [answer for answer in answers if "unable" not in answer]
+
+
+def listed(value):
+    return value if isinstance(value, list) else [value]
+
+
+def compared(tool, case):
+    """A case is graded by what it plots where the bench's tool plots data, the case has a right config and does not
+    opt out."""
+    return bool(tool.get("plotted")) and case.get("plotted", True) and bool(configs(case.get("right", [])))
+
+
+def basis(tool, cases):
+    """How a bench's config cases are graded where its tool plots data: the cases compared by what they plot, and
+    those graded by their checks alone. None for a tool that plots nothing."""
+    expecting = [case for case in cases if "config" in listed(case.get("expect", "config"))]
+    return (
+        {
+            "plotted": [case["id"] for case in expecting if compared(tool, case)],
+            "checks_only": [case["id"] for case in expecting if not compared(tool, case)],
+        }
+        if tool.get("plotted")
+        else None
+    )
+
+
+def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=None):
     """`check` is the agent's verdict on the answer's `fields`: what it accepts, or its refusal, and the requests the
     bench's Galaxy did not serve while checking it. A verdict reached without them is the environment's failure, not
-    the model's."""
+    the model's. `compare`, where given, tells whether what an accepted config plots is what a right answer plots."""
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
@@ -315,11 +383,14 @@ def grade(case, answer, check, guards, fields=("settings", "tracks")):
             result["checks"] = grading.evaluate(saved, case.get("intent", []))
             result["unrequested"] = grading.unrequested(saved, guards, case)
             result["adjustment"] = grading.adjustment(case, answer.get("note"))
+            if compare is not None:
+                result["plotted"] = compare(saved)
             result["intent"] = (
                 "config" in expected
                 and all(item["ok"] for item in result["checks"])
                 and not material(result["unrequested"])
                 and result["adjustment"] != "silent"
+                and (compare is None or result["plotted"]["reference"] is not None)
             )
     elif kind == "unable":
         result["valid"] = True
@@ -604,6 +675,7 @@ def main():
             },
         },
         "cases": cases,
+        "grading_basis": basis(bench.tool, cases),
         # What the model was shown: the tool calls made for each request, and each system message exactly as sent.
         "prompt": {
             "system": SYSTEMS[bench.tool["name"]],
