@@ -7,6 +7,7 @@ It runs with PYTHONHASHSEED=0, since some metadata (PDB chain ids) is built from
     cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler --ref e96d49e8416 --extension geojson
     cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py datatypes
     cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py plugins igv
+    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record igv --url http://localhost:8080/
 
 --ref takes Galaxy's datatypes package and datatypes config from that commit's git objects, without checking it out.
 
@@ -14,6 +15,9 @@ metadata:  each dataset's `<file>.galaxy.json`: what set_meta and set_peek store
            as /api/datasets/<id> shows the metadata, misc_blurb and peek
 datatypes: galaxy_text_datatypes.json, the extensions Galaxy previews as text
 plugins:   each pinned XML's `<name>.galaxy.json`, the fields of /api/plugins/<name> Olit reads
+record:    each dataset's whole /api/datasets/<id> record from a running Galaxy of this checkout, after uploading it
+           to a new history and once Galaxy has hashed it, with what belongs to that instance (ids, job, role, uuid,
+           paths, times) as placeholders
 """
 
 import importlib.abc
@@ -24,7 +28,9 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 import types
+import urllib.request
 
 sys.path[:] = ["lib", "test/unit/data/datatypes"] + [
     entry for entry in sys.path if pathlib.Path(entry or ".").resolve() != pathlib.Path(__file__).resolve().parent
@@ -33,6 +39,7 @@ sys.path[:] = ["lib", "test/unit/data/datatypes"] + [
 BENCH = pathlib.Path(__file__).resolve().parents[2] / "evals" / "bench"
 DATATYPES_CODE = ["lib/galaxy/datatypes", "lib/galaxy/config/sample/datatypes_conf.xml.sample"]
 PLUGINS_CODE = ["lib/galaxy/visualization/plugins"]
+HASH_WAIT = 60
 
 
 def source(paths):
@@ -100,6 +107,21 @@ def write(path, value):
     print(path)
 
 
+def merged(path, **parts):
+    """A dataset's fixture with these parts replaced and the others kept."""
+    kept = json.loads(path.read_text()) if path.exists() else {}
+    return {**kept, **parts}
+
+
+def dataset_files(name):
+    definition = json.loads((BENCH / name / "cases.json").read_text())
+    return [
+        (value if isinstance(value, dict) else {"file": value})
+        | {"path": BENCH / name / "datasets" / (value if isinstance(value, str) else value["file"])}
+        for value in definition["datasets"].values()
+    ]
+
+
 def metadata(name, *options):
     settings = dict(zip(options[::2], options[1::2]))
     config, origin = at(settings["--ref"]) if "--ref" in settings else (DATATYPES_CONFIG, source(DATATYPES_CODE))
@@ -131,7 +153,99 @@ def metadata(name, *options):
         fields = {f"metadata_{key}": getattr(dataset.metadata, key) for key in shown}
         fields["misc_blurb"] = dataset.blurb
         fields["peek"] = datatype.display_peek(dataset) if dataset.peek and dataset.peek != "no peek" else None
-        write(pathlib.Path(f"{file}.galaxy.json"), {"source": origin, "dataset": fields})
+        path = pathlib.Path(f"{file}.galaxy.json")
+        write(path, merged(path, source=origin, dataset=fields))
+
+
+class Galaxy:
+    """A running Galaxy's API, as the user whose key BENCH_GALAXY_KEY holds."""
+
+    def __init__(self, url):
+        self.url = url.rstrip("/") + "/api/"
+        self.key = os.environ["BENCH_GALAXY_KEY"]
+
+    def call(self, method, route, body=None, files=None):
+        data, headers = None, {"x-api-key": self.key}
+        if files is not None:
+            boundary = "benchrecordboundary"
+            parts = [
+                f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
+                for key, value in body.items()
+            ]
+            for key, (filename, content) in files.items():
+                head = f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"; filename="{filename}"\r\n\r\n'
+                parts.append(head.encode() + content + b"\r\n")
+            data = b"".join(parts) + f"--{boundary}--\r\n".encode()
+            headers["content-type"] = f"multipart/form-data; boundary={boundary}"
+        elif body is not None:
+            data = json.dumps(body).encode()
+            headers["content-type"] = "application/json"
+        request = urllib.request.Request(self.url + route, data=data, method=method, headers=headers)
+        with urllib.request.urlopen(request) as response:
+            return json.load(response)
+
+
+def placeholders(shown):
+    """A record with the values only its instance has replaced by the names the bench's Galaxy fills in."""
+    number = pathlib.Path(shown["file_name"]).stem.removeprefix("dataset_")
+    files = str(pathlib.Path(shown["file_name"]).parent.parent)
+    named = {
+        "id": "{id}",
+        "dataset_id": "{dataset_id}",
+        "history_id": "{history_id}",
+        "creating_job": "{job}",
+        "uuid": "{uuid}",
+        "drs_id": "{drs_id}",
+        "create_time": "{create_time}",
+        "update_time": "{update_time}",
+        "permissions": {key: ["{role}"] for key in shown["permissions"]},
+        "hashes": [{**entry, "id": "{number}"} for entry in shown["hashes"]],
+    }
+    text = json.dumps({key: named.get(key, value) for key, value in shown.items()})
+    for value, name in (
+        (files, "{files}"),
+        (shown["history_id"], "{history_id}"),
+        (shown["id"], "{id}"),
+        (f"/datasets/{number}/", "/datasets/{number}/"),
+        (f"dataset_{number}.dat", "dataset_{number}.dat"),
+    ):
+        text = text.replace(value, name)
+    return json.loads(text)
+
+
+def record(name, *options):
+    settings = dict(zip(options[::2], options[1::2]))
+    galaxy = Galaxy(settings.get("--url", "http://localhost:8080/"))
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    version = galaxy.call("GET", "version")
+    origin = f"galaxy@{head}, Galaxy {version['version_major']}, /api/datasets/<id> after an upload through tools/fetch"
+    history = galaxy.call("POST", "histories", {"name": f"bench {name}"})["id"]
+    uploaded = []
+    for entry in dataset_files(name):
+        path = entry["path"]
+        target = {
+            "destination": {"type": "hdas"},
+            "elements": [
+                {"src": "files", "ext": path.suffix.lstrip("."), "dbkey": entry.get("dbkey", "?"), "name": path.name}
+            ],
+        }
+        body = {"history_id": history, "targets": json.dumps([target]), "auto_decompress": "false"}
+        made = galaxy.call("POST", "tools/fetch", body, {"files_0|file_data": (path.name, path.read_bytes())})
+        uploaded.append((path, made["outputs"][0]["id"]))
+    for path, dataset in uploaded:
+        shown = galaxy.call("GET", f"datasets/{dataset}")
+        while shown["state"] not in ("ok", "error", "failed_metadata"):
+            time.sleep(1)
+            shown = galaxy.call("GET", f"datasets/{dataset}")
+        if shown["state"] != "ok":
+            raise SystemExit(f"{path.name} is {shown['state']} in Galaxy")
+        waited = 0
+        while not shown["hashes"] and waited < HASH_WAIT:
+            time.sleep(1)
+            waited += 1
+            shown = galaxy.call("GET", f"datasets/{dataset}")
+        fixture = pathlib.Path(f"{path}.galaxy.json")
+        write(fixture, merged(fixture, record_source=origin, record=placeholders(shown)))
 
 
 def datatypes():
@@ -167,4 +281,4 @@ if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, "PYTHONHASHSEED": "0"})
     command, *rest = sys.argv[1:]
-    {"metadata": metadata, "datatypes": datatypes, "plugins": plugins}[command](*rest)
+    {"metadata": metadata, "datatypes": datatypes, "plugins": plugins, "record": record}[command](*rest)

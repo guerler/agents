@@ -17,5 +17,86 @@
         "metadata_delimiter": ",",
         "misc_blurb": "5 lines 3 columns, 1 comments",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: species. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">species</span></span></th><th class=\"column-index-header\" title=\"Column 2: island. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">island</span></span></th><th class=\"column-index-header\" title=\"Column 3: count. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">count</span></span></th></tr><tr><td>species</td><td>island</td><td>count</td></tr><tr><td>Adelie</td><td>Biscoe</td><td>44</td></tr><tr><td>Adelie</td><td>Dream</td><td>56</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>52</td></tr><tr><td>Chinstrap</td><td>Dream</td><td>68</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 2,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "penguin_counts.csv",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 111,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: species. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">species</span></span></th><th class=\"column-index-header\" title=\"Column 2: island. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">island</span></span></th><th class=\"column-index-header\" title=\"Column 3: count. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">count</span></span></th></tr><tr><td>species</td><td>island</td><td>count</td></tr><tr><td>Adelie</td><td>Biscoe</td><td>44</td></tr><tr><td>Adelie</td><td>Dream</td><td>56</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>52</td></tr><tr><td>Chinstrap</td><td>Dream</td><td>68</td></tr></table>",
+        "extension": "csv",
+        "data_type": "galaxy.datatypes.tabular.CSV",
+        "misc_blurb": "5 lines 3 columns, 1 comments",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "csv",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "c09e974707cd9efa978fc4357a9a4b73a4104d0e579e58031c2e2d50cdf18b74",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded csv file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 5,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 3,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "int"
+        ],
+        "metadata_column_names": [
+            "species",
+            "island",
+            "count"
+        ],
+        "metadata_delimiter": ","
     }
 }

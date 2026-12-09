@@ -3,5 +3,104 @@
     "dataset": {
         "misc_blurb": "19.0 KB",
         "peek": "Binary UCSC BigWig file"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 5,
+        "display_apps": [
+            {
+                "label": "display in IGB",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igb_bigwig/View",
+                        "text": "View",
+                        "app_name": "igb_bigwig",
+                        "link_name": "View"
+                    }
+                ]
+            },
+            {
+                "label": "display with IGV",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_bigwig/web_link_main",
+                        "text": "web current",
+                        "app_name": "igv_bigwig",
+                        "link_name": "web_link_main"
+                    },
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_bigwig/local_default",
+                        "text": "local",
+                        "app_name": "igv_bigwig",
+                        "link_name": "local_default"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "signal.bigwig",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 19025,
+        "visible": true,
+        "peek": "Binary UCSC BigWig file",
+        "extension": "bigwig",
+        "data_type": "galaxy.datatypes.binary.BigWig",
+        "misc_blurb": "19.0 KB",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "bigwig",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "4e1263ae139f73a8eda85710f29a861546b72335ff185cf9744de8de471d0646",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded bigwig file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?"
     }
 }

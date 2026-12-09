@@ -6,8 +6,8 @@ visualization XML and the galaxy-charts input contract, not the agent's loop and
 The bench's engine is agent-independent: cases, datasets, guards, grading, the runner and reports. The agent under
 test is reached through an adapter; `src/bench/olit/` runs Olit's own headless build (`dist/session.mjs`) with a
 scripted model that makes each tool call. Both talk to the bench's Galaxy (`src/bench/galaxy_api.mjs`), a minimal API
-over the bench's files: dataset records with the metadata Galaxy computed for them (`<file>.galaxy.json`), their
-text, the history listing, tool data tables, and the pinned XMLs read with `galaxy-charts-xml-parser`. Any other
+over the bench's files: dataset records as a running Galaxy showed them, with the metadata Galaxy's code computes
+(`<file>.galaxy.json`), their text, the history listing, tool data tables, and the pinned XMLs read with `galaxy-charts-xml-parser`. Any other
 request is answered with an explicit error and reported. Every visualization fits every dataset there: Galaxy's
 datatype matching is left out on purpose. URLs the agent fetches itself, such as IGV's genome list, are served from
 pinned files.
@@ -57,8 +57,10 @@ A folder `evals/bench/<name>/` with:
 
 - `visualizations/<name>.xml`, each listed in `cases.json` under `visualizations` with its source repository,
   commit and path; the pinned copy is what runs, whatever is checked out.
-- `datasets/<file>` and `<file>.galaxy.json`, what Galaxy computes for the file, and `visualizations/<name>.galaxy.json`,
-  what Galaxy's plugin API shows for the XML; both from `src/bench/galaxy.py`.
+- `datasets/<file>` and `<file>.galaxy.json`: `dataset`, what Galaxy's code computes for the file, and `record`, the
+  whole `/api/datasets/<id>` record a running Galaxy showed for it, with its instance's ids, paths and times as
+  placeholders. `visualizations/<name>.galaxy.json` is what Galaxy's plugin API shows for the XML. All from
+  `src/bench/galaxy.py`.
 - `cases.json`: `visualizations`, `datasets` (a file name, or `{file, dbkey}`), optional `sources` (tool data
   tables and URLs to serve), and `cases`. A case may name `related_datasets`, other datasets its request involves, whose
   `get_dataset_details` results the model is shown beside its own dataset's.
@@ -75,6 +77,7 @@ python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz
 python3 src/bench/report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
 python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz   # recorded answers, graded as the bench is now
 cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler   # also: plugins <name>, datatypes
+cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record kepler   # a running Galaxy
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
@@ -115,7 +118,7 @@ four-genome Galaxy table. dbkeys are `hg38` for GENCODE v29, `hg19` for the 1000
 `mag place time sig felt tsunami alert magType`. Geometry, names and values are unchanged; one feature per line.
 Depth stays where USGS puts it, as the third coordinate. Both sources are public domain.
 
-Each `*.galaxy.json` records the Galaxy commit it came from. The GeoJSON property names and types come from
+Each `*.galaxy.json` records the Galaxy commit it came from (`source`, and `record_source` for the record). The GeoJSON property names and types come from
 galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when a dataset changes.
 
 [ne]: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_admin_0_countries.geojson

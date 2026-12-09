@@ -18,5 +18,87 @@
         "metadata_delimiter": "\t",
         "misc_blurb": "20 lines 8 columns, 1 comments",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th></tr><tr><td># Aminoacid</td><td>Hydrophobicity</td><td>Membrane</td><td>Flexibility</td><td>Volume</td><td>Buried</td><td>Helix</td><td>Beta</td></tr><tr><td>Alanine</td><td>0.61</td><td>1.56</td><td>0.357</td><td>52.6</td><td>91.5</td><td>1.42</td><td>0.83</td></tr><tr><td>Arginine</td><td>0.6</td><td>0.45</td><td>0.529</td><td>109.1</td><td>202</td><td>0.98</td><td>0.93</td></tr><tr><td>Asparagine</td><td>0.06</td><td>0.27</td><td>0.463</td><td>75.7</td><td>135.2</td><td>0.67</td><td>0.89</td></tr><tr><td>Aspartic</td><td>0.46</td><td>0.14</td><td>0.511</td><td>68.4</td><td>124.5</td><td>1.01</td><td>0.54</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 5,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "aminoacids.tabular",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 984,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th></tr><tr><td># Aminoacid</td><td>Hydrophobicity</td><td>Membrane</td><td>Flexibility</td><td>Volume</td><td>Buried</td><td>Helix</td><td>Beta</td></tr><tr><td>Alanine</td><td>0.61</td><td>1.56</td><td>0.357</td><td>52.6</td><td>91.5</td><td>1.42</td><td>0.83</td></tr><tr><td>Arginine</td><td>0.6</td><td>0.45</td><td>0.529</td><td>109.1</td><td>202</td><td>0.98</td><td>0.93</td></tr><tr><td>Asparagine</td><td>0.06</td><td>0.27</td><td>0.463</td><td>75.7</td><td>135.2</td><td>0.67</td><td>0.89</td></tr><tr><td>Aspartic</td><td>0.46</td><td>0.14</td><td>0.511</td><td>68.4</td><td>124.5</td><td>1.01</td><td>0.54</td></tr></table>",
+        "extension": "tabular",
+        "data_type": "galaxy.datatypes.tabular.Tabular",
+        "misc_blurb": "20 lines 8 columns, 1 comments",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "tabular",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "57cb613c73797f5895afd759cdaffc4b468157af33fb36927f0996315ae8e34e",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded tabular file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 20,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "str",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t"
     }
 }

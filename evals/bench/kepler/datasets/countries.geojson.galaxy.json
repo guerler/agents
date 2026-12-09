@@ -26,5 +26,95 @@
         ],
         "misc_blurb": "GeoJSON",
         "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Fiji\",\"CONTINENT\":\"Oceania\",\"SUBREGION\":\"Melanesia\",\"POP_EST\":889953,\"GDP_MD\":5496,\"INCOME_GRP\":\"4. Lower middle income\",\"ECONOMY\":\"6. Developing region\"},\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[180,-16.0\n67133],[180,-16.555217],[179.364143,-16.801354],[178.725059,-17.012042],[178.596839,-16.63915],[179.096609,-16.433984],[179.413509,-16.379054],[180,-16.067133]]],[[[178.12557,-17.50481],[178.3736,-17.33992],[178.71806,-17.62846],[178.55271,-18.15059],[177.\n93266,-18.28799],[177.38146,-18.16432],[177.28504,-17.72465],[177.67087,-17.38114],[178.12557,-17.50481]]],[[[-179.79332,-16.020882],[-179.917369,-16.501783],[-180,-16.555217],[-180,-16.067133],[-179.79332,-16.020882]]]]}},\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Tanzania\",\"CONTINENT\":\"Africa\",\"SUBREGION\":\"Eastern Africa\",\"POP_EST\":58005463,\"GDP_MD\":63177,\"INCOME_GRP\":\"5. Low income\",\"ECONOMY\":\"7. Least developed region\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[33.90371"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 6,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "countries.geojson",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 279413,
+        "visible": true,
+        "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Fiji\",\"CONTINENT\":\"Oceania\",\"SUBREGION\":\"Melanesia\",\"POP_EST\":889953,\"GDP_MD\":5496,\"INCOME_GRP\":\"4. Lower middle income\",\"ECONOMY\":\"6. Developing region\"},\"geometry\":{\"type\":\"MultiPolygon\",\"coordinates\":[[[[180,-16.0\n67133],[180,-16.555217],[179.364143,-16.801354],[178.725059,-17.012042],[178.596839,-16.63915],[179.096609,-16.433984],[179.413509,-16.379054],[180,-16.067133]]],[[[178.12557,-17.50481],[178.3736,-17.33992],[178.71806,-17.62846],[178.55271,-18.15059],[177.\n93266,-18.28799],[177.38146,-18.16432],[177.28504,-17.72465],[177.67087,-17.38114],[178.12557,-17.50481]]],[[[-179.79332,-16.020882],[-179.917369,-16.501783],[-180,-16.555217],[-180,-16.067133],[-179.79332,-16.020882]]]]}},\n{\"type\":\"Feature\",\"properties\":{\"NAME\":\"Tanzania\",\"CONTINENT\":\"Africa\",\"SUBREGION\":\"Eastern Africa\",\"POP_EST\":58005463,\"GDP_MD\":63177,\"INCOME_GRP\":\"5. Low income\",\"ECONOMY\":\"7. Least developed region\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[33.90371",
+        "extension": "geojson",
+        "data_type": "galaxy.datatypes.text.GeoJson",
+        "misc_blurb": "GeoJSON",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geojson",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "b20fd09f7062ab4c9d83e4fe9080c6291b2a22947ef4aa9854a01e85e7d737dd",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geojson file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 179,
+        "metadata_geometry_types": [
+            "MultiPolygon",
+            "Polygon"
+        ],
+        "metadata_property_names": [
+            "NAME",
+            "CONTINENT",
+            "SUBREGION",
+            "POP_EST",
+            "GDP_MD",
+            "INCOME_GRP",
+            "ECONOMY"
+        ],
+        "metadata_property_types": [
+            "str",
+            "str",
+            "str",
+            "float",
+            "int",
+            "str",
+            "str"
+        ]
     }
 }

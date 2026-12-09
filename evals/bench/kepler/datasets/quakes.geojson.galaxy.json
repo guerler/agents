@@ -27,5 +27,96 @@
         ],
         "misc_blurb": "GeoJSON",
         "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.6,\"place\":\"67 km SSW of Tambolaka, Indonesia\",\"time\":1743436457424,\"sig\":483,\"felt\":3,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[119.0489,-10.0069,11.867]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"central Mid-Atlantic Ridge\",\"time\":1743428176026,\"sig\":416,\"felt\":null,\"tsunami\":0,\"alert\":null,\"magType\":\"mb\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-29.6505,0.7628,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"63 km SE of Pangai, Tonga\",\"time\":1743371501778,\"sig\":416,\"felt\":1,\"tsunami\":0,\"alert\":null,\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-173.978,-20.267,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.9,\"place\":\"53 km SSE of Pangai, Tonga\",\"time\":1743348829612,\"sig\":536,\"felt\":null,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-174.0813,-20.2249,27.136]}},\n"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 7,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "quakes.geojson",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 92564,
+        "visible": true,
+        "peek": "{\"type\":\"FeatureCollection\",\"features\":[\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.6,\"place\":\"67 km SSW of Tambolaka, Indonesia\",\"time\":1743436457424,\"sig\":483,\"felt\":3,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[119.0489,-10.0069,11.867]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"central Mid-Atlantic Ridge\",\"time\":1743428176026,\"sig\":416,\"felt\":null,\"tsunami\":0,\"alert\":null,\"magType\":\"mb\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-29.6505,0.7628,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.2,\"place\":\"63 km SE of Pangai, Tonga\",\"time\":1743371501778,\"sig\":416,\"felt\":1,\"tsunami\":0,\"alert\":null,\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-173.978,-20.267,10]}},\n{\"type\":\"Feature\",\"properties\":{\"mag\":5.9,\"place\":\"53 km SSE of Pangai, Tonga\",\"time\":1743348829612,\"sig\":536,\"felt\":null,\"tsunami\":0,\"alert\":\"green\",\"magType\":\"mww\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[-174.0813,-20.2249,27.136]}},\n",
+        "extension": "geojson",
+        "data_type": "galaxy.datatypes.text.GeoJson",
+        "misc_blurb": "GeoJSON",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geojson",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "99f187e2a26713cb511e4134c745fb6f583c4ea31083be17d450bd63b3471ffe",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geojson file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 398,
+        "metadata_geometry_types": [
+            "Point"
+        ],
+        "metadata_property_names": [
+            "mag",
+            "place",
+            "time",
+            "sig",
+            "felt",
+            "tsunami",
+            "alert",
+            "magType"
+        ],
+        "metadata_property_types": [
+            "float",
+            "str",
+            "int",
+            "int",
+            "int",
+            "int",
+            "str",
+            "str"
+        ]
     }
 }

@@ -18,5 +18,87 @@
         ],
         "misc_blurb": "GeoJSON",
         "peek": "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[-30.3,16.4,0],[-31.2,16.4,0],[-32.2,16.4,0],[-32.9,16.5,0],[-33.8,16.9,0],[-34.8,17.3,0],[-35.6,17.8,0],[-36.5,18.2,0],[-37.8,18.5,0],[-39.1,18.8,0],[\n-40.5,19.1,0],[-41.8,19,0],[-43.3,18.8,0],[-44.6,18.5,0],[-46.2,18.3,0],[-47.5,18,0],[-48.4,17.7,0],[-49.8,17.6,0],[-51,17.2,0],[-52.3,16.9,0],[-53.3,16.8,0],[-54.4,16.7,0],[-55.6,16.7,0],[-57,16.6,0],[-57.7,16.7,0],[-58.4,16.8,0],[-59.8,17.1,0],[-61.1,17.\n4,0],[-62.6,17.9,0],[-64,18.2,0],[-65.4,18.8,0],[-66.8,19.4,0],[-68.3,20,0],[-68.3,20,0],[-70.5,20.7,0],[-73.1,21.7,0],[-75.5,22.3,0],[-77.4,22.8,0],[-80,24.5,0],[-80.5,28.5,0],[-81,33,0],[-81.02550635667113,33.229557210040205,0],[-80.7843222238505,32.7915\n72947679605,0],[-81.16466506280723,32.74931263223997,0],[-81.02550635667113,33.229557210040205,0]]},\"properties\":{\"name\":\"Complete Track\",\"styleUrl\":\"#styleCompleteStormTrack\",\"styleHash\":\"3612d437\"}},{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coor\ndinates\":[[-30.3,16.4,0],[-31.2,16.4,0],[-32.2,16.4,0],[-32.9,16.5,0],[-33.8,16.9,0],[-34.8,17.3,0],[-35.6,17.8,0],[-36.5,18.2,0],[-37.8,18.5,0],[-39.1,18.8,0],[-40.5,19.1,0],[-41.8,19,0],[-43.3,18.8,0],[-44.6,18.5,0],[-46.2,18.3,0],[-47.5,18,0],[-48.4,17."
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 2,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "irma.geojson",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 229785,
+        "visible": true,
+        "peek": "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[-30.3,16.4,0],[-31.2,16.4,0],[-32.2,16.4,0],[-32.9,16.5,0],[-33.8,16.9,0],[-34.8,17.3,0],[-35.6,17.8,0],[-36.5,18.2,0],[-37.8,18.5,0],[-39.1,18.8,0],[\n-40.5,19.1,0],[-41.8,19,0],[-43.3,18.8,0],[-44.6,18.5,0],[-46.2,18.3,0],[-47.5,18,0],[-48.4,17.7,0],[-49.8,17.6,0],[-51,17.2,0],[-52.3,16.9,0],[-53.3,16.8,0],[-54.4,16.7,0],[-55.6,16.7,0],[-57,16.6,0],[-57.7,16.7,0],[-58.4,16.8,0],[-59.8,17.1,0],[-61.1,17.\n4,0],[-62.6,17.9,0],[-64,18.2,0],[-65.4,18.8,0],[-66.8,19.4,0],[-68.3,20,0],[-68.3,20,0],[-70.5,20.7,0],[-73.1,21.7,0],[-75.5,22.3,0],[-77.4,22.8,0],[-80,24.5,0],[-80.5,28.5,0],[-81,33,0],[-81.02550635667113,33.229557210040205,0],[-80.7843222238505,32.7915\n72947679605,0],[-81.16466506280723,32.74931263223997,0],[-81.02550635667113,33.229557210040205,0]]},\"properties\":{\"name\":\"Complete Track\",\"styleUrl\":\"#styleCompleteStormTrack\",\"styleHash\":\"3612d437\"}},{\"type\":\"Feature\",\"geometry\":{\"type\":\"LineString\",\"coor\ndinates\":[[-30.3,16.4,0],[-31.2,16.4,0],[-32.2,16.4,0],[-32.9,16.5,0],[-33.8,16.9,0],[-34.8,17.3,0],[-35.6,17.8,0],[-36.5,18.2,0],[-37.8,18.5,0],[-39.1,18.8,0],[-40.5,19.1,0],[-41.8,19,0],[-43.3,18.8,0],[-44.6,18.5,0],[-46.2,18.3,0],[-47.5,18,0],[-48.4,17.",
+        "extension": "geojson",
+        "data_type": "galaxy.datatypes.text.GeoJson",
+        "misc_blurb": "GeoJSON",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geojson",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "1d771f9fcffa4a2385257847ecc4d7cccbc4511fc8ba05151810992e700ebd37",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geojson file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 1,
+        "metadata_geometry_types": [
+            "LineString",
+            "Polygon"
+        ],
+        "metadata_property_names": [
+            "name",
+            "styleUrl",
+            "styleHash"
+        ],
+        "metadata_property_types": [
+            "str",
+            "str",
+            "str"
+        ]
     }
 }

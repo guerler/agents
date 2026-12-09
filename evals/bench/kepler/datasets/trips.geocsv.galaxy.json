@@ -27,5 +27,96 @@
         "metadata_delimiter": ",",
         "misc_blurb": "GeoCSV",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: trip_id. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">trip_id</span></span></th><th class=\"column-index-header\" title=\"Column 2: pickup_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">pickup_lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: pickup_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">pickup_lng</span></span></th><th class=\"column-index-header\" title=\"Column 4: dropoff_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">dropoff_lat</span></span></th><th class=\"column-index-header\" title=\"Column 5: dropoff_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">dropoff_lng</span></span></th><th class=\"column-index-header\" title=\"Column 6: fare. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">fare</span></span></th><th class=\"column-index-header\" title=\"Column 7: passengers. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">passengers</span></span></th><th class=\"column-index-header\" title=\"Column 8: vendor. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">vendor</span></span></th></tr><tr><td>trip_id</td><td>pickup_lat</td><td>pickup_lng</td><td>dropoff_lat</td><td>dropoff_lng</td><td>fare</td><td>passengers</td><td>vendor</td></tr><tr><td>1</td><td>40.73886</td><td>-74.00793</td><td>40.75717</td><td>-74.01189</td><td>45.66</td><td>3</td><td>A</td></tr><tr><td>2</td><td>40.80916</td><td>-74.00282</td><td>40.65547</td><td>-73.92546</td><td>23.81</td><td>5</td><td>B</td></tr><tr><td>3</td><td>40.70709</td><td>-73.97476</td><td>40.81054</td><td>-73.87234</td><td>49.14</td><td>1</td><td>B</td></tr><tr><td>4</td><td>40.70595</td><td>-74.00231</td><td>40.74020</td><td>-73.99671</td><td>37.02</td><td>5</td><td>A</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 3,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "trips.geocsv",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 1598,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: trip_id. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">trip_id</span></span></th><th class=\"column-index-header\" title=\"Column 2: pickup_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">pickup_lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: pickup_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">pickup_lng</span></span></th><th class=\"column-index-header\" title=\"Column 4: dropoff_lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">dropoff_lat</span></span></th><th class=\"column-index-header\" title=\"Column 5: dropoff_lng. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">dropoff_lng</span></span></th><th class=\"column-index-header\" title=\"Column 6: fare. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">fare</span></span></th><th class=\"column-index-header\" title=\"Column 7: passengers. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">passengers</span></span></th><th class=\"column-index-header\" title=\"Column 8: vendor. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">vendor</span></span></th></tr><tr><td>trip_id</td><td>pickup_lat</td><td>pickup_lng</td><td>dropoff_lat</td><td>dropoff_lng</td><td>fare</td><td>passengers</td><td>vendor</td></tr><tr><td>1</td><td>40.73886</td><td>-74.00793</td><td>40.75717</td><td>-74.01189</td><td>45.66</td><td>3</td><td>A</td></tr><tr><td>2</td><td>40.80916</td><td>-74.00282</td><td>40.65547</td><td>-73.92546</td><td>23.81</td><td>5</td><td>B</td></tr><tr><td>3</td><td>40.70709</td><td>-73.97476</td><td>40.81054</td><td>-73.87234</td><td>49.14</td><td>1</td><td>B</td></tr><tr><td>4</td><td>40.70595</td><td>-74.00231</td><td>40.74020</td><td>-73.99671</td><td>37.02</td><td>5</td><td>A</td></tr></table>",
+        "extension": "geocsv",
+        "data_type": "galaxy.datatypes.tabular.GeoCSV",
+        "misc_blurb": "GeoCSV",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geocsv",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "76d8bee8555010451d5b7e97e0ddb96be505649392a2f782868bc24ed405aa10",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geocsv file\nWarning: The file 'Type' was set to 'geocsv' but the file does not appear to be of that type",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 30,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "int",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "int",
+            "str"
+        ],
+        "metadata_column_names": [
+            "trip_id",
+            "pickup_lat",
+            "pickup_lng",
+            "dropoff_lat",
+            "dropoff_lng",
+            "fare",
+            "passengers",
+            "vendor"
+        ],
+        "metadata_delimiter": ","
     }
 }

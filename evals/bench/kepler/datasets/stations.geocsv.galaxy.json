@@ -23,5 +23,92 @@
         "metadata_delimiter": ",",
         "misc_blurb": "GeoCSV",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: station. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">station</span></span></th><th class=\"column-index-header\" title=\"Column 2: lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: lon. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">lon</span></span></th><th class=\"column-index-header\" title=\"Column 4: kind. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">kind</span></span></th><th class=\"column-index-header\" title=\"Column 5: riders. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">riders</span></span></th><th class=\"column-index-header\" title=\"Column 6: elevation_m. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">elevation_m</span></span></th></tr><tr><td>station</td><td>lat</td><td>lon</td><td>kind</td><td>riders</td><td>elevation_m</td></tr><tr><td>Alexanderplatz</td><td>52.52170</td><td>13.26248</td><td>bike</td><td>43783</td><td>32</td></tr><tr><td>Zoo</td><td>52.57012</td><td>13.54008</td><td>bus</td><td>60907</td><td>42</td></tr><tr><td>Ostkreuz</td><td>52.56150</td><td>13.22972</td><td>rail</td><td>22482</td><td>34</td></tr><tr><td>Hauptbahnhof</td><td>52.45413</td><td>13.40678</td><td>bus</td><td>86164</td><td>34</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 4,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "stations.geocsv",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 1130,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: station. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">station</span></span></th><th class=\"column-index-header\" title=\"Column 2: lat. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">lat</span></span></th><th class=\"column-index-header\" title=\"Column 3: lon. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">lon</span></span></th><th class=\"column-index-header\" title=\"Column 4: kind. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">kind</span></span></th><th class=\"column-index-header\" title=\"Column 5: riders. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">riders</span></span></th><th class=\"column-index-header\" title=\"Column 6: elevation_m. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">elevation_m</span></span></th></tr><tr><td>station</td><td>lat</td><td>lon</td><td>kind</td><td>riders</td><td>elevation_m</td></tr><tr><td>Alexanderplatz</td><td>52.52170</td><td>13.26248</td><td>bike</td><td>43783</td><td>32</td></tr><tr><td>Zoo</td><td>52.57012</td><td>13.54008</td><td>bus</td><td>60907</td><td>42</td></tr><tr><td>Ostkreuz</td><td>52.56150</td><td>13.22972</td><td>rail</td><td>22482</td><td>34</td></tr><tr><td>Hauptbahnhof</td><td>52.45413</td><td>13.40678</td><td>bus</td><td>86164</td><td>34</td></tr></table>",
+        "extension": "geocsv",
+        "data_type": "galaxy.datatypes.tabular.GeoCSV",
+        "misc_blurb": "GeoCSV",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geocsv",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "2f9918c4faa0cb390d588158448e4285702b720024058e7e4d80067898c5fabf",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geocsv file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 25,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 6,
+        "metadata_column_types": [
+            "str",
+            "float",
+            "float",
+            "str",
+            "int",
+            "int"
+        ],
+        "metadata_column_names": [
+            "station",
+            "lat",
+            "lon",
+            "kind",
+            "riders",
+            "elevation_m"
+        ],
+        "metadata_delimiter": ","
     }
 }

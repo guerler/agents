@@ -19,5 +19,112 @@
         "metadata_nameCol": null,
         "misc_blurb": "101 regions 4 columns",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 3: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th></tr><tr><td>track type=bedGraph</td><td></td><td></td><td></td></tr><tr><td>chr1</td><td>36425949</td><td>36426026</td><td>4.8386844109</td></tr><tr><td>chr1</td><td>46891971</td><td>46892996</td><td>8.4688567539</td></tr><tr><td>chr1</td><td>71654477</td><td>71654594</td><td>0.4686878995</td></tr><tr><td>chr1</td><td>72629844</td><td>72679706</td><td>4.0695297327</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 4,
+        "display_apps": [
+            {
+                "label": "display in IGB",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igb_bedgraph/View",
+                        "text": "View",
+                        "app_name": "igb_bedgraph",
+                        "link_name": "View"
+                    }
+                ]
+            },
+            {
+                "label": "display with IGV",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_interval_as_bed/local_default",
+                        "text": "local",
+                        "app_name": "igv_interval_as_bed",
+                        "link_name": "local_default"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "coverage.bedgraph",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 3741,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 3: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th></tr><tr><td>track type=bedGraph</td><td></td><td></td><td></td></tr><tr><td>chr1</td><td>36425949</td><td>36426026</td><td>4.8386844109</td></tr><tr><td>chr1</td><td>46891971</td><td>46892996</td><td>8.4688567539</td></tr><tr><td>chr1</td><td>71654477</td><td>71654594</td><td>0.4686878995</td></tr><tr><td>chr1</td><td>72629844</td><td>72679706</td><td>4.0695297327</td></tr></table>",
+        "extension": "bedgraph",
+        "data_type": "galaxy.datatypes.interval.BedGraph",
+        "misc_blurb": "101 regions 4 columns",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "bedgraph",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "125987d511ca55ac6279b64fc4a95d40654ddfd65338c95a31d8930d2b2f4d11",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded bedgraph file\nWarning: The file 'Type' was set to 'bedgraph' but the file does not appear to be of that type",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 101,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 4,
+        "metadata_column_types": [
+            "str",
+            "int",
+            "int",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_chromCol": 1,
+        "metadata_startCol": 2,
+        "metadata_endCol": 3,
+        "metadata_strandCol": 0
     }
 }

@@ -66,8 +66,9 @@ def nested(case):
 class Olit:
     """One headless Olit session at a time, driven call by call; calls are serialized."""
 
-    def __init__(self, galaxy_url, urls):
+    def __init__(self, galaxy_url, urls, galaxy_key="bench"):
         self.galaxy_url = galaxy_url
+        self.galaxy_key = galaxy_key
         self.env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
         self.lock = threading.Lock()
         self.loop = asyncio.new_event_loop()
@@ -88,7 +89,7 @@ class Olit:
     async def _open(self):
         config = {
             "galaxy_root": self.galaxy_url,
-            "galaxy_key": "bench",
+            "galaxy_key": self.galaxy_key,
             "ai_model": "scripted",
             "ai_base_url": self.model_url,
             "ai_rate_limit": SCRIPTED_PER_MINUTE,

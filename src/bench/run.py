@@ -86,10 +86,10 @@ def help_variant(plugin, variant, seed=HELP_SEED):
     return result
 
 
-def galaxy_fields(file):
-    """What Galaxy computes for a dataset file and shows in its record: metadata, misc_blurb and peek, as
-    src/bench/galaxy.py generated them."""
-    return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())["dataset"]
+def galaxy_fixture(file):
+    """What src/bench/galaxy.py took from Galaxy for a dataset file: `dataset`, the metadata, misc_blurb and peek
+    Galaxy's code computes for it, and `record`, the whole record a running Galaxy showed for it."""
+    return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())
 
 
 class Bench:
@@ -117,7 +117,8 @@ class Bench:
                 "extension": pathlib.Path(entry["file"]).suffix.lstrip("."),
                 "dbkey": entry.get("dbkey", "?"),
                 "path": path,
-                "galaxy": galaxy_fields(path),
+                "galaxy": galaxy_fixture(path)["dataset"],
+                "record": galaxy_fixture(path)["record"],
             }
         served = self.definition.get("sources", {})
         self.galaxy = {
@@ -563,7 +564,10 @@ def main():
             "urls": {url: served(file) for url, file in bench.galaxy["urls"].items()},
             "text_datatypes": {**served(TEXT_DATATYPES), "source": json.loads(TEXT_DATATYPES.read_text())["source"]},
             "galaxy_fields": {
-                key: json.loads(pathlib.Path(f"{entry['path']}.galaxy.json").read_text())["source"]
+                key: {
+                    "dataset": galaxy_fixture(entry["path"])["source"],
+                    "record": galaxy_fixture(entry["path"])["record_source"],
+                }
                 for key, entry in bench.history.items()
             },
             "visualizations": {

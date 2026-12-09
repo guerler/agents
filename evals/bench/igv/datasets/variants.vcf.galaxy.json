@@ -32,5 +32,157 @@
         ],
         "misc_blurb": "22 lines 13 columns, 28 comments",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Pos. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Pos</span></span></th><th class=\"column-index-header\" title=\"Column 3: ID. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">ID</span></span></th><th class=\"column-index-header\" title=\"Column 4: Ref. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Ref</span></span></th><th class=\"column-index-header\" title=\"Column 5: Alt. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">Alt</span></span></th><th class=\"column-index-header\" title=\"Column 6: Qual. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Qual</span></span></th><th class=\"column-index-header\" title=\"Column 7: Filter. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Filter</span></span></th><th class=\"column-index-header\" title=\"Column 8: Info. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Info</span></span></th><th class=\"column-index-header\" title=\"Column 9: Format. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Format</span></span></th><th class=\"column-index-header\" title=\"Column 10: data. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">data</span></span></th><th class=\"column-index-header\" title=\"Column 11. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span></span></th><th class=\"column-index-header\" title=\"Column 12. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span></span></th><th class=\"column-index-header\" title=\"Column 13. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">13</span></span></th></tr><tr><td>##fileformat=VCFv4.1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=LDAF,Number=1,Type=Float,Description=&#34;MLE Allele Frequency Accounting for LD&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=AVGPOST,Number=1,Type=Float,Description=&#34;Average posterior probability from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=RSQ,Number=1,Type=Float,Description=&#34;Genotype imputation quality from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=ERATE,Number=1,Type=Float,Description=&#34;Per-marker Mutation rate from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 3,
+        "display_apps": [
+            {
+                "label": "display at UCSC",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/ucsc_vcf/main",
+                        "text": "main",
+                        "app_name": "ucsc_vcf",
+                        "link_name": "main"
+                    }
+                ]
+            },
+            {
+                "label": "display with IGV",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_vcf/local_default",
+                        "text": "local",
+                        "app_name": "igv_vcf",
+                        "link_name": "local_default"
+                    },
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_vcf/hg19",
+                        "text": "Human hg19",
+                        "app_name": "igv_vcf",
+                        "link_name": "hg19"
+                    }
+                ]
+            },
+            {
+                "label": "display at RViewer",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/rviewer_vcf/lbl_main",
+                        "text": "main",
+                        "app_name": "rviewer_vcf",
+                        "link_name": "lbl_main"
+                    }
+                ]
+            },
+            {
+                "label": "display at vcf.iobio",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/iobio_vcf/vcf_iobio",
+                        "text": "vcf.iobio.io",
+                        "app_name": "iobio_vcf",
+                        "link_name": "vcf_iobio"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "variants.vcf",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 8684,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Pos. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Pos</span></span></th><th class=\"column-index-header\" title=\"Column 3: ID. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">ID</span></span></th><th class=\"column-index-header\" title=\"Column 4: Ref. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Ref</span></span></th><th class=\"column-index-header\" title=\"Column 5: Alt. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">Alt</span></span></th><th class=\"column-index-header\" title=\"Column 6: Qual. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Qual</span></span></th><th class=\"column-index-header\" title=\"Column 7: Filter. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Filter</span></span></th><th class=\"column-index-header\" title=\"Column 8: Info. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Info</span></span></th><th class=\"column-index-header\" title=\"Column 9: Format. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Format</span></span></th><th class=\"column-index-header\" title=\"Column 10: data. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">data</span></span></th><th class=\"column-index-header\" title=\"Column 11. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span></span></th><th class=\"column-index-header\" title=\"Column 12. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span></span></th><th class=\"column-index-header\" title=\"Column 13. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">13</span></span></th></tr><tr><td>##fileformat=VCFv4.1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=LDAF,Number=1,Type=Float,Description=&#34;MLE Allele Frequency Accounting for LD&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=AVGPOST,Number=1,Type=Float,Description=&#34;Average posterior probability from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=RSQ,Number=1,Type=Float,Description=&#34;Genotype imputation quality from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>##INFO=&lt;ID=ERATE,Number=1,Type=Float,Description=&#34;Per-marker Mutation rate from MaCH/Thunder&#34;&gt;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+        "extension": "vcf",
+        "data_type": "galaxy.datatypes.tabular.Vcf",
+        "misc_blurb": "22 lines 13 columns, 28 comments",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "vcf",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "3aa8f59490be04157a8892c936ed6c7595599a7781492dd50cb5adc03f2e39e2",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded vcf file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "hg19",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "hg19",
+        "metadata_data_lines": 22,
+        "metadata_comment_lines": 28,
+        "metadata_columns": 13,
+        "metadata_column_types": [
+            "int",
+            "int",
+            "str",
+            "str",
+            "str",
+            "int",
+            "str",
+            "str",
+            "str",
+            "list",
+            "list",
+            "list",
+            "list"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_viz_filter_cols": [
+            5
+        ],
+        "metadata_sample_names": [
+            "HG00096",
+            "HG00097",
+            "HG00099",
+            "HG00100"
+        ]
     }
 }

@@ -40,5 +40,140 @@
         },
         "misc_blurb": "93 lines 9 columns, 7 comments",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Seqid. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Seqid</span></span></th><th class=\"column-index-header\" title=\"Column 2: Source. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Source</span></span></th><th class=\"column-index-header\" title=\"Column 3: Type. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">Type</span></span></th><th class=\"column-index-header\" title=\"Column 4: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 5: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 6: Score. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Score</span></span></th><th class=\"column-index-header\" title=\"Column 7: Strand. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Strand</span></span></th><th class=\"column-index-header\" title=\"Column 8: Phase. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Phase</span></span></th><th class=\"column-index-header\" title=\"Column 9: Attributes. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Attributes</span></span></th></tr><tr><td>##gff-version 3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#description: evidence-based annotation of the human genome (GRCh38), version 29 (Ensembl 94)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#provider: GENCODE</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#contact: gencode-help@ebi.ac.uk</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#format: gff3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 2,
+        "display_apps": [
+            {
+                "label": "display with IGV",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_gff/local_default",
+                        "text": "local",
+                        "app_name": "igv_gff",
+                        "link_name": "local_default"
+                    },
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_gff/hg38",
+                        "text": "Human hg38",
+                        "app_name": "igv_gff",
+                        "link_name": "hg38"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "genes.gff3",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [
+            {
+                "label": "display at UCSC",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/datasets/{number}/display_at/ucsc_main?redirect_url=http%3A%2F%2Fgenome.ucsc.edu%2Fcgi-bin%2FhgTracks%3Fdb%3Dhg38%26position%3Dchr1%3A1-248956422%26hgt.customText%3D%25s&display_url=http%3A%2F%2Flocalhost%3A8080%2Fdisplay_as%3Fid%3D75%26display_app%3Ducsc%26authz_method%3Ddisplay_at",
+                        "text": "main"
+                    }
+                ]
+            }
+        ],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 36566,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Seqid. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Seqid</span></span></th><th class=\"column-index-header\" title=\"Column 2: Source. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Source</span></span></th><th class=\"column-index-header\" title=\"Column 3: Type. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">Type</span></span></th><th class=\"column-index-header\" title=\"Column 4: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 5: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 6: Score. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Score</span></span></th><th class=\"column-index-header\" title=\"Column 7: Strand. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">Strand</span></span></th><th class=\"column-index-header\" title=\"Column 8: Phase. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">Phase</span></span></th><th class=\"column-index-header\" title=\"Column 9: Attributes. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">Attributes</span></span></th></tr><tr><td>##gff-version 3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#description: evidence-based annotation of the human genome (GRCh38), version 29 (Ensembl 94)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#provider: GENCODE</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#contact: gencode-help@ebi.ac.uk</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>#format: gff3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+        "extension": "gff3",
+        "data_type": "galaxy.datatypes.interval.Gff3",
+        "misc_blurb": "93 lines 9 columns, 7 comments",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "gff3",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "651eaa23be4da71dad34d7c14f92b54b982da62c86483e23cb2f372b994eff13",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded gff3 file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "hg38",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "hg38",
+        "metadata_data_lines": 93,
+        "metadata_comment_lines": 7,
+        "metadata_columns": 9,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "str",
+            "int",
+            "int",
+            "str",
+            "str",
+            "str",
+            "str"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_attributes": 18,
+        "metadata_attribute_types": {
+            "ID": "str",
+            "Parent": "str",
+            "ccdsid": "str",
+            "exon_id": "str",
+            "exon_number": "int",
+            "gene_id": "str",
+            "gene_name": "str",
+            "gene_type": "str",
+            "havana_gene": "str",
+            "havana_transcript": "str",
+            "level": "int",
+            "ont": "str",
+            "protein_id": "str",
+            "tag": "str",
+            "transcript_id": "str",
+            "transcript_name": "str",
+            "transcript_support_level": "int",
+            "transcript_type": "str"
+        }
     }
 }

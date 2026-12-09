@@ -11,5 +11,93 @@
         ],
         "misc_blurb": "4384 atoms and 395 HET-atoms\nchain_ids: B,C,D,A",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    OXYGEN TRANSPORT                        07-MAR-84   4HHB</td></tr><tr><td>TITLE     THE CRYSTAL STRUCTURE OF HUMAN DEOXYHAEMOGLOBIN AT 1.74 ANGSTROMS</td></tr><tr><td>TITLE    2 RESOLUTION</td></tr><tr><td>CAVEAT     4HHB    THR A 137 HAS WRONG CHIRALITY AT ATOM CB THR B 12 HAS WRONG</td></tr><tr><td>CAVEAT   2 4HHB    CHIRALITY AT ATOM CB THR B 50 HAS WRONG CHIRALITY AT ATOM</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 1,
+        "display_apps": [
+            {
+                "label": "view in iCn3D at",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/icn3d_simple/ncbi_icn3d",
+                        "text": "NCBI",
+                        "app_name": "icn3d_simple",
+                        "link_name": "ncbi_icn3d"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "hemoglobin.pdb",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 473850,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    OXYGEN TRANSPORT                        07-MAR-84   4HHB</td></tr><tr><td>TITLE     THE CRYSTAL STRUCTURE OF HUMAN DEOXYHAEMOGLOBIN AT 1.74 ANGSTROMS</td></tr><tr><td>TITLE    2 RESOLUTION</td></tr><tr><td>CAVEAT     4HHB    THR A 137 HAS WRONG CHIRALITY AT ATOM CB THR B 12 HAS WRONG</td></tr><tr><td>CAVEAT   2 4HHB    CHIRALITY AT ATOM CB THR B 50 HAS WRONG CHIRALITY AT ATOM</td></tr></table>",
+        "extension": "pdb",
+        "data_type": "galaxy.datatypes.molecules.PDB",
+        "misc_blurb": "4384 atoms and 395 HET-atoms\nchain_ids: D,C,A,B",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "pdb",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "abf382e0fd84b53bd4c08b373d37c0d7fe9fbe1a9a9c3851b2f5f2fbbe627101",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded pdb file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 0,
+        "metadata_number_of_molecules": 0,
+        "metadata_chain_ids": [
+            "D",
+            "C",
+            "A",
+            "B"
+        ]
     }
 }

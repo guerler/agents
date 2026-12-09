@@ -19,5 +19,88 @@
         "metadata_delimiter": ",",
         "misc_blurb": "GeoCSV",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: latitude. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">latitude</span></span></th><th class=\"column-index-header\" title=\"Column 2: longitude. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">longitude</span></span></th><th class=\"column-index-header\" title=\"Column 3: timestamp. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">timestamp</span></span></th><th class=\"column-index-header\" title=\"Column 4: value. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">value</span></span></th></tr><tr><td>latitude</td><td>longitude</td><td>timestamp</td><td>value</td></tr><tr><td>37.7749</td><td>-122.4194</td><td>2023-01-01T12:00:00Z</td><td>10</td></tr><tr><td>37.7751</td><td>-122.4190</td><td>2023-01-01T12:05:00Z</td><td>15</td></tr><tr><td>37.7753</td><td>-122.4185</td><td>2023-01-01T12:10:00Z</td><td>20</td></tr><tr><td>37.7755</td><td>-122.4180</td><td>2023-01-01T12:15:00Z</td><td>25</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 1,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "readings.geocsv",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 876,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: latitude. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">latitude</span></span></th><th class=\"column-index-header\" title=\"Column 2: longitude. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">longitude</span></span></th><th class=\"column-index-header\" title=\"Column 3: timestamp. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">timestamp</span></span></th><th class=\"column-index-header\" title=\"Column 4: value. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">value</span></span></th></tr><tr><td>latitude</td><td>longitude</td><td>timestamp</td><td>value</td></tr><tr><td>37.7749</td><td>-122.4194</td><td>2023-01-01T12:00:00Z</td><td>10</td></tr><tr><td>37.7751</td><td>-122.4190</td><td>2023-01-01T12:05:00Z</td><td>15</td></tr><tr><td>37.7753</td><td>-122.4185</td><td>2023-01-01T12:10:00Z</td><td>20</td></tr><tr><td>37.7755</td><td>-122.4180</td><td>2023-01-01T12:15:00Z</td><td>25</td></tr></table>",
+        "extension": "geocsv",
+        "data_type": "galaxy.datatypes.tabular.GeoCSV",
+        "misc_blurb": "GeoCSV",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "geocsv",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "25ec76d72464c4d4097b59edbf01c1703b7d30c5717993b900f42a8d7e85f813",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded geocsv file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 20,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 4,
+        "metadata_column_types": [
+            "float",
+            "float",
+            "str",
+            "int"
+        ],
+        "metadata_column_names": [
+            "latitude",
+            "longitude",
+            "timestamp",
+            "value"
+        ],
+        "metadata_delimiter": ","
     }
 }

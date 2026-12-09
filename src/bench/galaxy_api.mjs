@@ -5,6 +5,7 @@
 // Started with the path of a JSON file naming the history, tool data tables, visualizations and text datatypes; it
 // prints {"url": ...} once it listens. Every visualization fits every dataset: Galaxy's datatype matching is not
 // emulated, an intentional simplification of the experiment.
+import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -28,24 +29,47 @@ function galaxyError(status, message) {
     return { status, body: { err_msg: message, err_code: status * 1000 } };
 }
 
-// A dataset as /api/datasets/{id} shows it: the fields the bench holds, and what Galaxy computed for the file.
+const RECORDED_AT = "2026-01-01T00:00:00.000000";
+const FILES = "/galaxy/database/objects";
+
+function stable(kind, id) {
+    return createHash("sha256").update(`${kind}/${id}`).digest("hex");
+}
+
+// A dataset as /api/datasets/{id} shows it: the record Galaxy returned for the file, in Galaxy's field order, with its
+// instance's ids, job, role, uuid, paths and times given stable values, then the fields the bench holds and, where
+// the record shows them, what Galaxy's code computes for the file.
 function record(entry) {
-    return {
+    const uuid = stable("uuid", entry.id);
+    const values = {
+        id: entry.id,
+        dataset_id: entry.id,
+        history_id: "history",
+        job: stable("job", entry.id).slice(0, 16),
+        uuid: `${uuid.slice(0, 8)}-${uuid.slice(8, 12)}-${uuid.slice(12, 16)}-${uuid.slice(16, 20)}-${uuid.slice(20, 32)}`,
+        drs_id: `hda-${stable("drs", entry.id).slice(0, 16)}`,
+        role: stable("role", "bench").slice(0, 16),
+        create_time: RECORDED_AT,
+        update_time: RECORDED_AT,
+        number: String(entry.hid),
+        files: FILES,
+    };
+    const filled = JSON.parse(JSON.stringify(entry.record).replace(/\{(\w+)\}/g, (whole, name) => values[name] ?? whole));
+    filled.hashes = filled.hashes.map((hash) => ({ ...hash, id: entry.hid }));
+    return Object.assign(filled, {
         id: entry.id,
         hid: entry.hid,
         name: entry.name,
         extension: entry.extension,
+        file_ext: entry.extension,
         state: "ok",
-        history_id: "history",
         deleted: false,
         visible: true,
-        model_class: "HistoryDatasetAssociation",
-        misc_info: null,
         genome_build: entry.dbkey,
-        file_size: statSync(entry.file).size,
         metadata_dbkey: entry.dbkey,
-        ...entry.galaxy,
-    };
+        file_size: statSync(entry.file).size,
+        ...Object.fromEntries(Object.entries(entry.galaxy).filter(([key]) => key in filled)),
+    });
 }
 
 // Galaxy's get_content_as_text: up to a megabyte of a text datatype, nothing for any other.
@@ -58,7 +82,9 @@ function contentAsText(entry) {
     };
 }
 
-// The history contents listing with the filters galaxy-charts sends.
+const ORDERS = { hid: -1, "hid-dsc": -1, "hid-asc": 1 };
+
+// The history contents listing with the filters and order galaxy-charts sends; Galaxy reads "hid" as newest first.
 function contents(address) {
     const filters = address.searchParams.getAll("q");
     const values = address.searchParams.getAll("qv");
@@ -71,6 +97,8 @@ function contents(address) {
             entries = entries.filter((entry) => entry.name.toLowerCase().includes(values[index].toLowerCase()));
         }
     });
+    const direction = ORDERS[address.searchParams.get("order") || "hid-asc"];
+    entries = [...entries].sort((a, b) => direction * (a.hid - b.hid));
     const limit = Number(address.searchParams.get("limit") || entries.length);
     return entries.slice(0, limit).map(({ id, hid, name, extension }) => ({ id, hid, name, extension, history_content_type: "dataset" }));
 }
@@ -101,7 +129,7 @@ function answer(method, address) {
         result = entryFor(dataset[1]) ? { status: 200, body: record(entryFor(dataset[1])) } : galaxyError(404, `no dataset ${dataset[1]}`);
     } else if (datasetText) {
         result = entryFor(datasetText[1]) ? { status: 200, body: contentAsText(entryFor(datasetText[1])) } : galaxyError(404, `no dataset ${datasetText[1]}`);
-    } else if (/^\/api\/histories\/[^/]+\/contents$/.test(route)) {
+    } else if (/^\/api\/histories\/[^/]+\/contents$/.test(route) && ORDERS[address.searchParams.get("order") || "hid-asc"]) {
         result = { status: 200, body: contents(address) };
     } else if (table && tables[table[1]]) {
         result = { status: 200, body: tables[table[1]] };

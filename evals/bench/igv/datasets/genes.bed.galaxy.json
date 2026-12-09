@@ -30,5 +30,142 @@
         ],
         "misc_blurb": "37 regions 12 columns",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 3: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 4: Name. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Name</span></span></th><th class=\"column-index-header\" title=\"Column 5: Score. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">Score</span></span></th><th class=\"column-index-header\" title=\"Column 6: Strand. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Strand</span></span></th><th class=\"column-index-header\" title=\"Column 7: ThickStart. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">ThickStart</span></span></th><th class=\"column-index-header\" title=\"Column 8: ThickEnd. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">ThickEnd</span></span></th><th class=\"column-index-header\" title=\"Column 9: ItemRGB. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">ItemRGB</span></span></th><th class=\"column-index-header\" title=\"Column 10: BlockCount. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">BlockCount</span></span></th><th class=\"column-index-header\" title=\"Column 11: BlockSizes. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span> <span class=\"column-name\">BlockSizes</span></span></th><th class=\"column-index-header\" title=\"Column 12: BlockStarts. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span> <span class=\"column-name\">BlockStarts</span></span></th></tr><tr><td>chr1</td><td>11868</td><td>14409</td><td>gene</td><td>0</td><td>+</td><td>11868</td><td>14409</td><td>0</td><td>1</td><td>2541</td><td>0</td></tr><tr><td>chr1</td><td>11868</td><td>14409</td><td>ENST00000456328.2</td><td>0</td><td>+</td><td>11868</td><td>14409</td><td>0</td><td>4</td><td>2541,359,109,1189</td><td>0,0,744,1352</td></tr><tr><td>chr1</td><td>12009</td><td>13670</td><td>ENST00000450305.2</td><td>0</td><td>+</td><td>12009</td><td>13670</td><td>0</td><td>7</td><td>1661,48,49,85,78,154,218</td><td>0,0,169,603,965,1211,1443</td></tr><tr><td>chr1</td><td>14403</td><td>29570</td><td>gene</td><td>0</td><td>-</td><td>14403</td><td>29570</td><td>0</td><td>1</td><td>15167</td><td>0</td></tr><tr><td>chr1</td><td>12009</td><td>13670</td><td>ENST00000450305.2</td><td>0</td><td>+</td><td>12009</td><td>13670</td><td>0</td><td>7</td><td>1661,48,49,85,78,154,218</td><td>0,0,169,603,965,1211,1443</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 1,
+        "display_apps": [
+            {
+                "label": "display in IGB",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igb_bed/View",
+                        "text": "View",
+                        "app_name": "igb_bed",
+                        "link_name": "View"
+                    }
+                ]
+            },
+            {
+                "label": "display with IGV",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_interval_as_bed/local_default",
+                        "text": "local",
+                        "app_name": "igv_interval_as_bed",
+                        "link_name": "local_default"
+                    },
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/igv_interval_as_bed/hg38",
+                        "text": "Human hg38",
+                        "app_name": "igv_interval_as_bed",
+                        "link_name": "hg38"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "genes.bed",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [
+            {
+                "label": "display at UCSC",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/datasets/{number}/display_at/ucsc_main?redirect_url=http%3A%2F%2Fgenome.ucsc.edu%2Fcgi-bin%2FhgTracks%3Fdb%3Dhg38%26position%3Dchr1%3A11868-133723%26hgt.customText%3D%25s&display_url=http%3A%2F%2Flocalhost%3A8080%2Fdisplay_as%3Fid%3D74%26display_app%3Ducsc%26authz_method%3Ddisplay_at",
+                        "text": "main"
+                    }
+                ]
+            }
+        ],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 2896,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: Chrom. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">Chrom</span></span></th><th class=\"column-index-header\" title=\"Column 2: Start. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">Start</span></span></th><th class=\"column-index-header\" title=\"Column 3: End. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">End</span></span></th><th class=\"column-index-header\" title=\"Column 4: Name. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">Name</span></span></th><th class=\"column-index-header\" title=\"Column 5: Score. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">Score</span></span></th><th class=\"column-index-header\" title=\"Column 6: Strand. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">Strand</span></span></th><th class=\"column-index-header\" title=\"Column 7: ThickStart. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">ThickStart</span></span></th><th class=\"column-index-header\" title=\"Column 8: ThickEnd. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">ThickEnd</span></span></th><th class=\"column-index-header\" title=\"Column 9: ItemRGB. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span> <span class=\"column-name\">ItemRGB</span></span></th><th class=\"column-index-header\" title=\"Column 10: BlockCount. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span> <span class=\"column-name\">BlockCount</span></span></th><th class=\"column-index-header\" title=\"Column 11: BlockSizes. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span> <span class=\"column-name\">BlockSizes</span></span></th><th class=\"column-index-header\" title=\"Column 12: BlockStarts. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span> <span class=\"column-name\">BlockStarts</span></span></th></tr><tr><td>chr1</td><td>11868</td><td>14409</td><td>gene</td><td>0</td><td>+</td><td>11868</td><td>14409</td><td>0</td><td>1</td><td>2541</td><td>0</td></tr><tr><td>chr1</td><td>11868</td><td>14409</td><td>ENST00000456328.2</td><td>0</td><td>+</td><td>11868</td><td>14409</td><td>0</td><td>4</td><td>2541,359,109,1189</td><td>0,0,744,1352</td></tr><tr><td>chr1</td><td>12009</td><td>13670</td><td>ENST00000450305.2</td><td>0</td><td>+</td><td>12009</td><td>13670</td><td>0</td><td>7</td><td>1661,48,49,85,78,154,218</td><td>0,0,169,603,965,1211,1443</td></tr><tr><td>chr1</td><td>14403</td><td>29570</td><td>gene</td><td>0</td><td>-</td><td>14403</td><td>29570</td><td>0</td><td>1</td><td>15167</td><td>0</td></tr><tr><td>chr1</td><td>12009</td><td>13670</td><td>ENST00000450305.2</td><td>0</td><td>+</td><td>12009</td><td>13670</td><td>0</td><td>7</td><td>1661,48,49,85,78,154,218</td><td>0,0,169,603,965,1211,1443</td></tr></table>",
+        "extension": "bed",
+        "data_type": "galaxy.datatypes.interval.Bed",
+        "misc_blurb": "37 regions 12 columns",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "bed",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "9e6e1e3ca98333833452cb0fc63f13f4c8a355b2046154068bcb61059cd2f1bd",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded bed file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "hg38",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "hg38",
+        "metadata_data_lines": 37,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 12,
+        "metadata_column_types": [
+            "str",
+            "int",
+            "int",
+            "str",
+            "int",
+            "str",
+            "int",
+            "int",
+            "int",
+            "int",
+            "list",
+            "list"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "metadata_chromCol": 1,
+        "metadata_startCol": 2,
+        "metadata_endCol": 3,
+        "metadata_strandCol": 6,
+        "metadata_nameCol": 4,
+        "metadata_viz_filter_cols": [
+            4
+        ]
     }
 }

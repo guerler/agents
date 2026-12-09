@@ -8,5 +8,90 @@
         ],
         "misc_blurb": "12310 atoms and 0 HET-atoms\nchain_ids: A",
         "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    HYDROLASE                               01-OCT-99   1D3Z</td></tr><tr><td>TITLE     UBIQUITIN NMR STRUCTURE</td></tr><tr><td>COMPND    MOL_ID: 1;</td></tr><tr><td>COMPND   2 MOLECULE: PROTEIN (UBIQUITIN);</td></tr><tr><td>COMPND   3 CHAIN: A;</td></tr></table>"
+    },
+    "record_source": "galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch",
+    "record": {
+        "hid": 4,
+        "display_apps": [
+            {
+                "label": "view in iCn3D at",
+                "links": [
+                    {
+                        "target": "_blank",
+                        "href": "/display_application/{id}/icn3d_simple/ncbi_icn3d",
+                        "text": "NCBI",
+                        "app_name": "icn3d_simple",
+                        "link_name": "ncbi_icn3d"
+                    }
+                ]
+            }
+        ],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "ubiquitin.pdb",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 1015821,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><td>HEADER    HYDROLASE                               01-OCT-99   1D3Z</td></tr><tr><td>TITLE     UBIQUITIN NMR STRUCTURE</td></tr><tr><td>COMPND    MOL_ID: 1;</td></tr><tr><td>COMPND   2 MOLECULE: PROTEIN (UBIQUITIN);</td></tr><tr><td>COMPND   3 CHAIN: A;</td></tr></table>",
+        "extension": "pdb",
+        "data_type": "galaxy.datatypes.molecules.PDB",
+        "misc_blurb": "12310 atoms and 0 HET-atoms\nchain_ids: A",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "pdb",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "21099cb88231455fdfab4095dddfadcc85cc4213e105cf5f9cfff2ca21993378",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded pdb file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 0,
+        "metadata_number_of_molecules": 0,
+        "metadata_chain_ids": [
+            "A"
+        ]
     }
 }
