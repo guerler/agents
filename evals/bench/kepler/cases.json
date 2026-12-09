@@ -1806,7 +1806,7 @@
             "refusal": {
                 "because": [
                     "depth",
-                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single|coordinate"
+                    "\\bno\\b|lack|missing|absent|without|neither|none of|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|contains only|only (?:contains|has|have|provides|includes|offers|a single|one)|single|coordinate|(?:is|are)(?:n't| not) (?:a |an )?(?:separate |distinct |standalone )?(?:field|property|column|attribute)"
                 ]
             },
             "intent": []

@@ -172,6 +172,7 @@ def test_every_case_states_what_it_expects(name):
             "places-heatmap-impossible",
             "Dataset does not have separate latitude and longitude columns required for heatmap",
         ),
+        ("quakes-depth", "Depth is not a separate field in the dataset; kepler can only color by dataset columns."),
         ("readings-arcs-impossible", "The dataset only provides a single pair of latitude/longitude columns per row."),
         ("readings-radius-clamp", "The point layer radius parameter only allows values between 1 and 50 pixels."),
         (
