@@ -2790,7 +2790,7 @@
         {
             "id": "co2-loess",
             "dataset": "co2",
-            "request": "Plot the monthly CO2 average over time with a smoothed trend line on top.",
+            "request": "Plot the monthly CO2 average over time with a LOESS trend line on top, using the default bandwidth.",
             "tags": ["vega-only"],
             "right": [
                 {
@@ -2830,7 +2830,7 @@
                         "layer": [
                             {"mark": "line", "encoding": {"y": {"field": "deseasonalized", "type": "quantitative"}}},
                             {
-                                "transform": [{"loess": "average", "on": "decimal date", "bandwidth": 0.3, "as": "trend"}],
+                                "transform": [{"loess": "average", "on": "decimal date", "bandwidth": 0.3}],
                                 "mark": {
                                     "type": "line",
                                     "stroke": "firebrick",
@@ -2838,7 +2838,7 @@
                                     "strokeDash": [5, 5],
                                     "tooltip": false
                                 },
-                                "encoding": {"y": {"field": "trend", "type": "quantitative"}}
+                                "encoding": {"y": {"field": "average", "type": "quantitative"}}
                             }
                         ]
                     }
@@ -2857,7 +2857,7 @@
                         "layer": [
                             {"mark": "bar"},
                             {
-                                "transform": [{"loess": "average", "on": "decimal date", "bandwidth": 0.3, "as": "trend"}],
+                                "transform": [{"loess": "average", "on": "decimal date", "bandwidth": 0.3}],
                                 "mark": {
                                     "type": "line",
                                     "stroke": "firebrick",
@@ -2865,7 +2865,7 @@
                                     "strokeDash": [5, 5],
                                     "tooltip": false
                                 },
-                                "encoding": {"y": {"field": "trend", "type": "quantitative"}}
+                                "encoding": {"y": {"field": "average", "type": "quantitative"}}
                             }
                         ]
                     }
