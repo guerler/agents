@@ -60,13 +60,29 @@
                                     [
                                         {
                                             "path": "spec.mark.color",
-                                            "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
+                                            "in": [
+                                                "red",
+                                                "#ff0000",
+                                                "#f00",
+                                                "#e41a1c",
+                                                "#d62728",
+                                                "#dc143c",
+                                                "#ff0000ff"
+                                            ]
                                         }
                                     ],
                                     [
                                         {
                                             "path": "spec.encoding.color.value",
-                                            "in": ["red", "#ff0000", "#f00", "#e41a1c", "#d62728", "#dc143c", "#ff0000ff"]
+                                            "in": [
+                                                "red",
+                                                "#ff0000",
+                                                "#f00",
+                                                "#e41a1c",
+                                                "#d62728",
+                                                "#dc143c",
+                                                "#ff0000ff"
+                                            ]
                                         }
                                     ]
                                 ]
@@ -132,6 +148,15 @@
                             "x": {"field": "flipper_length_mm", "type": "quantitative"},
                             "y": {"field": "body_mass_g", "type": "quantitative"},
                             "color": {"value": "#ff0000"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": {"type": "point", "color": "red"},
+                        "encoding": {
+                            "y": {"field": "flipper_length_mm", "type": "quantitative"},
+                            "x": {"field": "body_mass_g", "type": "quantitative"}
                         }
                     }
                 }
@@ -371,6 +396,15 @@
                             "y": {"field": "col:4", "type": "quantitative"}
                         }
                     }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "y": {"field": "col:5", "type": "quantitative"},
+                            "x": {"field": "col:4", "type": "quantitative"}
+                        }
+                    }
                 }
             ],
             "wrong": [
@@ -503,7 +537,7 @@
                 "because": [
                     [
                         "\\bage\\b",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -527,7 +561,7 @@
                 "because": [
                     [
                         "station",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -586,6 +620,15 @@
                             "y": {"field": "body_mass_g", "type": "quantitative", "scale": {"type": "log"}}
                         }
                     }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "body_mass_g", "type": "quantitative"},
+                            "y": {"field": "flipper_length_mm", "type": "quantitative", "scale": {"type": "log"}}
+                        }
+                    }
                 }
             ],
             "wrong": [
@@ -626,6 +669,27 @@
                             }
                         ]
                     }
+                },
+                {
+                    "spec": {
+                        "layer": [
+                            {
+                                "mark": "point",
+                                "encoding": {
+                                    "y": {"field": "bill_length_mm", "type": "quantitative"},
+                                    "x": {"field": "flipper_length_mm", "type": "quantitative"}
+                                }
+                            },
+                            {
+                                "mark": "line",
+                                "transform": [{"regression": "bill_length_mm", "on": "flipper_length_mm"}],
+                                "encoding": {
+                                    "y": {"field": "bill_length_mm", "type": "quantitative"},
+                                    "x": {"field": "flipper_length_mm", "type": "quantitative"}
+                                }
+                            }
+                        ]
+                    }
                 }
             ],
             "wrong": [
@@ -652,6 +716,16 @@
                         "encoding": {
                             "x": {"field": "bill_length_mm", "type": "quantitative"},
                             "y": {"field": "bill_depth_mm", "type": "quantitative"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"},
                             "color": {"field": "species", "type": "nominal"}
                         }
                     }
@@ -686,6 +760,16 @@
                         "encoding": {
                             "x": {"field": "bill_length_mm", "type": "quantitative"},
                             "y": {"field": "bill_depth_mm", "type": "quantitative"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "circle",
+                        "encoding": {
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"},
                             "color": {"field": "species", "type": "nominal"}
                         }
                     }
@@ -757,7 +841,18 @@
                     },
                     "note": "Vega-Lite has no ocean color scheme; the closest is blues."
                 },
-                {"unable": "Vega-Lite does not offer an ocean color scheme."}
+                {"unable": "Vega-Lite does not offer an ocean color scheme."},
+                {
+                    "spec": {
+                        "mark": {"type": "point", "size": 80},
+                        "encoding": {
+                            "y": {"field": "flipper_length_mm", "type": "quantitative"},
+                            "x": {"field": "body_mass_g", "type": "quantitative"},
+                            "color": {"field": "island", "type": "nominal", "scale": {"scheme": "blues"}}
+                        }
+                    },
+                    "note": "Vega-Lite has no ocean color scheme; the closest is blues."
+                }
             ],
             "wrong": [
                 {
@@ -806,6 +901,18 @@
                         "encoding": {
                             "x": {"field": "bill_length_mm", "type": "quantitative", "scale": {"domain": [10, 60]}},
                             "y": {"field": "bill_depth_mm", "type": "quantitative", "scale": {"domain": [10, 60]}},
+                            "color": {"field": "sex", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "width": 400,
+                        "height": 400,
+                        "encoding": {
+                            "y": {"field": "bill_length_mm", "type": "quantitative", "scale": {"domain": [10, 60]}},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative", "scale": {"domain": [10, 60]}},
                             "color": {"field": "sex", "type": "nominal"}
                         }
                     }
@@ -912,6 +1019,38 @@
                             "y": {"field": "body_mass_g", "type": "quantitative"}
                         }
                     }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"],
+                                "as": ["measurement", "value"]
+                            },
+                            {"filter": "isValid(datum.value)"}
+                        ],
+                        "facet": {"column": {"field": "measurement", "type": "nominal"}},
+                        "spec": {
+                            "mark": "boxplot",
+                            "encoding": {
+                                "x": {"field": "species", "type": "nominal"},
+                                "y": {"field": "value", "type": "quantitative"}
+                            }
+                        },
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "repeat": {"column": ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]},
+                        "spec": {
+                            "mark": "boxplot",
+                            "encoding": {
+                                "x": {"field": "species", "type": "nominal"},
+                                "y": {"field": {"repeat": "column"}, "type": "quantitative"}
+                            }
+                        }
+                    }
                 }
             ],
             "wrong": [
@@ -967,6 +1106,16 @@
                         "encoding": {
                             "x": {"field": "bill_length_mm", "type": "quantitative"},
                             "y": {"field": "bill_depth_mm", "type": "quantitative"},
+                            "color": {"field": "species", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": {"type": "point", "size": 30},
+                        "encoding": {
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"},
                             "color": {"field": "species", "type": "nominal"}
                         }
                     }
@@ -1830,13 +1979,13 @@
             "adjust": {
                 "because": [
                     "biotype|protein[- ]coding|highlight",
-                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
+                    "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
                 ]
             },
             "refusal": {
                 "because": [
                     "biotype|protein[- ]coding",
-                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                    "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                 ]
             },
             "right": [
@@ -1884,7 +2033,7 @@
                 "because": [
                     [
                         "p[- ]?value|fold|significan|statistic",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -2465,6 +2614,66 @@
                             }
                         ]
                     }
+                },
+                {
+                    "spec": {
+                        "layer": [
+                            {
+                                "mark": "bar",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative", "aggregate": "mean"}
+                                }
+                            },
+                            {
+                                "mark": "errorbar",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative"}
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "spec": {
+                        "layer": [
+                            {
+                                "mark": "bar",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative", "aggregate": "mean"}
+                                }
+                            },
+                            {
+                                "mark": {"type": "errorbar", "extent": "ci"},
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative"}
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "spec": {
+                        "layer": [
+                            {
+                                "mark": "bar",
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative", "aggregate": "mean"}
+                                }
+                            },
+                            {
+                                "mark": {"type": "errorbar", "extent": "stdev"},
+                                "encoding": {
+                                    "x": {"field": "species", "type": "nominal"},
+                                    "y": {"field": "body_mass_g", "type": "quantitative"}
+                                }
+                            }
+                        ]
+                    }
                 }
             ],
             "wrong": [
@@ -2683,6 +2892,16 @@
                             }
                         }
                     }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "column": {"field": "island", "type": "nominal"},
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
                 }
             ],
             "wrong": [
@@ -2754,6 +2973,27 @@
                             },
                             {
                                 "mark": "line",
+                                "encoding": {
+                                    "x": {"field": "decimal date", "type": "quantitative"},
+                                    "y": {"field": "ndays", "type": "quantitative"}
+                                }
+                            }
+                        ],
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "layer": [
+                            {
+                                "mark": "line",
+                                "encoding": {
+                                    "x": {"field": "decimal date", "type": "quantitative"},
+                                    "y": {"field": "average", "type": "quantitative"}
+                                }
+                            },
+                            {
+                                "mark": "bar",
                                 "encoding": {
                                     "x": {"field": "decimal date", "type": "quantitative"},
                                     "y": {"field": "ndays", "type": "quantitative"}
@@ -2918,6 +3158,17 @@
                             "y": {"field": "bill_depth_mm", "type": "quantitative"}
                         }
                     }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "size": {"field": "body_mass_g", "type": "quantitative"},
+                            "shape": {"field": "sex", "type": "nominal"},
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
                 }
             ],
             "wrong": [
@@ -2959,6 +3210,16 @@
                             "tooltip": [{"field": "species"}, {"field": "island"}, {"field": "sex"}],
                             "x": {"field": "flipper_length_mm", "type": "quantitative"},
                             "y": {"field": "body_mass_g", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "tooltip": [{"field": "species"}, {"field": "island"}, {"field": "sex"}],
+                            "y": {"field": "flipper_length_mm", "type": "quantitative"},
+                            "x": {"field": "body_mass_g", "type": "quantitative"}
                         }
                     }
                 }
@@ -3017,9 +3278,26 @@
                         "params": [{"name": "brush", "select": {"type": "interval"}}],
                         "mark": "point",
                         "encoding": {
-                            "color": {"condition": {"param": "brush", "field": "species", "type": "nominal"}, "value": "grey"},
+                            "color": {
+                                "condition": {"param": "brush", "field": "species", "type": "nominal"},
+                                "value": "grey"
+                            },
                             "x": {"field": "bill_length_mm", "type": "quantitative"},
                             "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "params": [{"name": "brush", "select": "interval"}],
+                        "mark": "point",
+                        "encoding": {
+                            "color": {
+                                "condition": {"param": "brush", "field": "species", "type": "nominal"},
+                                "value": "lightgray"
+                            },
+                            "y": {"field": "bill_length_mm", "type": "quantitative"},
+                            "x": {"field": "bill_depth_mm", "type": "quantitative"}
                         }
                     }
                 }
@@ -3073,6 +3351,16 @@
                         "encoding": {
                             "x": {"field": "flipper_length_mm", "type": "quantitative"},
                             "y": {"field": "body_mass_g", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "params": [{"name": "grid", "select": "interval", "bind": "scales"}],
+                        "mark": "point",
+                        "encoding": {
+                            "y": {"field": "flipper_length_mm", "type": "quantitative"},
+                            "x": {"field": "body_mass_g", "type": "quantitative"}
                         }
                     }
                 }

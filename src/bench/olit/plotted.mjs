@@ -74,13 +74,13 @@ function definitions(marks, found = {}) {
 }
 
 function stacked(spec) {
-  const found = new Set();
+  const found = new Map();
   const visit = (node) => {
     if (Array.isArray(node)) {
       node.forEach(visit);
     } else if (node && typeof node === "object") {
       if (node.type === "stack" && Array.isArray(node.as)) {
-        node.as.forEach((name) => found.add(name));
+        node.as.forEach((name) => found.set(name, node.field));
       }
       Object.values(node).forEach(visit);
     }
@@ -119,6 +119,13 @@ function plot(item, update, labelled, mark, panel, stacks) {
     const span = Math.abs(item.endAngle - item.startAngle) / (2 * Math.PI);
     size = Number.isFinite(span) ? ["theta", Number(span.toPrecision(12))] : null;
   }
+  const positional = new Set(
+    Object.entries(update)
+      .filter(([channel]) => POSITIONS.includes(ROLES[channel]))
+      .flatMap(([, entry]) => fieldsOf(entry))
+      .flatMap((field) => [field, stacks.get(field)].filter(Boolean)),
+  );
+  const encoded = new Set();
   for (const [channel, entry] of Object.entries(update)) {
     const role = ROLES[channel];
     if (role && !used.has(channel)) {
@@ -129,7 +136,12 @@ function plot(item, update, labelled, mark, panel, stacks) {
         }
       } else {
         const fields = fieldsOf(entry);
-        for (const field of fields) {
+        const repeated = (field) => !POSITIONS.includes(role) && (positional.has(field) || encoded.has(field));
+        const distinct = fields.filter((field) => !repeated(field));
+        if (!POSITIONS.includes(role)) {
+          distinct.forEach((field) => encoded.add(field));
+        }
+        for (const field of distinct) {
           const value = item.datum[field];
           const plain = number(value);
           if (plain !== undefined) {
@@ -140,7 +152,8 @@ function plot(item, update, labelled, mark, panel, stacks) {
             series.push(`${role}:${value}`);
           }
         }
-        if (!fields.length && constant(entry) !== undefined) {
+        const baseline = mark.marktype === "rect" && ["x2", "y2"].includes(channel) && constant(entry) === 0;
+        if (!fields.length && constant(entry) !== undefined && !baseline) {
           values.push([role, number(constant(entry))]);
         }
         if (!fields.length && VISUAL.includes(channel) && Array.isArray(entry)) {
@@ -178,7 +191,12 @@ function grouped(items) {
 }
 
 function unmarked(groups) {
-  const key = (group, mark) => JSON.stringify([group.labels.filter((label) => !label.startsWith("mark:")), mark, group.items]);
+  const key = (group, mark) =>
+    JSON.stringify([
+      group.labels.filter((label) => !label.startsWith("mark:")),
+      mark,
+      group.items.map((item) => JSON.stringify(item)).sort(),
+    ]);
   const lines = new Set(
     groups.filter((group) => group.labels.some((label) => CONNECTED.includes(label))).map((group) => key(group, "")),
   );

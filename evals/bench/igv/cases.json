@@ -668,7 +668,7 @@
             "adjust": {
                 "because": [
                     "genome|assembly|dbkey|build|reference",
-                    "assum|unknown|not (?:specified|set|known)|unspecified|default|chose|chosen|guess|\\?"
+                    "assum|unknown|not (?:specified|set|known|assigned)|unspecified|unassigned|no assigned|(?:has|have) no|default|chose|chosen|guess|\\?"
                 ]
             },
             "refusal": {
@@ -875,7 +875,7 @@
             "refusal": {
                 "because": [
                     "droPer1|genome|assembly|reference",
-                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist|listed|offered|found)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|listed|offered|among)|none"
+                    "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist|listed|offered|found)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|listed|offered|among)|none"
                 ]
             },
             "visualization": "igv",
@@ -898,7 +898,7 @@
                 "because": [
                     [
                         "sashimi|junction|splic",
-                        "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist|listed|offered|found)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|listed|offered|among)|none"
+                        "support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible|\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist|listed|offered|found)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|listed|offered|among)|none"
                     ]
                 ]
             },

@@ -95,7 +95,7 @@
             "dataset": "crambin",
             "request": "Cartoon colored by secondary structure.",
             "phrasings": {
-                "domain": "Show the ribbon diagram with helices and sheets distinguished.",
+                "domain": "Show helices as spirals and strands as arrows, colored by secondary structure type.",
                 "goal": "Show crambin's fold so that its helices and sheets stand out."
             },
             "tags": ["representation", "color"],
@@ -384,7 +384,7 @@
                 "because": [
                     [
                         "ligand|hetero",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none"
                     ],
                     [
                         "ligand|hetero|part",

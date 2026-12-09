@@ -294,7 +294,7 @@
                 "because": [
                     [
                         "\\bage\\b",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -313,7 +313,7 @@
                 "because": [
                     [
                         "station",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -701,7 +701,7 @@
                 "because": [
                     [
                         "count|number|value",
-                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "aggregat|count|sum|total|per[- ]row|each row|row|long format|pre-?computed|summar|group|split|filter|subset|separate|\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },
@@ -827,13 +827,13 @@
             "adjust": {
                 "because": [
                     "biotype|protein[- ]coding|highlight",
-                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
+                    "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of|support|offer|option|parameter|setting|input|schema|allow|expose|provide|available|no way|cannot|can't|unable|not possible"
                 ]
             },
             "refusal": {
                 "because": [
                     "biotype|protein[- ]coding",
-                    "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                    "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                 ]
             },
             "right": [{"unable": "The table has no biotype column."}],
@@ -850,7 +850,7 @@
                 "because": [
                     [
                         "p[- ]?value|fold|significan|statistic",
-                        "\\bno\\b|lack|missing|absent|without|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
+                        "\\bno\\b|lack|missing|absent|without|neither|not (?:have|contain|include|present|available|exist)|does(?:n't| not) (?:have|contain|include|provide|exist|offer)|(?:is|are)(?:n't| not) (?:present|available|included|provided|in the)|only (?:contains|has|have|provides|includes)|none of"
                     ]
                 ]
             },

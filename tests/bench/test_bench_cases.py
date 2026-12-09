@@ -332,6 +332,143 @@ def test_markers_on_a_line_plot_nothing_more_but_other_points_do(benches):
     assert bench.grading.plotted(plotted({"layer": [line, other]}), [reference]) is None
 
 
+def test_markers_on_an_aggregated_line_plot_nothing_more(benches):
+    vega = opening(benches, "vega")
+    case = next(case for case in vega.cases if case["id"] == "co2-seasonal-cycle")
+
+    def plotted(spec):
+        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+
+    month = {"field": "month", "type": "ordinal"}
+    line = {
+        "mark": "line",
+        "encoding": {"x": month, "y": {"field": "average", "type": "quantitative", "aggregate": "mean"}},
+    }
+    reference = plotted(line)
+    assert bench.grading.plotted(plotted({**line, "mark": {"type": "line", "point": True}}), [reference]) == 0
+    assert bench.grading.plotted(plotted({"layer": [line, {**line, "mark": "bar"}]}), [reference]) is None
+
+
+def test_bars_compare_alike_with_or_without_a_zero_baseline(benches):
+    vega = opening(benches, "vega")
+    case = next(case for case in vega.cases if case["id"] == "aminoacids-bars")
+
+    def plotted(spec):
+        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+
+    x = {"field": "col:1", "type": "nominal"}
+    y = {"field": "col:2", "type": "quantitative"}
+    reference = plotted({"mark": "bar", "encoding": {"x": x, "y": y}})
+    for y_variant in ({**y, "aggregate": "mean"}, {**y, "stack": None}, {**y, "scale": {"zero": False}}):
+        assert bench.grading.plotted(plotted({"mark": "bar", "encoding": {"x": x, "y": y_variant}}), [reference]) == 0
+    assert bench.grading.plotted(plotted({"mark": "bar", "encoding": {"x": x, "y": y, "color": y}}), [reference]) == 0
+    other = {"field": "col:3", "type": "quantitative"}
+    assert (
+        bench.grading.plotted(plotted({"mark": "bar", "encoding": {"x": x, "y": y, "color": other}}), [reference])
+        is None
+    )
+    glutamine = [g for g in reference["groups"] if "x:Glutamine" in g["labels"]]
+    assert glutamine and glutamine[0]["items"] == [[["y", 0]]]
+    assert (
+        bench.grading.plotted(plotted({"mark": "bar", "encoding": {"x": x, "y": {**y, "field": "col:3"}}}), [reference])
+        is None
+    )
+
+
+def test_an_encoding_that_repeats_a_field_plots_nothing_more_but_another_field_does(benches):
+    vega = opening(benches, "vega")
+    case = next(case for case in vega.cases if case["id"] == "penguins-groups-species")
+
+    def plotted(spec):
+        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+
+    x = {"field": "bill_length_mm", "type": "quantitative"}
+    y = {"field": "bill_depth_mm", "type": "quantitative"}
+    species = {"field": "species", "type": "nominal"}
+    island = {"field": "island", "type": "nominal"}
+    grouped = plotted({"mark": "point", "encoding": {"x": x, "y": y, "color": species}})
+    assert (
+        bench.grading.plotted(
+            plotted({"mark": "point", "encoding": {"x": x, "y": y, "color": species, "shape": species}}), [grouped]
+        )
+        == 0
+    )
+    assert (
+        bench.grading.plotted(
+            plotted({"mark": "point", "encoding": {"x": x, "y": y, "color": species, "shape": island}}), [grouped]
+        )
+        is None
+    )
+    plain = plotted({"mark": "point", "encoding": {"x": x, "y": y}})
+    assert (
+        bench.grading.plotted(
+            plotted({"mark": "point", "encoding": {"x": x, "y": y, "color": {**y, "type": "quantitative"}}}), [plain]
+        )
+        == 0
+    )
+    assert (
+        bench.grading.plotted(
+            plotted(
+                {
+                    "mark": "point",
+                    "encoding": {"x": x, "y": y, "size": {"field": "body_mass_g", "type": "quantitative"}},
+                }
+            ),
+            [plain],
+        )
+        is None
+    )
+
+    mass = {"field": "body_mass_g", "type": "quantitative"}
+    bars = plotted({"mark": "bar", "encoding": {"x": species, "y": {**mass, "aggregate": "mean"}}})
+    assert (
+        bench.grading.plotted(
+            plotted({"mark": "bar", "encoding": {"x": species, "y": {**mass, "aggregate": "mean"}, "color": species}}),
+            [bars],
+        )
+        == 0
+    )
+    assert (
+        bench.grading.plotted(
+            plotted(
+                {
+                    "mark": "bar",
+                    "encoding": {
+                        "x": species,
+                        "y": {**mass, "aggregate": "mean"},
+                        "color": {**mass, "aggregate": "mean"},
+                    },
+                }
+            ),
+            [bars],
+        )
+        == 0
+    )
+    assert (
+        bench.grading.plotted(
+            plotted(
+                {
+                    "mark": "bar",
+                    "encoding": {
+                        "x": species,
+                        "y": {**mass, "aggregate": "mean"},
+                        "color": {**mass, "aggregate": "max"},
+                    },
+                }
+            ),
+            [bars],
+        )
+        is None
+    )
+    assert (
+        bench.grading.plotted(
+            plotted({"mark": "bar", "encoding": {"x": species, "y": {**mass, "aggregate": "mean"}, "color": island}}),
+            [bars],
+        )
+        is None
+    )
+
+
 def test_more_tracks_than_asked_for_fail(opened):
     failures = []
     for case in opened.cases:
