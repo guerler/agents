@@ -6638,6 +6638,2203 @@
                     "why": "separately for males and females"
                 }
             ]
+        },
+        {
+            "id": "counts-grouped-bars",
+            "dataset": "penguin_counts",
+            "request": "Grouped bars of the penguin counts per island, with the species side by side within each island.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.x.field",
+                                "eq": "island"
+                            },
+                            {
+                                "path": "spec.encoding.y.field",
+                                "eq": "count"
+                            },
+                            {
+                                "path": "spec.encoding.color.field",
+                                "eq": "species"
+                            },
+                            {
+                                "path": "spec.encoding.xOffset.field",
+                                "eq": "species"
+                            }
+                        ],
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.y.field",
+                                "eq": "island"
+                            },
+                            {
+                                "path": "spec.encoding.x.field",
+                                "eq": "count"
+                            },
+                            {
+                                "path": "spec.encoding.color.field",
+                                "eq": "species"
+                            },
+                            {
+                                "path": "spec.encoding.yOffset.field",
+                                "eq": "species"
+                            }
+                        ],
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.column.field",
+                                "eq": "island"
+                            },
+                            {
+                                "path": "spec.encoding.x.field",
+                                "eq": "species"
+                            },
+                            {
+                                "path": "spec.encoding.y.field",
+                                "eq": "count"
+                            }
+                        ]
+                    ],
+                    "why": "a bar per species within each island"
+                }
+            ]
+        },
+        {
+            "id": "aminoacids-sorted-bars",
+            "dataset": "aminoacids",
+            "request": "Bar chart of the amino acids' hydrophobicity, sorted from most to least hydrophobic.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "bar"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "col:1"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "col:2"
+                                        },
+                                        {
+                                            "any": [
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.x.sort",
+                                                        "eq": "-y"
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.x.sort.field",
+                                                        "eq": "col:2"
+                                                    },
+                                                    {
+                                                        "path": "spec.encoding.x.sort.order",
+                                                        "eq": "descending"
+                                                    }
+                                                ]
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "col:1"
+                                        },
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "col:2"
+                                        },
+                                        {
+                                            "any": [
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.y.sort",
+                                                        "eq": "-x"
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.y.sort.field",
+                                                        "eq": "col:2"
+                                                    },
+                                                    {
+                                                        "path": "spec.encoding.y.sort.order",
+                                                        "eq": "descending"
+                                                    }
+                                                ]
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "bar"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "bar"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "col:1"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "col:2"
+                                                },
+                                                {
+                                                    "any": [
+                                                        [
+                                                            {
+                                                                "path": "encoding.x.sort",
+                                                                "eq": "-y"
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "path": "encoding.x.sort.field",
+                                                                "eq": "col:2"
+                                                            },
+                                                            {
+                                                                "path": "encoding.x.sort.order",
+                                                                "eq": "descending"
+                                                            }
+                                                        ]
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "col:1"
+                                                },
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "col:2"
+                                                },
+                                                {
+                                                    "any": [
+                                                        [
+                                                            {
+                                                                "path": "encoding.y.sort",
+                                                                "eq": "-x"
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "path": "encoding.y.sort.field",
+                                                                "eq": "col:2"
+                                                            },
+                                                            {
+                                                                "path": "encoding.y.sort.order",
+                                                                "eq": "descending"
+                                                            }
+                                                        ]
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "hydrophobicity per amino acid, most hydrophobic first"
+                }
+            ]
+        },
+        {
+            "id": "aminoacids-heatmap",
+            "dataset": "aminoacids",
+            "request": "Heatmap of all the properties of each amino acid.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "fold",
+                                        "contains": [
+                                            "col:2",
+                                            "col:3",
+                                            "col:4",
+                                            "col:5",
+                                            "col:6",
+                                            "col:7",
+                                            "col:8"
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.transform"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "track": [
+                                            {
+                                                "path": "fold",
+                                                "contains": [
+                                                    "col:2",
+                                                    "col:3",
+                                                    "col:4",
+                                                    "col:5",
+                                                    "col:6",
+                                                    "col:7",
+                                                    "col:8"
+                                                ]
+                                            }
+                                        ],
+                                        "of": "transform"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "every property folded into one series"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "rect"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "rect"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "col:1"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "key"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "key"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "col:1"
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.color.field",
+                                "eq": "value"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "rect"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "rect"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "col:1"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "key"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "key"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "col:1"
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.color.field",
+                                        "eq": "value"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "amino acids against properties, colored by value"
+                }
+            ]
+        },
+        {
+            "id": "penguins-mean-errorbars",
+            "dataset": "penguins",
+            "request": "Show the mean body mass of each species with error bars.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "mark",
+                                        "in": [
+                                            "errorbar"
+                                        ]
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "mark.type",
+                                        "in": [
+                                            "errorbar"
+                                        ]
+                                    }
+                                ]
+                            ]
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "encoding.y.field",
+                                        "eq": "body_mass_g"
+                                    },
+                                    {
+                                        "path": "encoding.x.field",
+                                        "eq": "species"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "encoding.x.field",
+                                        "eq": "body_mass_g"
+                                    },
+                                    {
+                                        "path": "encoding.y.field",
+                                        "eq": "species"
+                                    }
+                                ]
+                            ]
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "error bars of body mass per species"
+                },
+                {
+                    "track": [
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "encoding.y.aggregate",
+                                        "eq": "mean"
+                                    },
+                                    {
+                                        "path": "encoding.y.field",
+                                        "eq": "body_mass_g"
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "encoding.x.aggregate",
+                                        "eq": "mean"
+                                    },
+                                    {
+                                        "path": "encoding.x.field",
+                                        "eq": "body_mass_g"
+                                    }
+                                ]
+                            ]
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "the mean per species"
+                }
+            ]
+        },
+        {
+            "id": "deg-volcano-threshold-lines",
+            "dataset": "deg",
+            "request": "Volcano plot of the adjusted p-values with dashed lines at an adjusted p-value of 0.05 and at a two-fold change in either direction.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "col:4"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "col:4"
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "x"
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "path": "calculate",
+                                                    "match": ".*(?:col:8).*"
+                                                }
+                                            ],
+                                            "of": "spec.transform"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "track": [
+                                                        {
+                                                            "path": "calculate",
+                                                            "match": ".*(?:col:8).*"
+                                                        }
+                                                    ],
+                                                    "of": "transform"
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "y"
+                            }
+                        ],
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "col:4"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "in": [
+                                                "col:8"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "col:4"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "in": [
+                                                        "col:8"
+                                                    ]
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "x and y"
+                            }
+                        ]
+                    ],
+                    "why": "log fold change against adjusted p-value"
+                },
+                {
+                    "track": [
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "mark",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "mark.type",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ]
+                            ]
+                        },
+                        {
+                            "path": "encoding.x.datum",
+                            "between": [
+                                0.999,
+                                1.001
+                            ]
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "a line at a two-fold increase"
+                },
+                {
+                    "track": [
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "mark",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "mark.type",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ]
+                            ]
+                        },
+                        {
+                            "path": "encoding.x.datum",
+                            "between": [
+                                -1.001,
+                                -0.999
+                            ]
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "a line at a two-fold decrease"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "rule"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "rule"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.y.datum",
+                                        "between": [
+                                            1.29,
+                                            1.31
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "rule"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "rule"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.y.datum",
+                                        "between": [
+                                            0.0499,
+                                            0.0501
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a line at an adjusted p-value of 0.05"
+                },
+                {
+                    "track": [
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "mark",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "mark.type",
+                                        "in": [
+                                            "rule"
+                                        ]
+                                    }
+                                ]
+                            ]
+                        },
+                        {
+                            "any": [
+                                [
+                                    {
+                                        "path": "mark.strokeDash",
+                                        "exists": true
+                                    }
+                                ],
+                                [
+                                    {
+                                        "path": "encoding.strokeDash",
+                                        "exists": true
+                                    }
+                                ]
+                            ]
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "dashed lines"
+                }
+            ]
+        },
+        {
+            "id": "penguins-density",
+            "dataset": "penguins",
+            "request": "Smoothed density curves of body mass, one for each species.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "density",
+                                        "eq": "body_mass_g"
+                                    },
+                                    {
+                                        "path": "groupby",
+                                        "contains": [
+                                            "species"
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.transform"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "track": [
+                                            {
+                                                "path": "density",
+                                                "eq": "body_mass_g"
+                                            },
+                                            {
+                                                "path": "groupby",
+                                                "contains": [
+                                                    "species"
+                                                ]
+                                            }
+                                        ],
+                                        "of": "transform"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a density of body mass per species"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "area",
+                                                "line"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "area",
+                                                "line"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.color.field",
+                                "eq": "species"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "area",
+                                                        "line"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "area",
+                                                        "line"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.color.field",
+                                        "eq": "species"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a curve per species"
+                }
+            ]
+        },
+        {
+            "id": "co2-seasonal-cycle",
+            "dataset": "co2",
+            "request": "Show the average seasonal cycle: the mean CO2 level for each calendar month across all years.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "any": [
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.x.field",
+                                                        "eq": "month"
+                                                    }
+                                                ],
+                                                [
+                                                    {
+                                                        "path": "spec.encoding.x.timeUnit",
+                                                        "in": [
+                                                            "month"
+                                                        ]
+                                                    }
+                                                ]
+                                            ]
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "average"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.aggregate",
+                                            "eq": "mean"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "any": [
+                                                        [
+                                                            {
+                                                                "path": "encoding.x.field",
+                                                                "eq": "month"
+                                                            }
+                                                        ],
+                                                        [
+                                                            {
+                                                                "path": "encoding.x.timeUnit",
+                                                                "in": [
+                                                                    "month"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    ]
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "average"
+                                                },
+                                                {
+                                                    "path": "encoding.y.aggregate",
+                                                    "eq": "mean"
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "mean per month"
+                            }
+                        ],
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "path": "groupby",
+                                                    "contains": [
+                                                        "month"
+                                                    ]
+                                                },
+                                                {
+                                                    "path": "aggregate[0].op",
+                                                    "eq": "mean"
+                                                },
+                                                {
+                                                    "path": "aggregate[0].field",
+                                                    "eq": "average"
+                                                }
+                                            ],
+                                            "of": "spec.transform"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "track": [
+                                                        {
+                                                            "path": "groupby",
+                                                            "contains": [
+                                                                "month"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "path": "aggregate[0].op",
+                                                            "eq": "mean"
+                                                        },
+                                                        {
+                                                            "path": "aggregate[0].field",
+                                                            "eq": "average"
+                                                        }
+                                                    ],
+                                                    "of": "transform"
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "mean per month"
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "month"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "track": [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "month"
+                                                }
+                                            ],
+                                            "of": "spec.layer"
+                                        }
+                                    ]
+                                ],
+                                "why": "by month"
+                            }
+                        ]
+                    ],
+                    "why": "the mean CO2 per calendar month"
+                }
+            ]
+        },
+        {
+            "id": "co2-dates",
+            "dataset": "co2",
+            "request": "Plot the monthly CO2 average over time with real calendar dates on the x axis.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "calculate",
+                                        "match": ".*datetime\\(.*year.*month.*"
+                                    }
+                                ],
+                                "of": "spec.transform"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "track": [
+                                            {
+                                                "path": "calculate",
+                                                "match": ".*datetime\\(.*year.*month.*"
+                                            }
+                                        ],
+                                        "of": "transform"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a date built from year and month"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "line",
+                                                "point"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "line",
+                                                "point"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.x.type",
+                                "eq": "temporal"
+                            },
+                            {
+                                "path": "spec.encoding.y.field",
+                                "eq": "average"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "line",
+                                                        "point"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "line",
+                                                        "point"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.x.type",
+                                        "eq": "temporal"
+                                    },
+                                    {
+                                        "path": "encoding.y.field",
+                                        "eq": "average"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "the average over a time axis"
+                }
+            ]
+        },
+        {
+            "id": "penguins-facet-island",
+            "dataset": "penguins",
+            "request": "Scatter bill length against bill depth, with a separate panel for each island.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_depth_mm"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_depth_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_length_mm"
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.spec.encoding.x.field",
+                                            "eq": "bill_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.spec.encoding.y.field",
+                                            "eq": "bill_depth_mm"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.spec.encoding.x.field",
+                                            "eq": "bill_depth_mm"
+                                        },
+                                        {
+                                            "path": "spec.spec.encoding.y.field",
+                                            "eq": "bill_length_mm"
+                                        }
+                                    ]
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of the bill measurements"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "path": "spec.encoding.column.field",
+                                "eq": "island"
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.encoding.row.field",
+                                "eq": "island"
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.encoding.facet.field",
+                                "eq": "island"
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.facet.field",
+                                "eq": "island"
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.facet.row.field",
+                                "eq": "island"
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.facet.column.field",
+                                "eq": "island"
+                            }
+                        ]
+                    ],
+                    "why": "a panel per island"
+                }
+            ]
+        },
+        {
+            "id": "penguins-scatter-matrix",
+            "dataset": "penguins",
+            "request": "Scatter plot matrix of bill length, bill depth, flipper length and body mass.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "path": "spec.repeat.row",
+                    "same_items": [
+                        "bill_length_mm",
+                        "bill_depth_mm",
+                        "flipper_length_mm",
+                        "body_mass_g"
+                    ],
+                    "why": "the four measurements as rows"
+                },
+                {
+                    "path": "spec.repeat.column",
+                    "same_items": [
+                        "bill_length_mm",
+                        "bill_depth_mm",
+                        "flipper_length_mm",
+                        "body_mass_g"
+                    ],
+                    "why": "the four measurements as columns"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "path": "spec.spec.mark",
+                                "in": [
+                                    "point",
+                                    "circle"
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "path": "spec.spec.mark.type",
+                                "in": [
+                                    "point",
+                                    "circle"
+                                ]
+                            }
+                        ]
+                    ],
+                    "why": "scatter plots"
+                }
+            ]
+        },
+        {
+            "id": "co2-dual-axis",
+            "dataset": "co2",
+            "request": "Plot the CO2 average and the number of days with measurements over time, each on its own y axis.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "track": [
+                        {
+                            "path": "encoding.y.field",
+                            "eq": "average"
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "a layer of the average"
+                },
+                {
+                    "track": [
+                        {
+                            "path": "encoding.y.field",
+                            "eq": "ndays"
+                        }
+                    ],
+                    "of": "spec.layer",
+                    "why": "a layer of the measurement days"
+                },
+                {
+                    "path": "spec.resolve.scale.y",
+                    "eq": "independent",
+                    "why": "independent y axes"
+                }
+            ]
+        },
+        {
+            "id": "co2-loess",
+            "dataset": "co2",
+            "request": "Plot the monthly CO2 average over time with a smoothed trend line on top.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "line",
+                                                "point"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "line",
+                                                "point"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.y.field",
+                                "eq": "average"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "line",
+                                                        "point"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "line",
+                                                        "point"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.y.field",
+                                        "eq": "average"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "the average over time"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "loess",
+                                        "eq": "average"
+                                    }
+                                ],
+                                "of": "spec.transform"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "track": [
+                                            {
+                                                "path": "loess",
+                                                "eq": "average"
+                                            }
+                                        ],
+                                        "of": "transform"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a smoothed trend of the average"
+                }
+            ]
+        },
+        {
+            "id": "penguins-bubble",
+            "dataset": "penguins",
+            "request": "Scatter bill length against bill depth, with point size showing body mass and point shape showing sex.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_depth_mm"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_depth_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_length_mm"
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "path": "spec.encoding.size.field",
+                                "eq": "body_mass_g"
+                            },
+                            {
+                                "path": "spec.encoding.shape.field",
+                                "eq": "sex"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "bill_length_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "bill_depth_mm"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "bill_depth_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "bill_length_mm"
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "path": "encoding.size.field",
+                                        "eq": "body_mass_g"
+                                    },
+                                    {
+                                        "path": "encoding.shape.field",
+                                        "eq": "sex"
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "size by body mass and shape by sex"
+                }
+            ]
+        },
+        {
+            "id": "penguins-tooltip",
+            "dataset": "penguins",
+            "request": "Scatter flipper length against body mass and show each penguin's species, island and sex when hovering over a point.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "flipper_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "body_mass_g"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "body_mass_g"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "flipper_length_mm"
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "flipper_length_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "body_mass_g"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "body_mass_g"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "flipper_length_mm"
+                                                }
+                                            ]
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of flipper length and body mass"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "field",
+                                        "eq": "species"
+                                    }
+                                ],
+                                "of": "spec.encoding.tooltip"
+                            },
+                            {
+                                "track": [
+                                    {
+                                        "path": "field",
+                                        "eq": "island"
+                                    }
+                                ],
+                                "of": "spec.encoding.tooltip"
+                            },
+                            {
+                                "track": [
+                                    {
+                                        "path": "field",
+                                        "eq": "sex"
+                                    }
+                                ],
+                                "of": "spec.encoding.tooltip"
+                            }
+                        ]
+                    ],
+                    "why": "species, island and sex on hover"
+                }
+            ]
+        },
+        {
+            "id": "penguins-brush",
+            "dataset": "penguins",
+            "request": "Scatter bill length against bill depth where I can drag a box to select penguins: the selected ones keep their species color and the rest turn grey.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_depth_mm"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "bill_depth_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "bill_length_mm"
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "bill_length_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "bill_depth_mm"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "bill_depth_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "bill_length_mm"
+                                                }
+                                            ]
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of the bill measurements"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "select",
+                                        "eq": "interval"
+                                    }
+                                ],
+                                "of": "spec.params"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "select.type",
+                                        "eq": "interval"
+                                    }
+                                ],
+                                "of": "spec.params"
+                            }
+                        ]
+                    ],
+                    "why": "a drag-to-select interval selection"
+                },
+                {
+                    "path": "spec.encoding.color.condition.param",
+                    "exists": true,
+                    "why": "color depends on the selection"
+                },
+                {
+                    "path": "spec.encoding.color.condition.field",
+                    "eq": "species",
+                    "why": "selected points colored by species"
+                },
+                {
+                    "path": "spec.encoding.color.value",
+                    "exists": true,
+                    "why": "the rest in one color"
+                }
+            ]
+        },
+        {
+            "id": "penguins-zoom",
+            "dataset": "penguins",
+            "request": "Scatter flipper length against body mass that I can zoom and pan.",
+            "tags": [
+                "vega-only"
+            ],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.mark",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.mark.type",
+                                            "in": [
+                                                "point",
+                                                "circle"
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            },
+                            {
+                                "any": [
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "flipper_length_mm"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "body_mass_g"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "path": "spec.encoding.x.field",
+                                            "eq": "body_mass_g"
+                                        },
+                                        {
+                                            "path": "spec.encoding.y.field",
+                                            "eq": "flipper_length_mm"
+                                        }
+                                    ]
+                                ]
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "mark",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "mark.type",
+                                                    "in": [
+                                                        "point",
+                                                        "circle"
+                                                    ]
+                                                }
+                                            ]
+                                        ]
+                                    },
+                                    {
+                                        "any": [
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "flipper_length_mm"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "body_mass_g"
+                                                }
+                                            ],
+                                            [
+                                                {
+                                                    "path": "encoding.x.field",
+                                                    "eq": "body_mass_g"
+                                                },
+                                                {
+                                                    "path": "encoding.y.field",
+                                                    "eq": "flipper_length_mm"
+                                                }
+                                            ]
+                                        ]
+                                    }
+                                ],
+                                "of": "spec.layer"
+                            }
+                        ]
+                    ],
+                    "why": "a scatter of flipper length and body mass"
+                },
+                {
+                    "any": [
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "select",
+                                        "eq": "interval"
+                                    },
+                                    {
+                                        "path": "bind",
+                                        "eq": "scales"
+                                    }
+                                ],
+                                "of": "spec.params"
+                            }
+                        ],
+                        [
+                            {
+                                "track": [
+                                    {
+                                        "path": "select.type",
+                                        "eq": "interval"
+                                    },
+                                    {
+                                        "path": "bind",
+                                        "eq": "scales"
+                                    }
+                                ],
+                                "of": "spec.params"
+                            }
+                        ]
+                    ],
+                    "why": "an interval selection bound to the scales"
+                }
+            ]
         }
     ]
 }

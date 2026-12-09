@@ -340,9 +340,28 @@ def pair(a, b):
             + " | ".join(cells)
             + " |"
         )
-    for run, others in ((a, cases_b), (b, cases_a)):
-        only = sorted(set(case["id"] for case in run.meta["cases"]) - set(others))
-        print(f"\n- only in {run.name}: {', '.join(only) or 'none'}")
+    for run, cases, others in ((a, cases_a, cases_b), (b, cases_b, cases_a)):
+        only = sorted(set(cases) - set(others))
+        if only:
+            unpaired(run, [cases[case] for case in only], seen[run.name])
+
+
+def unpaired(run, cases, seen):
+    """Cases one bench has and the other has not, such as Vega-only requests, reported apart from the pairing."""
+    name = run.meta["run"]["plugin"]
+    print(f"\n### {name} only, not paired: {len(cases)} cases\n")
+    print("| tag | cases | " + " | ".join(OUTCOMES) + " |")
+    print("|---" * (2 + len(OUTCOMES)) + "|")
+    tags = sorted({tag for case in cases for tag in case.get("tags", [])} or {"untagged"})
+    for tag in tags:
+        ids = [case["id"] for case in cases if tag in case.get("tags", ["untagged"])]
+        counts = [str(sum(seen[case].count(kind) for case in ids)) for kind in OUTCOMES]
+        print(f"| {tag} | {len(ids)} | " + " | ".join(counts) + " |")
+    print(f"\n| case | {name} expects | {name} |\n|---|---|---|")
+    for case in cases:
+        counts = collections.Counter(seen[case["id"]])
+        shown = ", ".join(f"{kind} {counts[kind]}" for kind in OUTCOMES if counts[kind]) or "not run"
+        print(f"| {case['id']} | {expected(case)} | {shown} |")
 
 
 def pass_rates(run):

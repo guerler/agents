@@ -1339,6 +1339,292 @@ VEGA = {
     ),
 }
 
+MEASURES = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
+PROPERTIES = ["col:2", "col:3", "col:4", "col:5", "col:6", "col:7", "col:8"]
+VOLCANO_ADJUSTED = [{"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"}]
+SCATTER_BILLS = E(x={"field": "bill_length_mm", "type": Q}, y={"field": "bill_depth_mm", "type": Q})
+SCATTER_MASS = E(x={"field": "flipper_length_mm", "type": Q}, y={"field": "body_mass_g", "type": Q})
+
+VEGA_ONLY = {
+    "counts-grouped-bars": (
+        [
+            V(
+                mark="bar",
+                encoding=E(
+                    x={"field": "island", "type": N},
+                    y={"field": "count", "type": Q},
+                    color={"field": "species", "type": N},
+                    xOffset={"field": "species"},
+                ),
+            ),
+            V(
+                mark="bar",
+                encoding=E(
+                    column={"field": "island", "type": N},
+                    x={"field": "species", "type": N},
+                    y={"field": "count", "type": Q},
+                    color={"field": "species", "type": N},
+                ),
+            ),
+        ],
+        V(
+            mark="bar",
+            encoding=E(
+                x={"field": "island", "type": N}, y={"field": "count", "type": Q}, color={"field": "species", "type": N}
+            ),
+        ),
+    ),
+    "aminoacids-sorted-bars": (
+        [
+            V(mark="bar", encoding=E(x={"field": "col:1", "type": N, "sort": "-y"}, y={"field": "col:2", "type": Q})),
+            V(
+                mark="bar",
+                encoding=E(
+                    y={"field": "col:1", "type": N, "sort": {"field": "col:2", "order": "descending"}},
+                    x={"field": "col:2", "type": Q},
+                ),
+            ),
+        ],
+        V(mark="bar", encoding=E(x={"field": "col:1", "type": N, "sort": "y"}, y={"field": "col:2", "type": Q})),
+    ),
+    "aminoacids-heatmap": (
+        V(
+            transform=[{"fold": PROPERTIES}],
+            mark="rect",
+            encoding=E(
+                x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+            ),
+        ),
+        V(
+            transform=[{"fold": PROPERTIES[:2]}],
+            mark="rect",
+            encoding=E(
+                x={"field": "key", "type": N}, y={"field": "col:1", "type": N}, color={"field": "value", "type": Q}
+            ),
+        ),
+    ),
+    "penguins-mean-errorbars": (
+        V(
+            layer=[
+                {
+                    "mark": "point",
+                    "encoding": E(
+                        x={"field": "species", "type": N}, y={"field": "body_mass_g", "type": Q, "aggregate": "mean"}
+                    ),
+                },
+                {
+                    "mark": "errorbar",
+                    "encoding": E(x={"field": "species", "type": N}, y={"field": "body_mass_g", "type": Q}),
+                },
+            ]
+        ),
+        V(
+            mark="bar",
+            encoding=E(x={"field": "species", "type": N}, y={"field": "body_mass_g", "type": Q, "aggregate": "mean"}),
+        ),
+    ),
+    "deg-volcano-threshold-lines": (
+        V(
+            transform=VOLCANO_ADJUSTED,
+            layer=[
+                {
+                    "mark": "point",
+                    "encoding": E(x={"field": "col:4", "type": Q}, y={"field": "minus_log10_p", "type": Q}),
+                },
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"y": {"datum": 1.30103}}},
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": 1}}},
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": -1}}},
+            ],
+        ),
+        V(
+            transform=VOLCANO_ADJUSTED,
+            layer=[
+                {
+                    "mark": "point",
+                    "encoding": E(x={"field": "col:4", "type": Q}, y={"field": "minus_log10_p", "type": Q}),
+                },
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"y": {"datum": 1.30103}}},
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": 2}}},
+                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": -2}}},
+            ],
+        ),
+    ),
+    "penguins-density": (
+        V(
+            transform=[{"density": "body_mass_g", "groupby": ["species"]}],
+            mark="area",
+            encoding=E(
+                x={"field": "value", "type": Q},
+                y={"field": "density", "type": Q},
+                color={"field": "species", "type": N},
+            ),
+        ),
+        V(
+            transform=[{"density": "body_mass_g"}],
+            mark="area",
+            encoding=E(x={"field": "value", "type": Q}, y={"field": "density", "type": Q}),
+        ),
+    ),
+    "co2-seasonal-cycle": (
+        [
+            V(
+                mark="line",
+                encoding=E(
+                    x={"field": "month", "type": "ordinal"}, y={"field": "average", "type": Q, "aggregate": "mean"}
+                ),
+            ),
+            V(
+                transform=[{"aggregate": [{"op": "mean", "field": "average", "as": "mean_co2"}], "groupby": ["month"]}],
+                mark="line",
+                encoding=E(x={"field": "month", "type": "ordinal"}, y={"field": "mean_co2", "type": Q}),
+            ),
+        ],
+        V(mark="line", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+    ),
+    "co2-dates": (
+        V(
+            transform=[{"calculate": "datetime(datum.year, datum.month - 1, 1)", "as": "date"}],
+            mark="line",
+            encoding=E(x={"field": "date", "type": "temporal"}, y={"field": "average", "type": Q}),
+        ),
+        V(mark="line", encoding=E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q})),
+    ),
+    "penguins-facet-island": (
+        [
+            V(mark="point", encoding=E(column={"field": "island", "type": N}, **SCATTER_BILLS)),
+            V(facet={"field": "island", "type": N}, spec={"mark": "point", "encoding": SCATTER_BILLS}),
+        ],
+        V(mark="point", encoding=E(color={"field": "island", "type": N}, **SCATTER_BILLS)),
+    ),
+    "penguins-scatter-matrix": (
+        V(
+            repeat={"row": MEASURES, "column": MEASURES},
+            spec={
+                "mark": "point",
+                "encoding": {
+                    "x": {"field": {"repeat": "column"}, "type": Q},
+                    "y": {"field": {"repeat": "row"}, "type": Q},
+                },
+            },
+        ),
+        V(
+            repeat={"row": MEASURES[:2], "column": MEASURES[:2]},
+            spec={
+                "mark": "point",
+                "encoding": {
+                    "x": {"field": {"repeat": "column"}, "type": Q},
+                    "y": {"field": {"repeat": "row"}, "type": Q},
+                },
+            },
+        ),
+    ),
+    "co2-dual-axis": (
+        V(
+            layer=[
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "ndays", "type": Q}),
+                },
+            ],
+            resolve={"scale": {"y": "independent"}},
+        ),
+        V(
+            layer=[
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "ndays", "type": Q}),
+                },
+            ]
+        ),
+    ),
+    "co2-loess": (
+        V(
+            layer=[
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+                {
+                    "mark": "line",
+                    "transform": [{"loess": "average", "on": "decimal date"}],
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+            ]
+        ),
+        V(
+            layer=[
+                {
+                    "mark": "line",
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+                {
+                    "mark": "line",
+                    "transform": [{"regression": "average", "on": "decimal date"}],
+                    "encoding": E(x={"field": "decimal date", "type": Q}, y={"field": "average", "type": Q}),
+                },
+            ]
+        ),
+    ),
+    "penguins-bubble": (
+        V(
+            mark="point",
+            encoding=E(size={"field": "body_mass_g", "type": Q}, shape={"field": "sex", "type": N}, **SCATTER_BILLS),
+        ),
+        V(
+            mark="point",
+            encoding=E(size={"field": "body_mass_g", "type": Q}, color={"field": "sex", "type": N}, **SCATTER_BILLS),
+        ),
+    ),
+    "penguins-tooltip": (
+        V(
+            mark="point",
+            encoding=E(tooltip=[{"field": "species"}, {"field": "island"}, {"field": "sex"}], **SCATTER_MASS),
+        ),
+        V(mark="point", encoding=E(tooltip=[{"field": "species"}], **SCATTER_MASS)),
+    ),
+    "penguins-brush": (
+        [
+            V(
+                params=[{"name": "brush", "select": "interval"}],
+                mark="point",
+                encoding=E(
+                    color={"condition": {"param": "brush", "field": "species", "type": N}, "value": "lightgray"},
+                    **SCATTER_BILLS,
+                ),
+            ),
+            V(
+                params=[{"name": "brush", "select": {"type": "interval"}}],
+                mark="point",
+                encoding=E(
+                    color={"condition": {"param": "brush", "field": "species", "type": N}, "value": "grey"},
+                    **SCATTER_BILLS,
+                ),
+            ),
+        ],
+        V(
+            params=[{"name": "pick", "select": "point"}],
+            mark="point",
+            encoding=E(
+                color={"condition": {"param": "pick", "field": "species", "type": N}, "value": "lightgray"},
+                **SCATTER_BILLS,
+            ),
+        ),
+    ),
+    "penguins-zoom": (
+        V(params=[{"name": "grid", "select": "interval", "bind": "scales"}], mark="point", encoding=SCATTER_MASS),
+        V(params=[{"name": "grid", "select": "interval"}], mark="point", encoding=SCATTER_MASS),
+    ),
+}
+VEGA.update(VEGA_ONLY)
+
 REFERENCES = {"kepler": KEPLER, "plotly": PLOTLY, "ngl": NGL, "igv": IGV, "vega": VEGA}
 BENCHES = sorted(path.parent.name for path in bench.BENCH.glob("*/cases.json"))
 

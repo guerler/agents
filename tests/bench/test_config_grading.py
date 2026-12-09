@@ -224,10 +224,12 @@ def test_null_tells_a_value_set_to_null_from_one_left_out():
     assert not grading.check(removed, {"path": "spec.encoding.color.legend", "exists": True})
 
 
-def test_every_vega_case_has_a_category_the_paired_report_reads():
+def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
     cases = json.loads((ROOT / "evals" / "bench" / "vega" / "cases.json").read_text())["cases"]
     plotly = [
         case["id"] for case in json.loads((ROOT / "evals" / "bench" / "plotly" / "cases.json").read_text())["cases"]
     ]
-    assert [case["id"] for case in cases] == plotly
-    assert all(len(set(case["tags"]) & {"shared", "extension", "adapted", "data-limit"}) == 1 for case in cases)
+    paired = [case for case in cases if "vega-only" not in case["tags"]]
+    assert [case["id"] for case in paired] == plotly
+    assert all(len(set(case["tags"]) & {"shared", "extension", "adapted", "data-limit"}) == 1 for case in paired)
+    assert all(case["tags"] == ["vega-only"] for case in cases if case not in paired)

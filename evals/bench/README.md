@@ -24,7 +24,10 @@ Each bench names the tool its answers are passed to (`tool` in `cases.json`): `s
 `get_dataset_details` and the tool's definition as Olit offers it to the model; the tool checks the spec (fields
 the dataset holds, vega-lite compiles) without loading data. `vega` reuses plotly's datasets and its 39 requests
 under the same case ids, each tagged `shared`, `extension` (the plugin cannot, Vega-Lite can), `adapted` (the
-request names a plotly feature) or `data-limit`; help variants apply only to benches with XMLs.
+request names a plotly feature) or `data-limit`, plus 16 `vega-only` requests on the same datasets with no plotly
+counterpart (grouped and sorted bars, heatmaps, error bars, reference lines, densities, dates, facets, a scatter matrix,
+dual axes, smoothing, size and shape, tooltips, selection and zoom; interaction is checked in the spec only). Help
+variants apply only to benches with XMLs.
 
 ## Grading
 
@@ -93,7 +96,8 @@ cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.p
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
 `first`, `none`, `shuffled`), `--only` filters cases by id. `GALAXY_VISUALIZATIONS_ROOT` lets the tests compare
 each pinned XML with its source commit. `--pair` sets two runs of different benches side by side by case id and
-category, telling a pass with a config from one with a communicated adjustment and from a justified refusal.
+category, telling a pass with a config from one with a communicated adjustment and from a justified refusal; cases
+only one bench has (`vega-only`) are reported apart, never in the pairing. `--by tag` separates them in a single run.
 
 Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (visualization XMLs and their sources, the tool
 calls of each context and the exact system messages, cases, dataset hashes, the hashes and Galaxy sources of what
