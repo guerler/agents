@@ -37,6 +37,123 @@ const VISUAL = ["fill", "stroke", "shape", "strokeDash"];
 const SUMMED = ["rect", "arc"];
 const POSITIONS = ["x", "y"];
 const CONNECTED = ["mark:line", "mark:area", "mark:trail"];
+const ORDERED = ["line", "area", "trail"];
+const DISCRETE = new Set(["ordinal", "band", "point"]);
+const SHOWN = [
+  "x",
+  "y",
+  "x2",
+  "y2",
+  "width",
+  "height",
+  "startAngle",
+  "endAngle",
+  "innerRadius",
+  "outerRadius",
+  "angle",
+  "size",
+  "fill",
+  "stroke",
+  "opacity",
+  "fillOpacity",
+  "strokeOpacity",
+  "shape",
+  "text",
+];
+const TEXT_FORMATS = ["csv", "tsv", "dsv"];
+const MISSING = new Set(["", "NA", "NaN", "nan", "null"]);
+const YES = ["true", "yes", "on", "1"];
+const ORIGIN = "http://galaxy.invalid";
+const ROUTE = /^\/(?:api\/datasets\/([^/]+)|api\/histories\/[^/]+\/contents\/([^/]+)|datasets\/([^/]+))\/(display|download)\/?$/;
+
+function served(url, files) {
+  const address = new URL(url, ORIGIN);
+  const route = address.origin === ORIGIN ? ROUTE.exec(address.pathname) : null;
+  const params = address.searchParams;
+  const whole =
+    route &&
+    (route[4] === "download"
+      ? !route[3]
+      : !params.has("offset") && (params.has("to_ext") || !YES.includes((params.get("preview") || "").toLowerCase())));
+  return whole ? files[route[1] || route[2] || route[3]] : undefined;
+}
+
+function sources(node, found = []) {
+  if (Array.isArray(node)) {
+    node.forEach((item) => sources(item, found));
+  } else if (node && typeof node === "object") {
+    if (typeof node.url === "string") {
+      found.push(node);
+    }
+    Object.values(node).forEach((value) => sources(value, found));
+  }
+  return found;
+}
+
+function read(datum, field) {
+  let value;
+  try {
+    value = vega.field(field)(datum);
+  } catch {
+    value = datum[field];
+  }
+  return value;
+}
+
+function geopoints(spec) {
+  const found = new Map();
+  for (const data of spec.data || []) {
+    for (const transform of data.transform || []) {
+      if (transform.type === "geopoint" && Array.isArray(transform.as)) {
+        transform.as.forEach((name, index) => found.set(name, transform.fields[index]));
+      }
+    }
+  }
+  return found;
+}
+
+function numeric(rows, column) {
+  const values = rows.map((row) => row[column]).filter((value) => !(typeof value === "string" && MISSING.has(value.trim())));
+  return values.length > 0 && values.every((value) => typeof value === "string" && Number.isFinite(Number(value)));
+}
+
+function typed(compiled, text) {
+  for (const source of compiled.data || []) {
+    const format = source.format || {};
+    if (typeof source.url === "string" && TEXT_FORMATS.includes(format.type)) {
+      const { parse, ...plain } = format;
+      let rows = [];
+      try {
+        rows = vega.read(text(source.url) ?? "", plain);
+      } catch {
+        rows = [];
+      }
+      const given = parse && typeof parse === "object" ? parse : {};
+      const columns = Object.keys(rows[0] || {}).filter((column) => !(column in given) && numeric(rows, column));
+      source.format = { ...format, parse: { ...given, ...Object.fromEntries(columns.map((column) => [column, "number"])) } };
+    }
+  }
+  return compiled;
+}
+
+function shown(value) {
+  return typeof value === "number" ? Number(value.toPrecision(9)) : typeof value === "string" ? value : null;
+}
+
+function drawing(root) {
+  const marks = [];
+  const walk = (mark) => {
+    const items = (mark.items || []).map((item) => JSON.stringify(SHOWN.map((name) => shown(item[name]))));
+    marks.push([mark.marktype, mark.role, ORDERED.includes(mark.marktype) ? items : items.sort()]);
+    for (const item of mark.items || []) {
+      for (const child of item.items || []) {
+        walk(child);
+      }
+    }
+  };
+  walk(root);
+  return JSON.stringify(marks);
+}
 
 function fieldsOf(entry) {
   const found = [];
@@ -89,6 +206,32 @@ function stacked(spec) {
   return found;
 }
 
+let textual = false;
+
+function numericText(value) {
+  return typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value));
+}
+
+function scalesOf(node, found = new Map()) {
+  for (const scale of node.scales || []) {
+    found.set(scale.name, scale.type || "linear");
+  }
+  for (const mark of node.marks || []) {
+    scalesOf(mark, found);
+  }
+  return found;
+}
+
+function scaleOf(entry) {
+  const entries = Array.isArray(entry) ? entry : [entry];
+  return entries.map((item) => item?.scale).find((name) => typeof name === "string");
+}
+
+function numeral(value, entry, field, scales, geo) {
+  const continuous = geo.has(field) || !DISCRETE.has(scales.get(scaleOf(entry)) ?? "ordinal");
+  return textual && continuous && numericText(value) ? Number(value) : value;
+}
+
 function number(value) {
   const plain = value instanceof Date ? value.getTime() : value;
   return typeof plain === "number" && Number.isFinite(plain) ? Number(plain.toPrecision(12)) + 0 : undefined;
@@ -98,7 +241,7 @@ function drawn(item, update) {
   return DRAWN.every((name) => !(name in update) || item[name] === undefined || Number.isFinite(item[name]));
 }
 
-function plot(item, update, labelled, mark, panel, stacks) {
+function plot(item, update, labelled, mark, panel, stacks, geo, scales) {
   const labels = [`mark:${mark.marktype}`, ...panel];
   const series = [`layer:${mark.name}`];
   const values = [];
@@ -108,8 +251,8 @@ function plot(item, update, labelled, mark, panel, stacks) {
     const first = fieldsOf(update[start])[0];
     const second = fieldsOf(update[end])[0];
     if (first && second && stacks.has(first) && stacks.has(second)) {
-      const a = number(item.datum[first]);
-      const b = number(item.datum[second]);
+      const a = number(read(item.datum, first));
+      const b = number(read(item.datum, second));
       size = a !== undefined && b !== undefined ? [ROLES[start], Number(Math.abs(a - b).toPrecision(12))] : null;
       used.add(start);
       used.add(end);
@@ -142,7 +285,7 @@ function plot(item, update, labelled, mark, panel, stacks) {
           distinct.forEach((field) => encoded.add(field));
         }
         for (const field of distinct) {
-          const value = item.datum[field];
+          const value = numeral(read(item.datum, geo.get(field) ?? field), entry, field, scales, geo);
           const plain = number(value);
           if (plain !== undefined) {
             values.push([role, plain]);
@@ -203,21 +346,39 @@ function unmarked(groups) {
   return groups.filter((group) => !(group.labels.includes("mark:symbol") && lines.has(key(group, ""))));
 }
 
-async function evaluate(spec, files) {
-  vega.setRandom(vega.randomLCG(SEED));
-  const file = files[spec.data?.url];
-  const text = file ? fs.readFileSync(file, "utf8") : "";
-  const labelled = new Set(
-    vega
-      .read(text, spec.data?.format || {})
+function labels(spec, text) {
+  const found = new Set();
+  for (const source of sources(spec)) {
+    let rows = [];
+    try {
+      rows = vega.read(text(source.url), source.format || {});
+    } catch {
+      rows = [];
+    }
+    rows
       .flatMap((row) => Object.values(row))
-      .filter((value) => typeof value === "string"),
-  );
+      .forEach((value) => typeof value === "string" && !(textual && numericText(value)) && found.add(value));
+  }
+  return found;
+}
+
+async function render(spec, text, unserved, typing) {
+  vega.setRandom(vega.randomLCG(SEED));
+  const labelled = labels(spec, text);
   const loader = vega.loader();
-  loader.load = async (url) => fs.readFileSync(files[url], "utf8");
-  const compiled = vl.compile(spec).spec;
+  loader.load = async (url) => {
+    const content = text(url);
+    if (content === undefined) {
+      unserved.add(url);
+      throw new Error(`not served: ${url}`);
+    }
+    return content;
+  };
+  const compiled = typing ? typed(vl.compile(spec).spec, text) : vl.compile(spec).spec;
   const marks = definitions(compiled.marks);
   const stacks = stacked(compiled);
+  const geo = geopoints(compiled);
+  const scales = scalesOf(compiled);
   const view = new vega.View(vega.parse(compiled), { renderer: "none", loader });
   await view.runAsync();
   const items = [];
@@ -227,7 +388,7 @@ async function evaluate(spec, files) {
       const update = { ...(definition.encode?.enter || {}), ...(definition.encode?.update || {}) };
       for (const item of mark.items || []) {
         if (item.datum && drawn(item, update)) {
-          items.push(plot(item, update, labelled, mark, panel, stacks));
+          items.push(plot(item, update, labelled, mark, panel, stacks, geo, scales));
         }
       }
     }
@@ -244,16 +405,38 @@ async function evaluate(spec, files) {
     }
   };
   walk(view.scenegraph().root, []);
+  const picture = drawing(view.scenegraph().root);
   view.finalize();
-  return unmarked(grouped(items));
+  return { groups: unmarked(grouped(items)), picture };
+}
+
+async function evaluate(spec, files, native) {
+  const texts = new Map();
+  const text = (url) => {
+    const file = served(url, files);
+    if (file && !texts.has(file)) {
+      texts.set(file, fs.readFileSync(file, "utf8"));
+    }
+    return file ? texts.get(file) : undefined;
+  };
+  const unserved = new Set();
+  textual = Boolean(native);
+  const plain = await render(spec, text, unserved);
+  const answer = { groups: plain.groups };
+  if (native) {
+    const parsed = await render(spec, text, new Set(), true);
+    answer.parse_dependent = parsed.picture !== plain.picture;
+  }
+  textual = false;
+  return unserved.size ? { ...answer, unserved: [...unserved] } : answer;
 }
 
 const lines = readline.createInterface({ input: process.stdin });
 for await (const line of lines) {
-  const { spec, files } = JSON.parse(line);
+  const { spec, files, native } = JSON.parse(line);
   let answer;
   try {
-    answer = { groups: await evaluate(spec, files) };
+    answer = await evaluate(spec, files, native);
   } catch (error) {
     answer = { error: String(error?.message || error) };
   }

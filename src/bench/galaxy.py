@@ -133,6 +133,7 @@ def metadata(name, *options):
     files = [
         BENCH / name / "datasets" / (value if isinstance(value, str) else value["file"])
         for value in definition["datasets"].values()
+        if isinstance(value, str) or "bench" not in value
     ]
     wanted = [file for file in files if settings.get("--extension", file.suffix.lstrip(".")) == file.suffix.lstrip(".")]
     for file in wanted:

@@ -22,6 +22,7 @@ def test_a_config_checked_without_a_request_it_needed_is_not_passed_and_names_th
 
 class Stub:
     name = "stub"
+    corrections = bench.CORRECTION_ROUNDS
 
     def visualization(self, case):
         return "stub"

@@ -4,8 +4,9 @@ tool call, so what the model under test is shown, and how a config is checked, i
 Context is what Olit's tools return. For show_visualization: get_visualization_details, get_dataset_details for the
 dataset and any related datasets, and get_visualization_options for each property the schema marks with gx_source,
 once per conditional case. For vega_dataset: get_dataset_details, and the tool's definition as Olit offers it to the
-model. An answer is checked by the tool it is meant for; show_visualization runs the checks save_visualization runs
-and saves nothing.
+model. For a native Vega-Lite spec: get_dataset_details, and the URL Galaxy serves each dataset's content at. An
+answer is checked by the tool it is meant for; show_visualization runs the checks save_visualization runs and saves
+nothing.
 """
 
 import asyncio
@@ -13,6 +14,7 @@ import hashlib
 import json
 import os
 import pathlib
+import select
 import subprocess
 import threading
 import time
@@ -31,6 +33,20 @@ LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
 SCRIPTED_PER_MINUTE = 1000000
 # A session's conversation grows with every call; a fresh one keeps each turn small.
 CALLS_PER_SESSION = 40
+DISPLAY = "/api/datasets/{}/display"
+URLS = "Galaxy serves each dataset's content, as uploaded, at this URL on the Galaxy server:\n"
+PLOTTING = ("vega_dataset", "vega_native")
+PLOT_SECONDS = 120
+PLOT_HEAP_MB = 4096
+EXHAUSTED = f"the spec exhausts the grader's {PLOT_HEAP_MB} MB heap or {PLOT_SECONDS} s"
+PROBE = {
+    "spec": {
+        "data": {"values": [{"a": 1}]},
+        "mark": "point",
+        "encoding": {"x": {"field": "a", "type": "quantitative"}},
+    },
+    "files": {},
+}
 
 
 def option_calls(schema, here="", case=None, held=""):
@@ -149,6 +165,9 @@ class Olit:
         order, and for vega_dataset the tool's definition."""
         if tool == "vega_dataset":
             shown = self.dataset_context(dataset_id, related) + [{"tool": tool, "definition": self.offered[tool]}]
+        elif tool == "vega_native":
+            urls = [f"{dataset}: {DISPLAY.format(dataset)}" for dataset in (dataset_id, *related)]
+            shown = self.dataset_context(dataset_id, related) + [{"note": URLS + "\n".join(urls)}]
         else:
             shown = self.visualization_context(visualization, dataset_id, related)
         return shown
@@ -178,21 +197,49 @@ class Olit:
     def plotted(self, tool, saved, files):
         """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
         items, grouped and with their values, read through the compiled encodings. None for a tool whose answers are
-        not Vega-Lite. `files` maps each dataset URL a spec names to the bench's file."""
+        not Vega-Lite. `files` maps each dataset id to the bench's file, served at the URLs Galaxy serves content at.
+        A native spec, which parses its data itself, has numeric text read as numbers, and is evaluated a second time
+        with every numeric column parsed: `parse_dependent` tells whether that draws another chart, a diagnostic only.
+
+        An evaluation that exhausts the grader's heap or time is the answer's: an error marked `exhausted`, once a
+        trivial spec still evaluates afterwards. When that fails too, the grader itself does not run: `infrastructure`.
+        """
         result = None
-        if tool == "vega_dataset":
+        if tool in PLOTTING:
             with self.plotting:
-                if self.plotter is None:
-                    self.plotter = subprocess.Popen(
-                        ["node", str(PLOTTED), str(subject.root())],
-                        stdin=subprocess.PIPE,
-                        stdout=subprocess.PIPE,
-                        text=True,
+                result = self._evaluated({"spec": saved["spec"], "files": files, "native": tool == "vega_native"})
+                if result is None:
+                    probe = self._evaluated(PROBE)
+                    result = (
+                        {"error": EXHAUSTED, "exhausted": True}
+                        if probe and probe.get("groups")
+                        else {"infrastructure": "the grader's Vega evaluation does not run"}
                     )
-                self.plotter.stdin.write(json.dumps({"spec": saved["spec"], "files": files}) + "\n")
-                self.plotter.stdin.flush()
-                result = json.loads(self.plotter.stdout.readline())
         return result
+
+    def _evaluated(self, request):
+        """The plotter's answer to one request, or None when it stopped or took over PLOT_SECONDS, which ends it."""
+        if self.plotter is None:
+            self.plotter = subprocess.Popen(
+                ["node", f"--max-old-space-size={PLOT_HEAP_MB}", str(PLOTTED), str(subject.root())],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            )
+        line = ""
+        try:
+            self.plotter.stdin.write(json.dumps(request) + "\n")
+            self.plotter.stdin.flush()
+            if select.select([self.plotter.stdout], [], [], PLOT_SECONDS)[0]:
+                line = self.plotter.stdout.readline()
+        except BrokenPipeError:
+            line = ""
+        if not line:
+            self.plotter.kill()
+            self.plotter.wait()
+            self.plotter = None
+        return json.loads(line) if line else None
 
     def versions(self):
         root = subject.root()

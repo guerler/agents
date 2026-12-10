@@ -38,7 +38,8 @@ function stable(kind, id) {
 
 // A dataset as /api/datasets/{id} shows it: the record Galaxy returned for the file, in Galaxy's field order, with its
 // instance's ids, job, role, uuid, paths and times given stable values, then the fields the bench holds and, where
-// the record shows them, what Galaxy's code computes for the file.
+// the record shows them, what Galaxy's code computes for the file, then what the bench's dataset entry overrides, such
+// as a state other than ok.
 function record(entry) {
     const uuid = stable("uuid", entry.id);
     const values = {
@@ -69,6 +70,7 @@ function record(entry) {
         metadata_dbkey: entry.dbkey,
         file_size: statSync(entry.file).size,
         ...Object.fromEntries(Object.entries(entry.galaxy).filter(([key]) => key in filled)),
+        ...(entry.shown || {}),
     });
 }
 

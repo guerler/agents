@@ -7,6 +7,7 @@ Usage:
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
     python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
+    python3 src/bench/report.py --contracts <vega>.jsonl.gz <vega-native>.jsonl.gz
 """
 
 import argparse
@@ -21,6 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import run as bench
 from bench.grading import ADJUSTMENTS, REFUSALS
+from bench.olit import adapter
 
 COLUMNS = (
     "valid@1",
@@ -289,7 +291,7 @@ def compare(a, b):
 
 def regrade(run):
     """The run's final answers graded again with the bench as it is now, and each verdict that changes."""
-    loaded = bench.Bench(run.meta["run"]["plugin"])
+    loaded = bench.Bench(run.meta["run"]["plugin"], run.meta["run"].get("contract", "dataset"))
     cases = {case["id"]: case for case in loaded.cases}
     changed = []
     for record in run.records:
@@ -407,6 +409,125 @@ def unpaired(run, cases, seen):
         print(f"| {case['id']} | {expected(case)} | {shown} |")
 
 
+CLASSES = {
+    "shared": "shared capabilities",
+    "native-only": "native only",
+    "guards": "guards",
+    "size-boundary": "size boundary",
+}
+KINDS = ("charted", "refused", "failed")
+
+
+def contract_class(case):
+    """A case's class in the contract comparison: guards are the dataset-state and data-limit cases."""
+    tags = set(case.get("tags", []))
+    if "native-only" in tags or "size-boundary" in tags:
+        found = next(tag for tag in ("native-only", "size-boundary") if tag in tags)
+    elif tags & {"dataset-state", "data-limit"}:
+        found = "guards"
+    else:
+        found = "shared"
+    return found
+
+
+def kind(attempt):
+    """How an attempt fared under the common grade: a chart, a justified refusal, or a failure."""
+    if attempt.get("passed_common"):
+        shown = "charted" if attempt["answer_kind"] == "config" else "refused"
+    else:
+        shown = "failed"
+    return shown
+
+
+def why_native(attempt):
+    plotted = attempt.get("plotted") or {}
+    if attempt["answer_kind"] == "invalid_json":
+        text = "no JSON"
+    elif attempt["answer_kind"] == "unable":
+        text = f"{attempt['refusal']} refusal"
+    elif not attempt["valid"]:
+        issues = attempt["issues"] or ""
+        text = {"the spec holds its own data": "own data", adapter.EXHAUSTED: "exhausts the grader"}.get(
+            issues, "does not compile"
+        )
+    elif plotted.get("unserved"):
+        text = "loads a URL Galaxy does not serve"
+    elif plotted and plotted.get("reference") is None:
+        text = "plots other data" + (", drawn otherwise once parsed" if plotted.get("parse_dependent") else "")
+    else:
+        text = "misses a presentation check or changes one unasked"
+    return text
+
+
+def contracts(dataset, native):
+    """A vega_dataset run and a native run on the same cases: first answers under the common grade by class, with
+    charts and justified refusals apart, the paired difference, and apart from it what vega_dataset's correction
+    round adds."""
+    print(f"\n## {dataset.name} (vega_dataset) and {native.name} (native)\n")
+    cases = {case["id"]: case for case in dataset.meta["cases"]}
+    expects = {run.name: {case["id"]: expected(case) for case in run.meta["cases"]} for run in (dataset, native)}
+    first = {run.name: collections.defaultdict(list) for run in (dataset, native)}
+    final = collections.defaultdict(list)
+    for run in (dataset, native):
+        for record in run.records:
+            first[run.name][record["case"]].append(kind(record["attempts"][0]))
+            if run is dataset:
+                final[record["case"]].append(kind(record["attempts"][-1]))
+    both = sorted(set(first[dataset.name]) & set(first[native.name]))
+    print(
+        "| class | cases | " + " | ".join(f"{name} {kind}@1" for name in ("dataset", "native") for kind in KINDS) + " |"
+    )
+    print("|---" * (2 + 2 * len(KINDS)) + "|")
+    for key, label in CLASSES.items():
+        ids = [case for case in both if contract_class(cases[case]) == key]
+        if ids:
+            counts = [
+                str(sum(first[run.name][case].count(kind) for case in ids))
+                for run in (dataset, native)
+                for kind in KINDS
+            ]
+            print(f"| {label} | {len(ids)} | " + " | ".join(counts) + " |")
+    print("\n### First answers, native minus vega_dataset, paired by case\n")
+    print("| class | cases | dataset common@1 | native common@1 | difference | 95% CI over cases |")
+    print("|---|---|---|---|---|---|")
+    for key, label in [*CLASSES.items(), ("all", "all")]:
+        ids = [case for case in both if key == "all" or contract_class(cases[case]) == key]
+        if ids:
+            rates = [
+                [ratio([kind != "failed" for kind in first[run.name][case]]) for case in ids]
+                for run in (dataset, native)
+            ]
+            differences = [mine - theirs for theirs, mine in zip(*rates)]
+            low, high = bench.bootstrap(differences)
+            shown = " | ".join(f"{sum(values) / len(values):.2f}" for values in rates)
+            print(
+                f"| {label} | {len(ids)} | {shown} | {sum(differences) / len(ids):+.2f} | {low:+.2f} to {high:+.2f} |"
+            )
+    print("\n### What vega_dataset's correction round adds\n")
+    rows = bench.summarize(dataset.records, dataset.repeat)
+    row = next(row for row in rows if row["runs"])
+    print("| grade | first answer | after correction |\n|---|---|---|")
+    print(f"| common | {row['common@1']:.2f} | {row['common']:.2f} |")
+    print(f"| strict | {row['pass@1']:.2f} | {row['pass']:.2f} |")
+    print("\n### Why native first answers failed\n")
+    reasons = collections.Counter(
+        why_native(record["attempts"][0]) for record in native.records if kind(record["attempts"][0]) == "failed"
+    )
+    for text, count in reasons.most_common():
+        print(f"- {text}: {count}")
+    print("\n| case | class | dataset expects | dataset first | dataset final | native expects | native |")
+    print("|---|---|---|---|---|---|---|")
+    for case in both:
+        cells = [
+            expects[dataset.name][case],
+            ", ".join(f"{kind} {count}" for kind, count in collections.Counter(first[dataset.name][case]).items()),
+            ", ".join(f"{kind} {count}" for kind, count in collections.Counter(final[case]).items()),
+            expects[native.name][case],
+            ", ".join(f"{kind} {count}" for kind, count in collections.Counter(first[native.name][case]).items()),
+        ]
+        print(f"| {case} | {CLASSES[contract_class(cases[case])]} | " + " | ".join(cells) + " |")
+
+
 def pass_rates(run):
     rates = collections.defaultdict(list)
     for record in run.records:
@@ -438,6 +559,9 @@ def main():
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
     parser.add_argument("--pair", action="store_true", help="pair exactly two runs of different benches by case id")
     parser.add_argument(
+        "--contracts", action="store_true", help="compare a vega_dataset run and a native run of the vega bench"
+    )
+    parser.add_argument(
         "--regrade", action="store_true", help="grade the recorded answers again with the bench as it is"
     )
     args = parser.parse_args()
@@ -445,6 +569,10 @@ def main():
     if args.regrade:
         for run in runs:
             regrade(run)
+    elif args.contracts:
+        if len(runs) != 2 or [run.meta["run"].get("contract", "dataset") for run in runs] != ["dataset", "native"]:
+            parser.error("--contracts takes a vega_dataset run, then a native run")
+        contracts(*runs)
     elif args.pair:
         if len(runs) != 2:
             parser.error("--pair takes exactly two runs")

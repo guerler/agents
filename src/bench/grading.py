@@ -146,9 +146,21 @@ def label(spec, index):
     return spec.get("why") or spec.get("path") or f"check {index + 1}"
 
 
+BINDING = {"field", "aggregate", "bin", "transform", "timeUnit"}
+
+
+def binds(spec):
+    """Whether a check concerns how a chart binds data, such as a field name or a transform, which the plotted
+    comparison covers, rather than how it presents it."""
+    return any(BINDING & set(re.findall(r"[^.\[\]]+", path)) for path in paths([spec]))
+
+
 def evaluate(config, checks):
-    """Each top-level check, named, with whether it holds."""
-    return [{"why": label(spec, index), "ok": check(config, spec)} for index, spec in enumerate(checks)]
+    """Each top-level check, named, with whether it holds and whether it binds data."""
+    return [
+        {"why": label(spec, index), "ok": check(config, spec), "binds": binds(spec)}
+        for index, spec in enumerate(checks)
+    ]
 
 
 def paths(checks, prefix=""):

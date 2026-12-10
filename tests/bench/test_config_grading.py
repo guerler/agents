@@ -7,6 +7,7 @@ import re
 import pytest
 
 from bench import grading
+from bench import run as bench
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 KEPLER = ROOT / "evals" / "bench" / "kepler"
@@ -147,7 +148,8 @@ def test_every_case_states_what_it_expects(name):
     cases, datasets = definition["cases"], definition["datasets"]
     guards = json.loads((folder / "guards.json").read_text())["guards"]
     assert len({case["id"] for case in cases}) == len(cases)
-    for case in cases:
+    contracts = bench.CONTRACTS if definition["tool"]["name"] == "vega_dataset" else ("dataset",)
+    for case in [bench.contracted(case, contract) for case in cases for contract in contracts]:
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
         plots = definition["tool"].get("plotted") and case.get("plotted", True)
@@ -237,12 +239,17 @@ def test_null_tells_a_value_set_to_null_from_one_left_out():
     assert not grading.check(removed, {"path": "spec.encoding.color.legend", "exists": True})
 
 
+CONTRACT_CLASSES = {"native-only", "dataset-state", "size-boundary"}
+
+
 def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
     cases = json.loads((ROOT / "evals" / "bench" / "vega" / "cases.json").read_text())["cases"]
     plotly = [
         case["id"] for case in json.loads((ROOT / "evals" / "bench" / "plotly" / "cases.json").read_text())["cases"]
     ]
-    paired = [case for case in cases if "vega-only" not in case["tags"]]
+    contract = [case for case in cases if set(case["tags"]) & CONTRACT_CLASSES]
+    paired = [case for case in cases if "vega-only" not in case["tags"] and case not in contract]
     assert [case["id"] for case in paired] == plotly
     assert all(len(set(case["tags"]) & {"shared", "extension", "adapted", "data-limit"}) == 1 for case in paired)
-    assert all(case["tags"] == ["vega-only"] for case in cases if case not in paired)
+    assert all(case["tags"] == ["vega-only"] for case in cases if case not in paired and case not in contract)
+    assert all(len(set(case["tags"]) & CONTRACT_CLASSES) == 1 for case in contract)

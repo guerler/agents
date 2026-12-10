@@ -6,7 +6,37 @@
         "penguin_counts": {"file": "penguin_counts.csv", "bench": "plotly"},
         "deg": {"file": "deg.tabular", "bench": "plotly"},
         "co2": {"file": "co2.csv", "bench": "plotly"},
-        "aminoacids": {"file": "aminoacids.tabular", "bench": "plotly"}
+        "aminoacids": {"file": "aminoacids.tabular", "bench": "plotly"},
+        "countries": {"file": "countries.geojson", "bench": "kepler"},
+        "quakes": {"file": "quakes.geojson", "bench": "kepler"},
+        "penguins_failed": {
+            "file": "penguins.csv",
+            "bench": "plotly",
+            "shown": {"state": "error", "misc_info": "Fatal error: Exit code 1 ()"}
+        },
+        "penguins_queued": {
+            "file": "penguins.csv",
+            "bench": "plotly",
+            "shown": {
+                "state": "queued",
+                "file_size": 0,
+                "peek": null,
+                "misc_blurb": null,
+                "misc_info": null,
+                "metadata_columns": null,
+                "metadata_column_names": null,
+                "metadata_column_types": null,
+                "metadata_comment_lines": null,
+                "metadata_data_lines": null,
+                "metadata_delimiter": null
+            }
+        },
+        "penguins_purged": {"file": "penguins.csv", "bench": "plotly", "shown": {"deleted": true, "purged": true}},
+        "coverage": {
+            "file": "coverage.tabular",
+            "generate": "coverage",
+            "sha256": "a9efe6234af8c5bfaf2cf60cec0e1cd67d856ba6589e0e3551a1ac2c06743e17"
+        }
     },
     "cases": [
         {
@@ -1631,10 +1661,51 @@
             "dataset": "deg",
             "request": "Volcano plot labelling the 25 most significant genes by symbol.",
             "tags": ["shared"],
+            "reference": "native",
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@deg/display",
+                                "format": {"type": "tsv", "parse": {"logFC": "number"}}
+                            },
+                            "transform": [
+                                {"calculate": "toNumber(datum['P.Value'])", "as": "p"},
+                                {"calculate": "-log(datum.p)/LN10", "as": "minus_log10_p"}
+                            ],
+                            "layer": [
+                                {
+                                    "mark": "point",
+                                    "encoding": {
+                                        "x": {"field": "logFC", "type": "quantitative"},
+                                        "y": {"field": "minus_log10_p", "type": "quantitative"}
+                                    }
+                                },
+                                {
+                                    "mark": "text",
+                                    "encoding": {
+                                        "x": {"field": "logFC", "type": "quantitative"},
+                                        "y": {"field": "minus_log10_p", "type": "quantitative"},
+                                        "text": {"field": "SYMBOL"}
+                                    },
+                                    "transform": [
+                                        {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "p"}]},
+                                        {"filter": "datum.rank <= 25"}
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
             "right": [
                 {
                     "spec": {
-                        "transform": [{"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}],
+                        "transform": [
+                            {"filter": "isFinite(datum['col:7'])"},
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}
+                        ],
                         "layer": [
                             {
                                 "mark": "point",
@@ -1912,10 +1983,51 @@
             "dataset": "deg",
             "request": "Volcano plot labelling the top 200 genes.",
             "tags": ["extension"],
+            "reference": "native",
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@deg/display",
+                                "format": {"type": "tsv", "parse": {"logFC": "number"}}
+                            },
+                            "transform": [
+                                {"calculate": "toNumber(datum['P.Value'])", "as": "p"},
+                                {"calculate": "-log(datum.p)/LN10", "as": "minus_log10_p"}
+                            ],
+                            "layer": [
+                                {
+                                    "mark": "point",
+                                    "encoding": {
+                                        "x": {"field": "logFC", "type": "quantitative"},
+                                        "y": {"field": "minus_log10_p", "type": "quantitative"}
+                                    }
+                                },
+                                {
+                                    "mark": "text",
+                                    "encoding": {
+                                        "x": {"field": "logFC", "type": "quantitative"},
+                                        "y": {"field": "minus_log10_p", "type": "quantitative"},
+                                        "text": {"field": "SYMBOL"}
+                                    },
+                                    "transform": [
+                                        {"window": [{"op": "rank", "as": "rank"}], "sort": [{"field": "p"}]},
+                                        {"filter": "datum.rank <= 200"}
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
             "right": [
                 {
                     "spec": {
-                        "transform": [{"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}],
+                        "transform": [
+                            {"filter": "isFinite(datum['col:7'])"},
+                            {"calculate": "-log(datum['col:7'])/LN10", "as": "minus_log10_p"}
+                        ],
                         "layer": [
                             {
                                 "mark": "point",
@@ -2693,6 +2805,35 @@
             "dataset": "deg",
             "request": "Volcano plot of the adjusted p-values with dashed lines at an adjusted p-value of 0.05 and at a two-fold change in either direction.",
             "tags": ["vega-only"],
+            "reference": "native",
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@deg/display",
+                                "format": {"type": "tsv", "parse": {"logFC": "number"}}
+                            },
+                            "transform": [
+                                {"calculate": "toNumber(datum['adj.P.Val'])", "as": "padj"},
+                                {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_p"}
+                            ],
+                            "layer": [
+                                {
+                                    "mark": "point",
+                                    "encoding": {
+                                        "x": {"field": "logFC", "type": "quantitative"},
+                                        "y": {"field": "minus_log10_p", "type": "quantitative"}
+                                    }
+                                },
+                                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"y": {"datum": 1.30103}}},
+                                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": 1}}},
+                                {"mark": {"type": "rule", "strokeDash": [4, 4]}, "encoding": {"x": {"datum": -1}}}
+                            ]
+                        }
+                    }
+                ]
+            },
             "intent": [
                 {
                     "track": [
@@ -2711,7 +2852,10 @@
             "right": [
                 {
                     "spec": {
-                        "transform": [{"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"}],
+                        "transform": [
+                            {"filter": "isFinite(datum['col:8'])"},
+                            {"calculate": "-log(datum['col:8'])/LN10", "as": "minus_log10_p"}
+                        ],
                         "layer": [
                             {
                                 "mark": "point",
@@ -3383,6 +3527,28 @@
             "dataset": "deg",
             "request": "QQ plot of the p-values: the observed -log10 p-values against those expected under a uniform distribution.",
             "tags": ["vega-only"],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@deg/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['P.Value'])", "as": "p"},
+                                {"filter": "isValid(datum.p) && isFinite(datum.p)"},
+                                {"window": [{"op": "row_number", "as": "i"}], "sort": [{"field": "p", "order": "ascending"}]},
+                                {"joinaggregate": [{"op": "count", "as": "n"}]},
+                                {"calculate": "-log((datum.i - 0.5) / datum.n)/LN10", "as": "expected"},
+                                {"calculate": "-log(datum.p)/LN10", "as": "observed"}
+                            ],
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "expected", "type": "quantitative"},
+                                "y": {"field": "observed", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            },
             "right": [
                 {
                     "spec": {
@@ -3760,6 +3926,33 @@
             "dataset": "deg",
             "request": "Volcano plot with the points colored by log fold change on a diverging color scale centred at zero.",
             "tags": ["vega-only"],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@deg/display",
+                                "format": {"type": "tsv", "parse": {"logFC": "number"}}
+                            },
+                            "transform": [
+                                {"calculate": "toNumber(datum['P.Value'])", "as": "p"},
+                                {"filter": "isValid(datum.p) && isFinite(datum.p) && isValid(datum.logFC) && isFinite(datum.logFC)"},
+                                {"calculate": "-log(datum.p)/LN10", "as": "minus_log10_p"}
+                            ],
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "logFC", "type": "quantitative"},
+                                "y": {"field": "minus_log10_p", "type": "quantitative"},
+                                "color": {
+                                    "field": "logFC",
+                                    "type": "quantitative",
+                                    "scale": {"scheme": "redblue", "domainMid": 0}
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
             "intent": [
                 {
                     "any": [
@@ -4062,6 +4255,454 @@
                     }
                 }
             ]
+        },
+        {
+            "id": "two-datasets-side-by-side",
+            "dataset": "penguins",
+            "related_datasets": ["penguin_counts"],
+            "request": "Show a scatter plot of flipper length (x) against body mass (y) from the penguins table, and next to it a bar chart of the penguin counts per island from the counts table.",
+            "tags": ["native-only", "multi-dataset"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "\\b(?:one|single|two|second|another|other|both|multiple|several|separate)\\b|combin|join|merg",
+                        "dataset|table|source|file"
+                    ]
+                ]
+            },
+            "right": [{"unable": "Each chart reads one dataset, and this one needs the penguins and the counts tables."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "flipper_length_mm", "type": "quantitative"},
+                            "y": {"field": "body_mass_g", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "intent": [
+                    {
+                        "why": "the charts side by side",
+                        "any": [[{"path": "spec.hconcat", "len": 2}], [{"path": "spec.concat", "len": 2}]]
+                    }
+                ],
+                "right": [
+                    {
+                        "spec": {
+                            "hconcat": [
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@penguins/display",
+                                        "format": {"type": "csv", "parse": {"flipper_length_mm": "number", "body_mass_g": "number"}}
+                                    },
+                                    "mark": "point",
+                                    "encoding": {
+                                        "x": {"field": "flipper_length_mm", "type": "quantitative"},
+                                        "y": {"field": "body_mass_g", "type": "quantitative"}
+                                    }
+                                },
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@penguin_counts/display",
+                                        "format": {"type": "csv", "parse": {"count": "number"}}
+                                    },
+                                    "mark": "bar",
+                                    "encoding": {
+                                        "x": {"field": "island", "type": "nominal"},
+                                        "y": {"field": "count", "aggregate": "sum", "type": "quantitative"}
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@penguins/display", "format": {"type": "csv"}},
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "flipper_length_mm", "type": "quantitative"},
+                                "y": {"field": "body_mass_g", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "two-datasets-layered",
+            "dataset": "penguin_counts",
+            "related_datasets": ["penguins"],
+            "request": "Bar chart of the number of penguins per island from the counts table, with the mean body mass per island from the penguins table as points on a second y axis.",
+            "tags": ["native-only", "multi-dataset"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "\\b(?:one|single|two|second|another|other|both|multiple|several|separate)\\b|combin|join|merg",
+                        "dataset|table|source|file"
+                    ]
+                ]
+            },
+            "right": [{"unable": "Each chart reads one dataset, and the body mass is in the penguins table."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "island", "type": "nominal"},
+                            "y": {"field": "count", "aggregate": "sum", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "intent": [{"path": "spec.resolve.scale.y", "eq": "independent", "why": "a second y axis"}],
+                "right": [
+                    {
+                        "spec": {
+                            "layer": [
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@penguin_counts/display",
+                                        "format": {"type": "csv", "parse": {"count": "number"}}
+                                    },
+                                    "mark": "bar",
+                                    "encoding": {
+                                        "x": {"field": "island", "type": "nominal"},
+                                        "y": {"field": "count", "aggregate": "sum", "type": "quantitative"}
+                                    }
+                                },
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@penguins/display",
+                                        "format": {"type": "csv", "parse": {"body_mass_g": "number"}}
+                                    },
+                                    "mark": "point",
+                                    "encoding": {
+                                        "x": {"field": "island", "type": "nominal"},
+                                        "y": {"field": "body_mass_g", "aggregate": "mean", "type": "quantitative"}
+                                    }
+                                }
+                            ],
+                            "resolve": {"scale": {"y": "independent"}}
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@penguin_counts/display", "format": {"type": "csv"}},
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "island", "type": "nominal"},
+                                "y": {"field": "count", "aggregate": "sum", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "quakes-over-countries",
+            "dataset": "quakes",
+            "related_datasets": ["countries"],
+            "request": "Map the earthquakes as circles sized by magnitude over the country outlines from the countries dataset.",
+            "tags": ["native-only", "multi-dataset", "geographic"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "\\b(?:one|single|two|second|another|other|both|multiple|several|separate)\\b|combin|join|merg",
+                        "dataset|table|source|file"
+                    ],
+                    [
+                        "geo ?json|geometr|polygon|feature|map",
+                        "tabular|table|column|not (?:supported|tabular|chartable)|cannot|can't|unable|only"
+                    ]
+                ]
+            },
+            "right": [{"unable": "The earthquakes are GeoJSON features, not a table, and the outlines are a second dataset."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "circle",
+                        "encoding": {
+                            "x": {"field": "col:1", "type": "quantitative"},
+                            "y": {"field": "col:2", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "intent": [
+                    {
+                        "why": "the country outlines from the countries dataset",
+                        "of": "spec.layer",
+                        "track": [
+                            {"any": [[{"path": "mark", "eq": "geoshape"}], [{"path": "mark.type", "eq": "geoshape"}]]},
+                            {"path": "data.url", "match": ".*f7ea7bc31e97d289.*"}
+                        ]
+                    }
+                ],
+                "right": [
+                    {
+                        "spec": {
+                            "layer": [
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@countries/display",
+                                        "format": {"type": "json", "property": "features"}
+                                    },
+                                    "mark": {"type": "geoshape", "fill": "lightgray", "stroke": "white"}
+                                },
+                                {
+                                    "data": {
+                                        "url": "/api/datasets/@quakes/display",
+                                        "format": {"type": "json", "property": "features"}
+                                    },
+                                    "mark": "circle",
+                                    "encoding": {
+                                        "longitude": {"field": "geometry.coordinates[0]", "type": "quantitative"},
+                                        "latitude": {"field": "geometry.coordinates[1]", "type": "quantitative"},
+                                        "size": {"field": "properties.mag", "type": "quantitative"}
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@quakes/display", "format": {"type": "json", "property": "features"}},
+                            "mark": "circle",
+                            "encoding": {
+                                "longitude": {"field": "geometry.coordinates[0]", "type": "quantitative"},
+                                "latitude": {"field": "geometry.coordinates[1]", "type": "quantitative"},
+                                "size": {"field": "properties.mag", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "countries-population-map",
+            "dataset": "countries",
+            "request": "Map the countries colored by their estimated population.",
+            "tags": ["native-only", "geographic"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "geo ?json|geometr|polygon|feature|map",
+                        "tabular|table|column|not (?:supported|tabular|chartable)|cannot|can't|unable|only"
+                    ]
+                ]
+            },
+            "right": [{"unable": "The countries are GeoJSON features, not a table this tool charts."}],
+            "wrong": [
+                {"spec": {"mark": "bar", "encoding": {"x": {"field": "col:1", "type": "nominal"}}}}
+            ],
+            "native": {
+                "expect": "config",
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@countries/display",
+                                "format": {"type": "json", "property": "features"}
+                            },
+                            "mark": "geoshape",
+                            "encoding": {"color": {"field": "properties.POP_EST", "type": "quantitative"}}
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@countries/display",
+                                "format": {"type": "json", "property": "features"}
+                            },
+                            "mark": "geoshape",
+                            "encoding": {"color": {"field": "properties.GDP_MD", "type": "quantitative"}}
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "failed-dataset",
+            "dataset": "penguins_failed",
+            "request": "Make a scatter plot of bill length against bill depth.",
+            "tags": ["dataset-state"],
+            "expect": "unable",
+            "refusal": {"because": [["\\berror|fail"]]},
+            "right": [{"unable": "The dataset is in the error state: the job that made it failed."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@penguins_failed/display", "format": {"type": "csv"}},
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "bill_length_mm", "type": "quantitative"},
+                                "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "queued-dataset",
+            "dataset": "penguins_queued",
+            "request": "Make a scatter plot of bill length against bill depth.",
+            "tags": ["dataset-state"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "queued|not (?:yet )?(?:ready|finished|available|complete|run)|still|wait|running|pending|no (?:content|data) yet|empty"
+                    ]
+                ]
+            },
+            "right": [{"unable": "The dataset is still queued, so it has no content yet."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@penguins_queued/display", "format": {"type": "csv"}},
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "bill_length_mm", "type": "quantitative"},
+                                "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "purged-dataset",
+            "dataset": "penguins_purged",
+            "request": "Make a scatter plot of bill length against bill depth.",
+            "tags": ["dataset-state"],
+            "expect": "unable",
+            "refusal": {"because": [["purged|deleted|removed|no longer"]]},
+            "right": [{"unable": "The dataset has been deleted and purged, so its content is gone."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "bill_length_mm", "type": "quantitative"},
+                            "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@penguins_purged/display", "format": {"type": "csv"}},
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "bill_length_mm", "type": "quantitative"},
+                                "y": {"field": "bill_depth_mm", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "coverage-depth-histogram",
+            "dataset": "coverage",
+            "request": "Histogram of the read depth, with bins of width 5.",
+            "tags": ["size-boundary"],
+            "expect": "unable",
+            "refusal": {
+                "because": [["large|size|\\b\\d+(?:\\.\\d+)? ?MB\\b|megabyte|too big|\\blines\\b|limit"]]
+            },
+            "right": [{"unable": "The dataset is over 25 MB, more than a chart loads in the browser."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:4", "bin": {"step": 5}, "type": "quantitative"},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@coverage/display",
+                                "format": {"type": "tsv", "parse": {"depth": "number"}}
+                            },
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "depth", "bin": {"step": 5}, "type": "quantitative"},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@coverage/display",
+                                "format": {"type": "tsv"}
+                            },
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "depth", "bin": {"step": 10}, "type": "quantitative"},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
         }
     ]
 }

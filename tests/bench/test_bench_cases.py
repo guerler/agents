@@ -177,7 +177,9 @@ def test_the_profile_shows_what_galaxy_says_a_structure_holds(benches):
 def test_a_data_column_holds_a_column_index_and_a_data_field_a_field_name(benches):
     plotly = grader(benches, "plotly")
     by_name = plotly("co2-line", {"tracks": [{"type": "lines", "x": "decimal date", "y": "average"}]})
-    assert not by_name["valid"] and "Zero-based column index as a string" in by_name["issues"]
+    assert not by_name["valid"]
+    assert '\\"x\\" does not take \\"decimal date\\"' in by_name["issues"]
+    assert "must match pattern /^(auto|\\\\d+)$/" in by_name["issues"]
     assert plotly("co2-line", {"tracks": [{"type": "lines", "x": "2", "y": "3"}]})["passed"]
     kepler = grader(benches, "kepler")
     by_index = kepler("stations-kind", T(color_field="3", position=C("point", **ST)))
