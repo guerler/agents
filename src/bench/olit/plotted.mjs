@@ -355,7 +355,7 @@ function labels(spec, text) {
     } catch {
       rows = [];
     }
-    rows
+    (Array.isArray(rows) ? rows : [])
       .flatMap((row) => Object.values(row))
       .forEach((value) => typeof value === "string" && !(textual && numericText(value)) && found.add(value));
   }
@@ -379,8 +379,16 @@ async function render(spec, text, unserved, typing) {
   const stacks = stacked(compiled);
   const geo = geopoints(compiled);
   const scales = scalesOf(compiled);
-  const view = new vega.View(vega.parse(compiled), { renderer: "none", loader });
+  const failures = [];
+  const logger = vega.logger(vega.Warn);
+  logger.error = (...args) => failures.push(args.map((arg) => String(arg?.message ?? arg)).join(" "));
+  const view = new vega.View(vega.parse(compiled), { renderer: "none", loader, logger });
   await view.runAsync();
+  const failed = failures.find((message) => !message.startsWith("not served:"));
+  if (failed) {
+    view.finalize();
+    throw new Error(failed);
+  }
   const items = [];
   const walk = (mark, panel) => {
     const definition = marks[mark.name];
