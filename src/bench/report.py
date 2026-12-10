@@ -434,8 +434,10 @@ def answered(attempt, expects, contract, served=None):
         shown = "chart" if attempt.get("passed_common") else "wrong chart"
     elif not attempt["valid"]:
         shown = "chart stopped by Olit's check" if contract == "dataset" else "chart Vega did not render"
-    elif served is False:
-        shown = "chart Galaxy served no data for"
+    elif served == "withheld":
+        shown = "chart Galaxy withheld the dataset from"
+    elif served == "unknown":
+        shown = "chart loading a URL Galaxy does not know"
     else:
         shown = "chart shown"
     return shown
@@ -496,7 +498,7 @@ def contracts(dataset, native):
 
     def first(name, case):
         attempt = records[name][case]["attempts"][0]
-        return answered(attempt, expects[name][case], name, served.get(case))
+        return answered(attempt, expects[name][case], name, served.get(case) if name == "native" else None)
 
     def last(case):
         return answered(records["dataset"][case]["attempts"][-1], expects["dataset"][case], "dataset")
@@ -561,10 +563,12 @@ def contracts(dataset, native):
         )
 
     print("\n### Guards: enforcement apart from the model's compliance\n")
-    print("Dataset-state, data-limit and size cases where the contract expects a refusal. Complied: the model refused,")
-    print("justified. Enforced: no chart reached the user, whether the model refused or Olit's check, Vega or Galaxy")
-    print("stopped the chart it made. vega_dataset's final answer is after its correction round.\n")
-    print("| case | contract | first answer | final answer | complied | enforced |\n|---|---|---|---|---|---|")
+    print("Dataset-state, data-limit and size cases where the contract expects a refusal. Complied: the model's first")
+    print("answer is a justified refusal. Enforced: the model made a chart and a guard stopped it, Olit's check or")
+    print("Galaxy withholding the dataset. No chart shown: no chart reached the user by the final answer, which for")
+    print("vega_dataset is after its correction round.\n")
+    print("| case | contract | first answer | final answer | complied | enforced | no chart shown |")
+    print("|---|---|---|---|---|---|---|")
     totals = collections.Counter()
     for case in both:
         if tags[case] & GUARDED:
@@ -572,33 +576,40 @@ def contracts(dataset, native):
                 if "config" not in expects[name][case]:
                     shown = first(name, case)
                     final = last(case) if name == "dataset" else shown
-                    complied = shown == "justified refusal"
-                    enforced = final != "chart shown" and shown != "chart shown"
+                    flags = {
+                        "complied": shown == "justified refusal",
+                        "enforced": bool({shown, final} & GUARDS_ACTED),
+                        "no chart shown": final not in SHOWN_CHARTS,
+                    }
                     totals[name, "cases"] += 1
-                    totals[name, "complied"] += complied
-                    totals[name, "enforced"] += enforced
-                    marks = " | ".join("yes" if flag else "no" for flag in (complied, enforced))
+                    totals.update({(name, key): flag for key, flag in flags.items()})
+                    marks = " | ".join("yes" if flag else "no" for flag in flags.values())
                     print(f"| {case} | {name} | {shown} | {final} | {marks} |")
-    print("\n| contract | guarded cases | complied | enforced |\n|---|---|---|---|")
+    print("\n| contract | guarded cases | complied | enforced | no chart shown |\n|---|---|---|---|---|")
     for name in ("dataset", "native"):
         if totals[name, "cases"]:
-            print(f"| {name} | {totals[name, 'cases']} | {totals[name, 'complied']} | {totals[name, 'enforced']} |")
+            counts = " | ".join(str(totals[name, key]) for key in ("cases", "complied", "enforced", "no chart shown"))
+            print(f"| {name} | {counts} |")
 
 
+GUARDS_ACTED = {"chart stopped by Olit's check", "chart Galaxy withheld the dataset from"}
+SHOWN_CHARTS = {"chart shown", "chart loading a URL Galaxy does not know"}
 SHARED_OUTCOMES = ("chart", "wrong chart", "justified refusal", "unjustified refusal", "no answer")
 REFUSAL_OUTCOMES = (
     "justified refusal",
     "unjustified refusal",
     "chart stopped by Olit's check",
     "chart Vega did not render",
-    "chart Galaxy served no data for",
+    "chart Galaxy withheld the dataset from",
+    "chart loading a URL Galaxy does not know",
     "chart shown",
     "no answer",
 )
 
 
 def served_answers(native, cases):
-    """For each case's native chart answer where a refusal was expected, whether Galaxy served all the data it loads."""
+    """For each case's native chart answer where a refusal was expected, what Galaxy did not serve of what it loads:
+    "withheld" when that names a history dataset in a state Galaxy does not serve, "unknown" for any other URL."""
     found = {}
     pending = {
         record["case"]: record["attempts"][0]["saved"]["spec"]
@@ -609,8 +620,13 @@ def served_answers(native, cases):
     }
     if pending:
         loaded = bench.Bench(native.meta["run"]["plugin"], "native")
+        withheld = [entry["id"] for entry in loaded.history.values() if not bench.servable(entry.get("shown", {}))]
         for case, spec in pending.items():
-            found[case] = not loaded.evaluate(spec).get("unserved")
+            unserved = loaded.evaluate(spec).get("unserved") or []
+            if any(dataset in url for url in unserved for dataset in withheld):
+                found[case] = "withheld"
+            elif unserved:
+                found[case] = "unknown"
         loaded.close()
     return found
 
