@@ -696,9 +696,29 @@ def bootstrap(values, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP):
     return (means[int(0.025 * draws)], means[int(0.975 * draws) - 1]) if means else (0.0, 0.0)
 
 
-def cluster_interval(cases):
-    """The pass rate's interval with a case's repeats as one unit: each case contributes its share of passed runs."""
-    return bootstrap([sum(results) / len(results) for results in cases])
+def underlying(case_id):
+    """The case a phrasing rewords, or the case itself."""
+    return case_id.split("~")[0]
+
+
+def clustered(values):
+    """`values`, a list of (case id, value), as one list per underlying case: its phrasings and repeats together."""
+    found = {}
+    for case_id, value in values:
+        found.setdefault(underlying(case_id), []).append(value)
+    return list(found.values())
+
+
+def cluster_interval(clusters, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP):
+    """A 95% interval for the mean over all values, resampling clusters with replacement, since the phrasings and
+    repeats of one underlying case are not independent."""
+    chance = random.Random(seed)
+    means = []
+    for _ in range(draws if clusters else 0):
+        drawn = [chance.choice(clusters) for _ in clusters]
+        means.append(sum(sum(cluster) for cluster in drawn) / sum(len(cluster) for cluster in drawn))
+    means.sort()
+    return (means[int(0.025 * draws)], means[int(0.975 * draws) - 1]) if means else (0.0, 0.0)
 
 
 def leaves(value):
@@ -732,8 +752,8 @@ def summarize(records, repeat):
     """Scores per help variant, over the runs the bench's Galaxy fully served and the provider answered; the others are
     counted apart. pass@1 is the first answer's verdict, pass the verdict after Olit's correction round; common@1 and
     common the same under the grade every contract shares, and charted@1 and refused@1 the share of first answers
-    passing it with a chart and with a justified refusal. The interval resamples cases, not runs, since a case's
-    repeats are not independent."""
+    passing it with a chart and with a justified refusal. The interval resamples underlying cases, not runs, since a
+    case's repeats and phrasings are not independent."""
     rows = []
     for variant in VARIANTS:
         mine = [record for record in records if record["variant"] == variant]
@@ -750,7 +770,7 @@ def summarize(records, repeat):
             for record in subset:
                 cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
             passed = sum(attempt["passed"] for attempt in last)
-            low, high = cluster_interval(list(cases.values()))
+            low, high = cluster_interval(clustered((case, value) for case, values in cases.items() for value in values))
             rows.append(
                 {
                     "variant": variant,

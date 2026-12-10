@@ -113,3 +113,10 @@ def test_the_bench_models_send_their_recommended_settings_with_a_source():
     models = {entry["id"]: entry for entry in json.loads(bench.MODELS.read_text())["models"]}
     for name in ("js2-gpt-oss-120b", "js2-qwen-3.8-27b", "js2-gemma-4-31b-it"):
         assert models[name]["request"]["temperature"] == 1.0 and models[name]["request_source"].startswith("https://")
+
+
+def test_the_phrasings_of_a_case_are_resampled_with_it():
+    values = [(f"case{index}{suffix}", index < 10) for index in range(20) for suffix in ("", "~goal", "~domain")]
+    clusters = bench.clustered(values)
+    assert len(clusters) == 20 and all(len(cluster) == 3 for cluster in clusters)
+    assert bench.cluster_interval(clusters) == bench.cluster_interval([[index < 10] for index in range(20)])
