@@ -45,7 +45,7 @@
             },
             {
                 "label": "Starting view",
-                "help": "Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt, or tilts the map while still fitting the data when the center is left empty.",
+                "help": "Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt; a center or zoom left empty is taken from the data.",
                 "name": "view",
                 "type": "conditional",
                 "test_param": {
@@ -72,7 +72,7 @@
                         "inputs": [
                             {
                                 "label": "Center latitude",
-                                "help": "Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to fit the view to the data.",
+                                "help": "Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to center the map on the data.",
                                 "name": "latitude",
                                 "type": "float",
                                 "min": "-85",
@@ -80,7 +80,7 @@
                             },
                             {
                                 "label": "Center longitude",
-                                "help": "Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to fit the view to the data.",
+                                "help": "Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to center the map on the data.",
                                 "name": "longitude",
                                 "type": "float",
                                 "min": "-180",
@@ -88,12 +88,11 @@
                             },
                             {
                                 "label": "Zoom",
-                                "help": "Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Applies only with a center; without one the zoom fits the data.",
+                                "help": "Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Leave empty to fit the zoom to the data.",
                                 "name": "zoom",
                                 "type": "float",
                                 "min": "0",
-                                "max": "20",
-                                "value": "4"
+                                "max": "20"
                             },
                             {
                                 "label": "Tilt",
@@ -189,11 +188,11 @@
                 "value": "Global Warming",
                 "data": [
                     {
-                        "label": "Global Warming (sequential)",
+                        "label": "Global Warming (sequential, color-blind safe)",
                         "value": "Global Warming"
                     },
                     {
-                        "label": "Viridis (sequential)",
+                        "label": "Viridis (sequential, color-blind safe)",
                         "value": "Viridis"
                     },
                     {
@@ -201,23 +200,23 @@
                         "value": "Cividis"
                     },
                     {
-                        "label": "Magma (sequential)",
+                        "label": "Magma (sequential, color-blind safe)",
                         "value": "Magma"
                     },
                     {
-                        "label": "Yellow, orange and red (sequential)",
+                        "label": "Yellow, orange and red (sequential, color-blind safe)",
                         "value": "YlOrRd"
                     },
                     {
-                        "label": "Blues (sequential)",
+                        "label": "Blues (sequential, color-blind safe)",
                         "value": "Blues"
                     },
                     {
-                        "label": "Greens (sequential)",
+                        "label": "Greens (sequential, color-blind safe)",
                         "value": "Greens"
                     },
                     {
-                        "label": "Red and blue (diverging)",
+                        "label": "Red and blue (diverging, color-blind safe)",
                         "value": "RdBu"
                     },
                     {

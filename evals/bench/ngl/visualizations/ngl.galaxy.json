@@ -139,10 +139,6 @@
                         "value": "element"
                     },
                     {
-                        "label": "Picking",
-                        "value": "picking"
-                    },
-                    {
                         "label": "Random",
                         "value": "random"
                     },
@@ -169,10 +165,6 @@
                     {
                         "label": "Chain Id",
                         "value": "chainid"
-                    },
-                    {
-                        "label": "Polymer",
-                        "value": "polymer"
                     },
                     {
                         "label": "Model Index",

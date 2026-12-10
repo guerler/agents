@@ -6,7 +6,7 @@
             "file": "visualizations/ngl.xml",
             "source": {
                 "repository": "https://github.com/galaxyproject/galaxy-visualizations",
-                "commit": "96723ae007546e1d2aedd9c2f77e980c6a93051c",
+                "commit": "6a2173b4b0eda02ca2e0b53a4672f83790b4098e",
                 "path": "packages/ngl/public/ngl.xml"
             }
         }

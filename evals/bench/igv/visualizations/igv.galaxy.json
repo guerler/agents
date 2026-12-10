@@ -7,7 +7,7 @@
         "settings": [
             {
                 "label": "Locus",
-                "help": "Select a gene locus e.g. chr1:1-100.",
+                "help": "Select a gene locus, a range such as chr1:1-100 or a single position such as chr1:50.",
                 "name": "locus",
                 "type": "text",
                 "deferred": "true",
