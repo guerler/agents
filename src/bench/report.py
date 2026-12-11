@@ -8,6 +8,7 @@ Usage:
     python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
     python3 src/bench/report.py --contracts <vega>.jsonl.gz <vega-native>.jsonl.gz
+    python3 src/bench/report.py --repeats --baseline native --baseline dataset artifacts/bench/<run>.jsonl.gz [...]
 """
 
 import argparse
@@ -16,6 +17,7 @@ import gzip
 import hashlib
 import json
 import pathlib
+import statistics
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -733,6 +735,154 @@ def served_answers(native, cases):
     return found
 
 
+def arm(run):
+    settings = run.meta["run"]
+    return (settings.get("contract") or settings["plugin"]) + "".join(f"+{item}" for item in settings.get("assist", []))
+
+
+def gathered(runs):
+    """One arm's runs as one set of repeats: its scored records by repeat, its unscored ones, and its cases."""
+    found = {"repeats": collections.defaultdict(dict), "errors": [], "environment": [], "cases": {}}
+    for index, run in enumerate(runs):
+        found["cases"].update({case["id"]: case for case in run.meta["cases"]})
+        found["errors"] += run.errors
+        found["environment"] += run.environment
+        for record in run.records:
+            found["repeats"][(index, record["repeat"])][(record["case"], record["variant"])] = record
+    return found
+
+
+def interval(values):
+    low, high = bench.cluster_interval(bench.clustered(values))
+    return f"{sum(value for _, value in values) / len(values):.2f} ({low:.2f} to {high:.2f})"
+
+
+def difference(values):
+    low, high = bench.cluster_interval(bench.clustered(values))
+    return f"{sum(value for _, value in values) / len(values):+.2f} ({low:+.2f} to {high:+.2f})"
+
+
+def spread(values):
+    shown = f"{statistics.mean(values):.2f}"
+    return shown + (f" ± {statistics.stdev(values):.2f}" if len(values) > 1 else "")
+
+
+def per_case(found, keys, index):
+    """Each case's pass rate over the arm's repeats, first answer (`index` 0) or final answer (-1)."""
+    rates = collections.defaultdict(list)
+    for answers in found["repeats"].values():
+        for key in keys & set(answers):
+            rates[key].append(int(bool(answers[key]["attempts"][index].get("passed_common"))))
+    return {key: statistics.mean(values) for key, values in rates.items()}
+
+
+def repeats(runs, baselines):
+    """Each model's runs grouped by arm, a contract with its assists, over all their repeats. Cases every arm expects
+    the same kind of answer to are compared, held-out cases apart, under the common grade: the pass rate of first and
+    final answers (after correction rounds) per repeat and over the repeats, with 95% intervals that resample
+    underlying cases; per-case differences from each baseline arm; and per arm the provider failures and environment
+    records left unscored, how often a correction round ran and what it changed, and the tokens spent."""
+    models = collections.defaultdict(lambda: collections.defaultdict(list))
+    for run in runs:
+        models[run.model][arm(run)].append(run)
+    for model, grouped_runs in models.items():
+        data = {name: gathered(found) for name, found in grouped_runs.items()}
+        chosen = [name for name in baselines if name in data] or [next(iter(data))]
+        print(f"\n## {model}: {len(data)} arms over their repeats, against {', '.join(chosen)}\n")
+        common = set.intersection(*(set(found["cases"]) for found in data.values()))
+        kinds = {case: {expected(found["cases"][case]) for found in data.values()} for case in common}
+        differ = sorted(case for case in common if len(kinds[case]) > 1)
+        if differ:
+            print(f"Not compared, the arms expect different answers: {len(differ)} cases ({', '.join(differ)})\n")
+        sections = sorted(
+            {
+                ("held-out" in data[chosen[0]]["cases"][case].get("tags", []), next(iter(kinds[case])))
+                for case in common
+                if len(kinds[case]) == 1
+            }
+        )
+        for held, kind in sections:
+            ids = {
+                case
+                for case in common
+                if kinds[case] == {kind} and ("held-out" in data[chosen[0]]["cases"][case].get("tags", [])) == held
+            }
+            keys = {
+                key
+                for found in data.values()
+                for answers in found["repeats"].values()
+                for key in answers
+                if key[0] in ids
+            }
+            print(f"### {'Held-out' if held else 'Benchmark'} cases expecting {kind}: {len(ids)} cases\n")
+            print(
+                "| arm | repeats | scored answers | provider failures | environment | first by repeat | "
+                "first mean ± sd | first 95% CI | final by repeat | final mean ± sd | final 95% CI |"
+            )
+            print("|---" * 11 + "|")
+            for name, found in data.items():
+                ordered = [answers for _, answers in sorted(found["repeats"].items())]
+                scored = [[answers[key] for key in keys & set(answers)] for answers in ordered]
+                first = [statistics.mean(passed_at(records, 0)) for records in scored if records]
+                final = [statistics.mean(passed_at(records, -1)) for records in scored if records]
+                every = [record for records in scored for record in records]
+                failures = sum(1 for record in found["errors"] if record["case"] in ids)
+                unserved = sum(1 for record in found["environment"] if record["case"] in ids)
+                print(
+                    f"| {name} | {len(ordered)} | {len(every)} | {failures} | {unserved} | "
+                    f"{' / '.join(f'{value:.2f}' for value in first)} | {spread(first)} | "
+                    f"{interval([(record['case'], value) for record, value in zip(every, passed_at(every, 0))])} | "
+                    f"{' / '.join(f'{value:.2f}' for value in final)} | {spread(final)} | "
+                    f"{interval([(record['case'], value) for record, value in zip(every, passed_at(every, -1))])} |"
+                )
+            print(
+                "\n| arm | against | paired cases | underlying | first − baseline first | final − baseline final | "
+                "correction gain (final − first) |"
+            )
+            print("|---" * 7 + "|")
+            for name, found in data.items():
+                mine = [per_case(found, keys, index) for index in (0, -1)]
+                gain = [(key[0], mine[1][key] - mine[0][key]) for key in sorted(mine[0])]
+                for baseline in chosen:
+                    if baseline != name:
+                        theirs = [per_case(data[baseline], keys, index) for index in (0, -1)]
+                        paired = sorted(set(mine[0]) & set(theirs[0]))
+                        underlying = {bench.underlying(key[0]) for key in paired}
+                        print(
+                            f"| {name} | {baseline} | {len(paired)} | {len(underlying)} | "
+                            f"{difference([(key[0], mine[0][key] - theirs[0][key]) for key in paired])} | "
+                            f"{difference([(key[0], mine[1][key] - theirs[1][key]) for key in paired])} | "
+                            f"{difference(gain)} |"
+                        )
+            print(
+                "\n| arm | correction rounds per answer | answers corrected | fail → pass | pass → fail | "
+                "tokens per answer, first | tokens per answer, all | completion tokens per answer, all |"
+            )
+            print("|---" * 8 + "|")
+            for name, found in data.items():
+                every = [answers[key] for answers in found["repeats"].values() for key in keys & set(answers)]
+                corrected = [record for record in every if len(record["attempts"]) > 1]
+                changes = collections.Counter(
+                    (passed_at([record], 0)[0], passed_at([record], -1)[0]) for record in corrected
+                )
+                print(
+                    f"| {name} | {statistics.mean(len(record['attempts']) - 1 for record in every):.2f} | "
+                    f"{len(corrected) / len(every):.2f} | {changes[(0, 1)]} | {changes[(1, 0)]} | "
+                    f"{statistics.mean(spent(record['attempts'][:1], 'total_tokens') for record in every):.0f} | "
+                    f"{statistics.mean(spent(record['attempts'], 'total_tokens') for record in every):.0f} | "
+                    f"{statistics.mean(spent(record['attempts'], 'completion_tokens') for record in every):.0f} |"
+                )
+            print()
+
+
+def passed_at(records, index):
+    return [int(bool(record["attempts"][index].get("passed_common"))) for record in records]
+
+
+def spent(attempts, kind):
+    return sum((attempt.get("usage") or {}).get(kind, 0) for attempt in attempts)
+
+
 def pass_rates(run):
     rates = collections.defaultdict(list)
     for record in run.records:
@@ -775,6 +925,13 @@ def main():
     parser.add_argument(
         "--regraded", action="store_true", help="report every recorded answer as the bench grades it now"
     )
+    parser.add_argument("--repeats", action="store_true", help="compare each model's arms over all their repeats")
+    parser.add_argument(
+        "--baseline",
+        action="append",
+        default=[],
+        help="an arm, named as the --repeats tables name it, that the other arms are compared with; repeatable",
+    )
     args = parser.parse_args()
     runs = [Run(path) for path in args.runs]
     if args.regraded:
@@ -782,6 +939,8 @@ def main():
     if args.regrade:
         for run in runs:
             regrade(run)
+    elif args.repeats:
+        repeats(runs, args.baseline)
     elif args.arms:
         arms(runs)
     elif args.contracts:
