@@ -1,0 +1,116 @@
+{
+    "source": "galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839 for lib/galaxy/datatypes and lib/galaxy/config/sample/datatypes_conf.xml.sample; the rest galaxyproject/galaxy@6383ce4d71278f39964f8d365e0bd2943c5aa2f4",
+    "dataset": {
+        "metadata_data_lines": 40,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 5,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [
+            "gene",
+            "description",
+            "base.mean",
+            "log2.fold.change",
+            "p.value"
+        ],
+        "metadata_delimiter": ",",
+        "misc_blurb": "40 lines 5 columns, 1 comments",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: gene. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">gene</span></span></th><th class=\"column-index-header\" title=\"Column 2: description. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">description</span></span></th><th class=\"column-index-header\" title=\"Column 3: base.mean. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">base.mean</span></span></th><th class=\"column-index-header\" title=\"Column 4: log2.fold.change. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">log2.fold.change</span></span></th><th class=\"column-index-header\" title=\"Column 5: p.value. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">p.value</span></span></th></tr><tr><td>&#34;gene&#34;</td><td>&#34;description&#34;</td><td>&#34;base.mean&#34;</td><td>&#34;log2.fold.change&#34;</td><td>&#34;p.value&#34;</td></tr><tr><td colspan=\"100%\">&#34;Actb&#34;,&#34;actb protein, member 1&#34;,98.56,1.693,0.02047</td></tr><tr><td colspan=\"100%\">&#34;Gapdh&#34;,&#34;gapdh protein, member 2&#34;,137.76,2.3566,0.009388</td></tr><tr><td colspan=\"100%\">&#34;Tubb5&#34;,&#34;tubb5 protein, member 3&#34;,9.974,-0.6959,0.1174</td></tr><tr><td colspan=\"100%\">&#34;Myc&#34;,&#34;myc protein, member 4&#34;,5512.74,0.3082,0.3367</td></tr></table>"
+    },
+    "record_source": "penguins.csv's record (galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch), with this file's name and SHA-256",
+    "record": {
+        "hid": 1,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "expression.csv",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 15241,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1: species. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span> <span class=\"column-name\">species</span></span></th><th class=\"column-index-header\" title=\"Column 2: island. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span> <span class=\"column-name\">island</span></span></th><th class=\"column-index-header\" title=\"Column 3: bill_length_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span> <span class=\"column-name\">bill_length_mm</span></span></th><th class=\"column-index-header\" title=\"Column 4: bill_depth_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span> <span class=\"column-name\">bill_depth_mm</span></span></th><th class=\"column-index-header\" title=\"Column 5: flipper_length_mm. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span> <span class=\"column-name\">flipper_length_mm</span></span></th><th class=\"column-index-header\" title=\"Column 6: body_mass_g. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span> <span class=\"column-name\">body_mass_g</span></span></th><th class=\"column-index-header\" title=\"Column 7: sex. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span> <span class=\"column-name\">sex</span></span></th><th class=\"column-index-header\" title=\"Column 8: year. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span> <span class=\"column-name\">year</span></span></th></tr><tr><td>species</td><td>island</td><td>bill_length_mm</td><td>bill_depth_mm</td><td>flipper_length_mm</td><td>body_mass_g</td><td>sex</td><td>year</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>39.1</td><td>18.7</td><td>181</td><td>3750</td><td>male</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>39.5</td><td>17.4</td><td>186</td><td>3800</td><td>female</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>40.3</td><td>18</td><td>195</td><td>3250</td><td>female</td><td>2007</td></tr><tr><td>Adelie</td><td>Torgersen</td><td>NA</td><td>NA</td><td>NA</td><td>NA</td><td>NA</td><td>2007</td></tr></table>",
+        "extension": "csv",
+        "data_type": "galaxy.datatypes.tabular.CSV",
+        "misc_blurb": "344 lines 8 columns, 1 comments",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "csv",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "b6b572dc808c33ec32494d746ee342b9d0e922bae783e2f41d97584c5d172edc",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded csv file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 344,
+        "metadata_comment_lines": 1,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "str",
+            "str",
+            "float",
+            "float",
+            "int",
+            "int",
+            "str",
+            "int"
+        ],
+        "metadata_column_names": [
+            "species",
+            "island",
+            "bill_length_mm",
+            "bill_depth_mm",
+            "flipper_length_mm",
+            "body_mass_g",
+            "sex",
+            "year"
+        ],
+        "metadata_delimiter": ","
+    }
+}

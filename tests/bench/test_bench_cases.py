@@ -126,7 +126,10 @@ def test_every_case_passes_its_right_answers_and_fails_its_wrong_ones(opened):
         assert case["right"] and case["wrong"], case["id"]
         for index, answer in enumerate(case["right"]):
             good = opened.grade(case, opened.resolve(answer))
-            if not good["passed"]:
+            if "defect" in case:
+                if good["passed"]:
+                    failures.append((case["id"], "right passed despite its recorded defect", index))
+            elif not good["passed"]:
                 failures.append(
                     (case["id"], "right failed", index, good.get("issues"), missed(good), good.get("plotted"))
                 )

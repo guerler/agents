@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 const modules = path.join(process.argv[2], "node_modules");
 const vega = await import(pathToFileURL(path.join(modules, "vega", "build", "vega.module.js")).href);
 const vl = await import(pathToFileURL(path.join(modules, "vega-lite", "build", "index.js")).href);
+const { served, sources, loading, parsed } = await import("./native.mjs");
 
 const SEED = 0;
 const ROLES = {
@@ -61,34 +62,8 @@ const SHOWN = [
   "text",
 ];
 const TEXT_FORMATS = ["csv", "tsv", "dsv"];
+const HEADLESS = [/^Can not resolve event source: window/];
 const MISSING = new Set(["", "NA", "NaN", "nan", "null"]);
-const YES = ["true", "yes", "on", "1"];
-const ORIGIN = "http://galaxy.invalid";
-const ROUTE = /^\/(?:api\/datasets\/([^/]+)|api\/histories\/[^/]+\/contents\/([^/]+)|datasets\/([^/]+))\/(display|download)\/?$/;
-
-function served(url, files) {
-  const address = new URL(url, ORIGIN);
-  const route = address.origin === ORIGIN ? ROUTE.exec(address.pathname) : null;
-  const params = address.searchParams;
-  const whole =
-    route &&
-    (route[4] === "download"
-      ? !route[3]
-      : !params.has("offset") && (params.has("to_ext") || !YES.includes((params.get("preview") || "").toLowerCase())));
-  return whole ? files[route[1] || route[2] || route[3]] : undefined;
-}
-
-function sources(node, found = []) {
-  if (Array.isArray(node)) {
-    node.forEach((item) => sources(item, found));
-  } else if (node && typeof node === "object") {
-    if (typeof node.url === "string") {
-      found.push(node);
-    }
-    Object.values(node).forEach((value) => sources(value, found));
-  }
-  return found;
-}
 
 function read(datum, field) {
   let value;
@@ -98,6 +73,16 @@ function read(datum, field) {
     value = datum[field];
   }
   return value;
+}
+
+function unescaped(name) {
+  let fields = [];
+  try {
+    fields = vega.field(name).fields || [];
+  } catch {
+    fields = [];
+  }
+  return fields.length === 1 ? fields[0] : name;
 }
 
 function geopoints(spec) {
@@ -250,7 +235,7 @@ function plot(item, update, labelled, mark, panel, stacks, geo, scales) {
   for (const [start, end] of PAIRS) {
     const first = fieldsOf(update[start])[0];
     const second = fieldsOf(update[end])[0];
-    if (first && second && stacks.has(first) && stacks.has(second)) {
+    if (first && second && stacks.has(unescaped(first)) && stacks.has(unescaped(second))) {
       const a = number(read(item.datum, first));
       const b = number(read(item.datum, second));
       size = a !== undefined && b !== undefined ? [ROLES[start], Number(Math.abs(a - b).toPrecision(12))] : null;
@@ -266,7 +251,7 @@ function plot(item, update, labelled, mark, panel, stacks, geo, scales) {
     Object.entries(update)
       .filter(([channel]) => POSITIONS.includes(ROLES[channel]))
       .flatMap(([, entry]) => fieldsOf(entry))
-      .flatMap((field) => [field, stacks.get(field)].filter(Boolean)),
+      .flatMap((field) => [field, stacks.get(unescaped(field))].filter(Boolean)),
   );
   const encoded = new Set();
   for (const [channel, entry] of Object.entries(update)) {
@@ -362,7 +347,7 @@ function labels(spec, text) {
   return found;
 }
 
-async function render(spec, text, unserved, typing) {
+async function render(spec, text, unserved, prepare) {
   vega.setRandom(vega.randomLCG(SEED));
   const labelled = labels(spec, text);
   const loader = vega.loader();
@@ -374,7 +359,7 @@ async function render(spec, text, unserved, typing) {
     }
     return content;
   };
-  const compiled = typing ? typed(vl.compile(spec).spec, text) : vl.compile(spec).spec;
+  const compiled = prepare(vl.compile(spec).spec);
   const marks = definitions(compiled.marks);
   const stacks = stacked(compiled);
   const geo = geopoints(compiled);
@@ -418,7 +403,38 @@ async function render(spec, text, unserved, typing) {
   return { groups: unmarked(grouped(items)), picture };
 }
 
-async function evaluate(spec, files, native) {
+const UNREAD = /^(Loading failed|Data ingestion failed)/;
+
+async function checked(spec, text, prepare) {
+  const warnings = [];
+  const errors = [];
+  const logger = vega.logger(vega.Warn);
+  logger.warn = (...args) => warnings.push(args.map((arg) => String(arg?.message ?? arg)).join(" "));
+  logger.error = (...args) => errors.push(args.map((arg) => String(arg?.message ?? arg)).join(" "));
+  const loader = vega.loader();
+  loader.load = async (url) => {
+    const content = text(url);
+    if (content === undefined) {
+      throw new Error(`not served: ${url}`);
+    }
+    return content;
+  };
+  let view;
+  try {
+    view = new vega.View(vega.parse(prepare(vl.compile(spec, { logger }).spec)), { renderer: "none", loader, logger });
+    await view.runAsync();
+  } catch (error) {
+    errors.push(String(error?.message || error));
+  }
+  view?.finalize();
+  const shown = warnings.filter((message) => !HEADLESS.some((pattern) => pattern.test(message)));
+  return {
+    errors: [...errors, ...shown.filter((message) => UNREAD.test(message))],
+    warnings: shown.filter((message) => !UNREAD.test(message)),
+  };
+}
+
+async function evaluate(spec, files, native, assist) {
   const texts = new Map();
   const text = (url) => {
     const file = served(url, files);
@@ -427,24 +443,46 @@ async function evaluate(spec, files, native) {
     }
     return file ? texts.get(file) : undefined;
   };
+  const records = assist?.records || {};
+  const filled = [];
+  const loaded = assist?.loading ? loading(spec, records) : { spec, filled: [], parsing: [] };
+  const unmatched = new Set();
+  const prepare = (compiled) => {
+    const urls = new Set((compiled.data || []).map((source) => source.url));
+    loaded.parsing.filter((url) => !urls.has(url)).forEach((url) => unmatched.add(url));
+    return assist?.loading ? parsed(vega, compiled, records, loaded.parsing, text, filled) : compiled;
+  };
   const unserved = new Set();
-  textual = Boolean(native);
-  const plain = await render(spec, text, unserved);
-  const answer = { groups: plain.groups };
-  if (native) {
-    const parsed = await render(spec, text, new Set(), true);
-    answer.parse_dependent = parsed.picture !== plain.picture;
+  const answer = {};
+  if (assist?.checking) {
+    answer.checks = await checked(loaded.spec, text, prepare);
   }
-  textual = false;
+  textual = Boolean(native);
+  try {
+    const plain = await render(loaded.spec, text, unserved, prepare);
+    answer.groups = plain.groups;
+    if (native) {
+      const again = await render(loaded.spec, text, new Set(), (compiled) => typed(prepare(compiled), text));
+      answer.parse_dependent = again.picture !== plain.picture;
+    }
+  } catch (error) {
+    answer.error = String(error?.message || error);
+  } finally {
+    textual = false;
+  }
+  if (assist?.loading) {
+    answer.loading = [...new Set([...loaded.filled, ...filled].map((entry) => JSON.stringify(entry)))].map((entry) => JSON.parse(entry));
+    answer.unmatched = [...unmatched];
+  }
   return unserved.size ? { ...answer, unserved: [...unserved] } : answer;
 }
 
 const lines = readline.createInterface({ input: process.stdin });
 for await (const line of lines) {
-  const { spec, files, native } = JSON.parse(line);
+  const { spec, files, native, assist } = JSON.parse(line);
   let answer;
   try {
-    answer = await evaluate(spec, files, native);
+    answer = await evaluate(spec, files, native, assist);
   } catch (error) {
     answer = { error: String(error?.message || error) };
   }

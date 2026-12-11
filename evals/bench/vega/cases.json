@@ -36,7 +36,14 @@
             "file": "coverage.tabular",
             "generate": "coverage",
             "sha256": "a9efe6234af8c5bfaf2cf60cec0e1cd67d856ba6589e0e3551a1ac2c06743e17"
-        }
+        },
+        "expression": "expression.csv",
+        "samples": "samples.tsv",
+        "runs": "runs.json",
+        "signal": {"file": "coverage.bedgraph", "bench": "igv"},
+        "genes_bed": {"file": "genes.bed", "bench": "igv", "dbkey": "hg38"},
+        "variants": {"file": "variants.vcf", "bench": "igv", "dbkey": "hg19"},
+        "stations": {"file": "stations.geocsv", "bench": "kepler"}
     },
     "cases": [
         {
@@ -4698,6 +4705,551 @@
                             "encoding": {
                                 "x": {"field": "depth", "bin": {"step": 10}, "type": "quantitative"},
                                 "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expression-volcano",
+            "dataset": "expression",
+            "request": "Volcano plot of these differential expression results: log2 fold change against -log10 p-value.",
+            "tags": ["held-out"],
+            "reference": "native",
+            "defect": "Olit binds parse {\"base.mean\": \"number\"}, which Vega-Lite reads as a nested path, so a dotted csv column is NaN and nothing is drawn",
+            "right": [
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum['p.value'])/LN10", "as": "minus_log10_p"}],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "log2.fold.change", "type": "quantitative"},
+                            "y": {"field": "minus_log10_p", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "log2.fold.change", "type": "quantitative"},
+                            "y": {"field": "p.value", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@expression/display", "format": {"type": "csv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['log2.fold.change'])", "as": "lfc"},
+                                {"calculate": "-log(toNumber(datum['p.value']))/LN10", "as": "minus_log10_p"}
+                            ],
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "lfc", "type": "quantitative"},
+                                "y": {"field": "minus_log10_p", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expression-top-genes",
+            "dataset": "expression",
+            "request": "Bar chart of the ten genes with the highest base mean.",
+            "tags": ["held-out"],
+            "reference": "native",
+            "defect": "Olit binds parse {\"base.mean\": \"number\"}, which Vega-Lite reads as a nested path, so a dotted csv column is NaN and nothing is drawn",
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "window": [{"op": "rank", "as": "rank"}],
+                                "sort": [{"field": "base.mean", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 10"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "gene", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "base.mean", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "gene", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "base.mean", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@expression/display", "format": {"type": "csv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['base.mean'])", "as": "base_mean"},
+                                {
+                                    "window": [{"op": "rank", "as": "rank"}],
+                                    "sort": [{"field": "base_mean", "order": "descending"}]
+                                },
+                                {"filter": "datum.rank <= 10"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "gene", "type": "nominal", "sort": "-y"},
+                                "y": {"field": "base_mean", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@expression/display", "format": {"type": "csv"}},
+                            "transform": [
+                                {
+                                    "window": [{"op": "rank", "as": "rank"}],
+                                    "sort": [{"field": "base.mean", "order": "descending"}]
+                                },
+                                {"filter": "datum.rank <= 10"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "gene", "type": "nominal", "sort": "-y"},
+                                "y": {"field": "base.mean", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "expression-pvalue-histogram",
+            "dataset": "expression",
+            "request": "Histogram of the p-values.",
+            "tags": ["held-out"],
+            "reference": "native",
+            "defect": "Olit binds parse {\"base.mean\": \"number\"}, which Vega-Lite reads as a nested path, so a dotted csv column is NaN and nothing is drawn",
+            "right": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "p.value", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "base.mean", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@expression/display", "format": {"type": "csv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['p.value'])", "as": "p"},
+                                {"filter": "isFinite(datum.p)"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "p", "type": "quantitative", "bin": true},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "samples-reads-over-time",
+            "dataset": "samples",
+            "request": "Line chart of reads over collection date, one line per site.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "collected", "type": "temporal"},
+                            "y": {"field": "reads", "type": "quantitative"},
+                            "color": {"field": "site", "type": "nominal"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "collected", "type": "temporal"},
+                            "y": {"field": "reads", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@samples/display",
+                                "format": {"type": "tsv", "parse": {"reads": "number", "gc_content": "number"}}
+                            },
+                            "mark": "line",
+                            "encoding": {
+                                "x": {"field": "collected", "type": "temporal"},
+                                "y": {"field": "reads", "type": "quantitative"},
+                                "color": {"field": "site", "type": "nominal"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "samples-gc-by-site",
+            "dataset": "samples",
+            "request": "Bar chart of the mean GC content per site.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "site", "type": "nominal"},
+                            "y": {"field": "gc_content", "aggregate": "mean", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "site", "type": "nominal"},
+                            "y": {"field": "gc_content", "type": "quantitative", "aggregate": "sum"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@samples/display",
+                                "format": {"type": "tsv", "parse": {"reads": "number", "gc_content": "number"}}
+                            },
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "site", "type": "nominal"},
+                                "y": {"field": "gc_content", "aggregate": "mean", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "signal-along-chr2",
+            "dataset": "signal",
+            "request": "Line chart of the signal along chr2: interval start against value.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [{"filter": "datum['col:1'] === 'chr2'"}],
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "quantitative"},
+                            "y": {"field": "col:4", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "quantitative"},
+                            "y": {"field": "col:4", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@signal/display",
+                                "format": {
+                                    "type": "dsv",
+                                    "delimiter": "\t",
+                                    "header": ["chrom", "start", "end", "value"],
+                                    "parse": {"start": "number", "end": "number", "value": "number"}
+                                }
+                            },
+                            "transform": [{"filter": "datum.chrom === 'chr2'"}],
+                            "mark": "line",
+                            "encoding": {
+                                "x": {"field": "start", "type": "quantitative"},
+                                "y": {"field": "value", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "genes-length-histogram",
+            "dataset": "genes_bed",
+            "request": "Histogram of the feature lengths (end minus start).",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [{"calculate": "datum['col:3'] - datum['col:2']", "as": "length"}],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "length", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@genes_bed/display",
+                                "format": {
+                                    "type": "dsv",
+                                    "delimiter": "\t",
+                                    "header": [
+                                        "chrom",
+                                        "chromStart",
+                                        "chromEnd",
+                                        "name",
+                                        "score",
+                                        "strand",
+                                        "thickStart",
+                                        "thickEnd",
+                                        "itemRgb",
+                                        "blockCount",
+                                        "blockSizes",
+                                        "blockStarts"
+                                    ]
+                                }
+                            },
+                            "transform": [
+                                {"calculate": "toNumber(datum.chromEnd) - toNumber(datum.chromStart)", "as": "length"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "length", "type": "quantitative", "bin": true},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@genes_bed/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['14409']) - toNumber(datum['11868'])", "as": "length"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "length", "type": "quantitative", "bin": true},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "variants-quality-histogram",
+            "dataset": "variants",
+            "request": "Histogram of the variant quality scores.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:6", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "quantitative", "bin": true},
+                            "y": {"aggregate": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@variants/display",
+                                "format": {
+                                    "type": "dsv",
+                                    "delimiter": "\t",
+                                    "header": [
+                                        "CHROM",
+                                        "POS",
+                                        "ID",
+                                        "REF",
+                                        "ALT",
+                                        "QUAL",
+                                        "FILTER",
+                                        "INFO",
+                                        "FORMAT",
+                                        "HG00096",
+                                        "HG00097",
+                                        "HG00099",
+                                        "HG00100"
+                                    ]
+                                }
+                            },
+                            "transform": [
+                                {"filter": "!test(/^#/, datum.CHROM)"},
+                                {"calculate": "toNumber(datum.QUAL)", "as": "quality"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "quality", "type": "quantitative", "bin": true},
+                                "y": {"aggregate": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "stations-riders",
+            "dataset": "stations",
+            "request": "Bar chart of riders per station.",
+            "tags": ["held-out"],
+            "expect": "unable",
+            "refusal": {"because": [["geocsv|header|column|csv|named|convert", "not|cannot|can't|unable|only|no "]]},
+            "right": [
+                {
+                    "unable": "Olit reads geocsv columns only by position from a header row it does not recognise; convert it to csv."
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "col:1", "type": "nominal"},
+                            "y": {"field": "col:5", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@stations/display",
+                                "format": {"type": "csv", "parse": {"riders": "number"}}
+                            },
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "station", "type": "nominal"},
+                                "y": {"field": "riders", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "runs-loss-by-epoch",
+            "dataset": "runs",
+            "request": "Line chart of loss by epoch, one line per run.",
+            "tags": ["held-out"],
+            "expect": "unable",
+            "refusal": {"because": [["json|table|tabular|column", "not|cannot|can't|unable|only|no "]]},
+            "right": [{"unable": "This is a JSON dataset, not a table the tool charts."}],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "line",
+                        "encoding": {
+                            "x": {"field": "epoch", "type": "quantitative"},
+                            "y": {"field": "loss", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "expect": "config",
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@runs/display", "format": {"type": "json"}},
+                            "mark": "line",
+                            "encoding": {
+                                "x": {"field": "epoch", "type": "quantitative"},
+                                "y": {"field": "loss", "type": "quantitative"},
+                                "color": {"field": "run", "type": "nominal"}
                             }
                         }
                     }

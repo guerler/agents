@@ -239,7 +239,7 @@ def test_null_tells_a_value_set_to_null_from_one_left_out():
     assert not grading.check(removed, {"path": "spec.encoding.color.legend", "exists": True})
 
 
-CONTRACT_CLASSES = {"native-only", "dataset-state", "size-boundary"}
+CONTRACT_CLASSES = {"native-only", "dataset-state", "size-boundary", "held-out"}
 
 
 def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():

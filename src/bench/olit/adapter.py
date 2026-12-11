@@ -194,12 +194,16 @@ class Olit:
         shown = {key: artifacts[0][key] for key in accepted if key in artifacts[0]} if artifacts else None
         return {"saved": shown, "refusal": None if shown is not None else answered["content"]}
 
-    def plotted(self, tool, saved, files):
+    def plotted(self, tool, saved, files, assist=None):
         """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
         items, grouped and with their values, read through the compiled encodings. None for a tool whose answers are
         not Vega-Lite. `files` maps each dataset id to the bench's file, served at the URLs Galaxy serves content at.
         A native spec, which parses its data itself, has numeric text read as numbers, and is evaluated a second time
         with every numeric column parsed: `parse_dependent` tells whether that draws another chart, a diagnostic only.
+
+        `assist` applies to a native spec: `loading` fills the format and numeric parsing a source leaves out from its
+        dataset's Galaxy record in `records`, and `checking` adds the spec's `checks`: errors the renderer or Galaxy
+        reports, Olit's size policy, and diagnostics.
 
         An evaluation that exhausts the grader's heap or time is the answer's: an error marked `exhausted`, once a
         trivial spec still evaluates afterwards. When that fails too, the grader itself does not run: `infrastructure`.
@@ -207,7 +211,8 @@ class Olit:
         result = None
         if tool in PLOTTING:
             with self.plotting:
-                result = self._evaluated({"spec": saved["spec"], "files": files, "native": tool == "vega_native"})
+                request = {"spec": saved["spec"], "files": files, "native": tool == "vega_native"}
+                result = self._evaluated({**request, "assist": assist} if assist else request)
                 if result is None:
                     probe = self._evaluated(PROBE)
                     result = (

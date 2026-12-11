@@ -191,7 +191,14 @@ def reason(attempt):
             parts.append("adjusted silently")
         plotted = attempt.get("plotted") or {}
         if plotted and plotted.get("reference") is None:
-            parts.append("plots " + (f"nothing: {plotted['error'][:60]}" if plotted.get("error") else "other data"))
+            parts.append(
+                "plots "
+                + (
+                    f"nothing: {plotted['error'][:60]}"
+                    if plotted.get("error")
+                    else "no data" if not plotted.get("items") else "other data"
+                )
+            )
         text = "; ".join(part for part in parts if part) or "configured a request that needed a refusal"
     return text
 
@@ -317,6 +324,25 @@ def regrade(run):
         for case, variant, before, after, why in sorted(changed):
             shown = "case removed" if after is None else after
             print(f"| {case} | {variant} | {'pass' if before else 'fail'} | {shown} | {why or ''} |")
+
+
+def regraded(runs):
+    """The runs with every attempt graded again by the bench as it is now, each answer as recorded."""
+    benches = {}
+    for run in runs:
+        settings = run.meta["run"]
+        key = (settings["plugin"], settings.get("contract", "dataset"), tuple(settings.get("assist", [])))
+        if key not in benches:
+            benches[key] = bench.Bench(*key)
+        loaded = benches[key]
+        cases = {case["id"]: case for case in loaded.cases}
+        for record in run.records:
+            record["attempts"] = [
+                {**attempt, **loaded.grade(cases[record["case"]], attempt["answer"])} for attempt in record["attempts"]
+            ]
+    for loaded in benches.values():
+        loaded.close()
+    return runs
 
 
 def outcome(record):
@@ -456,6 +482,8 @@ def why_native(attempt):
         )
     elif plotted.get("unserved"):
         text = "loads a URL Galaxy does not serve"
+    elif plotted and not plotted.get("items") and not plotted.get("error"):
+        text = "draws no data"
     elif plotted and plotted.get("reference") is None:
         text = "plots other data" + (", drawn otherwise once parsed" if plotted.get("parse_dependent") else "")
     else:
@@ -592,6 +620,80 @@ def contracts(dataset, native):
             print(f"| {name} | {counts} |")
 
 
+def arms(runs):
+    """One model's runs grouped by contract and assists: vega_dataset and native without assists are the baselines,
+    each other group an assist arm. Shared capabilities (both baselines expect a chart) compare first answers and final
+    answers, after a correction round where there is one, paired with native's first answers and with vega_dataset's
+    final answers; capability extensions and justified refusals are counted apart. Held-out cases are reported apart."""
+    groups = {}
+    for run in runs:
+        settings = run.meta["run"]
+        key = (settings.get("contract", "dataset"), tuple(settings.get("assist", [])))
+        group = groups.setdefault(key, {"records": {}, "cases": {}})
+        group["records"].update({record["case"]: record for record in run.records})
+        group["cases"].update({case["id"]: case for case in run.meta["cases"]})
+    dataset, native = groups.get(("dataset", ())), groups.get(("native", ()))
+    if not dataset or not native:
+        raise SystemExit("--arms needs a vega_dataset run and a native run without assists")
+    print(f"\n## {runs[0].model}: assist arms against native and vega_dataset\n")
+    every = {**dataset["cases"], **native["cases"]}
+    classes = {
+        case: contract_class(expected(dataset["cases"][case]), expected(native["cases"][case]))
+        for case in set(dataset["cases"]) & set(native["cases"])
+    }
+
+    def passed(group, case, index):
+        record = group["records"].get(case)
+        return int(bool(record and record["attempts"][index].get("passed_common")))
+
+    for section, held in (("Benchmark cases", False), ("Held-out cases", True)):
+        chosen = {case for case in classes if ("held-out" in every[case].get("tags", [])) == held}
+        print(f"### {section}\n")
+        print(
+            "| arm | shared | first | final | first − native first | 95% CI | final − vega_dataset final | 95% CI | "
+            "extensions charted (first/final) | justified refusals (first) |"
+        )
+        print("|---|---|---|---|---|---|---|---|---|---|")
+        for (contract, assist), group in groups.items():
+            shared = sorted(
+                case
+                for case in chosen
+                if classes[case] == "shared" and all(case in item["records"] for item in (group, dataset, native))
+            )
+            if shared:
+                first = [passed(group, case, 0) for case in shared]
+                final = [passed(group, case, -1) for case in shared]
+                low, high = bench.cluster_interval(
+                    bench.clustered((case, passed(group, case, 0) - passed(native, case, 0)) for case in shared)
+                )
+                low2, high2 = bench.cluster_interval(
+                    bench.clustered((case, passed(group, case, -1) - passed(dataset, case, -1)) for case in shared)
+                )
+                gain = sum(first) / len(shared) - sum(passed(native, case, 0) for case in shared) / len(shared)
+                versus = sum(final) / len(shared) - sum(passed(dataset, case, -1) for case in shared) / len(shared)
+                expects = "config" if contract == "native" else None
+                extensions = [case for case in chosen if classes[case] == "extension" and case in group["records"]]
+                charted = (
+                    f"{sum(passed(group, case, 0) for case in extensions)}/"
+                    f"{sum(passed(group, case, -1) for case in extensions)} of {len(extensions)}"
+                    if expects
+                    else "–"
+                )
+                refusals = [
+                    case
+                    for case in chosen
+                    if case in group["records"] and "config" not in expected(group["cases"][case])
+                ]
+                justified = sum(passed(group, case, 0) for case in refusals)
+                name = contract + "".join(f"+{item}" for item in assist)
+                print(
+                    f"| {name} | {len(shared)} | {sum(first) / len(shared):.2f} | {sum(final) / len(shared):.2f} | "
+                    f"{gain:+.2f} | {low:+.2f} to {high:+.2f} | {versus:+.2f} | {low2:+.2f} to {high2:+.2f} | "
+                    f"{charted} | {justified} of {len(refusals)} |"
+                )
+        print()
+
+
 GUARDS_ACTED = {"chart stopped by Olit's check", "chart Galaxy withheld the dataset from"}
 SHOWN_CHARTS = {"chart shown", "chart loading a URL Galaxy does not know"}
 SHARED_OUTCOMES = ("chart", "wrong chart", "justified refusal", "unjustified refusal", "no answer")
@@ -667,11 +769,21 @@ def main():
     parser.add_argument(
         "--regrade", action="store_true", help="grade the recorded answers again with the bench as it is"
     )
+    parser.add_argument(
+        "--arms", action="store_true", help="compare one model's assist arms with its vega_dataset and native runs"
+    )
+    parser.add_argument(
+        "--regraded", action="store_true", help="report every recorded answer as the bench grades it now"
+    )
     args = parser.parse_args()
     runs = [Run(path) for path in args.runs]
+    if args.regraded:
+        runs = regraded(runs)
     if args.regrade:
         for run in runs:
             regrade(run)
+    elif args.arms:
+        arms(runs)
     elif args.contracts:
         if len(runs) != 2 or [run.meta["run"].get("contract", "dataset") for run in runs] != ["dataset", "native"]:
             parser.error("--contracts takes a vega_dataset run, then a native run")
