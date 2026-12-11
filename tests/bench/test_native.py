@@ -138,6 +138,13 @@ def test_numeric_text_on_a_discrete_scale_is_text(native):
     assert roles(native.evaluate(spec)) == {"y"} and roles(native.references(case)[0]) == {"x", "y"}
 
 
+def test_points_on_colored_lines_plot_what_the_lines_plot(native):
+    case = next(case for case in native.cases if case["id"] == "samples-reads-over-time")
+    spec = translated(bench.configs(case["right"])[0]["spec"], case["dataset"], native.history)
+    pointed = {**spec, "mark": {"type": "line", "point": True}}
+    assert native.evaluate(native.resolve(pointed))["groups"] == native.evaluate(native.resolve(spec))["groups"]
+
+
 def test_a_dotted_column_is_parsed_only_by_a_calculate(native):
     case = next(case for case in native.cases if case["id"] == "deg-qq-plot")
     spec = native.resolve(case["right"][0]["spec"])

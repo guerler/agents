@@ -321,7 +321,7 @@ function grouped(items) {
 function unmarked(groups) {
   const key = (group, mark) =>
     JSON.stringify([
-      group.labels.filter((label) => !label.startsWith("mark:")),
+      [...new Set(group.labels.filter((label) => !label.startsWith("mark:")))],
       mark,
       group.items.map((item) => JSON.stringify(item)).sort(),
     ]);
