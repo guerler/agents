@@ -1,0 +1,84 @@
+{
+  "name": "visualizations: multi-modal IGV NGS tracks (BAM, BedGraph, VCF) with track styling and disambiguation",
+  "description": "Two-turn IGV-only scenario combining modality disambiguation across a mixed history, three-track NGS layering (BAM alignments, BedGraph coverage depth, and VCF variants all overlapping chr1:12,850-13,219), track style customization (color, displayMode, name), hg19 genome resolution, and locus zooming without naming filenames in the prompts. Turn 1 opens the BAM alignments together with the BedGraph coverage track colored blue on hg19 and saves the visualization. Turn 2 overlays the VCF variants on that same IGV visualization in SQUISHED display mode, colored red, named 'Called Variants', and zooms to chr1:12,800-13,250 while keeping the previous tracks intact.",
+  "dataset": {
+    "history": "igv ngs tracks $run",
+    "files": [
+      {
+        "file": "ngs_reads.bam",
+        "datatype": "bam"
+      },
+      {
+        "file": "ngs_coverage.bedgraph",
+        "datatype": "bedgraph"
+      },
+      {
+        "file": "vcf_file.txt",
+        "datatype": "vcf"
+      },
+      {
+        "file": "peptide.pdb",
+        "datatype": "pdb"
+      },
+      {
+        "file": "health.csv",
+        "datatype": "csv"
+      }
+    ]
+  },
+  "inputs": [
+    "In my history \"igv ngs tracks $run\", open the sequencing read alignments in IGV together with the coverage depth track on the hg19 genome, color the coverage track blue, and save it so I can come back to it.",
+    "Now add the variant calls to that same IGV visualization in SQUISHED display mode, colored red, named \"Called Variants\", and zoom to chr1:12,800-13,250 without losing the previous tracks."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:ngs_reads.bam"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "igv"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:ngs_reads.bam",
+      "type": [
+        "igv"
+      ],
+      "tracksDataset": [
+        "$staged:ngs_coverage.bedgraph",
+        "$staged:vcf_file.txt"
+      ],
+      "settingsContain": {
+        "locus": "chr1",
+        "source.genome.id": "hg19"
+      },
+      "scalarValues": true,
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 5
+    }
+  }
+}
