@@ -14,6 +14,7 @@
   "inputs": [
     "I have one tabular dataset in this history. Find the saved workflow that filters table rows by value, run it on that dataset, and once it has finished tell me what it produced."
   ],
+  "approveProposals": [1],
   "timeoutMs": 900000,
   "assertions": {
     "toolCalls": {

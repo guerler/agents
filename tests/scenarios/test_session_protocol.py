@@ -97,3 +97,64 @@ def test_a_restart_offers_the_history_records_and_recovers_only_the_chosen_sessi
     assert session["id"] == "0a1b2c3d-4e5f-4a7b-8c9d-0e1f2a3b4c5d" and session["recordPageId"] == record["id"]
     # The record and identity came back; the lost conversation did not.
     assert session["turn"] == 0
+
+
+def test_a_confirmation_is_accepted_only_when_the_turn_names_its_title():
+    import http.server
+    import threading
+
+    deletes = []
+
+    class Galaxy(http.server.BaseHTTPRequestHandler):
+        def _answer(self, body):
+            data = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):  # noqa: N802
+            self._answer([] if self.path.startswith("/api/pages") else {})
+
+        def do_PUT(self):  # noqa: N802
+            self.rfile.read(int(self.headers.get("content-length") or 0))
+            deletes.append(self.path)
+            self._answer({"id": "h1", "deleted": True})
+
+        do_POST = do_PATCH = do_DELETE = do_PUT
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Galaxy)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    title = "Confirm destructive Galaxy operation"
+    delete = [("update_history", {"history_id": "h1", "deleted": True})]
+    try:
+        with scripted([delete, "declined", delete, "accepted"]) as url:
+            config = {
+                "galaxy_root": f"http://127.0.0.1:{server.server_port}/",
+                "ai_base_url": url,
+                "ai_model": "scripted",
+            }
+            requests = [
+                {"op": "create", "config": config},
+                {"op": "turn", "text": "delete it", "confirm": ["Some other dialog"]},
+                {"op": "turn", "text": "delete it", "confirm": [title]},
+                {"op": "close"},
+            ]
+            out = subprocess.run(
+                subject.session(),
+                input="".join(json.dumps(r) + "\n" for r in requests),
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+    finally:
+        server.shutdown()
+    replies = [json.loads(line) for line in out.stdout.splitlines() if line.strip()]
+    declined, accepted = (tool_results(r["result"]["entries"]) for r in replies[1:3])
+    assert declined[0]["content"] == "Destructive Galaxy operation cancelled by user.", out.stderr[-500:]
+    assert accepted[0]["is_error"] is False, accepted
+    assert deletes == ["/api/histories/h1"]

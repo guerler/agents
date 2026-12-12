@@ -30,6 +30,7 @@
   "inputs": [
     "I uploaded paired-end reads for two samples to my current history. Run my saved workflow \"Split paired reads into forward and reverse\" on them, and tell me when it has finished."
   ],
+  "approveProposals": [1],
   "timeoutMs": 900000,
   "targets": ["build_collection"],
   "reachableWithout": {

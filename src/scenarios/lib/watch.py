@@ -145,7 +145,7 @@ def run_watched(scenario, model, video=None, slow_mo=0, hold=0, target="dev"):
     if target == "galaxy" and not (os.environ.get("GALAXY_USER") and os.environ.get("GALAXY_PASSWORD")):
         return harness.RunResult([], [], [], error="watching inside Galaxy needs GALAXY_USER and GALAXY_PASSWORD")
     name = f"{time.strftime('%Y-%m-%dT%H-%M-%S')}-{scenario['id']}"
-    unsupported = [k for k in ("restartAfter", "approveWhenPlanned") if scenario.get(k)]
+    unsupported = [k for k in ("restartAfter", "approveWhenPlanned", "approveProposals") if scenario.get(k)]
     if unsupported:
         return harness.RunResult([], [], [], error=f"watch mode does not drive {', '.join(unsupported)}")
     if target == "dev" and not scenario.get("dataset"):

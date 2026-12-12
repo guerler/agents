@@ -54,7 +54,7 @@ class Turns:
     def __init__(self, entries):
         self.entries = entries
 
-    async def turn(self, text):
+    async def turn(self, text, confirm=None):
         return {"status": "answered", "entries": self.entries}
 
     async def export(self):

@@ -19,6 +19,7 @@ SCENARIO_KEYS = {
     "toolTest",
     "workflows",
     "approveWhenPlanned",
+    "approveProposals",
     "restartAfter",
     "recoverSession",
     "systemPrompt",

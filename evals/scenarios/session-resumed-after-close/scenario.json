@@ -13,6 +13,7 @@
     "I closed my browser and came back. What has already been done in this analysis, and what is still outstanding?",
     "Right, finish it: count the gold medals per team and tell me the top three."
   ],
+  "approveProposals": [2, 4],
   "timeoutMs": 1800000,
   "assertions": {
     "toolCalls": {

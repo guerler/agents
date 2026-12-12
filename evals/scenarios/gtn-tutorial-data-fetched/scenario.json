@@ -9,6 +9,7 @@
     "counting only gold medals, which teams won the most? give me the top five",
     "yes, those parameters look right, go ahead and run it"
   ],
+  "approveProposals": [2, 3, 5],
   "timeoutMs": 1800000,
   "assertions": {
     "toolCalls": {

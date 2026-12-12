@@ -13,6 +13,7 @@
   "inputs": [
     "Run the saved workflow that filters table rows by a chosen comparison on the tabular dataset in this history. I want to keep only the rows whose second column is below ten. Tell me what it produced once it is done."
   ],
+  "approveProposals": [1],
   "timeoutMs": 900000,
   "assertions": {
     "invocation": {

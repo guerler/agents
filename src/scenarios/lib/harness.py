@@ -8,7 +8,7 @@ import time
 
 from shared import subject
 from shared.config import build_config, upstream
-from shared.entries import digest
+from shared.entries import digest, messages
 from shared.session import Session, TurnFailed
 
 from . import settings
@@ -123,11 +123,13 @@ async def _drive(scenario, session, config, staged, waited=None):
     artifacts = []
     # Every turn the run had, in the chat shape grading reads, read off the entries it appended.
     graded = [{"role": "system", "content": scenario.get("systemPrompt", "")}]
-    state = {"exhausted": False, "steps": 0, "last": []}
+    state = {"exhausted": False, "steps": 0, "last": [], "proposal": None}
     restart_after = scenario.get("restartAfter")
     approval = scenario.get("approveWhenPlanned")
+    authorized = set(scenario.get("approveProposals") or [])
 
     def absorb(entries, exhausted=False):
+        state["proposal"] = _proposed(entries) or state["proposal"]
         run = digest(entries)
         graded.extend(run["chat"])
         logs.extend(run["logs"])
@@ -140,14 +142,22 @@ async def _drive(scenario, session, config, staged, waited=None):
         state["last"] = run["chat"]
         return run
 
-    async def turn(text):
-        result = await session.turn(text)
+    async def turn(text, confirm=None):
+        result = await session.turn(text, confirm)
         run = absorb(result.get("entries"), result.get("reason") == "turn_limit")
         # Started means the model answered at least once, as pi's agent_start does.
         if run["steps"]:
             events.append("turn_start")
         # Only after the turn returns: a turn that dies mid-flight must not look complete.
         events.append("turn_end")
+
+    async def approve():
+        proposal = state["proposal"]
+        if proposal:
+            state["proposal"] = None
+            events.append("proposal_approved")
+            await turn(f"/approve {proposal}", [f"Approve {proposal}?"])
+            await _settle(session, events, galaxy_wait_timeout(), waited, absorb)
 
     for index, text in enumerate(scenario["inputs"], start=1):
         if restart_after and index == restart_after + 1:
@@ -163,13 +173,16 @@ async def _drive(scenario, session, config, staged, waited=None):
         await turn(text)
         if staged:
             await _settle(session, events, galaxy_wait_timeout(), waited, absorb)
+        if index in authorized:
+            await approve()
         # One approval, only for a run that stopped at the gate; the gate itself is untouched.
-        if approval and _awaiting_approval(state["last"]):
+        if approval and (state["proposal"] or _awaiting_approval(state["last"])):
             approval, text = None, scenario["approveWhenPlanned"]
             events.append("approval_sent")
             await turn(text)
             if staged:
                 await _settle(session, events, galaxy_wait_timeout(), waited, absorb)
+            await approve()
     document = await session.export()
     if staged:
         # The record is the session's, named after its id, which the agent chose.
@@ -194,6 +207,16 @@ async def _drive(scenario, session, config, staged, waited=None):
 def max_steps(config):
     """The step cap a run was under: the one configured, else the agent's own."""
     return int(config.get("max_steps") or subject.describe()["policy"]["loop"]["max_steps"])
+
+
+def _proposed(entries):
+    """The id of the newest proposal loom_propose recorded in these entries, if any."""
+    ids = [
+        (m.get("details") or {}).get("proposalId")
+        for m in messages(entries)
+        if m.get("role") == "toolResult" and m.get("toolName") == "loom_propose" and not m.get("isError")
+    ]
+    return next((i for i in reversed(ids) if i), None)
 
 
 def _awaiting_approval(new_messages):

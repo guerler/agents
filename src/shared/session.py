@@ -68,9 +68,12 @@ class Session:
             raise RuntimeError(f"the agent refused {request['op']}: {reply['error']}")
         return reply["result"]
 
-    async def turn(self, text):
-        """The user's message, answered: how it settled, and the entries the run appended."""
-        result = await self._request({"op": "turn", "text": text})
+    async def turn(self, text, confirm=None):
+        """The user's message, answered: how it settled, and the entries the run appended.
+
+        `confirm` names the confirmation titles accepted during the turn; the session declines the rest.
+        """
+        result = await self._request({"op": "turn", "text": text, **({"confirm": confirm} if confirm else {})})
         if result.get("status") == "unanswered" and result.get("reason") not in ("turn_limit", "aborted"):
             raise TurnFailed(digest(result.get("entries"))["error"] or result.get("reason") or "the turn failed")
         return result

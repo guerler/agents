@@ -28,7 +28,7 @@ class Session:
     def __init__(self):
         self.asked = []
 
-    async def turn(self, text):
+    async def turn(self, text, confirm=None):
         self.asked.append(text)
         return {"status": "done", "entries": result([CHART] if len(self.asked) == 1 else [], text)}
 

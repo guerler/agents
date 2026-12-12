@@ -10,6 +10,7 @@
     "Good. The dataset has a header row with columns athlete, country, medal, year. Now follow that approach on Galaxy itself: counting only Gold medals, how many did each country win, and which country won the most? Do the work with Galaxy tools rather than locally.",
     "Go ahead, run it and give me the numbers."
   ],
+  "approveProposals": [3],
   "timeoutMs": 1200000,
   "assertions": {
     "toolCalls": {
