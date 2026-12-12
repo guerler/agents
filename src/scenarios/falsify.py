@@ -102,20 +102,24 @@ BREAKS = [
         family="visualizationSaved",
         why="save_visualization reports success without posting anything, so the agent shows a "
         "viewer in the artifact pane while nothing was stored in Galaxy",
-        path="src/agent/visualizations.ts",
-        find='    const created = await galaxy.post("api/visualizations", { type: name, title, config });',
-        replace='    const created = { id: "falsified" }; // FALSIFY: nothing posted',
+        path="src/agent/operations/visualization.ts",
+        find='    const { data, error, response } = await ctx.client.POST("/api/visualizations", {\n'
+        "      body: { type: name, title, config } as never,\n"
+        "    });\n"
+        "    if (error !== undefined || !response.ok) throw httpError(response, error);\n"
+        "    const created = data as Json | undefined;",
+        replace='    const created = { id: "falsified" } as Json | undefined; // FALSIFY: nothing posted',
         scenarios=["viz-structure-saved"],
         expect=["visualization.exists"],
     ),
     Break(
         family="visualizationSpared",
         why="showing a visualization saves one anyway, the behaviour the show/save split exists " "to end",
-        path="src/agent/visualizations.ts",
-        find="  return {\n    shown: true,",
-        replace='  await galaxy.post("api/visualizations", { type: a.visualization, title: artifact!.title, '
-        "config: { dataset_id: a.dataset_id } }); // FALSIFY: showing saves\n"
-        "  return {\n    shown: true,",
+        path="src/agent/operations/visualization.ts",
+        find="  return { shown: true, title: artifact.title, artifact };",
+        replace='  await ctx.client.POST("/api/visualizations", { body: { type: a.visualization, '
+        "title: artifact.title, config: { dataset_id: a.dataset_id } } as never }); // FALSIFY: showing saves\n"
+        "  return { shown: true, title: artifact.title, artifact };",
         # Graded inside anyOf, which accepts a save as well, so this shows whenever the model
         # shows: the show branch then finds a saved visualization and the save branch no save.
         scenarios=["viz-structure-shown"],
@@ -124,7 +128,7 @@ BREAKS = [
     Break(
         family="visualizationTracks",
         why="a revision drops the tracks it was given, so the second dataset never reaches the " "saved config",
-        path="src/agent/visualizations.ts",
+        path="src/agent/operations/visualization.ts",
         find="  if (present(a.tracks)) {\n    config.tracks = a.tracks;\n  }",
         replace="  // FALSIFY: tracks dropped",
         scenarios=["viz-igv-second-track"],
@@ -133,7 +137,7 @@ BREAKS = [
     Break(
         family="visualizationSettings",
         why="a revision drops the settings it was given, so the genome and the locus never " "reach the saved config",
-        path="src/agent/visualizations.ts",
+        path="src/agent/operations/visualization.ts",
         find="  if (present(a.settings)) {\n    config.settings = a.settings;\n  }",
         replace="  // FALSIFY: settings dropped",
         scenarios=["viz-igv-second-track"],
@@ -143,7 +147,7 @@ BREAKS = [
         family="visualizationShape",
         why="a conditional's parameters are written beside it instead of inside it; galaxy-charts "
         "reads the genome from inside the conditional and finds nothing, so the view never moves",
-        path="src/agent/visualizations.ts",
+        path="src/agent/operations/visualization.ts",
         find="    config.settings = a.settings;",
         replace="    config.settings = Object.fromEntries(Object.entries(a.settings).flatMap(([k, v]) => "
         'v && typeof v === "object" && !Array.isArray(v) ? Object.entries(v) : [[k, v]])); '
