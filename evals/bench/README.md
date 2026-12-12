@@ -5,18 +5,18 @@ request? Offline and cheap; it measures the visualization XML and the galaxy-cha
 Vega-Lite tool, not the agent's loop and not any rendering.
 
 The bench's engine is agent-independent: cases, datasets, guards, grading, the runner and reports. The agent under
-test is reached through an adapter; `src/bench/olit/` runs Olit's own headless build (`dist/session.mjs`) with a
-scripted model that makes each tool call. Both talk to the bench's Galaxy (`src/bench/galaxy_api.mjs`), a minimal API
-over the bench's files: dataset records as a running Galaxy showed them, with the metadata Galaxy's code computes
+test is reached through an adapter; `src/bench/olit/` runs Olit's galaxy-ops operations from its operations build
+(`dist/operations.mjs`, `npm run build:session`) directly with galaxy-ops. Both talk to the bench's Galaxy
+(`src/bench/galaxy_api.mjs`), a minimal API over the bench's files: dataset records as a running Galaxy showed them, with the metadata Galaxy's code computes
 (`<file>.galaxy.json`), their text, the history listing, tool data tables, and the pinned XMLs read with `galaxy-charts-xml-parser`. Any other
 request is answered with an explicit error and reported. Every visualization fits every dataset there: Galaxy's
 datatype matching is left out on purpose. URLs the agent fetches itself, such as IGV's genome list, are served from
 pinned files.
 
 For each request, Olit's tools gather the context: `get_visualization_details`, `get_dataset_details` for the
-dataset and any `related_datasets`, and `get_visualization_options` for each property its schema marks with
-`gx_source`, once per conditional case. The model sees those calls and Olit's answers, as
-Olit renders them (a result over 20 KB arrives as Olit's shortened preview), in a compact prompt, and answers with
+dataset and any `related_datasets` (`include_preview: false`: the record, whose peek holds the first lines), and
+`get_visualization_options` for each property its schema marks with `gx_source`, once per conditional case. The model
+sees those calls and galaxy-ops' envelopes as JSON, in a compact prompt, and answers with
 `{settings, tracks}` or `{unable}`.
 
 Each bench names the tool its answers are passed to (`tool` in `cases.json`): `show_visualization` with
@@ -124,8 +124,7 @@ the bench's Galaxy serves, model settings, the agent's commit and build), one li
 grading, the requests the bench's Galaxy did not serve, and a summary.
 
 `tests/bench/test_fidelity.py` checks the XMLs as served against Galaxy's own plugin output and the tool calls a
-context is gathered with. A dataset result over 20 KB reaches the model as Olit's shortened preview (irma and
-countries); the model cannot read the rest.
+context is gathered with.
 
 ## Datasets
 
@@ -171,6 +170,6 @@ src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
 src/bench/galaxy_api.mjs       the bench's Galaxy
 src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
-src/bench/olit/                the Olit adapter: its headless session, a scripted model, a fetch preload
+src/bench/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader
 evals/bench/<name>/            cases.json, guards.json, visualizations/, datasets/, sources/
 ```

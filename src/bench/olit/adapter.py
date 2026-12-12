@@ -1,15 +1,15 @@
-"""The bench's adapter for Olit: its headless build against the bench's Galaxy, with a scripted model making each
-tool call, so what the model under test is shown, and how a config is checked, is Olit's own.
+"""The bench's adapter for Olit: Olit's galaxy-ops operations, from its operations build, run directly against the
+bench's Galaxy, so what the model under test is shown, and how a config is checked, is Olit's own.
 
-Context is what Olit's tools return. For show_visualization: get_visualization_details, get_dataset_details for the
-dataset and any related datasets, and get_visualization_options for each property the schema marks with gx_source,
-once per conditional case. For vega_dataset: get_dataset_details, and the tool's definition as Olit offers it to the
-model. For a native Vega-Lite spec: get_dataset_details, and the URL Galaxy serves each dataset's content at. An
-answer is checked by the tool it is meant for; show_visualization runs the checks save_visualization runs and saves
-nothing.
+Context is what Olit's tools return; get_dataset_details is asked for the record only, without the content preview,
+whose first lines the record's peek already holds. For show_visualization: get_visualization_details,
+get_dataset_details for the dataset and any related datasets, and get_visualization_options for each property the
+schema marks with gx_source, once per conditional case. For vega_dataset: get_dataset_details, and the tool's
+definition as Olit offers it to the model. For a native Vega-Lite spec: get_dataset_details, and the URL Galaxy
+serves each dataset's content at. An answer is checked by the tool it is meant for; show_visualization runs the checks
+save_visualization runs and saves nothing.
 """
 
-import asyncio
 import hashlib
 import json
 import os
@@ -17,22 +17,15 @@ import pathlib
 import select
 import subprocess
 import threading
-import time
 
 from shared import subject
-from shared.entries import messages
-from shared.scripted import scripted
-from shared.session import Session
 
 HERE = pathlib.Path(__file__).resolve().parent
 PRELOAD = HERE / "fetch.mjs"
 PLOTTED = HERE / "plotted.mjs"
-CAPABILITIES = ["llm", "read"]
+OPERATIONS = HERE / "operations.mjs"
+REGISTRY = "dist/operations.mjs"
 LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
-# The scripted model answers at once; Olit paces a model's requests at this many a minute.
-SCRIPTED_PER_MINUTE = 1000000
-# A session's conversation grows with every call; a fresh one keeps each turn small.
-CALLS_PER_SESSION = 40
 DISPLAY = "/api/datasets/{}/display"
 URLS = "Galaxy serves each dataset's content, as uploaded, at this URL on the Galaxy server:\n"
 PLOTTING = ("vega_dataset", "vega_native")
@@ -85,86 +78,51 @@ def nested(case):
 
 
 class Olit:
-    """One headless Olit session at a time, driven call by call; calls are serialized."""
+    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized."""
 
     def __init__(self, galaxy_url, urls, galaxy_key="bench"):
         self.galaxy_url = galaxy_url
         self.galaxy_key = galaxy_key
-        self.env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
+        env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
         self.lock = threading.Lock()
-        self.loop = asyncio.new_event_loop()
-        threading.Thread(target=self.loop.run_forever, daemon=True).start()
-        self.replies = []
-        self.offered = {}
-        self.model = scripted(self._reply)
-        self.model_url = self.model.__enter__()
-        self.session = None
-        self.calls = 0
-        self.timings = {"startups": [], "calls": []}
+        self.runner = subprocess.Popen(
+            ["node", str(OPERATIONS), str(subject.root() / REGISTRY)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            env=env,
+        )
         self.plotter = None
         self.plotting = threading.Lock()
 
-    def _reply(self, request):
-        for tool in request.get("tools") or []:
-            self.offered[tool["function"]["name"]] = tool["function"]
-        return self.replies.pop(0) if self.replies else "done"
-
-    def _run(self, coroutine):
-        return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result()
-
-    async def _open(self):
-        config = {
-            "galaxy_root": self.galaxy_url,
-            "galaxy_key": self.galaxy_key,
-            "ai_model": "scripted",
-            "ai_base_url": self.model_url,
-            "ai_rate_limit": SCRIPTED_PER_MINUTE,
-            "capabilities": CAPABILITIES,
-        }
-        started = time.monotonic()
-        session = await Session(config, env=self.env).init()
-        self.timings["startups"].append(time.monotonic() - started)
-        return session
+    def _ask(self, request):
+        with self.lock:
+            self.runner.stdin.write(json.dumps(request) + "\n")
+            self.runner.stdin.flush()
+            reply = json.loads(self.runner.stdout.readline())
+        if "error" in reply:
+            raise RuntimeError(f"{request['operation']} failed: {reply['error']}")
+        return reply
 
     def call(self, tool, args):
-        """One Olit tool call and what it answered: the text the model would read, whether it failed, and the
-        structured details Olit keeps beside the text."""
-        with self.lock:
-            if self.session is None or self.calls >= CALLS_PER_SESSION:
-                if self.session is not None:
-                    self._run(self.session.close())
-                self.session = self._run(self._open())
-                self.calls = 0
-            self.replies = [[(tool, args)], "done"]
-            started = time.monotonic()
-            result = self._run(self.session.turn(f"call {tool}"))
-            self.timings["calls"].append(time.monotonic() - started)
-            self.calls += 1
-            answered = [
-                {
-                    "content": "".join(
-                        part.get("text", "") for part in message.get("content") or [] if part.get("type") == "text"
-                    ),
-                    "is_error": bool(message.get("isError")),
-                    "details": message.get("details") or {},
-                }
-                for message in messages(result["entries"])
-                if message.get("role") == "toolResult"
-            ]
-        if len(answered) != 1:
-            raise RuntimeError(f"{tool} answered {len(answered)} times: {answered}")
-        return answered[0]
+        """One operation call and what it answered: galaxy-ops' envelope, and its text as the model reads it."""
+        return self._ask({"operation": tool, "arguments": args, "galaxy": self.galaxy_url, "key": self.galaxy_key})
+
+    def definition(self, tool):
+        """An operation as the model is offered it: its name, description and parameters."""
+        return self._ask({"operation": tool})["definition"]
 
     def made(self, tool, arguments):
         """A tool call as the model is shown it: the tool, its arguments, and Olit's answer."""
         answered = self.call(tool, arguments)
-        return {"tool": tool, "arguments": arguments, "content": answered["content"], "is_error": answered["is_error"]}
+        failed = answered["envelope"].get("success") is False
+        return {"tool": tool, "arguments": arguments, "content": answered["text"], "is_error": failed}
 
     def context(self, tool, visualization, dataset_id, related=()):
         """What the model under test is shown for an answer to `tool`: each tool call made for the request, in call
         order, and for vega_dataset the tool's definition."""
         if tool == "vega_dataset":
-            shown = self.dataset_context(dataset_id, related) + [{"tool": tool, "definition": self.offered[tool]}]
+            shown = self.dataset_context(dataset_id, related) + [{"tool": tool, "definition": self.definition(tool)}]
         elif tool == "vega_native":
             urls = [f"{dataset}: {DISPLAY.format(dataset)}" for dataset in (dataset_id, *related)]
             shown = self.dataset_context(dataset_id, related) + [{"note": URLS + "\n".join(urls)}]
@@ -173,7 +131,10 @@ class Olit:
         return shown
 
     def dataset_context(self, dataset_id, related):
-        return [self.made("get_dataset_details", {"dataset_id": dataset}) for dataset in (dataset_id, *related)]
+        return [
+            self.made("get_dataset_details", {"dataset_id": dataset, "include_preview": False})
+            for dataset in (dataset_id, *related)
+        ]
 
     def visualization_context(self, visualization, dataset_id, related):
         calls = [self.made("get_visualization_details", {"visualization": visualization})]
@@ -190,9 +151,10 @@ class Olit:
         """The tool's verdict on an answer: the `accepted` fields of the artifact it shows, such as the settings and
         tracks save_visualization would store or the Vega-Lite spec, or Olit's refusal as the model reads it."""
         answered = self.call(tool, arguments)
-        artifacts = [] if answered["is_error"] else answered["details"].get("artifacts") or []
-        shown = {key: artifacts[0][key] for key in accepted if key in artifacts[0]} if artifacts else None
-        return {"saved": shown, "refusal": None if shown is not None else answered["content"]}
+        envelope = answered["envelope"]
+        artifact = (envelope.get("data") or {}).get("artifact") if envelope.get("success") is not False else None
+        shown = {key: artifact[key] for key in accepted if key in artifact} if artifact else None
+        return {"saved": shown, "refusal": None if shown is not None else answered["text"]}
 
     def plotted(self, tool, saved, files, assist=None):
         """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
@@ -248,7 +210,7 @@ class Olit:
 
     def versions(self):
         root = subject.root()
-        build = root / "dist" / "session.mjs"
+        build = root / REGISTRY
 
         def git(*args):
             return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True).stdout.strip()
@@ -257,8 +219,7 @@ class Olit:
             "agent": "olit",
             "commit": git("rev-parse", "--short", "HEAD"),
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
-            "session_build": {"file": str(build.relative_to(root)), "modified": build.stat().st_mtime},
-            "capabilities": CAPABILITIES,
+            "operations_build": {"file": str(build.relative_to(root)), "modified": build.stat().st_mtime},
             "plotted": hashlib.sha256(PLOTTED.read_bytes()).hexdigest(),
             "libraries": {
                 name: json.loads((root / "node_modules" / name / "package.json").read_text())["version"]
@@ -273,8 +234,5 @@ class Olit:
                 self.plotter.wait(timeout=10)
                 self.plotter = None
         with self.lock:
-            if self.session is not None:
-                self._run(self.session.close())
-                self.session = None
-        self.model.__exit__(None, None, None)
-        self.loop.call_soon_threadsafe(self.loop.stop)
+            self.runner.stdin.close()
+            self.runner.wait(timeout=10)

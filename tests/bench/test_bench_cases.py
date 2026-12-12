@@ -1,7 +1,6 @@
 """Every bench case passes its right answers and fails a plausible wrong one, graded as a run grades them: the Olit
 tool the bench measures against the bench's Galaxy, then the case's checks on what the tool accepts."""
 
-import json
 import os
 import pathlib
 import subprocess
@@ -14,8 +13,8 @@ OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 VISUALIZATIONS = pathlib.Path(os.environ.get("GALAXY_VISUALIZATIONS_ROOT", "~/galaxy-visualizations")).expanduser()
 
 pytestmark = pytest.mark.skipif(
-    not (OLIT / "dist" / "session.mjs").is_file(),
-    reason="needs an Olit checkout with its session built (OLIT_ROOT, npm run build:session)",
+    not (OLIT / "dist" / "operations.mjs").is_file(),
+    reason="needs an Olit checkout with its operations built (OLIT_ROOT, npm run build:session)",
 )
 
 
@@ -82,7 +81,7 @@ def opening(benches, name):
 
 def dataset_details(loaded, key):
     answered = loaded.agent.call("get_dataset_details", {"dataset_id": loaded.history[key]["id"]})
-    return json.loads(answered["content"])["data"]
+    return answered["envelope"]["data"]
 
 
 def grader(benches, name):

@@ -12,8 +12,8 @@ from bench import run as bench
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 
 pytestmark = pytest.mark.skipif(
-    not (OLIT / "dist" / "session.mjs").is_file(),
-    reason="needs an Olit checkout with its session built (OLIT_ROOT, npm run build:session)",
+    not (OLIT / "dist" / "operations.mjs").is_file(),
+    reason="needs an Olit checkout with its operations built (OLIT_ROOT, npm run build:session)",
 )
 
 RECOVERABLE = {"penguins", "penguin_counts", "co2", "aminoacids", "expression", "samples", "stations", "runs"}

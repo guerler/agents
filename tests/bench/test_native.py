@@ -15,8 +15,8 @@ from bench.olit import adapter
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 
 pytestmark = pytest.mark.skipif(
-    not (OLIT / "dist" / "session.mjs").is_file(),
-    reason="needs an Olit checkout with its session built (OLIT_ROOT, npm run build:session)",
+    not (OLIT / "dist" / "operations.mjs").is_file(),
+    reason="needs an Olit checkout with its operations built (OLIT_ROOT, npm run build:session)",
 )
 
 HEADERS = {
@@ -264,7 +264,7 @@ def test_the_native_context_names_each_datasets_url_and_no_tool(native):
 def test_a_dataset_shows_the_state_its_entry_gives_it(native):
     def shown(key):
         answered = native.agent.call("get_dataset_details", {"dataset_id": native.history[key]["id"]})
-        return json.JSONDecoder().raw_decode(answered["content"])[0]["data"]["dataset"]
+        return answered["envelope"]["data"]["dataset"]
 
     assert shown("penguins")["state"] == "ok"
     assert shown("penguins_failed")["state"] == "error"
