@@ -89,7 +89,7 @@ def parse_args():
     )
     ap.add_argument(
         "--loom",
-        default=str(subject.loom_scenarios()),
+        default=str(subject.orbit_scenarios()),
         help="loom's scenario directory, read as loom writes it",
     )
     ap.add_argument(

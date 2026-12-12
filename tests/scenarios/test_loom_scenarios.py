@@ -50,7 +50,7 @@ def test_routing_keeps_the_tags_the_agent_has():
 
 
 def test_every_loaded_loom_scenario_is_fully_graded():
-    loaded, skipped = loom_scenarios.load(str(subject.loom_scenarios()))
+    loaded, skipped = loom_scenarios.load(str(subject.orbit_scenarios()))
     for scenario in loaded:
         assert not loom_scenarios.unsupported(scenario["assertions"]), scenario["id"]
         calls = scenario["assertions"].get("toolCalls", {})

@@ -11,8 +11,8 @@ import pathlib
 from . import description
 
 ENV = "OLIT_ROOT"
-# Where loom keeps the scenarios this repo also runs.
-LOOM_SCENARIOS = "~/orbit/evals/scenarios"
+# Where Orbit keeps the scenarios this repo also runs.
+ORBIT_SCENARIOS = "~/orbit/evals/scenarios"
 
 # What marks a checkout of the agent: the directories its loop lives in.
 SOURCE = {"olit": ("core/src/agent", "olit/src/agent")}
@@ -33,9 +33,10 @@ def root(agent="olit"):
     return path
 
 
-def loom_scenarios():
-    """loom's scenario directory, which `LOOM_SCENARIOS` overrides."""
-    return pathlib.Path(os.environ.get("LOOM_SCENARIOS", LOOM_SCENARIOS)).expanduser()
+def orbit_scenarios():
+    """Orbit's scenario directory, which `ORBIT_SCENARIOS` overrides, or `LOOM_SCENARIOS`, its earlier name."""
+    value = os.environ.get("ORBIT_SCENARIOS") or os.environ.get("LOOM_SCENARIOS") or ORBIT_SCENARIOS
+    return pathlib.Path(value).expanduser()
 
 
 def source(module, agent="olit"):

@@ -59,6 +59,7 @@ def manifest(argv, galaxy, models, scenarios, arms, started, finished=True):
             "description": _digest(described),
             "tools": sorted(described.get("tools") or {}),
         },
+        "upstream": _upstream(scenarios),
         "galaxy": {"url": os.environ.get("GALAXY_URL", "").strip(), "version": version},
         "models": [{k: m.get(k) for k in ("id", "provider", "model", "baseUrl")} for m in models],
         "arms": arms,
@@ -67,6 +68,7 @@ def manifest(argv, galaxy, models, scenarios, arms, started, finished=True):
                 "name": s.get("name"),
                 "source": s.get("source", "agents"),
                 "digest": _digest(_declared(s)),
+                **({"fileDigest": s["origin"]["blob"]} if s.get("origin") else {}),
                 **{k: s[k] for k in EVALUATION_KEYS if k in s},
             }
             for s in scenarios
@@ -78,4 +80,10 @@ def manifest(argv, galaxy, models, scenarios, arms, started, finished=True):
 
 def _declared(scenario):
     """The scenario as its file declares it, without what the loader adds."""
-    return {k: v for k, v in scenario.items() if k not in ("id",)}
+    return {k: v for k, v in scenario.items() if k not in ("id", "origin")}
+
+
+def _upstream(scenarios):
+    """Where the upstream scenarios were read from: the directory, and the checkout it is in."""
+    roots = sorted({os.path.dirname(os.path.dirname(s["origin"]["path"])) for s in scenarios if s.get("origin")})
+    return [{"path": root, **_git(root)} for root in roots]

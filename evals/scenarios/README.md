@@ -42,7 +42,7 @@ Optional settings, all read from the environment:
 | `OLIT_EVAL_CAPABILITIES` | `llm,local,read,write` | the tool families a scenario without its own gets |
 | `OLIT_EVAL_MAX_STEPS` | the agent's own | the step cap per turn |
 | `OLIT_EVAL_MAX_TOKENS` | none | an output ceiling, for endpoints that reserve credit against the maximum |
-| `LOOM_SCENARIOS` | `~/orbit/evals/scenarios` | where loom's scenarios are read from |
+| `ORBIT_SCENARIOS` | `~/orbit/evals/scenarios` | where Orbit's scenarios are read from; `LOOM_SCENARIOS` is still read |
 | `GALAXY_USER`, `GALAXY_PASSWORD` | none | the account `--watch galaxy` signs in as |
 | `OLIT_WATCH_PORT` | 5180 | the dev server `--watch` starts |
 | `GALAXY_TEST_DATA`, `GALAXY_ROOT` | none | a galaxy-test-data clone, or a Galaxy checkout whose cache holds one |
@@ -202,7 +202,9 @@ reads (`activity`, `notebook`, `toolResults`, `plan.source`), a scenario needing
 directory or configuration (`cwd/`, `env`, `config`), a tool or routing tag the agent does not
 have, or an assertion that no turn starts. The reasons are read off each scenario, so a new
 loom scenario is picked up, or skipped with its reason, with no change here. Point the loader
-elsewhere with `--loom <dir>` or `LOOM_SCENARIOS`, or skip loom's with `--only-local`.
+elsewhere with `--loom <dir>` or `ORBIT_SCENARIOS`, or skip loom's with `--only-local`. The run's
+manifest names the directory, its checkout's commit and dirty state, and each file's git blob
+id (`fileDigest`) beside the digest of its translation (`digest`).
 
 A scenario of this repo naming a key no checker reads is refused at load time.
 

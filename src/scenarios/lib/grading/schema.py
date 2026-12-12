@@ -2,7 +2,7 @@
 
 import re
 
-# Every top-level key the harness reads; `id` and `source` are set by the loaders.
+# Every top-level key the harness reads; `id`, `source` and `origin` are set by the loaders.
 SCENARIO_KEYS = {
     "name",
     "description",
@@ -25,6 +25,7 @@ SCENARIO_KEYS = {
     "systemPrompt",
     "id",
     "source",
+    "origin",
     "targets",
     "control",
     "reachableWithout",

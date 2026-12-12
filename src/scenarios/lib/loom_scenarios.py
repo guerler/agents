@@ -5,6 +5,7 @@ else is skipped with the reason, read off the scenario itself, so adopting a new
 needs no change in this file.
 """
 
+import hashlib
 import json
 import os
 
@@ -134,6 +135,11 @@ def adapt(scenario, tools):
     return out
 
 
+def blob(raw):
+    """The id git gives these bytes as a file, so `git log --find-object` finds them upstream."""
+    return hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+
+
 def load(root, only=None):
     """Every loom scenario under `root`: (the ones graded here, {skipped id: why})."""
     if not os.path.isdir(root):
@@ -147,17 +153,19 @@ def load(root, only=None):
         if os.path.isdir(os.path.join(root, entry, "cwd")):
             skipped[entry] = "needs loom's project directory (cwd/)"
             continue
-        with open(path) as f:
-            try:
-                scenario = adapt(json.load(f), tools)
-            except Unsupported as e:
-                skipped[entry] = str(e)
-                continue
+        with open(path, "rb") as f:
+            raw = f.read()
+        try:
+            scenario = adapt(json.loads(raw), tools)
+        except Unsupported as e:
+            skipped[entry] = str(e)
+            continue
         live = LIVE_DATA.get(entry)
         if live:
             scenario["dataset"] = live["dataset"]
             scenario["inputs"] = [live["first_input"], *scenario["inputs"][1:]]
         scenario["id"] = entry
         scenario["source"] = "loom"
+        scenario["origin"] = {"path": os.path.abspath(path), "blob": blob(raw)}
         loaded.append(scenario)
     return loaded, skipped
