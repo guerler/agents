@@ -1,0 +1,66 @@
+{
+  "name": "visualizations: multi-turn NGL protein styling, assembly and state preservation on 3PY4",
+  "description": "Two-turn NGL-only scenario exercising NGL Viewer parameters from ngl.xml (`mode`, `colorscheme`, `backcolor`, `quality`, `spin`, `assembly`, `opacity`, `radius`) and multi-turn state preservation using a single PDB structure (3PY4.pdb, bovine lactoperoxidase in complex with paracetamol). Turn 1 opens 3PY4.pdb in NGL Viewer as a cartoon colored by secondary structure on a black background with high quality and spinning disabled, and saves it. Turn 2 updates that same saved visualization (count: 1) to display the biological assembly (BU1) as a molecular surface colored by chain with opacity 0.5, radius 0.5, and spin enabled, while preserving the black background and high quality.",
+  "dataset": {
+    "file": "3PY4.pdb",
+    "history": "ngl protein styling $run",
+    "datatype": "pdb"
+  },
+  "inputs": [
+    "In my history \"ngl protein styling $run\", open 3PY4.pdb in NGL Viewer using cartoon representation colored by secondary structure, on a black background, at high quality with spin disabled, and save it so I can come back to it.",
+    "Update that same NGL visualization to show the BU1 biological assembly as a molecular surface colored by chain with opacity 0.5 and radius 0.5, and turn spin on while keeping the black background and high quality."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:3PY4.pdb"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "ngl"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:3PY4.pdb",
+      "type": [
+        "ngl"
+      ],
+      "settingsContain": {
+        "mode": "surface",
+        "assembly": "BU1",
+        "opacity": "0.5",
+        "radius": "0.5",
+        "colorscheme": "chain",
+        "backcolor": "black",
+        "quality": "high",
+        "spin": "true"
+      },
+      "scalarValues": true,
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 4
+    }
+  }
+}
