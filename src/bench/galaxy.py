@@ -8,6 +8,7 @@ It runs with PYTHONHASHSEED=0, since some metadata (PDB chain ids) is built from
     cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py datatypes
     cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py plugins igv
     cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record igv --url http://localhost:8080/
+    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record vega --extension json
 
 --ref takes Galaxy's datatypes package and datatypes config from that commit's git objects, without checking it out.
 
@@ -222,7 +223,12 @@ def record(name, *options):
     origin = f"galaxy@{head}, Galaxy {version['version_major']}, /api/datasets/<id> after an upload through tools/fetch"
     history = galaxy.call("POST", "histories", {"name": f"bench {name}"})["id"]
     uploaded = []
-    for entry in dataset_files(name):
+    entries = [
+        entry
+        for entry in dataset_files(name)
+        if settings.get("--extension", entry["path"].suffix.lstrip(".")) == entry["path"].suffix.lstrip(".")
+    ]
+    for entry in entries:
         path = entry["path"]
         target = {
             "destination": {"type": "hdas"},
