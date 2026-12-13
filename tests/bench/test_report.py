@@ -25,10 +25,10 @@ def attempt(passed):
     }
 
 
-def saved(folder, name, passed):
+def saved(folder, name, passed, operation=None):
     meta = {
         "model": {"id": "model"},
-        "run": {"plugin": "vega", "repeat": 1, "variants": ["full"]},
+        "run": {"plugin": "vega", "repeat": 1, "variants": ["full"], "operation": operation},
         "versions": {"bench": {"commit": name}},
         "visualizations": {},
         "prompt": {"system": "", "contexts": {}, "system_messages": {}},
@@ -51,3 +51,16 @@ def test_compare_pairs_cases_over_all_scenarios_and_over_the_supported_ones(tmp_
     shown = capsys.readouterr().out
     assert "| full | all | 2 | +1.00 |" in shown
     assert "| full | supported | 1 | +1.00 |" in shown
+
+
+def test_chart_draws_each_run_and_pairs_an_operation_set_with_production(tmp_path):
+    runs = [saved(tmp_path, "production", False), saved(tmp_path, "operation", True, {"name": "native-plain"})]
+    page = tmp_path / "chart.html"
+    report.chart(runs, page)
+    data = json.loads(page.read_text().split("const DATA = ")[1].split(";\nconst ROWS")[0])
+    assert [row["config"] for row in data["rows"]] == ["production", "native-plain"]
+    assert data["rows"][1]["outcomes"][0] == 1.0
+    assert data["differences"] == [
+        {"label": "vega · native-plain", "all": [1.0, 1.0, 1.0], "supported": [1.0, 1.0, 1.0]}
+    ]
+    assert data["help"] == []

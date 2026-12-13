@@ -99,6 +99,13 @@ definition. An interval that includes zero is inconclusive. `--regraded` grades 
 as it is now, without a model, so snapshots taken before a grading change compare on the current targets:
 `report.py --regraded --compare <a> <b>`.
 
+```bash
+python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.html <snapshots...>
+```
+
+An HTML page of the given snapshots: valid@2 against pass, the outcomes of the final answers, each operation set
+against the production snapshot of its bench, and the paired effect of full help texts against none.
+
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.

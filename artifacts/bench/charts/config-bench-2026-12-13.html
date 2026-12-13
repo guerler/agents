@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Config bench: key comparisons</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+    --s5: #e24d8b;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919;
+  --page: #0b0b0b;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+}
+body { margin: 0; background: var(--page); }
+.viz-root { font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text-primary); background: var(--page); padding: 16px; }
+h1 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.panel { background: var(--surface-1); border-radius: 8px; padding: 12px; }
+.panel h2 { font-size: 13px; margin: 0 0 2px; }
+.panel .note { color: var(--text-secondary); margin: 0 0 8px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--text-secondary); margin-bottom: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; background: var(--c); }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg text.ink { fill: var(--text-primary); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+details { margin-top: 16px; background: var(--surface-1); border-radius: 8px; padding: 12px; }
+table { border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 3px 10px 3px 0; text-align: right; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
+th { color: var(--text-secondary); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Config bench: acceptance, outcomes and paired differences</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grid">
+    <div class="panel"><h2>Accepted vs correct, final answer</h2><p class="note">valid@2 against pass; the gap is answers the tool accepted that were still wrong or declined wrongly.</p><div class="legend"><span style="--c:var(--s1)">valid@2</span><span style="--c:var(--s2)">pass</span></div><svg id="gap"></svg></div>
+    <div class="panel"><h2>Outcomes of the final answer</h2><p class="note">Share of runs, all scenarios.</p><div class="legend" id="outcome-legend"></div><svg id="outcomes"></svg></div>
+    <div class="panel" id="forest-panel"><h2>Operation sets minus production</h2><p class="note">Paired difference in pass, 95% interval over underlying cases. Interval across zero: inconclusive.</p><div class="legend"><span style="--c:var(--s1)">all scenarios</span><span style="--c:var(--s2)">supported scenarios</span></div><svg id="forest"></svg></div>
+    <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass, 95% interval over underlying cases.</p><svg id="help"></svg></div>
+  </div>
+  <details><summary>Table view</summary><table id="table"></table></details>
+  <div class="tip" id="tip"></div>
+</div>
+<script>
+const DATA = {
+ "outcomes": [
+  "correct chart",
+  "correct decline",
+  "justified decline",
+  "unsuccessful answer",
+  "unjustified decline"
+ ],
+ "rows": [
+  {
+   "bench": "vega",
+   "config": "production",
+   "model": "js2-gpt-oss-120b",
+   "date": "2026-12-13",
+   "repeat": 3,
+   "runs": 285,
+   "valid1": 0.7368421052631579,
+   "valid2": 0.8912280701754386,
+   "pass": 0.6,
+   "lo": 0.502,
+   "hi": 0.692,
+   "outcomes": [
+    0.5298245614035088,
+    0.07017543859649122,
+    0.07368421052631578,
+    0.3263157894736842,
+    0.0
+   ]
+  },
+  {
+   "bench": "vega",
+   "config": "native-plain",
+   "model": "js2-gpt-oss-120b",
+   "date": "2026-12-13",
+   "repeat": 3,
+   "runs": 285,
+   "valid1": 0.9929824561403509,
+   "valid2": 1.0,
+   "pass": 0.4666666666666667,
+   "lo": 0.372,
+   "hi": 0.562,
+   "outcomes": [
+    0.4245614035087719,
+    0.042105263157894736,
+    0.0,
+    0.5333333333333333,
+    0.0
+   ]
+  },
+  {
+   "bench": "vega",
+   "config": "native-validation",
+   "model": "js2-gpt-oss-120b",
+   "date": "2026-12-13",
+   "repeat": 3,
+   "runs": 285,
+   "valid1": 0.8982456140350877,
+   "valid2": 0.9824561403508771,
+   "pass": 0.4421052631578947,
+   "lo": 0.354,
+   "hi": 0.535,
+   "outcomes": [
+    0.4,
+    0.042105263157894736,
+    0.0,
+    0.5578947368421052,
+    0.0
+   ]
+  },
+  {
+   "bench": "vega",
+   "config": "native-loading",
+   "model": "js2-gpt-oss-120b",
+   "date": "2026-12-13",
+   "repeat": 3,
+   "runs": 285,
+   "valid1": 1.0,
+   "valid2": 1.0,
+   "pass": 0.5228070175438596,
+   "lo": 0.423,
+   "hi": 0.615,
+   "outcomes": [
+    0.47719298245614034,
+    0.0456140350877193,
+    0.0,
+    0.47719298245614034,
+    0.0
+   ]
+  },
+  {
+   "bench": "vega",
+   "config": "native-plain+info",
+   "model": "js2-gpt-oss-120b",
+   "date": "2026-12-13",
+   "repeat": 3,
+   "runs": 285,
+   "valid1": 1.0,
+   "valid2": 1.0,
+   "pass": 0.5298245614035088,
+   "lo": 0.435,
+   "hi": 0.617,
+   "outcomes": [
+    0.4982456140350877,
+    0.031578947368421054,
+    0.0,
+    0.47017543859649125,
+    0.0
+   ]
+  },
+  {
+   "bench": "plotly",
+   "config": "full",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 141,
+   "valid1": 0.8226950354609929,
+   "valid2": 0.9716312056737588,
+   "pass": 0.8794326241134752,
+   "lo": 0.81,
+   "hi": 0.941,
+   "outcomes": [
+    0.6524822695035462,
+    0.22695035460992907,
+    0.0,
+    0.0851063829787234,
+    0.03546099290780142
+   ]
+  },
+  {
+   "bench": "plotly",
+   "config": "none",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 141,
+   "valid1": 0.7446808510638298,
+   "valid2": 0.9361702127659575,
+   "pass": 0.8723404255319149,
+   "lo": 0.789,
+   "hi": 0.943,
+   "outcomes": [
+    0.6524822695035462,
+    0.2198581560283688,
+    0.0,
+    0.12056737588652482,
+    0.0070921985815602835
+   ]
+  },
+  {
+   "bench": "kepler",
+   "config": "full",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 246,
+   "valid1": 0.8455284552845529,
+   "valid2": 0.9878048780487805,
+   "pass": 0.9146341463414634,
+   "lo": 0.873,
+   "hi": 0.953,
+   "outcomes": [
+    0.7317073170731707,
+    0.18292682926829268,
+    0.0,
+    0.06910569105691057,
+    0.016260162601626018
+   ]
+  },
+  {
+   "bench": "kepler",
+   "config": "none",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 246,
+   "valid1": 0.8170731707317073,
+   "valid2": 0.9715447154471545,
+   "pass": 0.7764227642276422,
+   "lo": 0.709,
+   "hi": 0.842,
+   "outcomes": [
+    0.6178861788617886,
+    0.15853658536585366,
+    0.0,
+    0.14227642276422764,
+    0.08130081300813008
+   ]
+  },
+  {
+   "bench": "ngl",
+   "config": "full",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 108,
+   "valid1": 0.9722222222222222,
+   "valid2": 1.0,
+   "pass": 0.8796296296296297,
+   "lo": 0.775,
+   "hi": 0.961,
+   "outcomes": [
+    0.6388888888888888,
+    0.24074074074074073,
+    0.0,
+    0.09259259259259259,
+    0.027777777777777776
+   ]
+  },
+  {
+   "bench": "ngl",
+   "config": "none",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 108,
+   "valid1": 1.0,
+   "valid2": 1.0,
+   "pass": 0.8425925925925926,
+   "lo": 0.733,
+   "hi": 0.93,
+   "outcomes": [
+    0.6481481481481481,
+    0.19444444444444445,
+    0.0,
+    0.12962962962962962,
+    0.027777777777777776
+   ]
+  },
+  {
+   "bench": "igv",
+   "config": "full",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 99,
+   "valid1": 0.9090909090909091,
+   "valid2": 1.0,
+   "pass": 0.8888888888888888,
+   "lo": 0.79,
+   "hi": 0.968,
+   "outcomes": [
+    0.7676767676767676,
+    0.12121212121212122,
+    0.0,
+    0.09090909090909091,
+    0.020202020202020204
+   ]
+  },
+  {
+   "bench": "igv",
+   "config": "none",
+   "model": "or-gpt-oss-120b",
+   "date": "2026-12-12",
+   "repeat": 3,
+   "runs": 99,
+   "valid1": 0.9191919191919192,
+   "valid2": 1.0,
+   "pass": 0.8888888888888888,
+   "lo": 0.782,
+   "hi": 0.978,
+   "outcomes": [
+    0.7878787878787878,
+    0.10101010101010101,
+    0.0,
+    0.10101010101010101,
+    0.010101010101010102
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "label": "vega \u00b7 native-plain",
+   "all": [
+    -0.13333333333333336,
+    -0.24210526315789474,
+    -0.021505376344086027
+   ],
+   "supported": [
+    -0.21212121212121213,
+    -0.3125,
+    -0.11627906976744186
+   ]
+  },
+  {
+   "label": "vega \u00b7 native-validation",
+   "all": [
+    -0.15789473684210525,
+    -0.26732673267326734,
+    -0.04761904761904762
+   ],
+   "supported": [
+    -0.21969696969696972,
+    -0.32075471698113206,
+    -0.11363636363636363
+   ]
+  },
+  {
+   "label": "vega \u00b7 native-loading",
+   "all": [
+    -0.07719298245614035,
+    -0.1717171717171717,
+    0.025641025641025637
+   ],
+   "supported": [
+    -0.1553030303030303,
+    -0.24814814814814815,
+    -0.07407407407407408
+   ]
+  },
+  {
+   "label": "vega \u00b7 native-plain+info",
+   "all": [
+    -0.07017543859649124,
+    -0.15412186379928317,
+    0.017182130584192434
+   ],
+   "supported": [
+    -0.12121212121212123,
+    -0.2,
+    -0.045454545454545456
+   ]
+  }
+ ],
+ "help": [
+  {
+   "label": "plotly",
+   "cases": 47,
+   "d": [
+    0.007092198581560285,
+    -0.054421768707483,
+    0.07751937984496125
+   ]
+  },
+  {
+   "label": "kepler",
+   "cases": 82,
+   "d": [
+    0.13821138211382114,
+    0.07894736842105263,
+    0.19841269841269843
+   ]
+  },
+  {
+   "label": "ngl",
+   "cases": 36,
+   "d": [
+    0.03703703703703704,
+    -0.01041666666666667,
+    0.08823529411764706
+   ]
+  },
+  {
+   "label": "igv",
+   "cases": 33,
+   "d": [
+    -3.3643121958338078e-18,
+    -0.061728395061728406,
+    0.061728395061728385
+   ]
+  }
+ ]
+};
+const ROWS = DATA.rows;
+const OUTCOMES = DATA.outcomes;
+const OUTCOME_COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+const label = (row) => `${row.bench} · ${row.config}`;
+const pct = (v) => `${Math.round(v * 100)}%`;
+const signed = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
+
+function el(parent, name, attrs, text) {
+  const node = document.createElementNS(NS, name);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+function hover(node, html) {
+  node.addEventListener("mousemove", (event) => {
+    tip.innerHTML = html;
+    tip.style.display = "block";
+    tip.style.left = `${event.clientX + 12}px`;
+    tip.style.top = `${event.clientY + 12}px`;
+  });
+  node.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+}
+
+function frame(svg, width, height) {
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  return svg;
+}
+
+function axis(svg, x, left, top, bottom, ticks, format) {
+  ticks.forEach((t) => {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: bottom, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: bottom + 14, "text-anchor": "middle" }, format(t));
+  });
+}
+
+function gapChart() {
+  const width = 400, left = 132, right = 26, top = 4, rowH = 20;
+  const height = top + ROWS.length * rowH + 22;
+  const svg = frame(document.getElementById("gap"), width, height);
+  const x = (v) => left + v * (width - left - right);
+  axis(svg, x, left, top, top + ROWS.length * rowH, [0, 0.25, 0.5, 0.75, 1], pct);
+  ROWS.forEach((row, i) => {
+    const y = top + i * rowH + rowH / 2;
+    el(svg, "text", { x: left - 8, y: y + 4, "text-anchor": "end", class: "ink" }, label(row));
+    el(svg, "line", { x1: x(row.pass), x2: x(row.valid2), y1: y, y2: y, stroke: "var(--text-secondary)", "stroke-width": 2, "stroke-opacity": 0.5 });
+    el(svg, "circle", { cx: x(row.valid2), cy: y, r: 4.5, fill: "var(--s1)", stroke: "var(--surface-1)", "stroke-width": 2 });
+    el(svg, "circle", { cx: x(row.pass), cy: y, r: 4.5, fill: "var(--s2)", stroke: "var(--surface-1)", "stroke-width": 2 });
+    const hit = el(svg, "rect", { x: 0, y: y - rowH / 2, width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${label(row)}</b> (${row.model}, ${row.date})<br>valid@1 ${pct(row.valid1)} · valid@2 ${pct(row.valid2)}<br>pass ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)})<br>accepted but not passing ≈ ${pct(Math.max(row.valid2 - row.pass, 0))}`);
+  });
+}
+
+function outcomeChart() {
+  const legend = document.getElementById("outcome-legend");
+  OUTCOMES.forEach((name, i) => {
+    const item = document.createElement("span");
+    item.style.setProperty("--c", OUTCOME_COLORS[i]);
+    item.textContent = name;
+    legend.appendChild(item);
+  });
+  const width = 400, left = 132, right = 26, top = 4, rowH = 20, barH = 12;
+  const height = top + ROWS.length * rowH + 22;
+  const svg = frame(document.getElementById("outcomes"), width, height);
+  const x = (v) => left + v * (width - left - right);
+  axis(svg, x, left, top, top + ROWS.length * rowH, [0, 0.25, 0.5, 0.75, 1], pct);
+  ROWS.forEach((row, i) => {
+    const y = top + i * rowH + (rowH - barH) / 2;
+    el(svg, "text", { x: left - 8, y: y + barH - 2, "text-anchor": "end", class: "ink" }, label(row));
+    const total = row.outcomes.reduce((a, b) => a + b, 0);
+    let start = 0;
+    row.outcomes.forEach((value, k) => {
+      const share = value / total;
+      if (share > 0) {
+        const x0 = x(start), x1 = x(start + share);
+        el(svg, "rect", { x: x0 + (start > 0 ? 1 : 0), y, width: Math.max(x1 - x0 - (start > 0 ? 1 : 0) - 1, 1), height: barH, fill: OUTCOME_COLORS[k], rx: 2 });
+        if (k === 3 && share >= 0.08) {
+          el(svg, "text", { x: x0 + 4, y: y + barH - 2, class: "ink", "font-size": 10 }, pct(value));
+        }
+      }
+      start += share;
+    });
+    const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${label(row)}</b><br>` + OUTCOMES.map((name, k) => `${name}: ${pct(row.outcomes[k])}`).join("<br>"));
+  });
+}
+
+function intervalChart(id, items, keys, colors, names, rowLabel, domain) {
+  const width = 400, left = 132, right = 26, top = 4;
+  const lanes = keys.length, laneH = 10, rowH = Math.max(lanes * laneH + 10, 20);
+  const height = top + items.length * rowH + 22;
+  const svg = frame(document.getElementById(id), width, height);
+  const [lo, hi] = domain;
+  const x = (v) => left + ((v - lo) / (hi - lo)) * (width - left - right);
+  const ticks = [];
+  for (let t = Math.ceil(lo * 10) / 10; t <= hi + 1e-9; t += 0.1) ticks.push(Math.round(t * 10) / 10);
+  axis(svg, x, left, top, top + items.length * rowH, ticks, signed);
+  el(svg, "line", { x1: x(0), x2: x(0), y1: top, y2: top + items.length * rowH, stroke: "var(--text-secondary)", "stroke-width": 1.5 });
+  items.forEach((item, i) => {
+    const rowTop = top + i * rowH;
+    el(svg, "text", { x: left - 8, y: rowTop + rowH / 2 + 4, "text-anchor": "end", class: "ink" }, rowLabel(item));
+    keys.forEach((key, k) => {
+      if (item[key]) {
+        const [mean, a, b] = item[key];
+        const y = rowTop + (rowH - lanes * laneH) / 2 + k * laneH + laneH / 2;
+        el(svg, "line", { x1: x(a), x2: x(b), y1: y, y2: y, stroke: colors[k], "stroke-width": 2, "stroke-linecap": "round" });
+        el(svg, "circle", { cx: x(mean), cy: y, r: 4, fill: colors[k], stroke: "var(--surface-1)", "stroke-width": 2 });
+      }
+    });
+    const hit = el(svg, "rect", { x: 0, y: rowTop, width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${rowLabel(item)}</b><br>` + keys.filter((key) => item[key]).map((key) => {
+      const [mean, a, b] = item[key];
+      const verdict = a > 0 || b < 0 ? "interval excludes zero" : "inconclusive";
+      return `${names[keys.indexOf(key)]}: ${signed(mean)} (${signed(a)} to ${signed(b)}), ${verdict}`;
+    }).join("<br>"));
+  });
+}
+
+function table() {
+  const node = document.getElementById("table");
+  const head = ["bench", "configuration", "model", "runs", "valid@1", "valid@2", "pass", "95% CI", ...OUTCOMES];
+  node.innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + ROWS.map((row) =>
+    `<tr><td>${row.bench}</td><td>${row.config}</td><td>${row.model}</td><td>${row.runs}</td><td>${row.valid1.toFixed(2)}</td><td>${row.valid2.toFixed(2)}</td><td>${row.pass.toFixed(2)}</td><td>${row.lo.toFixed(2)}–${row.hi.toFixed(2)}</td>${row.outcomes.map((v) => `<td>${v.toFixed(2)}</td>`).join("")}</tr>`
+  ).join("");
+}
+
+function domain(items, keys) {
+  const values = items.flatMap((item) => keys.filter((key) => item[key]).flatMap((key) => item[key]));
+  return [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(0, Math.ceil(Math.max(...values) * 10) / 10)];
+}
+
+function subtitle() {
+  const runs = [...new Map(ROWS.map((row) => [`${row.bench}|${row.model}|${row.date}|${row.repeat}`, row])).values()];
+  const shown = runs.map((row) => `${row.bench}: ${row.model}, ${row.date}, ${row.repeat} repeat${row.repeat > 1 ? "s" : ""}`);
+  document.getElementById("sub").textContent = [...new Set(shown)].join(" · ") + ". Benches have different cases; compare within a bench.";
+}
+
+subtitle();
+gapChart();
+outcomeChart();
+const differences = DATA.differences.filter((item) => item.all || item.supported);
+if (differences.length) {
+  intervalChart("forest", differences, ["all", "supported"], ["var(--s1)", "var(--s2)"], ["all", "supported"], (item) => item.label, domain(differences, ["all", "supported"]));
+} else {
+  document.getElementById("forest-panel").remove();
+}
+if (DATA.help.length) {
+  intervalChart("help", DATA.help, ["d"], ["var(--s1)"], ["full − none"], (item) => `${item.label} (${item.cases} cases)`, domain(DATA.help, ["d"]));
+} else {
+  document.getElementById("help-panel").remove();
+}
+table();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Usage:
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
     python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
+    python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.html <run>.jsonl.gz [...]
 """
 
 import argparse
@@ -289,9 +290,9 @@ def compare(a, b):
         supported = [case for case in both if bench.underlying(case) not in excluded]
         for scope, cases in (("all", both), ("supported", supported)):
             if cases:
-                differences = [ratio(rates_b[case, variant]) - ratio(rates_a[case, variant]) for case in cases]
-                low, high = bench.cluster_interval(bench.clustered(zip(cases, differences)))
-                mean = sum(differences) / len(differences)
+                mean, low, high = paired(
+                    [(case, ratio(rates_b[case, variant]) - ratio(rates_a[case, variant])) for case in cases]
+                )
                 print(f"| {variant} | {scope} | {len(cases)} | {mean:+.2f} | {low:+.2f} to {high:+.2f} |")
     moved = [
         (case, variant)
@@ -479,6 +480,77 @@ def ratio(results):
     return sum(results) / len(results)
 
 
+def paired(differences):
+    """The mean of (case, difference) pairs and its 95% interval over underlying cases."""
+    low, high = bench.cluster_interval(bench.clustered(differences))
+    return [sum(value for _, value in differences) / len(differences), low, high]
+
+
+def configuration(run):
+    """The operation set a run used in place of Olit's, or production."""
+    return (setup(run.meta["run"])[1] or {}).get("name") or "production"
+
+
+def chart(runs, path):
+    """An HTML page of the runs' acceptance, outcomes, operation sets against production and help-text effects."""
+    rows, differences, helped = [], [], []
+    baselines = {run.meta["run"]["plugin"]: run for run in runs if configuration(run) == "production"}
+    for run in runs:
+        plugin, named = run.meta["run"]["plugin"], configuration(run)
+        rates = pass_rates(run)
+        for row in bench.summarize(run.records, run.repeat):
+            counts = row["scopes"]["all"]["outcomes"]
+            total = sum(counts.values()) or 1
+            rows.append(
+                {
+                    "bench": plugin,
+                    "config": " · ".join(
+                        ([named] if named != "production" or len(run.variants) == 1 else [])
+                        + ([row["variant"]] if len(run.variants) > 1 else [])
+                    ),
+                    "model": run.model,
+                    "date": run.name[:10],
+                    "repeat": run.repeat,
+                    "runs": row["runs"],
+                    "valid1": row["valid@1"],
+                    "valid2": row["valid@2"],
+                    "pass": row["pass"],
+                    "lo": row["pass_95ci"][0],
+                    "hi": row["pass_95ci"][1],
+                    "outcomes": [counts[kind] / total for kind in OUTCOME_KINDS],
+                }
+            )
+        base = baselines.get(plugin)
+        if base is not None and base is not run:
+            base_rates, excluded = pass_rates(base), outside(run) | outside(base)
+            for variant in run.variants:
+                both = sorted({case for case, kind in rates if kind == variant and (case, variant) in base_rates})
+                supported = [case for case in both if bench.underlying(case) not in excluded]
+                entry: dict = {"label": f"{plugin} · {named}" + (f" · {variant}" if len(run.variants) > 1 else "")}
+                for scope, cases in (("all", both), ("supported", supported)):
+                    if cases:
+                        entry[scope] = paired(
+                            [(case, ratio(rates[case, variant]) - ratio(base_rates[case, variant])) for case in cases]
+                        )
+                differences.append(entry)
+        if {"full", "none"} <= set(run.variants):
+            cases = sorted({case for case, _ in rates if (case, "full") in rates and (case, "none") in rates})
+            if cases:
+                helped.append(
+                    {
+                        "label": plugin + (f" · {named}" if named != "production" else ""),
+                        "cases": len(cases),
+                        "d": paired(
+                            [(case, ratio(rates[case, "full"]) - ratio(rates[case, "none"])) for case in cases]
+                        ),
+                    }
+                )
+    data = {"outcomes": list(OUTCOME_KINDS), "rows": rows, "differences": differences, "help": helped}
+    template = (pathlib.Path(__file__).parent / "chart.html").read_text()
+    pathlib.Path(path).write_text(template.replace("__DATA__", json.dumps(data, indent=1)))
+    print(f"wrote {path}: {len(rows)} rows, {len(differences)} paired differences, {len(helped)} help effects")
+
+
 def fraction(results):
     return f"{sum(results)}/{len(results)}"
 
@@ -504,6 +576,7 @@ def main():
     parser.add_argument(
         "--regraded", action="store_true", help="report every recorded answer as the bench grades it now"
     )
+    parser.add_argument("--chart", metavar="HTML", help="write an HTML page charting the runs")
     args = parser.parse_args()
     runs = [Run(path) for path in args.runs]
     if args.regraded:
@@ -511,6 +584,8 @@ def main():
     if args.regrade:
         for run in runs:
             regrade(run)
+    elif args.chart:
+        chart(runs, args.chart)
     elif args.pair:
         if len(runs) != 2:
             parser.error("--pair takes exactly two runs")
