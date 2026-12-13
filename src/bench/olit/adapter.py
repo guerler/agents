@@ -5,9 +5,8 @@ Context is what Olit's tools return; get_dataset_details is asked for the record
 whose first lines the record's peek already holds. For show_visualization: get_visualization_details,
 get_dataset_details for the dataset and any related datasets, and get_visualization_options for each property the
 schema marks with gx_source, once per conditional case. For vega_dataset: get_dataset_details, and the tool's
-definition as Olit offers it to the model. For a native Vega-Lite spec: get_dataset_details, and the URL Galaxy
-serves each dataset's content at. An answer is checked by the tool it is meant for; show_visualization runs the checks
-save_visualization runs and saves nothing.
+definition as Olit offers it to the model. An answer is checked by the tool it is meant for; show_visualization runs
+the checks save_visualization runs and saves nothing.
 """
 
 import hashlib
@@ -28,9 +27,7 @@ BUNDLER = HERE / "bundle.mjs"
 BUILT = HERE.parents[2] / "build" / "operations"
 REGISTRY = "dist/operations.mjs"
 LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
-DISPLAY = "/api/datasets/{}/display"
-URLS = "Galaxy serves each dataset's content, as uploaded, at this URL on the Galaxy server:\n"
-PLOTTING = ("vega_dataset", "vega_native")
+PLOTTING = ("vega_dataset",)
 PLOT_SECONDS = 120
 PLOT_HEAP_MB = 4096
 EXHAUSTED = f"the spec exhausts the grader's {PLOT_HEAP_MB} MB heap or {PLOT_SECONDS} s"
@@ -146,9 +143,6 @@ class Olit:
                 + given
                 + [{"tool": tool, "definition": self.definition(tool)}]
             )
-        elif tool == "vega_native":
-            urls = [f"{dataset}: {DISPLAY.format(dataset)}" for dataset in (dataset_id, *related)]
-            shown = self.dataset_context(dataset_id, related) + [{"note": URLS + "\n".join(urls)}]
         else:
             shown = self.visualization_context(visualization, dataset_id, related)
         return shown
@@ -179,7 +173,7 @@ class Olit:
         shown = {key: artifact[key] for key in accepted if key in artifact} if artifact else None
         return {"saved": shown, "refusal": None if shown is not None else answered["text"]}
 
-    def plotted(self, tool, saved, files, assist=None):
+    def plotted(self, tool, saved, files):
         """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
         items, grouped and with their values, read through the compiled encodings. None for a tool whose answers are
         not Vega-Lite. `files` maps each dataset id to the bench's file, served at the URLs Galaxy serves content at.
@@ -187,18 +181,13 @@ class Olit:
         is evaluated a second time with every numeric column parsed: `parse_dependent` tells whether that draws another
         chart, a diagnostic only.
 
-        `assist` applies to a native spec: `loading` fills the format and numeric parsing a source leaves out from its
-        dataset's Galaxy record in `records`, and `checking` adds the spec's `checks`: errors the renderer or Galaxy
-        reports, Olit's size policy, and diagnostics.
-
         An evaluation that exhausts the grader's heap or time is the answer's: an error marked `exhausted`, once a
         trivial spec still evaluates afterwards. When that fails too, the grader itself does not run: `infrastructure`.
         """
         result = None
         if tool in PLOTTING:
             with self.plotting:
-                request = {"spec": saved["spec"], "files": files, "native": True}
-                result = self._evaluated({**request, "assist": assist} if assist else request)
+                result = self._evaluated({"spec": saved["spec"], "files": files})
                 if result is None:
                     probe = self._evaluated(PROBE)
                     result = (

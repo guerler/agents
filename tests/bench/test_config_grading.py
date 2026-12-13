@@ -148,8 +148,7 @@ def test_every_case_states_what_it_expects(name):
     cases, datasets = definition["cases"], definition["datasets"]
     guards = json.loads((folder / "guards.json").read_text())["guards"]
     assert len({case["id"] for case in cases}) == len(cases)
-    contracts = bench.CONTRACTS if definition["tool"]["name"] == "vega_dataset" else ("dataset",)
-    for case in [bench.contracted(case, contract) for case in cases for contract in contracts]:
+    for case in [bench.targeted(case) for case in cases]:
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
         plots = definition["tool"].get("plotted") and case.get("plotted", True)

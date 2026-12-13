@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Grade a snapshot's recorded answers again, through two operation sets, and report every attempt graded differently.
 
-Each recorded attempt's answer goes through Bench.grade twice: the way the snapshot was graded, with its own contract
-and assists (or with the operations given with --base), and with the operations given with --operation in place of
-Olit's operation of the same name. No model is called.
+Each recorded attempt's answer goes through Bench.grade twice: with the snapshot's own operation set (or the one given
+with --base), and with the one given with --operation in place of Olit's operation of the same name. No model is
+called.
 
 Usage:
     OLIT_ROOT=~/orbit/browser python3 src/bench/replay.py artifacts/bench/<snapshot>.jsonl.gz \\
@@ -43,17 +43,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("snapshot", type=pathlib.Path)
     parser.add_argument("--operation", required=True, help="an operation set's name, or an operation file")
-    parser.add_argument("--base", help="an operation set or file to grade against, in place of the snapshot's way")
+    parser.add_argument("--base", help="an operation set or file to grade against, in place of the snapshot's own")
     parser.add_argument("--show", type=int, default=5, help="how many differing attempts to print")
     args = parser.parse_args()
 
     meta, runs = records(args.snapshot)
     setup = meta["run"]
-    if args.base:
-        base = Bench(setup["plugin"], operation=operation_entry(args.base))
-    else:
-        base = Bench(setup["plugin"], setup.get("contract", "dataset"), tuple(setup.get("assist") or ()))
-    other = Bench(setup["plugin"], operation=operation_entry(args.operation))
+    base = Bench(
+        setup["plugin"], operation_entry(args.base) if args.base else setup.get("operation") or setup.get("candidate")
+    )
+    other = Bench(setup["plugin"], operation_entry(args.operation))
     try:
         attempts = 0
         differing = []

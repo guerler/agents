@@ -29,6 +29,76 @@ counterpart (grouped and sorted bars, heatmaps, error bars, reference lines, den
 dual axes, smoothing, size and shape, tooltips, selection and zoom; interaction is checked in the spec only). Help
 variants apply only to benches with XMLs.
 
+## Evaluating the Vega tool
+
+### Setup
+
+```bash
+cd ~/orbit/browser && npm ci && npm run build:session   # Olit's operations build, dist/operations.mjs
+export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
+cd ~/agents && make check                               # lint and tests, no model calls
+```
+
+The bench runs Olit's build, not its sources: rebuild with `npm run build:session` after every change or checkout in
+Olit. A run refuses to start while either checkout differs from its commit.
+
+### Scenarios
+
+`vega/cases.json` holds 83 requests, 95 runs per repeat with their phrasings. Every configuration is graded against
+the same target per case: a chart, given by its right answers, or a decline where no configuration can chart the data
+(a failed, queued or purged dataset, or data the request needs and the dataset lacks). The reference charts are the
+case's right answers drawn through Olit's own `vega_dataset`, and its `native` right answers, which load their own
+data, drawn as written; they never depend on the configuration under test. A case lists in `unsupported` the
+configurations that cannot serve it, with the decline that is justified for them (`justified`, matched by `refusal`).
+
+### Configurations
+
+Production is Olit's `vega_dataset` as built. `--operation <name>` runs an operation set from
+`operations/operations.json` in its place; everything else stays the same.
+
+| name | operation |
+|---|---|
+| `native-plain` | takes the spec as written, loading its own data |
+| `native-validation` | native-plain, refusing a spec Vega-Lite does not compile |
+| `native-loading` | native-plain, filling a table source's missing format and Galaxy's row filter from Olit's helpers |
+| `native-plain+info` | native-plain, with `vega_data_source`, the data source Olit derives, supplied for each dataset |
+
+### Running
+
+```bash
+python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3
+python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --operation native-plain
+```
+
+One command per configuration, all on the same commits and provider. Each writes a snapshot,
+`artifacts/bench/<time>-vega[@<operation>]-<model>.jsonl.gz`. Jetstream2 (`js2-*`) is the reference provider:
+OpenRouter's gpt-oss-120b returns malformed tool calls at rates that differ between configurations.
+
+### Metrics
+
+```bash
+python3 src/bench/report.py artifacts/bench/<snapshot>.jsonl.gz
+```
+
+- **Acceptance:** `valid@1` and `valid@2`, the share of answers the operation accepts first and after one correction
+  round, which has Olit's refusal as its message.
+- **pass:** a correct chart or a correct decline, with a 95% interval over underlying cases.
+- **Outcomes** of the final answer: correct chart; correct decline; justified decline (an unsupported configuration
+  declining for the case's reason); unsuccessful answer (a wrong chart, a refused config or no usable answer);
+  unjustified decline.
+- **Scopes:** `all` scenarios (breadth), and `supported`, those every configuration serves (reliability).
+
+### Comparing
+
+```bash
+python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
+```
+
+Paired per-case differences, b minus a, over all and over supported scenarios, on the cases both ran with the same
+definition. An interval that includes zero is inconclusive. `--regraded` grades the recorded answers with the bench
+as it is now, without a model, so snapshots taken before a grading change compare on the current targets:
+`report.py --regraded --compare <a> <b>`.
+
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.
@@ -50,8 +120,8 @@ The same for every visualization; nothing of a plugin runs.
 - **adjustment:** for a request that can only be met in part (`adjust` in the case), the config's `note` must say
   what changed: communicated or silent. A silent one misses the intent.
 
-A run passes when it is valid and meets the intent: `pass@1` with the first answer, `pass` after Olit's correction
-round. A run during which the bench's Galaxy did not serve a request is an environment failure, and a run the
+A run passes when it is valid and meets the intent, or declines where its case expects a decline: `pass@1` with the
+first answer, `pass` after Olit's correction round. A run during which the bench's Galaxy did not serve a request is an environment failure, and a run the
 model's provider did not answer is a provider error: both are counted apart and not scored, and the model is not
 asked when its context was incomplete. An out-of-range request is handled by a justified refusal or a communicated
 adjustment; both pass and are counted apart. Pass intervals and paired differences between runs resample cases, so
@@ -71,7 +141,24 @@ Tags name the kind of limit a case tests: `missing-field` (the data lacks it), `
 offer it), `encoding` (the data's encoding does not fit the layer), `out-of-range`, and `vague` (several right
 answers, given as `any` alternatives).
 
-## Adding a bench
+## Developing
+
+### A new operation
+
+An operation file in `operations/<tool>/` is a galaxy-ops Operation written as if it sat in Olit's
+`olit/src/agent/operations/`, with the same imports (`./common`, `./vega`, `@galaxyproject/galaxy-ops/browser`,
+`@galaxyproject/orbit-browser/agent`, `zod`): adopting it in Olit is copying the file and registering it. The bench
+bundles it with Olit's build tooling (`src/bench/olit/bundle.mjs`) and runs it in place of Olit's operation of the
+same name. Check it against recorded answers first, without a model:
+
+```bash
+python3 src/bench/replay.py artifacts/bench/<snapshot>.jsonl.gz --operation operations/vega_dataset/<file>.ts
+```
+
+Then name it in `operations/operations.json`: `plugin`, `files` (relative to `operations/`), and optionally
+`supplied`, operations the bench calls for each dataset and shows the model as calls already made.
+
+### Adding a bench
 
 A folder `evals/bench/<name>/` with:
 
@@ -93,7 +180,7 @@ A folder `evals/bench/<name>/` with:
   original being `phrasing:explicit`.
 - `guards.json`, optional.
 
-## Running
+## Commands and options
 
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...

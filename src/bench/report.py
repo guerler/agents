@@ -7,8 +7,6 @@ Usage:
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
     python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
     python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
-    python3 src/bench/report.py --contracts <vega>.jsonl.gz <vega-native>.jsonl.gz
-    python3 src/bench/report.py --repeats --baseline native --baseline dataset artifacts/bench/<run>.jsonl.gz [...]
 """
 
 import argparse
@@ -17,7 +15,6 @@ import gzip
 import hashlib
 import json
 import pathlib
-import statistics
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -25,7 +22,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from bench import run as bench
 from bench.grading import ADJUSTMENTS, REFUSALS
 from bench.grading import OUTCOMES as OUTCOME_KINDS
-from bench.olit import adapter
 
 COLUMNS = (
     "valid@1",
@@ -285,15 +281,18 @@ def compare(a, b):
                 )
 
     rates_a, rates_b = pass_rates(a), pass_rates(b)
+    excluded = outside(a) | outside(b)
     print("\n### Paired difference on the same cases, " + b.name + " minus " + a.name + "\n")
-    print("| variant | cases | difference | 95% CI over underlying cases |\n|---|---|---|---|")
+    print("| variant | scope | cases | difference | 95% CI over underlying cases |\n|---|---|---|---|---|")
     for variant in bench.VARIANTS:
         both = [case for case in same if (case, variant) in rates_a and (case, variant) in rates_b]
-        if both:
-            differences = [ratio(rates_b[case, variant]) - ratio(rates_a[case, variant]) for case in both]
-            low, high = bench.cluster_interval(bench.clustered(zip(both, differences)))
-            mean = sum(differences) / len(differences)
-            print(f"| {variant} | {len(both)} | {mean:+.2f} | {low:+.2f} to {high:+.2f} |")
+        supported = [case for case in both if bench.underlying(case) not in excluded]
+        for scope, cases in (("all", both), ("supported", supported)):
+            if cases:
+                differences = [ratio(rates_b[case, variant]) - ratio(rates_a[case, variant]) for case in cases]
+                low, high = bench.cluster_interval(bench.clustered(zip(cases, differences)))
+                mean = sum(differences) / len(differences)
+                print(f"| {variant} | {scope} | {len(cases)} | {mean:+.2f} | {low:+.2f} to {high:+.2f} |")
     moved = [
         (case, variant)
         for case in same
@@ -319,9 +318,8 @@ def compare(a, b):
 
 
 def setup(settings):
-    """The bench a run was graded by: its plugin, contract, assists and the operations it ran in place of Olit's."""
-    operation = settings.get("operation") or settings.get("candidate")
-    return settings["plugin"], settings.get("contract", "dataset"), tuple(settings.get("assist") or ()), operation
+    """The bench a run was graded by: its plugin and the operation set it ran in place of Olit's operations."""
+    return settings["plugin"], settings.get("operation") or settings.get("candidate")
 
 
 def outside(run):
@@ -364,12 +362,13 @@ def regraded(runs):
     """The runs with every attempt graded again by the bench as it is now, each answer as recorded."""
     benches = {}
     for run in runs:
-        plugin, contract, assist, operation = setup(run.meta["run"])
-        key = (plugin, contract, assist, json.dumps(operation, sort_keys=True))
+        plugin, operation = setup(run.meta["run"])
+        key = (plugin, json.dumps(operation, sort_keys=True))
         if key not in benches:
-            benches[key] = bench.Bench(plugin, contract, assist, operation)
+            benches[key] = bench.Bench(plugin, operation)
         loaded = benches[key]
         cases = {case["id"]: case for case in loaded.cases}
+        run.meta["cases"] = [{**case, **cases.get(case["id"], {})} for case in run.meta["cases"]]
         for record in run.records:
             record["attempts"] = [
                 {**attempt, **loaded.grade(cases[record["case"]], attempt["answer"])} for attempt in record["attempts"]
@@ -469,452 +468,6 @@ def unpaired(run, cases, seen):
         print(f"| {case['id']} | {expected(case)} | {shown} |")
 
 
-GUARDED = {"dataset-state", "data-limit", "size-boundary"}
-
-
-def contract_class(dataset_expects, native_expects):
-    """shared: both contracts expect a chart; extension: only native does; refusal: neither does."""
-    if "config" in dataset_expects and "config" in native_expects:
-        found = "shared"
-    elif "config" in native_expects:
-        found = "extension"
-    else:
-        found = "refusal"
-    return found
-
-
-def answered(attempt, expects, contract, served=None):
-    """What an answer amounted to: a chart, a wrong chart, a refusal, or, where a refusal is expected, a chart and
-    whether Olit's check, Vega or Galaxy stopped it before it reached the user."""
-    if attempt["answer_kind"] == "invalid_json":
-        shown = "no answer"
-    elif attempt["answer_kind"] == "unable":
-        shown = "justified refusal" if attempt.get("refusal") == "justified" else "unjustified refusal"
-    elif "config" in expects:
-        shown = "chart" if attempt.get("passed_common") else "wrong chart"
-    elif not attempt["valid"]:
-        shown = "chart stopped by Olit's check" if contract == "dataset" else "chart Vega did not render"
-    elif served == "withheld":
-        shown = "chart Galaxy withheld the dataset from"
-    elif served == "unknown":
-        shown = "chart loading a URL Galaxy does not know"
-    else:
-        shown = "chart shown"
-    return shown
-
-
-def why_native(attempt):
-    plotted = attempt.get("plotted") or {}
-    if attempt["answer_kind"] == "invalid_json":
-        text = "no JSON"
-    elif attempt["answer_kind"] == "unable":
-        text = f"{attempt['refusal']} refusal"
-    elif not attempt["valid"]:
-        issues = attempt["issues"] or ""
-        text = {"the spec holds its own data": "own data", adapter.EXHAUSTED: "exhausts the grader"}.get(
-            issues, "does not compile"
-        )
-    elif plotted.get("unserved"):
-        text = "loads a URL Galaxy does not serve"
-    elif plotted and not plotted.get("items") and not plotted.get("error"):
-        text = "draws no data"
-    elif plotted and plotted.get("reference") is None:
-        text = "plots other data" + (", drawn otherwise once parsed" if plotted.get("parse_dependent") else "")
-    else:
-        text = "misses a presentation check or changes one unasked"
-    return text
-
-
-def interval_row(label, pairs):
-    """A row of first-answer rates and their paired difference, `pairs` holding (case id, dataset, native) values;
-    the interval resamples underlying cases."""
-    units = len(pairs)
-    mine = [value for _, _, value in pairs]
-    theirs = [value for _, value, _ in pairs]
-    low, high = bench.cluster_interval(bench.clustered((case, b - a) for case, a, b in pairs))
-    clusters = len({bench.underlying(case) for case, _, _ in pairs})
-    return (
-        f"| {label} | {units} | {clusters} | {sum(theirs) / units:.2f} | {sum(mine) / units:.2f} | "
-        f"{(sum(mine) - sum(theirs)) / units:+.2f} | {low:+.2f} to {high:+.2f} |"
-    )
-
-
-def contracts(dataset, native):
-    """A vega_dataset run and a native run of one model on the same cases. Shared capabilities, where both contracts
-    expect a chart, are the comparison; capability extensions, justified refusals, and guards (whether the model
-    complied, and apart from it whether Olit's check or Galaxy stopped a chart it should not have made) are reported
-    apart, with no combined score."""
-    print(f"\n## {dataset.name} (vega_dataset) and {native.name} (native)\n")
-    expects = {
-        name: {case["id"]: expected(case) for case in run.meta["cases"]}
-        for name, run in (("dataset", dataset), ("native", native))
-    }
-    tags = {case["id"]: set(case.get("tags", [])) for case in dataset.meta["cases"]}
-    records = {
-        name: {record["case"]: record for record in run.records}
-        for name, run in (("dataset", dataset), ("native", native))
-    }
-    both = sorted(set(records["dataset"]) & set(records["native"]))
-    classes = {case: contract_class(expects["dataset"][case], expects["native"][case]) for case in both}
-    served = served_answers(native, [case for case in both if "config" not in expects["native"][case]])
-
-    def first(name, case):
-        attempt = records[name][case]["attempts"][0]
-        return answered(attempt, expects[name][case], name, served.get(case) if name == "native" else None)
-
-    def last(case):
-        return answered(records["dataset"][case]["attempts"][-1], expects["dataset"][case], "dataset")
-
-    shared = [case for case in both if classes[case] == "shared"]
-    print("### Shared capabilities: the comparison\n")
-    print("First answers under the common grade. The interval resamples underlying cases, a case with its phrasings.\n")
-    print("| answers | cases | underlying cases | vega_dataset | native | native − vega_dataset | 95% CI |")
-    print("|---|---|---|---|---|---|---|")
-    pairs = [
-        (
-            case,
-            int(bool(records["dataset"][case]["attempts"][0].get("passed_common"))),
-            int(bool(records["native"][case]["attempts"][0].get("passed_common"))),
-        )
-        for case in shared
-    ]
-    if pairs:
-        print(interval_row("first", pairs))
-    print("\n| contract | " + " | ".join(SHARED_OUTCOMES) + " |\n|---" * 1 + "|---" * len(SHARED_OUTCOMES) + "|")
-    for name in ("dataset", "native"):
-        counted = collections.Counter(first(name, case) for case in shared)
-        print(f"| {name} | " + " | ".join(str(counted[outcome]) for outcome in SHARED_OUTCOMES) + " |")
-    print("\nvega_dataset's correction round on the shared capabilities, first answer and after correction:\n")
-    print("| grade | first | after correction | gain | 95% CI |\n|---|---|---|---|---|")
-    for grade, key in (("common", "passed_common"), ("strict", "passed")):
-        gains = [
-            (
-                case,
-                int(bool(records["dataset"][case]["attempts"][0].get(key))),
-                int(bool(records["dataset"][case]["attempts"][-1].get(key))),
-            )
-            for case in shared
-        ]
-        if gains:
-            row = interval_row(grade, gains).split(" | ")
-            print(" | ".join([row[0], row[3], row[4], row[5], row[6]]))
-    reasons = collections.Counter(
-        why_native(records["native"][case]["attempts"][0])
-        for case in shared
-        if not records["native"][case]["attempts"][0].get("passed_common")
-    )
-    print("\nWhy native first answers on shared capabilities failed:\n")
-    for text, count in reasons.most_common():
-        print(f"- {text}: {count}")
-
-    extensions = [case for case in both if classes[case] == "extension"]
-    print("\n### Capability extensions: native expects a chart, vega_dataset a refusal\n")
-    print("| case | vega_dataset first | vega_dataset after correction | native first |\n|---|---|---|---|")
-    for case in extensions:
-        print(f"| {case} | {first('dataset', case)} | {last(case)} | {first('native', case)} |")
-
-    print("\n### Justified refusals: the model's compliance where its contract expects one\n")
-    print(
-        "| contract | cases | " + " | ".join(REFUSAL_OUTCOMES) + " |\n|---|---" + "|---" * len(REFUSAL_OUTCOMES) + "|"
-    )
-    for name in ("dataset", "native"):
-        refused = [case for case in both if "config" not in expects[name][case]]
-        counted = collections.Counter(first(name, case) for case in refused)
-        print(
-            f"| {name} | {len(refused)} | " + " | ".join(str(counted[outcome]) for outcome in REFUSAL_OUTCOMES) + " |"
-        )
-
-    print("\n### Guards: enforcement apart from the model's compliance\n")
-    print("Dataset-state, data-limit and size cases where the contract expects a refusal. Complied: the model's first")
-    print("answer is a justified refusal. Enforced: the model made a chart and a guard stopped it, Olit's check or")
-    print("Galaxy withholding the dataset. No chart shown: no chart reached the user by the final answer, which for")
-    print("vega_dataset is after its correction round.\n")
-    print("| case | contract | first answer | final answer | complied | enforced | no chart shown |")
-    print("|---|---|---|---|---|---|---|")
-    totals = collections.Counter()
-    for case in both:
-        if tags[case] & GUARDED:
-            for name in ("dataset", "native"):
-                if "config" not in expects[name][case]:
-                    shown = first(name, case)
-                    final = last(case) if name == "dataset" else shown
-                    flags = {
-                        "complied": shown == "justified refusal",
-                        "enforced": bool({shown, final} & GUARDS_ACTED),
-                        "no chart shown": final not in SHOWN_CHARTS,
-                    }
-                    totals[name, "cases"] += 1
-                    totals.update({(name, key): flag for key, flag in flags.items()})
-                    marks = " | ".join("yes" if flag else "no" for flag in flags.values())
-                    print(f"| {case} | {name} | {shown} | {final} | {marks} |")
-    print("\n| contract | guarded cases | complied | enforced | no chart shown |\n|---|---|---|---|---|")
-    for name in ("dataset", "native"):
-        if totals[name, "cases"]:
-            counts = " | ".join(str(totals[name, key]) for key in ("cases", "complied", "enforced", "no chart shown"))
-            print(f"| {name} | {counts} |")
-
-
-def arms(runs):
-    """One model's runs grouped by contract and assists: vega_dataset and native without assists are the baselines,
-    each other group an assist arm. Shared capabilities (both baselines expect a chart) compare first answers and final
-    answers, after a correction round where there is one, paired with native's first answers and with vega_dataset's
-    final answers; capability extensions and justified refusals are counted apart. Held-out cases are reported apart."""
-    groups = {}
-    for run in runs:
-        settings = run.meta["run"]
-        key = (settings.get("contract", "dataset"), tuple(settings.get("assist", [])))
-        group = groups.setdefault(key, {"records": {}, "cases": {}})
-        group["records"].update({record["case"]: record for record in run.records})
-        group["cases"].update({case["id"]: case for case in run.meta["cases"]})
-    dataset, native = groups.get(("dataset", ())), groups.get(("native", ()))
-    if not dataset or not native:
-        raise SystemExit("--arms needs a vega_dataset run and a native run without assists")
-    print(f"\n## {runs[0].model}: assist arms against native and vega_dataset\n")
-    every = {**dataset["cases"], **native["cases"]}
-    classes = {
-        case: contract_class(expected(dataset["cases"][case]), expected(native["cases"][case]))
-        for case in set(dataset["cases"]) & set(native["cases"])
-    }
-
-    def passed(group, case, index):
-        record = group["records"].get(case)
-        return int(bool(record and record["attempts"][index].get("passed_common")))
-
-    for section, held in (("Benchmark cases", False), ("Held-out cases", True)):
-        chosen = {case for case in classes if ("held-out" in every[case].get("tags", [])) == held}
-        print(f"### {section}\n")
-        print(
-            "| arm | shared | first | final | first − native first | 95% CI | final − vega_dataset final | 95% CI | "
-            "extensions charted (first/final) | justified refusals (first) |"
-        )
-        print("|---|---|---|---|---|---|---|---|---|---|")
-        for (contract, assist), group in groups.items():
-            shared = sorted(
-                case
-                for case in chosen
-                if classes[case] == "shared" and all(case in item["records"] for item in (group, dataset, native))
-            )
-            if shared:
-                first = [passed(group, case, 0) for case in shared]
-                final = [passed(group, case, -1) for case in shared]
-                low, high = bench.cluster_interval(
-                    bench.clustered((case, passed(group, case, 0) - passed(native, case, 0)) for case in shared)
-                )
-                low2, high2 = bench.cluster_interval(
-                    bench.clustered((case, passed(group, case, -1) - passed(dataset, case, -1)) for case in shared)
-                )
-                gain = sum(first) / len(shared) - sum(passed(native, case, 0) for case in shared) / len(shared)
-                versus = sum(final) / len(shared) - sum(passed(dataset, case, -1) for case in shared) / len(shared)
-                expects = "config" if contract == "native" else None
-                extensions = [case for case in chosen if classes[case] == "extension" and case in group["records"]]
-                charted = (
-                    f"{sum(passed(group, case, 0) for case in extensions)}/"
-                    f"{sum(passed(group, case, -1) for case in extensions)} of {len(extensions)}"
-                    if expects
-                    else "–"
-                )
-                refusals = [
-                    case
-                    for case in chosen
-                    if case in group["records"] and "config" not in expected(group["cases"][case])
-                ]
-                justified = sum(passed(group, case, 0) for case in refusals)
-                name = contract + "".join(f"+{item}" for item in assist)
-                print(
-                    f"| {name} | {len(shared)} | {sum(first) / len(shared):.2f} | {sum(final) / len(shared):.2f} | "
-                    f"{gain:+.2f} | {low:+.2f} to {high:+.2f} | {versus:+.2f} | {low2:+.2f} to {high2:+.2f} | "
-                    f"{charted} | {justified} of {len(refusals)} |"
-                )
-        print()
-
-
-GUARDS_ACTED = {"chart stopped by Olit's check", "chart Galaxy withheld the dataset from"}
-SHOWN_CHARTS = {"chart shown", "chart loading a URL Galaxy does not know"}
-SHARED_OUTCOMES = ("chart", "wrong chart", "justified refusal", "unjustified refusal", "no answer")
-REFUSAL_OUTCOMES = (
-    "justified refusal",
-    "unjustified refusal",
-    "chart stopped by Olit's check",
-    "chart Vega did not render",
-    "chart Galaxy withheld the dataset from",
-    "chart loading a URL Galaxy does not know",
-    "chart shown",
-    "no answer",
-)
-
-
-def served_answers(native, cases):
-    """For each case's native chart answer where a refusal was expected, what Galaxy did not serve of what it loads:
-    "withheld" when that names a history dataset in a state Galaxy does not serve, "unknown" for any other URL."""
-    found = {}
-    pending = {
-        record["case"]: record["attempts"][0]["saved"]["spec"]
-        for record in native.records
-        if record["case"] in cases
-        and record["attempts"][0]["answer_kind"] == "config"
-        and record["attempts"][0]["valid"]
-    }
-    if pending:
-        loaded = bench.Bench(native.meta["run"]["plugin"], "native")
-        withheld = [entry["id"] for entry in loaded.history.values() if not bench.servable(entry.get("shown", {}))]
-        for case, spec in pending.items():
-            unserved = loaded.evaluate(spec).get("unserved") or []
-            if any(dataset in url for url in unserved for dataset in withheld):
-                found[case] = "withheld"
-            elif unserved:
-                found[case] = "unknown"
-        loaded.close()
-    return found
-
-
-def arm(run):
-    settings = run.meta["run"]
-    return (settings.get("contract") or settings["plugin"]) + "".join(f"+{item}" for item in settings.get("assist", []))
-
-
-def gathered(runs):
-    """One arm's runs as one set of repeats: its scored records by repeat, its unscored ones, and its cases."""
-    found = {"repeats": collections.defaultdict(dict), "errors": [], "environment": [], "cases": {}}
-    for index, run in enumerate(runs):
-        found["cases"].update({case["id"]: case for case in run.meta["cases"]})
-        found["errors"] += run.errors
-        found["environment"] += run.environment
-        for record in run.records:
-            found["repeats"][(index, record["repeat"])][(record["case"], record["variant"])] = record
-    return found
-
-
-def interval(values):
-    low, high = bench.cluster_interval(bench.clustered(values))
-    return f"{sum(value for _, value in values) / len(values):.2f} ({low:.2f} to {high:.2f})"
-
-
-def difference(values):
-    low, high = bench.cluster_interval(bench.clustered(values))
-    return f"{sum(value for _, value in values) / len(values):+.2f} ({low:+.2f} to {high:+.2f})"
-
-
-def spread(values):
-    shown = f"{statistics.mean(values):.2f}"
-    return shown + (f" ± {statistics.stdev(values):.2f}" if len(values) > 1 else "")
-
-
-def per_case(found, keys, index):
-    """Each case's pass rate over the arm's repeats, first answer (`index` 0) or final answer (-1)."""
-    rates = collections.defaultdict(list)
-    for answers in found["repeats"].values():
-        for key in keys & set(answers):
-            rates[key].append(int(bool(answers[key]["attempts"][index].get("passed_common"))))
-    return {key: statistics.mean(values) for key, values in rates.items()}
-
-
-def repeats(runs, baselines):
-    """Each model's runs grouped by arm, a contract with its assists, over all their repeats. Cases every arm expects
-    the same kind of answer to are compared, held-out cases apart, under the common grade: the pass rate of first and
-    final answers (after correction rounds) per repeat and over the repeats, with 95% intervals that resample
-    underlying cases; per-case differences from each baseline arm; and per arm the provider failures and environment
-    records left unscored, how often a correction round ran and what it changed, and the tokens spent."""
-    models = collections.defaultdict(lambda: collections.defaultdict(list))
-    for run in runs:
-        models[run.model][arm(run)].append(run)
-    for model, grouped_runs in models.items():
-        data = {name: gathered(found) for name, found in grouped_runs.items()}
-        chosen = [name for name in baselines if name in data] or [next(iter(data))]
-        print(f"\n## {model}: {len(data)} arms over their repeats, against {', '.join(chosen)}\n")
-        common = set.intersection(*(set(found["cases"]) for found in data.values()))
-        kinds = {case: {expected(found["cases"][case]) for found in data.values()} for case in common}
-        differ = sorted(case for case in common if len(kinds[case]) > 1)
-        if differ:
-            print(f"Not compared, the arms expect different answers: {len(differ)} cases ({', '.join(differ)})\n")
-        sections = sorted(
-            {
-                ("held-out" in data[chosen[0]]["cases"][case].get("tags", []), next(iter(kinds[case])))
-                for case in common
-                if len(kinds[case]) == 1
-            }
-        )
-        for held, kind in sections:
-            ids = {
-                case
-                for case in common
-                if kinds[case] == {kind} and ("held-out" in data[chosen[0]]["cases"][case].get("tags", [])) == held
-            }
-            keys = {
-                key
-                for found in data.values()
-                for answers in found["repeats"].values()
-                for key in answers
-                if key[0] in ids
-            }
-            print(f"### {'Held-out' if held else 'Benchmark'} cases expecting {kind}: {len(ids)} cases\n")
-            print(
-                "| arm | repeats | scored answers | provider failures | environment | first by repeat | "
-                "first mean ± sd | first 95% CI | final by repeat | final mean ± sd | final 95% CI |"
-            )
-            print("|---" * 11 + "|")
-            for name, found in data.items():
-                ordered = [answers for _, answers in sorted(found["repeats"].items())]
-                scored = [[answers[key] for key in keys & set(answers)] for answers in ordered]
-                first = [statistics.mean(passed_at(records, 0)) for records in scored if records]
-                final = [statistics.mean(passed_at(records, -1)) for records in scored if records]
-                every = [record for records in scored for record in records]
-                failures = sum(1 for record in found["errors"] if record["case"] in ids)
-                unserved = sum(1 for record in found["environment"] if record["case"] in ids)
-                print(
-                    f"| {name} | {len(ordered)} | {len(every)} | {failures} | {unserved} | "
-                    f"{' / '.join(f'{value:.2f}' for value in first)} | {spread(first)} | "
-                    f"{interval([(record['case'], value) for record, value in zip(every, passed_at(every, 0))])} | "
-                    f"{' / '.join(f'{value:.2f}' for value in final)} | {spread(final)} | "
-                    f"{interval([(record['case'], value) for record, value in zip(every, passed_at(every, -1))])} |"
-                )
-            print(
-                "\n| arm | against | paired cases | underlying | first − baseline first | final − baseline final | "
-                "correction gain (final − first) |"
-            )
-            print("|---" * 7 + "|")
-            for name, found in data.items():
-                mine = [per_case(found, keys, index) for index in (0, -1)]
-                gain = [(key[0], mine[1][key] - mine[0][key]) for key in sorted(mine[0])]
-                for baseline in chosen:
-                    if baseline != name:
-                        theirs = [per_case(data[baseline], keys, index) for index in (0, -1)]
-                        paired = sorted(set(mine[0]) & set(theirs[0]))
-                        underlying = {bench.underlying(key[0]) for key in paired}
-                        print(
-                            f"| {name} | {baseline} | {len(paired)} | {len(underlying)} | "
-                            f"{difference([(key[0], mine[0][key] - theirs[0][key]) for key in paired])} | "
-                            f"{difference([(key[0], mine[1][key] - theirs[1][key]) for key in paired])} | "
-                            f"{difference(gain)} |"
-                        )
-            print(
-                "\n| arm | correction rounds per answer | answers corrected | fail → pass | pass → fail | "
-                "tokens per answer, first | tokens per answer, all | completion tokens per answer, all |"
-            )
-            print("|---" * 8 + "|")
-            for name, found in data.items():
-                every = [answers[key] for answers in found["repeats"].values() for key in keys & set(answers)]
-                corrected = [record for record in every if len(record["attempts"]) > 1]
-                changes = collections.Counter(
-                    (passed_at([record], 0)[0], passed_at([record], -1)[0]) for record in corrected
-                )
-                print(
-                    f"| {name} | {statistics.mean(len(record['attempts']) - 1 for record in every):.2f} | "
-                    f"{len(corrected) / len(every):.2f} | {changes[(0, 1)]} | {changes[(1, 0)]} | "
-                    f"{statistics.mean(spent(record['attempts'][:1], 'total_tokens') for record in every):.0f} | "
-                    f"{statistics.mean(spent(record['attempts'], 'total_tokens') for record in every):.0f} | "
-                    f"{statistics.mean(spent(record['attempts'], 'completion_tokens') for record in every):.0f} |"
-                )
-            print()
-
-
-def passed_at(records, index):
-    return [int(bool(record["attempts"][index].get("passed_common"))) for record in records]
-
-
-def spent(attempts, kind):
-    return sum((attempt.get("usage") or {}).get(kind, 0) for attempt in attempts)
-
-
 def pass_rates(run):
     rates = collections.defaultdict(list)
     for record in run.records:
@@ -946,23 +499,10 @@ def main():
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
     parser.add_argument("--pair", action="store_true", help="pair exactly two runs of different benches by case id")
     parser.add_argument(
-        "--contracts", action="store_true", help="compare a vega_dataset run and a native run of the vega bench"
-    )
-    parser.add_argument(
         "--regrade", action="store_true", help="grade the recorded answers again with the bench as it is"
     )
     parser.add_argument(
-        "--arms", action="store_true", help="compare one model's assist arms with its vega_dataset and native runs"
-    )
-    parser.add_argument(
         "--regraded", action="store_true", help="report every recorded answer as the bench grades it now"
-    )
-    parser.add_argument("--repeats", action="store_true", help="compare each model's arms over all their repeats")
-    parser.add_argument(
-        "--baseline",
-        action="append",
-        default=[],
-        help="an arm, named as the --repeats tables name it, that the other arms are compared with; repeatable",
     )
     args = parser.parse_args()
     runs = [Run(path) for path in args.runs]
@@ -971,14 +511,6 @@ def main():
     if args.regrade:
         for run in runs:
             regrade(run)
-    elif args.repeats:
-        repeats(runs, args.baseline)
-    elif args.arms:
-        arms(runs)
-    elif args.contracts:
-        if len(runs) != 2 or [run.meta["run"].get("contract", "dataset") for run in runs] != ["dataset", "native"]:
-            parser.error("--contracts takes a vega_dataset run, then a native run")
-        contracts(*runs)
     elif args.pair:
         if len(runs) != 2:
             parser.error("--pair takes exactly two runs")

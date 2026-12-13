@@ -1,5 +1,5 @@
-"""The vega bench under the native contract: a complete Vega-Lite spec loading its data from the URLs Galaxy serves,
-graded by the same plotted comparison and presentation checks as vega_dataset's answers."""
+"""Native Vega-Lite specs, loading their data from the URLs Galaxy serves, run through the native-plain operation and
+graded by the same references and presentation checks as production's answers."""
 
 import json
 import os
@@ -33,7 +33,7 @@ def roles(plot):
 
 @pytest.fixture(scope="module")
 def native():
-    loaded = bench.Bench("vega", "native")
+    loaded = bench.Bench("vega", bench.operation_entry("native-plain"))
     yield loaded
     loaded.close()
 
@@ -89,18 +89,19 @@ def defined():
     return {case["id"]: case for case in json.loads((bench.BENCH / "vega" / "cases.json").read_text())["cases"]}
 
 
+def written(case, kind="right"):
+    """The answers in native form a case gives: specs loading their own data."""
+    return (defined()[case.get("phrasing_of", case["id"])].get("native") or {}).get(kind, [])
+
+
 def test_every_native_answer_passes_and_every_wrong_one_fails(native):
-    own = {case_id for case_id, case in defined().items() if "native" in case or "unable" in json.dumps(case["right"])}
     failures = []
     for case in native.cases:
-        if case["id"] in own:
-            for kind in ("right", "wrong"):
-                for answer in case.get(kind, []):
-                    if kind == "right" and "spec" in answer and "references" not in case:
-                        continue
-                    result = native.grade(case, native.resolve(answer))
-                    if result["passed_common"] != (kind == "right"):
-                        failures.append((case["id"], kind, result.get("issues"), result.get("plotted")))
+        for kind in ("right", "wrong"):
+            for answer in written(case, kind):
+                result = native.grade(case, native.resolve(answer))
+                if result["passed_common"] != (kind == "right"):
+                    failures.append((case["id"], kind, result.get("issues"), result.get("plotted")))
     assert failures == []
 
 
@@ -147,7 +148,7 @@ def test_points_on_colored_lines_plot_what_the_lines_plot(native):
 
 def test_a_dotted_column_is_parsed_only_by_a_calculate(native):
     case = next(case for case in native.cases if case["id"] == "deg-qq-plot")
-    spec = native.resolve(case["right"][0]["spec"])
+    spec = native.resolve(written(case)[0]["spec"])
     assert native.grade(case, {"spec": spec})["passed_common"]
     by_name = json.loads(
         json.dumps(spec).replace("datum.p", "datum['P.Value']").replace('"field": "p"', '"field": "P\\\\.Value"')
@@ -158,16 +159,14 @@ def test_a_dotted_column_is_parsed_only_by_a_calculate(native):
     assert result["plotted"]["parse_dependent"] and not result["passed_common"]
 
 
-def test_both_contracts_plot_the_header_cases_against_the_same_reference_without_the_header_row(native, dataset):
+def test_the_header_cases_pass_in_both_forms_and_fail_with_the_header_row_plotted(native, dataset):
     for case_id in sorted(HEADER_ROW):
         mine = next(case for case in native.cases if case["id"] == case_id)
         theirs = next(case for case in dataset.cases if case["id"] == case_id)
-        assert [plot["groups"] for plot in native.references(mine)] == [
-            plot["groups"] for plot in dataset.references(theirs)
-        ]
-        for case, contract in ((mine, native), (theirs, dataset)):
-            for answer in bench.configs(case["right"]):
-                assert contract.grade(case, contract.resolve(answer))["passed_common"], (case_id, contract.contract)
+        for answer in written(mine):
+            assert native.grade(mine, native.resolve(answer))["passed_common"], case_id
+        for answer in bench.configs(theirs["right"]):
+            assert dataset.grade(theirs, dataset.resolve(answer))["passed_common"], case_id
         unfiltered = bench.configs(theirs["right"])[0]
         unfiltered = {**unfiltered, "spec": {**unfiltered["spec"], "transform": unfiltered["spec"]["transform"][1:]}}
         result = dataset.grade(theirs, dataset.resolve(unfiltered))
@@ -184,7 +183,8 @@ def test_both_contracts_plot_the_header_cases_against_the_same_reference_without
 
 def test_a_spec_that_exhausts_the_grader_fails_and_a_grader_that_does_not_run_is_the_environment(native, monkeypatch):
     case = next(case for case in native.cases if case["id"] == "coverage-depth-histogram")
-    answer = native.resolve(bench.configs(case["right"])[0])
+    answer = native.resolve(written(case)[0])
+    native.references(case)
     probe = {"runs": True}
 
     def stopped(request):
@@ -192,7 +192,7 @@ def test_a_spec_that_exhausts_the_grader_fails_and_a_grader_that_does_not_run_is
 
     monkeypatch.setattr(native.agent, "_evaluated", stopped)
     result = native.grade(case, {**answer, "spec": {**answer["spec"], "mark": "tick"}})
-    assert not result["valid"] and result["issues"] == adapter.EXHAUSTED and not result["environment"]
+    assert not result["passed"] and result["plotted"]["error"] == adapter.EXHAUSTED and not result["environment"]
     assert bench.outcome({"attempts": [result], "environment": result["environment"]}) == "fail"
     probe["runs"] = False
     spec = {**answer["spec"], "mark": "point"}
@@ -247,18 +247,8 @@ def test_a_spec_with_data_of_its_own_is_not_valid(native):
     }
     for spec in (inline, looked_up, {**inline, "data": {"name": "own"}, "datasets": {"own": [{"a": 1}]}}):
         result = native.grade(case, {"spec": spec})
-        assert not result["valid"] and result["issues"] == "the spec holds its own data"
-    assert not native.grade(case, {"spec": {"mark": "nothing"}})["valid"]
-
-
-def test_the_native_context_names_each_datasets_url_and_no_tool(native):
-    case = next(case for case in native.cases if case["id"] == "two-datasets-side-by-side")
-    calls, unserved = native.context(case)
-    message = bench.system_message(calls, "vega_native")
-    for key in ("penguins", "penguin_counts"):
-        assert f"/api/datasets/{native.history[key]['id']}/display" in message
-    assert "is defined as" not in message and unserved == []
-    assert [call["tool"] for call in calls if "tool" in call] == ["get_dataset_details", "get_dataset_details"]
+        assert not result["valid"] and "holds data values of its own" in result["issues"]
+    assert not native.grade(case, {"spec": {"mark": "nothing"}})["passed"]
 
 
 def test_a_dataset_shows_the_state_its_entry_gives_it(native):

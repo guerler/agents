@@ -32,7 +32,7 @@ import urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import generated, grading
-from bench.olit.adapter import DISPLAY, Olit, built
+from bench.olit.adapter import Olit, built
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -49,58 +49,23 @@ BOOTSTRAP = 2000
 BOOTSTRAP_SEED = 0
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
-CONTRACTS = ("dataset", "native")
-ASSISTS = ("info", "renderer", "loading", "validation")
-LOADING_FACTS = (
-    "Read from Galaxy's metadata, each dataset's datatype gives the format Vega-Lite reads it with, and its column "
-    "types the columns that hold numbers. A data source with that format and parsing:\n"
-)
-RENDERER_FACTS = (
-    "Galaxy renders the specification with Vega-Lite {vega-lite} on Vega {vega}. Expressions, such as a calculate or "
-    "a filter, are written in Vega's expression language, not JavaScript: only its own functions and constants exist, "
-    "among them abs, ceil, floor, round, sqrt, exp, log (the natural logarithm), pow, toNumber, toString, isValid, "
-    "isFinite and test, and PI, E and LN10. In a field reference, a dot or a bracket in a field name reads a nested "
-    "field unless a backslash escapes it; in an expression, write datum['name']. Selections are params."
-)
-LOADING_NOTE = (
-    "Where a data source that loads a Galaxy dataset gives no format, Galaxy reads it in the format of the dataset's "
-    "datatype; where it gives no parse, the columns Galaxy types as numbers are read as numbers."
-)
-NATIVE = {"name": "vega_native", "answer": ["spec"], "plotted": True}
-CONTRACTED = ("expect", "right", "wrong", "refusal", "adjust", "intent", "plotted")
 SERVED_STATES = ("ok", "error")
 
 
-def contracted(case, contract):
-    """A case as a contract grades it: its own fields, with those its entry for the contract states in their place.
-    Every contract is graded against the same references: the case's own right answers, through Olit's tool (`built`),
-    and the right answers its native entry gives, native specs plotted as written (`references`). A case whose
-    `reference` is "native" leaves out the first, where what Olit draws for them is not the chart asked for."""
+def targeted(case):
+    """A case with the references every configuration is graded against: its own right answers, through Olit's tool
+    (`built`), and the right answers its `native` entry gives, specs loading their own data, plotted as written
+    (`references`). A case whose `reference` is "native" leaves out the first, where what Olit draws for them is not
+    the chart asked for."""
     own = {key: value for key, value in case.items() if key != "native"}
-    native = case.get("native") or {}
-    stated = {key: value for key, value in native.items() if key in CONTRACTED} if contract == "native" else {}
-    written = configs(native.get("right", []))
+    written = configs((case.get("native") or {}).get("right", []))
     built = [] if case.get("reference") == "native" else configs(case.get("right", []))
-    return {**own, **stated, "built": built, **({"references": written} if written else {})}
+    return {**own, "built": built, **({"references": written} if written else {})}
 
 
 def servable(shown):
     """Whether Galaxy serves a dataset's content in the state its record shows."""
     return shown.get("state", "ok") in SERVED_STATES and not shown.get("purged")
-
-
-def inline(spec):
-    """Whether a Vega-Lite spec holds data of its own rather than loading it."""
-    if isinstance(spec, dict):
-        found = "datasets" in spec or any(
-            (key == "data" and isinstance(value, dict) and "values" in value) or inline(value)
-            for key, value in spec.items()
-        )
-    elif isinstance(spec, list):
-        found = any(inline(item) for item in spec)
-    else:
-        found = False
-    return found
 
 
 SYSTEMS = {}
@@ -120,15 +85,6 @@ SYSTEMS["vega_dataset"] = (
     'either {"spec": {...}}, the Vega-Lite specification to chart, or {"unable": "<reason>"} when this dataset '
     'cannot be charted as asked. When the chart differs from what was asked, add "note": "<what differs and why>" '
     "to it."
-)
-SYSTEMS["vega_native"] = (
-    "You chart Galaxy datasets with Vega-Lite. Below are the tool calls already made for this request, each with "
-    "what it returned: the details of the dataset to chart and of any other dataset the request involves, and the "
-    "URL Galaxy serves each dataset's content at. Answer the user's request with one JSON object only: either "
-    '{"spec": {...}}, a complete Vega-Lite specification that Galaxy renders as written, or {"unable": "<reason>"} '
-    "when this dataset cannot be charted as asked. The specification loads its data from those URLs and parses, "
-    "filters and transforms it with Vega-Lite itself; it does not hold data values of its own. When the chart "
-    'differs from what was asked, add "note": "<what differs and why>" to it.'
 )
 
 
@@ -187,36 +143,25 @@ class Bench:
     in place of its own, such as a state other than ok, and `generate` the generator in generated.py that makes the
     file, whose hash `sha256` states. Help variants apply to benches with XMLs; the others run `full`.
 
-    The `native` contract applies to a bench whose tool is vega_dataset: the model writes a complete Vega-Lite spec
-    that loads each dataset from the URL Galaxy serves it at, and nothing checks or corrects it before it is graded,
-    as Galaxy renders a page's Vega block as written. A case's `native` entry holds what differs under it."""
+    `operation` is an operation set from operations/operations.json, run in place of Olit's operations of the same
+    names; without one, the configuration is `production`, Olit's own."""
 
-    def __init__(self, name, contract="dataset", assist=(), operation=None):
-        unknown = set(assist) - {*ASSISTS, "checking"}
-        if unknown or (assist and contract != "native"):
-            raise SystemExit(f"assists {sorted(assist)} do not apply to the {contract} contract; of {ASSISTS}")
-        self.assists = tuple(assist)
+    def __init__(self, name, operation=None):
         folder = BENCH / name
         self.name = name
         self.folder = folder
         self.definition = json.loads((folder / "cases.json").read_text())
         guards = folder / "guards.json"
         self.guards = json.loads(guards.read_text())["guards"] if guards.exists() else []
-        self.checker = self.definition["tool"]
-        if contract not in CONTRACTS or (contract == "native" and self.checker["name"] != "vega_dataset"):
-            raise SystemExit(f"the {contract} contract does not apply to the {name} bench")
-        self.contract = contract
-        self.tool = NATIVE if contract == "native" else self.checker
-        self.corrections = 0 if contract == "native" and "validation" not in assist else CORRECTION_ROUNDS
+        self.tool = self.definition["tool"]
+        self.corrections = CORRECTION_ROUNDS
         operation = operation or {}
-        if operation and (contract != "dataset" or operation.get("plugin", name) != name):
-            raise SystemExit(
-                f"operation set {operation['name']} runs on the {operation.get('plugin')} bench's own tool"
-            )
+        if operation and operation.get("plugin", name) != name:
+            raise SystemExit(f"operation set {operation['name']} runs on the {operation.get('plugin')} bench")
         self.operation = operation
-        self.configuration = operation.get("name") or ("production" if contract == "dataset" else contract)
+        self.configuration = operation.get("name") or "production"
         self.supplied = tuple(operation.get("supplied", ()))
-        self.cases = [contracted(case, contract) for case in phrased(self.definition["cases"])]
+        self.cases = [targeted(case) for case in phrased(self.definition["cases"])]
         self.sources = self.definition.get("visualizations", {})
         self.variants = VARIANTS if self.sources else ("full",)
         self.main_variants = MAIN_VARIANTS if self.sources else ("full",)
@@ -265,11 +210,6 @@ class Bench:
         self.referencing = threading.Lock()
         self.evaluated = {}
         self.evaluating = threading.Lock()
-        self.assist = None
-        if assist:
-            records = {entry["id"]: self.galaxy_call(f"api/datasets/{entry['id']}") for entry in self.history.values()}
-            checking = bool({"validation", "checking"} & set(assist))
-            self.assist = {"records": records, "loading": "loading" in assist, "checking": checking}
 
     def galaxy_call(self, route, value=None):
         """The bench's own routes on its Galaxy: the parsed XMLs, the plugins served, the requests not served."""
@@ -302,47 +242,13 @@ class Bench:
         return self.history[case["dataset"]]["id"]
 
     def context(self, case):
-        """The tool calls gathering a request's context, and the requests the bench's Galaxy did not serve for it,
-        followed by the notes the bench's assists add."""
+        """The tool calls gathering a request's context, and the requests the bench's Galaxy did not serve for it."""
         related = [self.history[key]["id"] for key in related_datasets(case)]
-        calls, unserved = self.served(
+        return self.served(
             lambda: self.agent.context(
                 self.tool["name"], self.visualization(case), self.dataset_id(case), related, self.supplied
             )
         )
-        return calls + self.notes([self.dataset_id(case), *related]), unserved
-
-    def notes(self, datasets):
-        """What the assists tell the model: the data source Galaxy's metadata gives each dataset, the renderer's
-        facts, and that missing format and parsing are filled."""
-        shown = []
-        if "info" in self.assists:
-            sources = []
-            for dataset in datasets:
-                probe = {"data": {"url": DISPLAY.format(dataset)}, "mark": "point"}
-                filled = self.agent.plotted(
-                    self.tool["name"], {"spec": probe}, self.files, {**self.assist, "loading": True, "checking": False}
-                )
-                fields = {
-                    key: value for entry in filled.get("loading", []) for key, value in entry.items() if key != "url"
-                }
-                data = {"url": probe["data"]["url"]}
-                if "format" in fields:
-                    data["format"] = {**fields["format"], **({"parse": fields["parse"]} if "parse" in fields else {})}
-                sources.append(f"{dataset}: {json.dumps(data)}")
-            shown.append({"note": LOADING_FACTS + "\n".join(sources)})
-        if "renderer" in self.assists:
-            libraries = self.agent.versions()["libraries"]
-            shown.append(
-                {
-                    "note": RENDERER_FACTS.replace("{vega-lite}", libraries["vega-lite"]).replace(
-                        "{vega}", libraries["vega"]
-                    )
-                }
-            )
-        if "loading" in self.assists:
-            shown.append({"note": LOADING_NOTE})
-        return shown
 
     def resolve(self, value):
         """An answer with each "@<dataset>" replaced by the id the bench's Galaxy serves that dataset under, also
@@ -364,45 +270,15 @@ class Bench:
         if self.sources:
             arguments["visualization"] = self.visualization(case)
         checked, unserved = self.served(
-            lambda: self.agent.check(self.checker["name"], arguments, self.checker["accepted"], olit)
+            lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"], olit)
         )
         return {**checked, "unserved": unserved}
 
-    def written(self, config):
-        """A native answer as Galaxy renders a page's Vega block: refused only when it holds no spec, holds its own
-        data, or does not compile."""
-        spec = config.get("spec")
-        if not isinstance(spec, dict):
-            refusal = "the answer holds no Vega-Lite spec"
-        elif inline(spec):
-            refusal = "the spec holds its own data"
-        else:
-            plot = self.evaluate(spec)
-            refusal = plot.get("infrastructure") or self.vega_errors(plot) or plot.get("error")
-        failed = [refusal] if isinstance(spec, dict) and not inline(spec) and plot.get("infrastructure") else []
-        return {"saved": None if refusal else {"spec": spec}, "refusal": refusal, "unserved": failed}
-
-    def vega_errors(self, plot):
-        """With validation, the errors Vega reports for a spec as it words them, and its warnings after them."""
-        checks = plot.get("checks") or {}
-        errors = checks.get("errors") or []
-        warnings = checks.get("warnings") or []
-        told = "Vega reported: " + "; ".join(errors) if errors else None
-        if told and warnings:
-            told += "\nVega also warned: " + "; ".join(warnings)
-        return told if "validation" in self.assists else None
-
-    def evaluate(self, spec, assisted=True):
-        """What a spec plots, evaluated once, with the bench's assist unless `assisted` is false, as for references; a
-        grader that does not run is asked again next time."""
-        assist = self.assist if assisted else None
-        key = json.dumps([spec, bool(assist)], sort_keys=True)
+    def evaluate(self, spec):
+        """What a spec plots, evaluated once; a grader that does not run is asked again next time."""
+        key = json.dumps(spec, sort_keys=True)
         with self.evaluating:
-            plot = (
-                self.evaluated.get(key)
-                or self.agent.plotted(self.tool["name"], {"spec": spec}, self.files, assist)
-                or {}
-            )
+            plot = self.evaluated.get(key) or self.agent.plotted(self.tool["name"], {"spec": spec}, self.files) or {}
             if not plot.get("infrastructure"):
                 self.evaluated[key] = plot
             return plot
@@ -418,12 +294,12 @@ class Bench:
                 plots = []
                 for answer in case.get("built", []):
                     resolved = self.resolve(answer)
-                    fields = {key: value for key, value in resolved.items() if key in self.checker["answer"]}
+                    fields = {key: value for key, value in resolved.items() if key in self.tool["answer"]}
                     saved = self.check(case, fields, olit=True)["saved"]
-                    plotted = None if saved is None else self.agent.plotted(self.checker["name"], saved, self.files)
+                    plotted = None if saved is None else self.agent.plotted(self.tool["name"], saved, self.files)
                     plots.append(plotted)
                 for answer in case.get("references", []):
-                    plots.append(self.evaluate(self.resolve(answer)["spec"], False))
+                    plots.append(self.evaluate(self.resolve(answer)["spec"]))
                 if not any(plot and plot.get("infrastructure") for plot in plots):
                     self.plots[key] = plots
             return plots
@@ -457,8 +333,9 @@ class Bench:
     def grade(self, case, answer):
         compare = (lambda saved: self.compare(case, saved)) if self.compares(case) else None
         draws = self.draws if self.tool.get("plotted") and compare is None else None
-        check = self.written if self.contract == "native" else (lambda config: self.check(case, config))
-        result = grade(case, answer, check, self.guards, self.tool["answer"], compare, draws)
+        result = grade(
+            case, answer, lambda config: self.check(case, config), self.guards, self.tool["answer"], compare, draws
+        )
         supported = self.configuration not in case.get("unsupported", [])
         return {**result, "outcome": grading.outcome(case, answer or {}, result, supported)}
 
@@ -609,8 +486,8 @@ def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=No
     the model's. `compare`, where given, tells whether what an accepted config plots is what a right answer plots;
     `draws`, for a case graded by its checks alone, what it plots, which has to hold data.
 
-    `intent` holds every check; `common`, the grade every contract shares, leaves the checks that bind data, such as
-    a field name, to the plotted comparison where there is one, so that it does not depend on how columns are named."""
+    `intent` holds every check; `common` leaves the checks that bind data, such as a field name, to the plotted
+    comparison where there is one, so that it does not depend on how columns are named."""
     kind = "invalid_json" if answer is None else ("unable" if "unable" in answer else "config")
     expect = case.get("expect", "config")
     expected = expect if isinstance(expect, list) else [expect]
@@ -897,7 +774,7 @@ def scoped(subset):
 def summarize(records, repeat, outside=()):
     """Scores per help variant, over the runs the bench's Galaxy fully served and the provider answered; the others are
     counted apart. pass@1 is the first answer's verdict, pass the verdict after Olit's correction round; common@1 and
-    common the same under the grade every contract shares, and charted@1 and refused@1 the share of first answers
+    common the same under the grade every configuration shares, and charted@1 and refused@1 the share of first answers
     passing it with a chart and with a justified refusal. The interval resamples underlying cases, not runs, since a
     case's repeats and phrasings are not independent. `scopes` gives pass and outcomes over all scenarios and over the
     common supported ones, leaving out the underlying cases in `outside`."""
@@ -994,20 +871,8 @@ def main():
     )
     parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/bench")
     parser.add_argument(
-        "--contract",
-        default="dataset",
-        choices=CONTRACTS,
-        help="native: a complete Vega-Lite spec loading its data itself, for a bench whose tool is vega_dataset",
-    )
-    parser.add_argument(
         "--variants",
         help=f"help variants, of {','.join(VARIANTS)}; {','.join(MAIN_VARIANTS)} by default where the bench has help",
-    )
-    parser.add_argument(
-        "--assist",
-        default="",
-        help=f"for the native contract, comma-separated, of {','.join(ASSISTS)}: loading facts, renderer facts, "
-        "missing format and parsing filled from Galaxy metadata, Vega's errors fed back for one correction",
     )
     parser.add_argument(
         "--operation",
@@ -1025,8 +890,7 @@ def main():
     changed = uncommitted()
     if changed and not args.allow_dirty:
         raise SystemExit(f"the bench differs from its commit: {changed}; commit it, or pass --allow-dirty")
-    assist = tuple(name for name in args.assist.split(",") if name)
-    bench = Bench(args.plugin, args.contract, assist, operation_entry(args.operation) if args.operation else None)
+    bench = Bench(args.plugin, operation_entry(args.operation) if args.operation else None)
     if bench.agent.versions()["dirty"] and not args.allow_dirty:
         bench.close()
         raise SystemExit("the agent's checkout differs from its commit; commit it, or pass --allow-dirty")
@@ -1053,23 +917,19 @@ def main():
     started = datetime.datetime.now()
     stamp = started.strftime("%Y-%m-%dT%H%M%S%f")[:-3]
     RECORDS.mkdir(parents=True, exist_ok=True)
-    named = bench.name if bench.contract == "dataset" else f"{bench.name}-{bench.contract}"
-    named += "".join(f"+{name}" for name in bench.assists)
-    named += f"@{bench.operation['name']}" if bench.operation else ""
+    named = bench.name + (f"@{bench.operation['name']}" if bench.operation else "")
     out = RECORDS / f"{stamp}-{named}-{args.model}.jsonl"
     meta = {
         "started": started.isoformat(timespec="seconds"),
         "command": [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]],
         "run": {
             "plugin": bench.name,
-            "contract": bench.contract,
             "tool": bench.tool,
             "variants": variants,
             "repeat": args.repeat,
             "only": args.only,
             "tag": args.tag,
             "help_seed": HELP_SEED,
-            "assist": list(bench.assists),
             "operation": (
                 {
                     **bench.operation,
