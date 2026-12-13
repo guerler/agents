@@ -32,7 +32,7 @@ import urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import generated, grading
-from bench.olit.adapter import DISPLAY, Olit
+from bench.olit.adapter import DISPLAY, Olit, built
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -41,6 +41,7 @@ TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
 MODELS = REPO / "models.json"
 RECORDS = REPO / "records" / "bench"
 SNAPSHOTS = REPO / "artifacts" / "bench"
+CANDIDATES = REPO / "candidates"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
 MAIN_VARIANTS = ("full", "none")
@@ -165,6 +166,18 @@ def galaxy_fixture(file):
     return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())
 
 
+def candidate_entry(name):
+    """A candidate by its name in candidates/candidates.json, or a single operation file by its path."""
+    if name.endswith(".ts"):
+        entry = {"name": pathlib.Path(name).stem, "files": [str(pathlib.Path(name).resolve())]}
+    else:
+        table = json.loads((CANDIDATES / "candidates.json").read_text())
+        if name not in table:
+            raise SystemExit(f"no candidate {name}; one of {', '.join(sorted(table))}")
+        entry = {"name": name, **table[name]}
+    return entry
+
+
 class Bench:
     """A bench folder: the tool its answers are passed to, its pinned visualization XMLs if it has any, cases, guards
     and datasets. The datasets form the one history the bench's Galaxy serves; the agent under test, through its
@@ -177,7 +190,7 @@ class Bench:
     that loads each dataset from the URL Galaxy serves it at, and nothing checks or corrects it before it is graded,
     as Galaxy renders a page's Vega block as written. A case's `native` entry holds what differs under it."""
 
-    def __init__(self, name, contract="dataset", assist=()):
+    def __init__(self, name, contract="dataset", assist=(), candidate=None):
         unknown = set(assist) - {*ASSISTS, "checking"}
         if unknown or (assist and contract != "native"):
             raise SystemExit(f"assists {sorted(assist)} do not apply to the {contract} contract; of {ASSISTS}")
@@ -194,7 +207,12 @@ class Bench:
         self.contract = contract
         self.tool = NATIVE if contract == "native" else self.checker
         self.corrections = 0 if contract == "native" and "validation" not in assist else CORRECTION_ROUNDS
-        self.cases = [contracted(case, contract) for case in phrased(self.definition["cases"])]
+        candidate = candidate or {}
+        if candidate and (contract != "dataset" or candidate.get("plugin", name) != name):
+            raise SystemExit(f"candidate {candidate['name']} runs on the {candidate.get('plugin')} bench's own tool")
+        self.candidate = candidate
+        self.supplied = tuple(candidate.get("supplied", ()))
+        self.cases = [contracted(case, candidate.get("cases", contract)) for case in phrased(self.definition["cases"])]
         self.sources = self.definition.get("visualizations", {})
         self.variants = VARIANTS if self.sources else ("full",)
         self.main_variants = MAIN_VARIANTS if self.sources else ("full",)
@@ -235,7 +253,8 @@ class Bench:
         self.url = json.loads(self.server.stdout.readline())["url"]
         self.plugins = self.galaxy_call("bench/plugins")
         self.show(self.plugins)
-        self.agent = Olit(self.url, self.galaxy["urls"])
+        bundles = [built(CANDIDATES / file) for file in candidate.get("files", ())]
+        self.agent = Olit(self.url, self.galaxy["urls"], candidates=bundles)
         self.serving = threading.Lock()
         self.files = {entry["id"]: str(entry["path"]) for entry in self.history.values() if servable(entry["shown"])}
         self.plots = {}
@@ -283,7 +302,9 @@ class Bench:
         followed by the notes the bench's assists add."""
         related = [self.history[key]["id"] for key in related_datasets(case)]
         calls, unserved = self.served(
-            lambda: self.agent.context(self.tool["name"], self.visualization(case), self.dataset_id(case), related)
+            lambda: self.agent.context(
+                self.tool["name"], self.visualization(case), self.dataset_id(case), related, self.supplied
+            )
         )
         return calls + self.notes([self.dataset_id(case), *related]), unserved
 
@@ -332,12 +353,14 @@ class Bench:
             resolved = value
         return resolved
 
-    def check(self, case, config):
+    def check(self, case, config, olit=False):
+        """The bench's tool's verdict on a config; with `olit`, Olit's own tool's, as for right answers, which are
+        graded alike whichever candidate is under test."""
         arguments = {"dataset_id": self.dataset_id(case), **config}
         if self.sources:
             arguments["visualization"] = self.visualization(case)
         checked, unserved = self.served(
-            lambda: self.agent.check(self.checker["name"], arguments, self.checker["accepted"])
+            lambda: self.agent.check(self.checker["name"], arguments, self.checker["accepted"], olit)
         )
         return {**checked, "unserved": unserved}
 
@@ -394,7 +417,7 @@ class Bench:
                         plots.append(self.evaluate(resolved["spec"], False))
                     else:
                         fields = {key: value for key, value in resolved.items() if key in self.checker["answer"]}
-                        saved = self.check(case, fields)["saved"]
+                        saved = self.check(case, fields, olit=True)["saved"]
                         plotted = None if saved is None else self.agent.plotted(self.checker["name"], saved, self.files)
                         plots.append(plotted)
                 if not any(plot and plot.get("infrastructure") for plot in plots):
@@ -721,7 +744,18 @@ def run_one(job, context):
 def uncommitted():
     """The bench's own files that differ from its commit, untracked ones included."""
     listed = subprocess.run(
-        ["git", "-C", str(REPO), "status", "--porcelain", "--", "evals/bench", "src/bench", "models.json"],
+        [
+            "git",
+            "-C",
+            str(REPO),
+            "status",
+            "--porcelain",
+            "--",
+            "evals/bench",
+            "src/bench",
+            "candidates",
+            "models.json",
+        ],
         capture_output=True,
         text=True,
     ).stdout
@@ -942,6 +976,11 @@ def main():
         help=f"for the native contract, comma-separated, of {','.join(ASSISTS)}: loading facts, renderer facts, "
         "missing format and parsing filled from Galaxy metadata, Vega's errors fed back for one correction",
     )
+    parser.add_argument(
+        "--candidate",
+        help="a candidate from candidates/candidates.json, or an operation file, in place of Olit's operation of the "
+        "same name",
+    )
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
     parser.add_argument("--tag", default="", help="run cases carrying this tag")
@@ -954,7 +993,7 @@ def main():
     if changed and not args.allow_dirty:
         raise SystemExit(f"the bench differs from its commit: {changed}; commit it, or pass --allow-dirty")
     assist = tuple(name for name in args.assist.split(",") if name)
-    bench = Bench(args.plugin, args.contract, assist)
+    bench = Bench(args.plugin, args.contract, assist, candidate_entry(args.candidate) if args.candidate else None)
     if bench.agent.versions()["dirty"] and not args.allow_dirty:
         bench.close()
         raise SystemExit("the agent's checkout differs from its commit; commit it, or pass --allow-dirty")
@@ -983,6 +1022,7 @@ def main():
     RECORDS.mkdir(parents=True, exist_ok=True)
     named = bench.name if bench.contract == "dataset" else f"{bench.name}-{bench.contract}"
     named += "".join(f"+{name}" for name in bench.assists)
+    named += f"@{bench.candidate['name']}" if bench.candidate else ""
     out = RECORDS / f"{stamp}-{named}-{args.model}.jsonl"
     meta = {
         "started": started.isoformat(timespec="seconds"),
@@ -997,6 +1037,14 @@ def main():
             "tag": args.tag,
             "help_seed": HELP_SEED,
             "assist": list(bench.assists),
+            "candidate": (
+                {
+                    **bench.candidate,
+                    "sha256": {file: sha256(CANDIDATES / file) for file in bench.candidate.get("files", ())},
+                }
+                if bench.candidate
+                else None
+            ),
             "correction_rounds": bench.corrections,
             "workers": args.workers,
             "per_minute": args.per_minute,

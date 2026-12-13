@@ -24,6 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 PRELOAD = HERE / "fetch.mjs"
 PLOTTED = HERE / "plotted.mjs"
 OPERATIONS = HERE / "operations.mjs"
+CANDIDATE = HERE / "candidate.mjs"
+BUILT = HERE.parents[2] / "build" / "candidates"
 REGISTRY = "dist/operations.mjs"
 LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
 DISPLAY = "/api/datasets/{}/display"
@@ -77,16 +79,25 @@ def nested(case):
     return config
 
 
-class Olit:
-    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized."""
+def built(source):
+    """A candidate operation file bundled as if it sat among Olit's operations, with Olit's helpers and galaxy-ops."""
+    source = pathlib.Path(source).resolve()
+    out = BUILT / f"{source.parent.name}-{source.stem}.mjs"
+    subprocess.run(["node", str(CANDIDATE), str(subject.root()), str(source), str(out)], check=True)
+    return out
 
-    def __init__(self, galaxy_url, urls, galaxy_key="bench"):
+
+class Olit:
+    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized. A candidate's
+    operations take the place of Olit's operations of the same name."""
+
+    def __init__(self, galaxy_url, urls, galaxy_key="bench", candidates=()):
         self.galaxy_url = galaxy_url
         self.galaxy_key = galaxy_key
         env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
         self.lock = threading.Lock()
         self.runner = subprocess.Popen(
-            ["node", str(OPERATIONS), str(subject.root() / REGISTRY)],
+            ["node", str(OPERATIONS), str(subject.root() / REGISTRY), *map(str, candidates)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -104,9 +115,11 @@ class Olit:
             raise RuntimeError(f"{request['operation']} failed: {reply['error']}")
         return reply
 
-    def call(self, tool, args):
-        """One operation call and what it answered: galaxy-ops' envelope, and its text as the model reads it."""
-        return self._ask({"operation": tool, "arguments": args, "galaxy": self.galaxy_url, "key": self.galaxy_key})
+    def call(self, tool, args, olit=False):
+        """One operation call and what it answered: galaxy-ops' envelope, and its text as the model reads it. With
+        `olit`, Olit's own operation answers even where a candidate takes its place."""
+        request = {"operation": tool, "arguments": args, "galaxy": self.galaxy_url, "key": self.galaxy_key}
+        return self._ask({**request, "olit": olit})
 
     def definition(self, tool):
         """An operation as the model is offered it: its name, description and parameters."""
@@ -118,11 +131,21 @@ class Olit:
         failed = answered["envelope"].get("success") is False
         return {"tool": tool, "arguments": arguments, "content": answered["text"], "is_error": failed}
 
-    def context(self, tool, visualization, dataset_id, related=()):
+    def context(self, tool, visualization, dataset_id, related=(), supplied=()):
         """What the model under test is shown for an answer to `tool`: each tool call made for the request, in call
-        order, and for vega_dataset the tool's definition."""
+        order, and for vega_dataset the tool's definition. `supplied` names operations the bench calls for each
+        dataset on the model's behalf, marked as supplied: the model sees their answers but never calls them."""
         if tool == "vega_dataset":
-            shown = self.dataset_context(dataset_id, related) + [{"tool": tool, "definition": self.definition(tool)}]
+            given = [
+                {**self.made(operation, {"dataset_id": dataset}), "supplied": True}
+                for operation in supplied
+                for dataset in (dataset_id, *related)
+            ]
+            shown = (
+                self.dataset_context(dataset_id, related)
+                + given
+                + [{"tool": tool, "definition": self.definition(tool)}]
+            )
         elif tool == "vega_native":
             urls = [f"{dataset}: {DISPLAY.format(dataset)}" for dataset in (dataset_id, *related)]
             shown = self.dataset_context(dataset_id, related) + [{"note": URLS + "\n".join(urls)}]
@@ -147,10 +170,10 @@ class Olit:
             calls.append(self.made("get_visualization_options", arguments))
         return calls
 
-    def check(self, tool, arguments, accepted):
+    def check(self, tool, arguments, accepted, olit=False):
         """The tool's verdict on an answer: the `accepted` fields of the artifact it shows, such as the settings and
         tracks save_visualization would store or the Vega-Lite spec, or Olit's refusal as the model reads it."""
-        answered = self.call(tool, arguments)
+        answered = self.call(tool, arguments, olit)
         envelope = answered["envelope"]
         artifact = (envelope.get("data") or {}).get("artifact") if envelope.get("success") is not False else None
         shown = {key: artifact[key] for key in accepted if key in artifact} if artifact else None
@@ -160,8 +183,9 @@ class Olit:
         """What an accepted answer plots, as the agent's own Vega evaluates it without rendering: each data mark's
         items, grouped and with their values, read through the compiled encodings. None for a tool whose answers are
         not Vega-Lite. `files` maps each dataset id to the bench's file, served at the URLs Galaxy serves content at.
-        A native spec, which parses its data itself, has numeric text read as numbers, and is evaluated a second time
-        with every numeric column parsed: `parse_dependent` tells whether that draws another chart, a diagnostic only.
+        Every spec has numeric text read as numbers, whichever tool wrote it, so that every tool is graded alike, and
+        is evaluated a second time with every numeric column parsed: `parse_dependent` tells whether that draws another
+        chart, a diagnostic only.
 
         `assist` applies to a native spec: `loading` fills the format and numeric parsing a source leaves out from its
         dataset's Galaxy record in `records`, and `checking` adds the spec's `checks`: errors the renderer or Galaxy
@@ -173,7 +197,7 @@ class Olit:
         result = None
         if tool in PLOTTING:
             with self.plotting:
-                request = {"spec": saved["spec"], "files": files, "native": tool == "vega_native"}
+                request = {"spec": saved["spec"], "files": files, "native": True}
                 result = self._evaluated({**request, "assist": assist} if assist else request)
                 if result is None:
                     probe = self._evaluated(PROBE)

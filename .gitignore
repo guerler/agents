@@ -4,3 +4,4 @@ __pycache__/
 records/
 archives/
 evals/bench/vega/datasets/coverage.tabular
+build/

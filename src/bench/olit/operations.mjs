@@ -9,9 +9,15 @@ const manifest = findPackageJSON("@galaxyproject/galaxy-ops", registry);
 const browser = join(dirname(manifest), JSON.parse(readFileSync(manifest, "utf8")).exports["./browser"].import);
 
 const { OLIT_OPERATIONS } = await import(registry);
+const candidate = [];
+for (const bundle of process.argv.slice(3)) {
+    candidate.push(...Object.values(await import(pathToFileURL(bundle).href)));
+}
 const { allOperations, createGalaxyContext, describeOperation, laxenLikePydantic, runWithEnvelope, spellParamNames } =
     await import(pathToFileURL(browser).href);
-const operations = new Map([...allOperations, ...OLIT_OPERATIONS].map((op) => [op.name, op]));
+const isOperation = (value) => typeof value?.name === "string" && typeof value.run === "function" && value.input;
+const built = new Map([...allOperations, ...OLIT_OPERATIONS].map((op) => [op.name, op]));
+const operations = new Map([...built, ...candidate.filter(isOperation).map((op) => [op.name, op])]);
 const snake = (key) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const fields = (op) => Object.entries(op.input).map(([key, field]) => [snake(key), key, field]);
 
@@ -30,8 +36,8 @@ function definition(op) {
     };
 }
 
-async function run({ operation, arguments: given, galaxy, key }) {
-    const op = operations.get(operation);
+async function run({ operation, arguments: given, galaxy, key, olit }) {
+    const op = (olit ? built : operations).get(operation);
     if (given === undefined) return { definition: definition(op) };
     const args = laxenLikePydantic(Object.fromEntries(fields(op).map(([name, , field]) => [name, field])), given);
     const parsed = fields(op).map(([name, key, field]) => [name, key, field.safeParse(args[name])]);
