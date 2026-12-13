@@ -153,9 +153,9 @@ def test_every_case_states_what_it_expects(name):
         expect = case.get("expect", "config")
         expected = expect if isinstance(expect, list) else [expect]
         plots = definition["tool"].get("plotted") and case.get("plotted", True)
-        right = [answer for answer in case["right"] if "unable" not in answer]
+        right = [answer for answer in case["right"] if "unable" not in answer] or case.get("references")
         assert ("config" in expected) == bool(case.get("intent") or (plots and right)), case["id"]
-        if "unable" in expected:
+        if "unable" in expected or case.get("unsupported"):
             assert patterns(case["refusal"]["because"]), case["id"]
         if "adjust" in case:
             assert patterns(case["adjust"]["because"]) and "config" in expected, case["id"]
@@ -253,3 +253,26 @@ def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
     assert all(len(set(case["tags"]) & {"shared", "extension", "adapted", "data-limit"}) == 1 for case in paired)
     assert all(case["tags"] == ["vega-only"] for case in cases if case not in paired and case not in contract)
     assert all(len(set(case["tags"]) & CONTRACT_CLASSES) == 1 for case in contract)
+
+
+def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
+    chart = {"expect": "config", "unsupported": ["production"], "refusal": {"because": [["json", "not"]]}}
+    decline = {"expect": "unable", "refusal": {"because": [["\\berror"]]}}
+    met = {"answer_kind": "config", "passed": True, "refusal": None}
+    missed = {"answer_kind": "config", "passed": False, "refusal": None}
+    nothing = {"answer_kind": "invalid_json", "passed": False, "refusal": None}
+
+    def declined(case, text):
+        return {"answer_kind": "unable", "passed": False, "refusal": grading.refusal(case, text)}
+
+    reason = {"unable": "This is a JSON dataset, not a table."}
+    assert grading.outcome(chart, {}, met, True) == "correct chart"
+    assert grading.outcome(chart, {}, missed, False) == "unsuccessful answer"
+    assert grading.outcome(chart, {}, nothing, True) == "unsuccessful answer"
+    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), False) == "justified decline"
+    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), True) == "unjustified decline"
+    assert grading.outcome(chart, {"unable": "No."}, declined(chart, "No."), False) == "unjustified decline"
+    failed = {"unable": "The job failed with an error."}
+    assert grading.outcome(decline, failed, declined(decline, failed["unable"]), True) == "correct decline"
+    assert grading.outcome(decline, {"unable": "No."}, declined(decline, "No."), True) == "unjustified decline"
+    assert grading.outcome(decline, {}, missed, True) == "unsuccessful answer"

@@ -73,14 +73,15 @@ SERVED_STATES = ("ok", "error")
 
 def contracted(case, contract):
     """A case as a contract grades it: its own fields, with those its entry for the contract states in their place.
-    Right answers given for the native contract are native specs, and they are its `references`, plotted as written.
-    A case whose `reference` is "native" plots them as every contract's references."""
+    Every contract is graded against the same references: the case's own right answers, through Olit's tool (`built`),
+    and the right answers its native entry gives, native specs plotted as written (`references`). A case whose
+    `reference` is "native" leaves out the first, where what Olit draws for them is not the chart asked for."""
     own = {key: value for key, value in case.items() if key != "native"}
     native = case.get("native") or {}
     stated = {key: value for key, value in native.items() if key in CONTRACTED} if contract == "native" else {}
-    shared = native.get("right") if case.get("reference") == "native" else None
-    written = stated.get("right", shared)
-    return {**own, **stated, **({"references": written} if written else {})}
+    written = configs(native.get("right", []))
+    built = [] if case.get("reference") == "native" else configs(case.get("right", []))
+    return {**own, **stated, "built": built, **({"references": written} if written else {})}
 
 
 def servable(shown):
@@ -213,8 +214,9 @@ class Bench:
                 f"operation set {operation['name']} runs on the {operation.get('plugin')} bench's own tool"
             )
         self.operation = operation
+        self.configuration = operation.get("name") or ("production" if contract == "dataset" else contract)
         self.supplied = tuple(operation.get("supplied", ()))
-        self.cases = [contracted(case, operation.get("cases", contract)) for case in phrased(self.definition["cases"])]
+        self.cases = [contracted(case, contract) for case in phrased(self.definition["cases"])]
         self.sources = self.definition.get("visualizations", {})
         self.variants = VARIANTS if self.sources else ("full",)
         self.main_variants = MAIN_VARIANTS if self.sources else ("full",)
@@ -406,22 +408,22 @@ class Bench:
             return plot
 
     def references(self, case):
-        """What each of the case's reference answers plots, evaluated once: its `references` as written, otherwise its
-        right answers through the bench's tool. Plots made while the grader did not run are not kept."""
+        """What each of the case's reference answers plots, evaluated once, whatever operation is under test: its
+        `built` right answers through Olit's own tool, and its native `references` as written. Plots made while the
+        grader did not run are not kept."""
         key = case.get("phrasing_of", case["id"])
         with self.referencing:
             plots = self.plots.get(key)
             if plots is None:
                 plots = []
-                for answer in configs(case.get("references", case.get("right", []))):
+                for answer in case.get("built", []):
                     resolved = self.resolve(answer)
-                    if "references" in case:
-                        plots.append(self.evaluate(resolved["spec"], False))
-                    else:
-                        fields = {key: value for key, value in resolved.items() if key in self.checker["answer"]}
-                        saved = self.check(case, fields, olit=True)["saved"]
-                        plotted = None if saved is None else self.agent.plotted(self.checker["name"], saved, self.files)
-                        plots.append(plotted)
+                    fields = {key: value for key, value in resolved.items() if key in self.checker["answer"]}
+                    saved = self.check(case, fields, olit=True)["saved"]
+                    plotted = None if saved is None else self.agent.plotted(self.checker["name"], saved, self.files)
+                    plots.append(plotted)
+                for answer in case.get("references", []):
+                    plots.append(self.evaluate(self.resolve(answer)["spec"], False))
                 if not any(plot and plot.get("infrastructure") for plot in plots):
                     self.plots[key] = plots
             return plots
@@ -456,7 +458,9 @@ class Bench:
         compare = (lambda saved: self.compare(case, saved)) if self.compares(case) else None
         draws = self.draws if self.tool.get("plotted") and compare is None else None
         check = self.written if self.contract == "native" else (lambda config: self.check(case, config))
-        return grade(case, answer, check, self.guards, self.tool["answer"], compare, draws)
+        result = grade(case, answer, check, self.guards, self.tool["answer"], compare, draws)
+        supported = self.configuration not in case.get("unsupported", [])
+        return {**result, "outcome": grading.outcome(case, answer or {}, result, supported)}
 
     def close(self):
         self.agent.close()
@@ -581,7 +585,8 @@ def listed(value):
 def compared(tool, case):
     """A case is graded by what it plots where the bench's tool plots data, the case has a right config and does not
     opt out."""
-    return bool(tool.get("plotted")) and case.get("plotted", True) and bool(configs(case.get("right", [])))
+    right = configs(case.get("right", [])) or case.get("references")
+    return bool(tool.get("plotted")) and case.get("plotted", True) and bool(right)
 
 
 def basis(tool, cases):
@@ -868,12 +873,34 @@ def succeeded(attempt, kind):
     return bool(attempt.get("passed_common")) and attempt["answer_kind"] == kind
 
 
-def summarize(records, repeat):
+def unsupported(cases):
+    """The underlying cases some configuration cannot serve, which the common supported scope leaves out."""
+    return {underlying(case["id"]) for case in cases if case.get("unsupported")}
+
+
+def scoped(subset):
+    """Pass rate, its interval over underlying cases, and the final answers' outcomes, over some runs."""
+    cases = {}
+    for record in subset:
+        cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
+    low, high = cluster_interval(clustered((case, value) for case, values in cases.items() for value in values))
+    outcomes = [record["attempts"][-1].get("outcome") for record in subset]
+    return {
+        "runs": len(subset),
+        "cases": len(cases),
+        "pass": rate(record["attempts"][-1]["passed"] for record in subset),
+        "pass_95ci": [round(low, 3), round(high, 3)],
+        "outcomes": {kind: outcomes.count(kind) for kind in grading.OUTCOMES} if all(outcomes) else None,
+    }
+
+
+def summarize(records, repeat, outside=()):
     """Scores per help variant, over the runs the bench's Galaxy fully served and the provider answered; the others are
     counted apart. pass@1 is the first answer's verdict, pass the verdict after Olit's correction round; common@1 and
     common the same under the grade every contract shares, and charted@1 and refused@1 the share of first answers
     passing it with a chart and with a justified refusal. The interval resamples underlying cases, not runs, since a
-    case's repeats and phrasings are not independent."""
+    case's repeats and phrasings are not independent. `scopes` gives pass and outcomes over all scenarios and over the
+    common supported ones, leaving out the underlying cases in `outside`."""
     rows = []
     for variant in VARIANTS:
         mine = [record for record in records if record["variant"] == variant]
@@ -910,6 +937,10 @@ def summarize(records, repeat):
                     "refused@1": rate(succeeded(attempt, "unable") for attempt in first),
                     "pass_95ci": [round(low, 3), round(high, 3)],
                     "pass^k": sum(all(values) for values in cases.values()) / len(cases),
+                    "scopes": {
+                        "all": scoped(subset),
+                        "supported": scoped([record for record in subset if underlying(record["case"]) not in outside]),
+                    },
                     "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
                     "refusals": {kind: refusals.count(kind) for kind in grading.REFUSALS},
                     "adjustments": {kind: adjustments.count(kind) for kind in grading.ADJUSTMENTS},
@@ -1102,7 +1133,7 @@ def main():
             mark = {"pass": "pass", "fail": "FAIL", "environment": "ENV ", "error": "ERR "}[outcome(record)]
             print(f"[{done}/{len(jobs)}] {mark} {record['variant']:9} {record['case']}", file=sys.stderr)
 
-        rows = summarize(records, args.repeat)
+        rows = summarize(records, args.repeat, unsupported(bench.cases))
         finished = datetime.datetime.now().isoformat(timespec="seconds")
         sink.write(json.dumps({"summary": rows, "finished": finished, "unserved": bench.unserved()}) + "\n")
 

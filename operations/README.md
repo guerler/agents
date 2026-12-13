@@ -10,7 +10,6 @@ as it is. `operations.json` names each operation set:
 
 - `files`: the operation files, relative to this folder.
 - `plugin`: the bench it runs on.
-- `cases`: `native` grades with the cases' `native` entries, which state what a native spec can and cannot do.
 - `supplied`: operations the bench calls for each dataset and shows the model as calls already made; the model never
   calls them itself.
 

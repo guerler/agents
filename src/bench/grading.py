@@ -33,6 +33,7 @@ import re
 OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match", "null")
 REFUSALS = ("justified", "unexplained", "incorrect")
 ADJUSTMENTS = ("communicated", "silent")
+OUTCOMES = ("correct chart", "correct decline", "justified decline", "unsuccessful answer", "unjustified decline")
 
 
 def resolve(data, path):
@@ -213,6 +214,22 @@ def refusal(case, reason):
     else:
         result = "unexplained"
     return result
+
+
+def outcome(case, answer, result, supported):
+    """What an answer achieves against the case's target, the same for every configuration: a correct chart or a
+    correct decline meets it; a justified decline is a configuration that cannot serve the case saying why, as the
+    case's `refusal` states; any other answer that is not a decline, whether a wrong chart, a config the operation
+    refused or no usable answer, is unsuccessful, and any other decline unjustified."""
+    if result["answer_kind"] != "unable":
+        found = "correct chart" if result["passed"] else "unsuccessful answer"
+    elif result["refusal"] == "justified":
+        found = "correct decline"
+    elif not supported and explains((case.get("refusal") or {}).get("because") or [], answer.get("unable")):
+        found = "justified decline"
+    else:
+        found = "unjustified decline"
+    return found
 
 
 def adjustment(case, note):

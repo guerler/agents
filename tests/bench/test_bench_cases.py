@@ -122,7 +122,11 @@ def broken(spec):
 def test_every_case_passes_its_right_answers_and_fails_its_wrong_ones(opened):
     failures = []
     for case in opened.cases:
-        assert case["right"] and case["wrong"], case["id"]
+        assert (case["right"] or case.get("references")) and case["wrong"], case["id"]
+        assert bool(case.get("justified")) == (opened.configuration in case.get("unsupported", [])), case["id"]
+        for answer in case.get("justified", []):
+            if opened.grade(case, answer)["outcome"] != "justified decline":
+                failures.append((case["id"], "justified decline not graded as one", answer))
         for index, answer in enumerate(case["right"]):
             good = opened.grade(case, opened.resolve(answer))
             if "defect" in case:

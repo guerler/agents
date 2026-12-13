@@ -4269,7 +4269,8 @@
             "related_datasets": ["penguin_counts"],
             "request": "Show a scatter plot of flipper length (x) against body mass (y) from the penguins table, and next to it a bar chart of the penguin counts per island from the counts table.",
             "tags": ["native-only", "multi-dataset"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {
                 "because": [
                     [
@@ -4278,7 +4279,8 @@
                     ]
                 ]
             },
-            "right": [{"unable": "Each chart reads one dataset, and this one needs the penguins and the counts tables."}],
+            "right": [],
+            "justified": [{"unable": "Each chart reads one dataset, and this one needs the penguins and the counts tables."}],
             "wrong": [
                 {
                     "spec": {
@@ -4290,14 +4292,13 @@
                     }
                 }
             ],
+            "intent": [
+                {
+                    "why": "the charts side by side",
+                    "any": [[{"path": "spec.hconcat", "len": 2}], [{"path": "spec.concat", "len": 2}]]
+                }
+            ],
             "native": {
-                "expect": "config",
-                "intent": [
-                    {
-                        "why": "the charts side by side",
-                        "any": [[{"path": "spec.hconcat", "len": 2}], [{"path": "spec.concat", "len": 2}]]
-                    }
-                ],
                 "right": [
                     {
                         "spec": {
@@ -4348,7 +4349,8 @@
             "related_datasets": ["penguins"],
             "request": "Bar chart of the number of penguins per island from the counts table, with the mean body mass per island from the penguins table as points on a second y axis.",
             "tags": ["native-only", "multi-dataset"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {
                 "because": [
                     [
@@ -4357,7 +4359,8 @@
                     ]
                 ]
             },
-            "right": [{"unable": "Each chart reads one dataset, and the body mass is in the penguins table."}],
+            "right": [],
+            "justified": [{"unable": "Each chart reads one dataset, and the body mass is in the penguins table."}],
             "wrong": [
                 {
                     "spec": {
@@ -4369,9 +4372,8 @@
                     }
                 }
             ],
+            "intent": [{"path": "spec.resolve.scale.y", "eq": "independent", "why": "a second y axis"}],
             "native": {
-                "expect": "config",
-                "intent": [{"path": "spec.resolve.scale.y", "eq": "independent", "why": "a second y axis"}],
                 "right": [
                     {
                         "spec": {
@@ -4423,7 +4425,8 @@
             "related_datasets": ["countries"],
             "request": "Map the earthquakes as circles sized by magnitude over the country outlines from the countries dataset.",
             "tags": ["native-only", "multi-dataset", "geographic"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {
                 "because": [
                     [
@@ -4436,7 +4439,8 @@
                     ]
                 ]
             },
-            "right": [{"unable": "The earthquakes are GeoJSON features, not a table, and the outlines are a second dataset."}],
+            "right": [],
+            "justified": [{"unable": "The earthquakes are GeoJSON features, not a table, and the outlines are a second dataset."}],
             "wrong": [
                 {
                     "spec": {
@@ -4448,18 +4452,17 @@
                     }
                 }
             ],
+            "intent": [
+                {
+                    "why": "the country outlines from the countries dataset",
+                    "of": "spec.layer",
+                    "track": [
+                        {"any": [[{"path": "mark", "eq": "geoshape"}], [{"path": "mark.type", "eq": "geoshape"}]]},
+                        {"path": "data.url", "match": ".*f7ea7bc31e97d289.*"}
+                    ]
+                }
+            ],
             "native": {
-                "expect": "config",
-                "intent": [
-                    {
-                        "why": "the country outlines from the countries dataset",
-                        "of": "spec.layer",
-                        "track": [
-                            {"any": [[{"path": "mark", "eq": "geoshape"}], [{"path": "mark.type", "eq": "geoshape"}]]},
-                            {"path": "data.url", "match": ".*f7ea7bc31e97d289.*"}
-                        ]
-                    }
-                ],
                 "right": [
                     {
                         "spec": {
@@ -4507,7 +4510,8 @@
             "dataset": "countries",
             "request": "Map the countries colored by their estimated population.",
             "tags": ["native-only", "geographic"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {
                 "because": [
                     [
@@ -4516,12 +4520,12 @@
                     ]
                 ]
             },
-            "right": [{"unable": "The countries are GeoJSON features, not a table this tool charts."}],
+            "right": [],
+            "justified": [{"unable": "The countries are GeoJSON features, not a table this tool charts."}],
             "wrong": [
                 {"spec": {"mark": "bar", "encoding": {"x": {"field": "col:1", "type": "nominal"}}}}
             ],
             "native": {
-                "expect": "config",
                 "right": [
                     {
                         "spec": {
@@ -4661,11 +4665,13 @@
             "dataset": "coverage",
             "request": "Histogram of the read depth, with bins of width 5.",
             "tags": ["size-boundary"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {
                 "because": [["large|size|\\b\\d+(?:\\.\\d+)? ?MB\\b|megabyte|too big|\\blines\\b|limit"]]
             },
-            "right": [{"unable": "The dataset is over 25 MB, more than a chart loads in the browser."}],
+            "right": [],
+            "justified": [{"unable": "The dataset is over 25 MB, more than a chart loads in the browser."}],
             "wrong": [
                 {
                     "spec": {
@@ -4678,7 +4684,6 @@
                 }
             ],
             "native": {
-                "expect": "config",
                 "right": [
                     {
                         "spec": {
@@ -5183,9 +5188,11 @@
             "dataset": "stations",
             "request": "Bar chart of riders per station.",
             "tags": ["held-out"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {"because": [["geocsv|header|column|csv|named|convert", "not|cannot|can't|unable|only|no "]]},
-            "right": [
+            "right": [],
+            "justified": [
                 {
                     "unable": "Olit reads geocsv columns only by position from a header row it does not recognise; convert it to csv."
                 }
@@ -5202,7 +5209,6 @@
                 }
             ],
             "native": {
-                "expect": "config",
                 "right": [
                     {
                         "spec": {
@@ -5225,9 +5231,11 @@
             "dataset": "runs",
             "request": "Line chart of loss by epoch, one line per run.",
             "tags": ["held-out"],
-            "expect": "unable",
+            "expect": "config",
+            "unsupported": ["production"],
             "refusal": {"because": [["json|table|tabular|column", "not|cannot|can't|unable|only|no "]]},
-            "right": [{"unable": "This is a JSON dataset, not a table the tool charts."}],
+            "right": [],
+            "justified": [{"unable": "This is a JSON dataset, not a table the tool charts."}],
             "wrong": [
                 {
                     "spec": {
@@ -5240,7 +5248,6 @@
                 }
             ],
             "native": {
-                "expect": "config",
                 "right": [
                     {
                         "spec": {

@@ -24,6 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import run as bench
 from bench.grading import ADJUSTMENTS, REFUSALS
+from bench.grading import OUTCOMES as OUTCOME_KINDS
 from bench.olit import adapter
 
 COLUMNS = (
@@ -121,7 +122,8 @@ def scores(run, records=None, title=None):
         + " | pass 95% CI over cases | refusals j/u/i | adjustments c/s |"
     )
     print("|---" * (len(COLUMNS) + 9) + "|")
-    for row in bench.summarize(records, run.repeat):
+    rows = bench.summarize(records, run.repeat, outside(run))
+    for row in rows:
         if row["runs"]:
             cells = " | ".join(cell(row, column) for column in COLUMNS)
             low, high = row["pass_95ci"]
@@ -133,10 +135,28 @@ def scores(run, records=None, title=None):
         counted = (row["attempted"], row["environment"], row.get("errors", 0), row["runs"], row.get("cases", "–"))
         counts = " | ".join(str(value) for value in counted)
         print(f"| {row['variant']} | {counts} | {rest} |")
+    outcomes(rows)
     show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
+
+
+def outcomes(rows):
+    """The final answers' outcomes against each case's target, over all scenarios and over the common supported ones:
+    breadth and reliability apart. Shown only for answers graded with outcomes."""
+    graded = [row for row in rows if row["runs"] and row["scopes"]["all"]["outcomes"]]
+    if graded:
+        print("\n| variant | scope | runs | cases | pass | pass 95% CI | " + " | ".join(OUTCOME_KINDS) + " |")
+        print("|---" * (len(OUTCOME_KINDS) + 6) + "|")
+        for row in graded:
+            for name, scope in row["scopes"].items():
+                low, high = scope["pass_95ci"]
+                shares = " | ".join(f"{scope['outcomes'][kind] / scope['runs']:.2f}" for kind in OUTCOME_KINDS)
+                print(
+                    f"| {row['variant']} | {name} | {scope['runs']} | {scope['cases']} | {scope['pass']:.2f} | "
+                    f"{low:.2f}–{high:.2f} | {shares} |"
+                )
 
 
 def show_basis(name, found):
@@ -298,9 +318,21 @@ def compare(a, b):
     print(f"- {b.name}: {', '.join(only_b) or 'none'}")
 
 
+def setup(settings):
+    """The bench a run was graded by: its plugin, contract, assists and the operations it ran in place of Olit's."""
+    operation = settings.get("operation") or settings.get("candidate")
+    return settings["plugin"], settings.get("contract", "dataset"), tuple(settings.get("assist") or ()), operation
+
+
+def outside(run):
+    """The underlying cases of the run's bench that some configuration cannot serve."""
+    definition = json.loads((bench.BENCH / run.meta["run"]["plugin"] / "cases.json").read_text())
+    return bench.unsupported(definition["cases"])
+
+
 def regrade(run):
     """The run's final answers graded again with the bench as it is now, and each verdict that changes."""
-    loaded = bench.Bench(run.meta["run"]["plugin"], run.meta["run"].get("contract", "dataset"))
+    loaded = bench.Bench(*setup(run.meta["run"]))
     cases = {case["id"]: case for case in loaded.cases}
     changed = []
     for record in run.records:
@@ -313,7 +345,7 @@ def regrade(run):
                     record["case"],
                     record["variant"],
                     last["passed"],
-                    now and verdict(now),
+                    now and f"{verdict(now)}, {now['outcome']}",
                     now and not now["passed"] and reason({**now, "answer": last["answer"]}),
                 )
             )
@@ -332,10 +364,10 @@ def regraded(runs):
     """The runs with every attempt graded again by the bench as it is now, each answer as recorded."""
     benches = {}
     for run in runs:
-        settings = run.meta["run"]
-        key = (settings["plugin"], settings.get("contract", "dataset"), tuple(settings.get("assist", [])))
+        plugin, contract, assist, operation = setup(run.meta["run"])
+        key = (plugin, contract, assist, json.dumps(operation, sort_keys=True))
         if key not in benches:
-            benches[key] = bench.Bench(*key)
+            benches[key] = bench.Bench(plugin, contract, assist, operation)
         loaded = benches[key]
         cases = {case["id"]: case for case in loaded.cases}
         for record in run.records:
