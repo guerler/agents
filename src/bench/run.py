@@ -41,7 +41,7 @@ TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
 MODELS = REPO / "models.json"
 RECORDS = REPO / "records" / "bench"
 SNAPSHOTS = REPO / "artifacts" / "bench"
-CANDIDATES = REPO / "candidates"
+OPERATIONS = REPO / "operations"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
 MAIN_VARIANTS = ("full", "none")
@@ -166,14 +166,14 @@ def galaxy_fixture(file):
     return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())
 
 
-def candidate_entry(name):
-    """A candidate by its name in candidates/candidates.json, or a single operation file by its path."""
+def operation_entry(name):
+    """An operation set by its name in operations/operations.json, or a single operation file by its path."""
     if name.endswith(".ts"):
         entry = {"name": pathlib.Path(name).stem, "files": [str(pathlib.Path(name).resolve())]}
     else:
-        table = json.loads((CANDIDATES / "candidates.json").read_text())
+        table = json.loads((OPERATIONS / "operations.json").read_text())
         if name not in table:
-            raise SystemExit(f"no candidate {name}; one of {', '.join(sorted(table))}")
+            raise SystemExit(f"no operation set {name}; one of {', '.join(sorted(table))}")
         entry = {"name": name, **table[name]}
     return entry
 
@@ -190,7 +190,7 @@ class Bench:
     that loads each dataset from the URL Galaxy serves it at, and nothing checks or corrects it before it is graded,
     as Galaxy renders a page's Vega block as written. A case's `native` entry holds what differs under it."""
 
-    def __init__(self, name, contract="dataset", assist=(), candidate=None):
+    def __init__(self, name, contract="dataset", assist=(), operation=None):
         unknown = set(assist) - {*ASSISTS, "checking"}
         if unknown or (assist and contract != "native"):
             raise SystemExit(f"assists {sorted(assist)} do not apply to the {contract} contract; of {ASSISTS}")
@@ -207,12 +207,14 @@ class Bench:
         self.contract = contract
         self.tool = NATIVE if contract == "native" else self.checker
         self.corrections = 0 if contract == "native" and "validation" not in assist else CORRECTION_ROUNDS
-        candidate = candidate or {}
-        if candidate and (contract != "dataset" or candidate.get("plugin", name) != name):
-            raise SystemExit(f"candidate {candidate['name']} runs on the {candidate.get('plugin')} bench's own tool")
-        self.candidate = candidate
-        self.supplied = tuple(candidate.get("supplied", ()))
-        self.cases = [contracted(case, candidate.get("cases", contract)) for case in phrased(self.definition["cases"])]
+        operation = operation or {}
+        if operation and (contract != "dataset" or operation.get("plugin", name) != name):
+            raise SystemExit(
+                f"operation set {operation['name']} runs on the {operation.get('plugin')} bench's own tool"
+            )
+        self.operation = operation
+        self.supplied = tuple(operation.get("supplied", ()))
+        self.cases = [contracted(case, operation.get("cases", contract)) for case in phrased(self.definition["cases"])]
         self.sources = self.definition.get("visualizations", {})
         self.variants = VARIANTS if self.sources else ("full",)
         self.main_variants = MAIN_VARIANTS if self.sources else ("full",)
@@ -253,8 +255,8 @@ class Bench:
         self.url = json.loads(self.server.stdout.readline())["url"]
         self.plugins = self.galaxy_call("bench/plugins")
         self.show(self.plugins)
-        bundles = [built(CANDIDATES / file) for file in candidate.get("files", ())]
-        self.agent = Olit(self.url, self.galaxy["urls"], candidates=bundles)
+        bundles = [built(OPERATIONS / file) for file in operation.get("files", ())]
+        self.agent = Olit(self.url, self.galaxy["urls"], bundles=bundles)
         self.serving = threading.Lock()
         self.files = {entry["id"]: str(entry["path"]) for entry in self.history.values() if servable(entry["shown"])}
         self.plots = {}
@@ -355,7 +357,7 @@ class Bench:
 
     def check(self, case, config, olit=False):
         """The bench's tool's verdict on a config; with `olit`, Olit's own tool's, as for right answers, which are
-        graded alike whichever candidate is under test."""
+        graded alike whichever operation is under test."""
         arguments = {"dataset_id": self.dataset_id(case), **config}
         if self.sources:
             arguments["visualization"] = self.visualization(case)
@@ -753,7 +755,7 @@ def uncommitted():
             "--",
             "evals/bench",
             "src/bench",
-            "candidates",
+            "operations",
             "models.json",
         ],
         capture_output=True,
@@ -977,9 +979,9 @@ def main():
         "missing format and parsing filled from Galaxy metadata, Vega's errors fed back for one correction",
     )
     parser.add_argument(
-        "--candidate",
-        help="a candidate from candidates/candidates.json, or an operation file, in place of Olit's operation of the "
-        "same name",
+        "--operation",
+        help="an operation set from operations/operations.json, or an operation file, in place of Olit's operation of "
+        "the same name",
     )
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--only", default="", help="run cases whose id contains this text")
@@ -993,7 +995,7 @@ def main():
     if changed and not args.allow_dirty:
         raise SystemExit(f"the bench differs from its commit: {changed}; commit it, or pass --allow-dirty")
     assist = tuple(name for name in args.assist.split(",") if name)
-    bench = Bench(args.plugin, args.contract, assist, candidate_entry(args.candidate) if args.candidate else None)
+    bench = Bench(args.plugin, args.contract, assist, operation_entry(args.operation) if args.operation else None)
     if bench.agent.versions()["dirty"] and not args.allow_dirty:
         bench.close()
         raise SystemExit("the agent's checkout differs from its commit; commit it, or pass --allow-dirty")
@@ -1022,7 +1024,7 @@ def main():
     RECORDS.mkdir(parents=True, exist_ok=True)
     named = bench.name if bench.contract == "dataset" else f"{bench.name}-{bench.contract}"
     named += "".join(f"+{name}" for name in bench.assists)
-    named += f"@{bench.candidate['name']}" if bench.candidate else ""
+    named += f"@{bench.operation['name']}" if bench.operation else ""
     out = RECORDS / f"{stamp}-{named}-{args.model}.jsonl"
     meta = {
         "started": started.isoformat(timespec="seconds"),
@@ -1037,12 +1039,12 @@ def main():
             "tag": args.tag,
             "help_seed": HELP_SEED,
             "assist": list(bench.assists),
-            "candidate": (
+            "operation": (
                 {
-                    **bench.candidate,
-                    "sha256": {file: sha256(CANDIDATES / file) for file in bench.candidate.get("files", ())},
+                    **bench.operation,
+                    "sha256": {file: sha256(OPERATIONS / file) for file in bench.operation.get("files", ())},
                 }
-                if bench.candidate
+                if bench.operation
                 else None
             ),
             "correction_rounds": bench.corrections,

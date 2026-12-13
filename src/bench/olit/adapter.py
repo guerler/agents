@@ -24,8 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 PRELOAD = HERE / "fetch.mjs"
 PLOTTED = HERE / "plotted.mjs"
 OPERATIONS = HERE / "operations.mjs"
-CANDIDATE = HERE / "candidate.mjs"
-BUILT = HERE.parents[2] / "build" / "candidates"
+BUNDLER = HERE / "bundle.mjs"
+BUILT = HERE.parents[2] / "build" / "operations"
 REGISTRY = "dist/operations.mjs"
 LIBRARIES = ("galaxy-charts", "galaxy-charts-xml-parser", "vega", "vega-lite")
 DISPLAY = "/api/datasets/{}/display"
@@ -80,24 +80,24 @@ def nested(case):
 
 
 def built(source):
-    """A candidate operation file bundled as if it sat among Olit's operations, with Olit's helpers and galaxy-ops."""
+    """An operation file bundled as if it sat among Olit's operations, with Olit's helpers and galaxy-ops."""
     source = pathlib.Path(source).resolve()
     out = BUILT / f"{source.parent.name}-{source.stem}.mjs"
-    subprocess.run(["node", str(CANDIDATE), str(subject.root()), str(source), str(out)], check=True)
+    subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out)], check=True)
     return out
 
 
 class Olit:
-    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized. A candidate's
+    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized. Bundled
     operations take the place of Olit's operations of the same name."""
 
-    def __init__(self, galaxy_url, urls, galaxy_key="bench", candidates=()):
+    def __init__(self, galaxy_url, urls, galaxy_key="bench", bundles=()):
         self.galaxy_url = galaxy_url
         self.galaxy_key = galaxy_key
         env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
         self.lock = threading.Lock()
         self.runner = subprocess.Popen(
-            ["node", str(OPERATIONS), str(subject.root() / REGISTRY), *map(str, candidates)],
+            ["node", str(OPERATIONS), str(subject.root() / REGISTRY), *map(str, bundles)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -117,7 +117,7 @@ class Olit:
 
     def call(self, tool, args, olit=False):
         """One operation call and what it answered: galaxy-ops' envelope, and its text as the model reads it. With
-        `olit`, Olit's own operation answers even where a candidate takes its place."""
+        `olit`, Olit's own operation answers even where another operation takes its place."""
         request = {"operation": tool, "arguments": args, "galaxy": self.galaxy_url, "key": self.galaxy_key}
         return self._ask({**request, "olit": olit})
 
