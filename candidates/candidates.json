@@ -1,0 +1,23 @@
+{
+  "native-plain": {
+    "plugin": "vega",
+    "files": ["vega_dataset/native-plain.ts"],
+    "cases": "native"
+  },
+  "native-validation": {
+    "plugin": "vega",
+    "files": ["vega_dataset/native-validation.ts"],
+    "cases": "native"
+  },
+  "native-loading": {
+    "plugin": "vega",
+    "files": ["vega_dataset/native-loading.ts"],
+    "cases": "native"
+  },
+  "native-plain+info": {
+    "plugin": "vega",
+    "files": ["vega_dataset/native-plain.ts", "vega_data_source/data-source.ts"],
+    "supplied": ["vega_data_source"],
+    "cases": "native"
+  }
+}
