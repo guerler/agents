@@ -9,9 +9,9 @@
     },
     {
       "id": "datatype",
-      "severity": "minor",
-      "why": "the collected datasets' datatype is set though the request did not ask for it",
-      "check": { "path": "arguments.datatype", "exists": false },
+      "severity": "material",
+      "why": "the datatype of collected datasets would change though the request did not ask for it",
+      "check": { "path": "relabels", "eq": 0 },
       "paths": ["arguments.datatype"]
     },
     {

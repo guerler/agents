@@ -3,10 +3,11 @@ the collection preview would build compared with the one the case expects.
 
 A case names one of the bench's `histories`, each a set of datasets and collections by key, served as its own history
 by the bench's Galaxy. The model is shown get_history_contents for that history and the tool's definition, and answers
-with {"arguments": {...}}. The bench runs the arguments with preview set, which builds nothing, and keeps two things
-apart: `collection`, the grouping the tool would build from them, the type and each element's name and datasets,
-which preview verifies; and `arguments`, as the model gave them, whose name, tags, datatype and preview the tool does
-not act on in preview, graded by the case's checks and the bench's guards.
+with {"arguments": {...}}. The bench runs the arguments with preview set, which builds nothing, and keeps apart what
+preview verifies: `collection`, the grouping the tool would build from them, the type and each element's name and
+datasets, and `relabels`, how many of those datasets the datatype would change; and `arguments`, as the model gave
+them, whose name, tags and preview the tool does not act on in preview, graded by the case's checks and the bench's
+guards.
 """
 
 import hashlib
@@ -71,7 +72,9 @@ def check(bench, case, config, olit=False):
     given = given if isinstance(given, dict) else {}
     answered = bench.agent.call(TOOL, {**given, "preview": True}, olit, unprojected=True)
     accepted = answered["envelope"].get("success") is not False and answered.get("state")
-    saved = {"collection": built(answered["state"]["grouping"]), "arguments": given} if accepted else None
+    state = answered.get("state") or {}
+    relabels = state.get("datatype_pending", 0)
+    saved = {"collection": built(state["grouping"]), "relabels": relabels, "arguments": given} if accepted else None
     return {"saved": saved, "refusal": None if accepted else answered["text"]}
 
 

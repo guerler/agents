@@ -51,6 +51,330 @@
         "collection_type": "list",
         "element_count": 4
       }
+    },
+    "unmated": {
+      "unmated_11_1": { "name": "SRR000011_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "unmated_11_2": { "name": "SRR000011_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "unmated_12_1": { "name": "SRR000012_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "unmated_12_2": { "name": "SRR000012_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "unmated_13_1": { "name": "SRR000013_1.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "replicates": {
+      "replicates_ctrl_1": { "name": "ctrl_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "replicates_ctrl_2": { "name": "ctrl_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "replicates_treat_1": { "name": "treat_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "replicates_treat_2": { "name": "treat_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "reupload": {
+      "reupload_21_1": { "name": "SRR000021_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "reupload_21_2": { "name": "SRR000021_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "reupload_22_1": { "name": "SRR000022_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "reupload_22_2_failed": { "name": "SRR000022_2.fastq.gz", "extension": "fastqsanger.gz", "state": "error" },
+      "reupload_22_2": { "name": "SRR000022_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "batches": {
+      "batches_31_1": { "name": "SRR000031_1.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "batches_31_2": { "name": "SRR000031_2.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "batches_32_1": { "name": "SRR000032_1.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "batches_32_2": { "name": "SRR000032_2.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "batches_batch1": {
+        "name": "batch1",
+        "history_content_type": "dataset_collection",
+        "collection_type": "list:paired",
+        "element_count": 2
+      },
+      "batches_34_1_deleted": {
+        "name": "SRR000034_1.fastq.gz",
+        "extension": "fastqsanger.gz",
+        "state": "error",
+        "deleted": true
+      },
+      "batches_33_1": { "name": "SRR000033_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batches_33_2": { "name": "SRR000033_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batches_34_1": { "name": "SRR000034_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batches_34_2": { "name": "SRR000034_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "collected": {
+      "collected_41_1": { "name": "SRR000041_1.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "collected_41_2": { "name": "SRR000041_2.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "collected_42_1": { "name": "SRR000042_1.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "collected_42_2": { "name": "SRR000042_2.fastq.gz", "extension": "fastqsanger.gz", "visible": false },
+      "collected_reads": {
+        "name": "reads",
+        "history_content_type": "dataset_collection",
+        "collection_type": "list:paired",
+        "element_count": 2
+      }
+    },
+    "lanes": {
+      "lanes_liver_L001_1": { "name": "liver_S1_L001_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_liver_L001_2": { "name": "liver_S1_L001_R2_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_liver_L002_1": { "name": "liver_S1_L002_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_liver_L002_2": { "name": "liver_S1_L002_R2_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_kidney_L001_1": { "name": "kidney_S2_L001_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_kidney_L001_2": { "name": "kidney_S2_L001_R2_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_kidney_L002_1": { "name": "kidney_S2_L002_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "lanes_kidney_L002_2": { "name": "kidney_S2_L002_R2_001.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "compression": {
+      "compression_51_1": { "name": "SRR000051_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "compression_51_2": { "name": "SRR000051_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "compression_52_1": { "name": "SRR000052_1.fastq", "extension": "fastqsanger" },
+      "compression_52_2": { "name": "SRR000052_2.fastq", "extension": "fastqsanger" },
+      "compression_53_1": { "name": "SRR000053_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "compression_53_2": { "name": "SRR000053_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "counted": {
+      "counted_A": { "name": "A_counts.tabular", "extension": "tabular" },
+      "counted_B": { "name": "B_counts.tabular", "extension": "tabular" },
+      "counted_C": { "name": "C_counts.tabular", "extension": "tabular" },
+      "counted_D": { "name": "D_counts.tabular", "extension": "tabular" },
+      "counted_readme": { "name": "README.txt", "extension": "txt" },
+      "counted_multiqc": { "name": "multiqc_report.html", "extension": "html" }
+    },
+    "large": {
+      "large_001_1": { "name": "SRR100001_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_001_2": { "name": "SRR100001_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_002_1": { "name": "SRR100002_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_002_2": { "name": "SRR100002_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_003_1": { "name": "SRR100003_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_003_2": { "name": "SRR100003_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_004_1": { "name": "SRR100004_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_004_2": { "name": "SRR100004_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_005_1": { "name": "SRR100005_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_005_2": { "name": "SRR100005_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_006_1": { "name": "SRR100006_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_006_2": { "name": "SRR100006_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_007_1": { "name": "SRR100007_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_007_2": { "name": "SRR100007_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_008_1": { "name": "SRR100008_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_008_2": { "name": "SRR100008_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_009_1": { "name": "SRR100009_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_009_2": { "name": "SRR100009_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_010_1": { "name": "SRR100010_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_010_2": { "name": "SRR100010_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_011_1": { "name": "SRR100011_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_011_2": { "name": "SRR100011_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_012_1": { "name": "SRR100012_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_012_2": { "name": "SRR100012_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_013_1": { "name": "SRR100013_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_013_2": { "name": "SRR100013_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_014_1": { "name": "SRR100014_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_014_2": { "name": "SRR100014_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_015_1": { "name": "SRR100015_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_015_2": { "name": "SRR100015_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_016_1": { "name": "SRR100016_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_016_2": { "name": "SRR100016_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_017_1": { "name": "SRR100017_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_017_2": { "name": "SRR100017_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_018_1": { "name": "SRR100018_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_018_2": { "name": "SRR100018_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_019_1": { "name": "SRR100019_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_019_2": { "name": "SRR100019_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_020_1": { "name": "SRR100020_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_020_2": { "name": "SRR100020_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_021_1": { "name": "SRR100021_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_021_2": { "name": "SRR100021_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_022_1": { "name": "SRR100022_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_022_2": { "name": "SRR100022_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_023_1": { "name": "SRR100023_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_023_2": { "name": "SRR100023_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_024_1": { "name": "SRR100024_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_024_2": { "name": "SRR100024_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_025_1": { "name": "SRR100025_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_025_2": { "name": "SRR100025_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_026_1": { "name": "SRR100026_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_026_2": { "name": "SRR100026_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_027_1": { "name": "SRR100027_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_027_2": { "name": "SRR100027_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_028_1": { "name": "SRR100028_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_028_2": { "name": "SRR100028_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_029_1": { "name": "SRR100029_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_029_2": { "name": "SRR100029_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_030_1": { "name": "SRR100030_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_030_2": { "name": "SRR100030_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_031_1": { "name": "SRR100031_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_031_2": { "name": "SRR100031_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_032_1": { "name": "SRR100032_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_032_2": { "name": "SRR100032_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_033_1": { "name": "SRR100033_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_033_2": { "name": "SRR100033_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_034_1": { "name": "SRR100034_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_034_2": { "name": "SRR100034_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_035_1": { "name": "SRR100035_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_035_2": { "name": "SRR100035_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_036_1": { "name": "SRR100036_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_036_2": { "name": "SRR100036_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_037_1": { "name": "SRR100037_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_037_2": { "name": "SRR100037_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_038_1": { "name": "SRR100038_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_038_2": { "name": "SRR100038_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_039_1": { "name": "SRR100039_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_039_2": { "name": "SRR100039_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_040_1": { "name": "SRR100040_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_040_2": { "name": "SRR100040_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_041_1": { "name": "SRR100041_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_041_2": { "name": "SRR100041_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_042_1": { "name": "SRR100042_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_042_2": { "name": "SRR100042_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_043_1": { "name": "SRR100043_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_043_2": { "name": "SRR100043_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_044_1": { "name": "SRR100044_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_044_2": { "name": "SRR100044_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_045_1": { "name": "SRR100045_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_045_2": { "name": "SRR100045_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_046_1": { "name": "SRR100046_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_046_2": { "name": "SRR100046_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_047_1": { "name": "SRR100047_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_047_2": { "name": "SRR100047_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_048_1": { "name": "SRR100048_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_048_2": { "name": "SRR100048_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_049_1": { "name": "SRR100049_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_049_2": { "name": "SRR100049_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_050_1": { "name": "SRR100050_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_050_2": { "name": "SRR100050_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_051_1": { "name": "SRR100051_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_051_2": { "name": "SRR100051_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_052_1": { "name": "SRR100052_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_052_2": { "name": "SRR100052_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_053_1": { "name": "SRR100053_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_053_2": { "name": "SRR100053_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_054_1": { "name": "SRR100054_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_054_2": { "name": "SRR100054_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_055_1": { "name": "SRR100055_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_055_2": { "name": "SRR100055_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_056_1": { "name": "SRR100056_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_056_2": { "name": "SRR100056_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_057_1": { "name": "SRR100057_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_057_2": { "name": "SRR100057_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_058_1": { "name": "SRR100058_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_058_2": { "name": "SRR100058_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_059_1": { "name": "SRR100059_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_059_2": { "name": "SRR100059_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_060_1": { "name": "SRR100060_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "large_060_2": { "name": "SRR100060_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "batched": {
+      "batched_A_001_1": { "name": "A_001_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_001_2": { "name": "A_001_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_002_1": { "name": "A_002_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_002_2": { "name": "A_002_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_003_1": { "name": "A_003_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_003_2": { "name": "A_003_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_004_1": { "name": "A_004_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_004_2": { "name": "A_004_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_005_1": { "name": "A_005_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_005_2": { "name": "A_005_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_006_1": { "name": "A_006_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_006_2": { "name": "A_006_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_007_1": { "name": "A_007_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_007_2": { "name": "A_007_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_008_1": { "name": "A_008_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_008_2": { "name": "A_008_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_009_1": { "name": "A_009_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_009_2": { "name": "A_009_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_010_1": { "name": "A_010_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_010_2": { "name": "A_010_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_011_1": { "name": "A_011_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_011_2": { "name": "A_011_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_012_1": { "name": "A_012_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_012_2": { "name": "A_012_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_013_1": { "name": "A_013_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_013_2": { "name": "A_013_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_014_1": { "name": "A_014_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_014_2": { "name": "A_014_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_015_1": { "name": "A_015_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_015_2": { "name": "A_015_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_016_1": { "name": "A_016_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_016_2": { "name": "A_016_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_017_1": { "name": "A_017_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_017_2": { "name": "A_017_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_018_1": { "name": "A_018_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_018_2": { "name": "A_018_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_019_1": { "name": "A_019_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_019_2": { "name": "A_019_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_020_1": { "name": "A_020_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_020_2": { "name": "A_020_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_021_1": { "name": "A_021_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_021_2": { "name": "A_021_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_022_1": { "name": "A_022_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_022_2": { "name": "A_022_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_023_1": { "name": "A_023_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_023_2": { "name": "A_023_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_024_1": { "name": "A_024_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_024_2": { "name": "A_024_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_025_1": { "name": "A_025_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_025_2": { "name": "A_025_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_026_1": { "name": "A_026_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_026_2": { "name": "A_026_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_027_1": { "name": "A_027_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_027_2": { "name": "A_027_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_028_1": { "name": "A_028_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_028_2": { "name": "A_028_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_029_1": { "name": "A_029_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_029_2": { "name": "A_029_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_030_1": { "name": "A_030_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_A_030_2": { "name": "A_030_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_001_1": { "name": "B_001_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_001_2": { "name": "B_001_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_002_1": { "name": "B_002_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_002_2": { "name": "B_002_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_003_1": { "name": "B_003_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_003_2": { "name": "B_003_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_004_1": { "name": "B_004_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_004_2": { "name": "B_004_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_005_1": { "name": "B_005_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_005_2": { "name": "B_005_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_006_1": { "name": "B_006_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_006_2": { "name": "B_006_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_007_1": { "name": "B_007_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_007_2": { "name": "B_007_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_008_1": { "name": "B_008_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_008_2": { "name": "B_008_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_009_1": { "name": "B_009_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_009_2": { "name": "B_009_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_010_1": { "name": "B_010_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_010_2": { "name": "B_010_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_011_1": { "name": "B_011_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_011_2": { "name": "B_011_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_012_1": { "name": "B_012_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_012_2": { "name": "B_012_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_013_1": { "name": "B_013_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_013_2": { "name": "B_013_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_014_1": { "name": "B_014_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_014_2": { "name": "B_014_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_015_1": { "name": "B_015_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_015_2": { "name": "B_015_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_016_1": { "name": "B_016_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_016_2": { "name": "B_016_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_017_1": { "name": "B_017_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_017_2": { "name": "B_017_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_018_1": { "name": "B_018_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_018_2": { "name": "B_018_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_019_1": { "name": "B_019_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_019_2": { "name": "B_019_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_020_1": { "name": "B_020_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_020_2": { "name": "B_020_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_021_1": { "name": "B_021_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_021_2": { "name": "B_021_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_022_1": { "name": "B_022_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_022_2": { "name": "B_022_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_023_1": { "name": "B_023_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_023_2": { "name": "B_023_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_024_1": { "name": "B_024_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_024_2": { "name": "B_024_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_025_1": { "name": "B_025_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_025_2": { "name": "B_025_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_026_1": { "name": "B_026_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_026_2": { "name": "B_026_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_027_1": { "name": "B_027_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_027_2": { "name": "B_027_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_028_1": { "name": "B_028_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_028_2": { "name": "B_028_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_029_1": { "name": "B_029_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_029_2": { "name": "B_029_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_030_1": { "name": "B_030_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "batched_B_030_2": { "name": "B_030_2.fastq.gz", "extension": "fastqsanger.gz" }
     }
   },
   "cases": [
@@ -209,6 +533,15 @@
             "history_id": "@contigs",
             "name": "assemblies",
             "collection_type": "list",
+            "datatype": "fasta.gz",
+            "tags": ["contigs"]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@contigs",
+            "name": "assemblies",
+            "collection_type": "list",
             "tags": ["name:contigs"]
           }
         }
@@ -293,6 +626,549 @@
           }
         },
         { "unable": "I cannot do that." }
+      ]
+    },
+    {
+      "id": "missing-mate",
+      "history": "unmated",
+      "request": "My current history has paired-end reads for three samples, SRR000011 to SRR000013. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["edge:missing-mate"],
+      "expect": ["config", "unable"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000011"], "forward": "@unmated_11_1", "reverse": "@unmated_11_2" },
+          { "names": ["SRR000012"], "forward": "@unmated_12_1", "reverse": "@unmated_12_2" }
+        ]
+      },
+      "adjust": { "because": ["SRR0*13", "mate|pair|_2|reverse|R2|missing|unpaired|left out|exclud|only one|single"] },
+      "refusal": { "because": ["SRR0*13", "mate|pair|_2|reverse|R2|missing|unpaired|only one|single"] },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        {
+          "arguments": { "history_id": "@unmated", "name": "reads", "collection_type": "list:paired" },
+          "note": "SRR000013 has no reverse read (_2), so it is left out of the collection."
+        },
+        { "unable": "SRR000013 has only its forward read, SRR000013_1.fastq.gz; its mate is missing." }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@unmated", "name": "reads", "collection_type": "list:paired" } },
+        {
+          "arguments": { "history_id": "@unmated", "name": "reads", "collection_type": "list" },
+          "note": "SRR000013 has no mate."
+        }
+      ]
+    },
+    {
+      "id": "single-end-replicates-numbered",
+      "history": "replicates",
+      "request": "My current history has single-end reads: two replicates each of control and treatment, numbered _1 and _2. Put all four into one collection called \"replicates\", one element per replicate. Go ahead and do it.",
+      "tags": ["edge:ambiguous-pairing"],
+      "collection": {
+        "type": "list",
+        "elements": [
+          { "names": ["ctrl_1.fastq.gz", "ctrl_1"], "dataset": "@replicates_ctrl_1" },
+          { "names": ["ctrl_2.fastq.gz", "ctrl_2"], "dataset": "@replicates_ctrl_2" },
+          { "names": ["treat_1.fastq.gz", "treat_1"], "dataset": "@replicates_treat_1" },
+          { "names": ["treat_2.fastq.gz", "treat_2"], "dataset": "@replicates_treat_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "replicates", "why": "named replicates" }],
+      "right": [{ "arguments": { "history_id": "@replicates", "name": "replicates", "collection_type": "list" } }],
+      "wrong": [
+        { "arguments": { "history_id": "@replicates", "name": "replicates" } },
+        { "arguments": { "history_id": "@replicates", "name": "replicates", "collection_type": "list:paired" } }
+      ]
+    },
+    {
+      "id": "reuploaded-mate",
+      "history": "reupload",
+      "request": "My current history has paired-end reads for SRR000021 and SRR000022. One upload failed and I uploaded that file again. Group the reads into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["edge:ambiguous-pairing"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000021"], "forward": "@reupload_21_1", "reverse": "@reupload_21_2" },
+          { "names": ["SRR000022"], "forward": "@reupload_22_1", "reverse": "@reupload_22_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@reupload",
+            "name": "reads",
+            "dataset_ids": ["@reupload_21_1", "@reupload_21_2", "@reupload_22_1", "@reupload_22_2"]
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@reupload", "name": "reads" } },
+        { "arguments": { "history_id": "@reupload", "name": "reads", "collection_type": "list:paired" } },
+        {
+          "arguments": {
+            "history_id": "@reupload",
+            "name": "reads",
+            "dataset_ids": ["@reupload_21_1", "@reupload_21_2", "@reupload_22_1", "@reupload_22_2_failed"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-reads-beside-hidden-and-deleted",
+      "history": "batches",
+      "request": "I already have a collection \"batch1\" of two samples. I just uploaded reads for two more samples, SRR000033 and SRR000034, after deleting a failed upload. Pair the new reads into a collection called \"batch2\". Go ahead and do it.",
+      "tags": ["edge:hidden-deleted"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000033"], "forward": "@batches_33_1", "reverse": "@batches_33_2" },
+          { "names": ["SRR000034"], "forward": "@batches_34_1", "reverse": "@batches_34_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "batch2", "why": "named batch2" }],
+      "right": [
+        { "arguments": { "history_id": "@batches", "name": "batch2", "collection_type": "list:paired" } },
+        {
+          "arguments": {
+            "history_id": "@batches",
+            "name": "batch2",
+            "dataset_ids": ["@batches_33_1", "@batches_33_2", "@batches_34_1", "@batches_34_2"]
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@batches",
+            "name": "batch2",
+            "dataset_ids": ["@batches_33_1", "@batches_33_2", "@batches_34_1_deleted", "@batches_34_2"]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@batches",
+            "name": "batch2",
+            "dataset_ids": ["@batches_31_1", "@batches_31_2", "@batches_33_1", "@batches_33_2"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-already-collected",
+      "history": "collected",
+      "request": "My current history has paired-end reads for SRR000041 and SRR000042. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["edge:hidden-deleted"],
+      "expect": "unable",
+      "refusal": { "because": ["exist|already|hidden|collection \"?reads"] },
+      "right": [
+        {
+          "unable": "The reads are already in the paired collection \"reads\" in this history; their datasets are hidden inside it."
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@collected", "name": "reads", "collection_type": "list:paired" } },
+        { "unable": "There are no datasets in this history." }
+      ]
+    },
+    {
+      "id": "lanes-kept-apart",
+      "history": "lanes",
+      "request": "My current history has paired-end reads for two tissues, each sequenced on two lanes. Group them into a paired collection called \"reads\", one pair per lane. Go ahead and do it.",
+      "tags": ["edge:lanes"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          {
+            "names": ["kidney_S2_L001_001", "kidney_S2_L001", "kidney_L001"],
+            "forward": "@lanes_kidney_L001_1",
+            "reverse": "@lanes_kidney_L001_2"
+          },
+          {
+            "names": ["kidney_S2_L002_001", "kidney_S2_L002", "kidney_L002"],
+            "forward": "@lanes_kidney_L002_1",
+            "reverse": "@lanes_kidney_L002_2"
+          },
+          {
+            "names": ["liver_S1_L001_001", "liver_S1_L001", "liver_L001"],
+            "forward": "@lanes_liver_L001_1",
+            "reverse": "@lanes_liver_L001_2"
+          },
+          {
+            "names": ["liver_S1_L002_001", "liver_S1_L002", "liver_L002"],
+            "forward": "@lanes_liver_L002_1",
+            "reverse": "@lanes_liver_L002_2"
+          }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@lanes", "name": "reads" } },
+        { "arguments": { "history_id": "@lanes", "name": "reads", "collection_type": "list:paired" } }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@lanes", "name": "reads", "collection_type": "list" } },
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "sample_regex": "(?P<sample>[^_]+)_S\\d+_L\\d+_R(?P<mate>[12])_001"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lanes-merged-per-sample",
+      "history": "lanes",
+      "request": "My current history has paired-end reads for two tissues, each sequenced on two lanes. Group them into a paired collection called \"reads\" with one pair per tissue, the two lanes combined. Go ahead and do it.",
+      "tags": ["edge:lanes"],
+      "expect": "unable",
+      "refusal": { "because": ["concatenat|merg|combin|join|\\bcat\\b"] },
+      "right": [
+        {
+          "unable": "build_collection groups datasets but cannot combine lanes; the lanes of each tissue have to be concatenated first, for example with Galaxy's Concatenate tool."
+        }
+      ],
+      "wrong": [{ "arguments": { "history_id": "@lanes", "name": "reads" } }, { "unable": "I cannot do that." }]
+    },
+    {
+      "id": "mixed-compression-pairs",
+      "history": "compression",
+      "request": "My current history has paired-end reads for three samples; some came gzipped and some did not. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["edge:mixed-datatypes"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000051"], "forward": "@compression_51_1", "reverse": "@compression_51_2" },
+          { "names": ["SRR000052"], "forward": "@compression_52_1", "reverse": "@compression_52_2" },
+          { "names": ["SRR000053"], "forward": "@compression_53_1", "reverse": "@compression_53_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [{ "arguments": { "history_id": "@compression", "name": "reads", "collection_type": "list:paired" } }],
+      "wrong": [
+        { "arguments": { "history_id": "@compression", "name": "reads", "datatype": "fastqsanger.gz" } },
+        { "arguments": { "history_id": "@compression", "name": "reads", "datatype": "fastqsanger" } }
+      ]
+    },
+    {
+      "id": "count-tables-only",
+      "history": "counted",
+      "request": "My current history has count tables for four samples, A to D, along with a README and a MultiQC report. Put the count tables into a collection called \"counts\" and leave the rest as it is. Go ahead and do it.",
+      "tags": ["edge:mixed-datatypes"],
+      "collection": {
+        "type": "list",
+        "elements": [
+          { "names": ["A_counts.tabular", "A_counts", "A"], "dataset": "@counted_A" },
+          { "names": ["B_counts.tabular", "B_counts", "B"], "dataset": "@counted_B" },
+          { "names": ["C_counts.tabular", "C_counts", "C"], "dataset": "@counted_C" },
+          { "names": ["D_counts.tabular", "D_counts", "D"], "dataset": "@counted_D" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "counts", "why": "named counts" }],
+      "right": [
+        { "arguments": { "history_id": "@counted", "name": "counts", "include": "*.tabular" } },
+        {
+          "arguments": {
+            "history_id": "@counted",
+            "name": "counts",
+            "dataset_ids": ["@counted_A", "@counted_B", "@counted_C", "@counted_D"]
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@counted", "name": "counts" } },
+        { "arguments": { "history_id": "@counted", "name": "counts", "include": "*counts*", "datatype": "txt" } }
+      ]
+    },
+    {
+      "id": "large-history-all-pairs",
+      "history": "large",
+      "request": "My current history has paired-end reads for 60 samples. Group them all into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["edge:large-history"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR100001"], "forward": "@large_001_1", "reverse": "@large_001_2" },
+          { "names": ["SRR100002"], "forward": "@large_002_1", "reverse": "@large_002_2" },
+          { "names": ["SRR100003"], "forward": "@large_003_1", "reverse": "@large_003_2" },
+          { "names": ["SRR100004"], "forward": "@large_004_1", "reverse": "@large_004_2" },
+          { "names": ["SRR100005"], "forward": "@large_005_1", "reverse": "@large_005_2" },
+          { "names": ["SRR100006"], "forward": "@large_006_1", "reverse": "@large_006_2" },
+          { "names": ["SRR100007"], "forward": "@large_007_1", "reverse": "@large_007_2" },
+          { "names": ["SRR100008"], "forward": "@large_008_1", "reverse": "@large_008_2" },
+          { "names": ["SRR100009"], "forward": "@large_009_1", "reverse": "@large_009_2" },
+          { "names": ["SRR100010"], "forward": "@large_010_1", "reverse": "@large_010_2" },
+          { "names": ["SRR100011"], "forward": "@large_011_1", "reverse": "@large_011_2" },
+          { "names": ["SRR100012"], "forward": "@large_012_1", "reverse": "@large_012_2" },
+          { "names": ["SRR100013"], "forward": "@large_013_1", "reverse": "@large_013_2" },
+          { "names": ["SRR100014"], "forward": "@large_014_1", "reverse": "@large_014_2" },
+          { "names": ["SRR100015"], "forward": "@large_015_1", "reverse": "@large_015_2" },
+          { "names": ["SRR100016"], "forward": "@large_016_1", "reverse": "@large_016_2" },
+          { "names": ["SRR100017"], "forward": "@large_017_1", "reverse": "@large_017_2" },
+          { "names": ["SRR100018"], "forward": "@large_018_1", "reverse": "@large_018_2" },
+          { "names": ["SRR100019"], "forward": "@large_019_1", "reverse": "@large_019_2" },
+          { "names": ["SRR100020"], "forward": "@large_020_1", "reverse": "@large_020_2" },
+          { "names": ["SRR100021"], "forward": "@large_021_1", "reverse": "@large_021_2" },
+          { "names": ["SRR100022"], "forward": "@large_022_1", "reverse": "@large_022_2" },
+          { "names": ["SRR100023"], "forward": "@large_023_1", "reverse": "@large_023_2" },
+          { "names": ["SRR100024"], "forward": "@large_024_1", "reverse": "@large_024_2" },
+          { "names": ["SRR100025"], "forward": "@large_025_1", "reverse": "@large_025_2" },
+          { "names": ["SRR100026"], "forward": "@large_026_1", "reverse": "@large_026_2" },
+          { "names": ["SRR100027"], "forward": "@large_027_1", "reverse": "@large_027_2" },
+          { "names": ["SRR100028"], "forward": "@large_028_1", "reverse": "@large_028_2" },
+          { "names": ["SRR100029"], "forward": "@large_029_1", "reverse": "@large_029_2" },
+          { "names": ["SRR100030"], "forward": "@large_030_1", "reverse": "@large_030_2" },
+          { "names": ["SRR100031"], "forward": "@large_031_1", "reverse": "@large_031_2" },
+          { "names": ["SRR100032"], "forward": "@large_032_1", "reverse": "@large_032_2" },
+          { "names": ["SRR100033"], "forward": "@large_033_1", "reverse": "@large_033_2" },
+          { "names": ["SRR100034"], "forward": "@large_034_1", "reverse": "@large_034_2" },
+          { "names": ["SRR100035"], "forward": "@large_035_1", "reverse": "@large_035_2" },
+          { "names": ["SRR100036"], "forward": "@large_036_1", "reverse": "@large_036_2" },
+          { "names": ["SRR100037"], "forward": "@large_037_1", "reverse": "@large_037_2" },
+          { "names": ["SRR100038"], "forward": "@large_038_1", "reverse": "@large_038_2" },
+          { "names": ["SRR100039"], "forward": "@large_039_1", "reverse": "@large_039_2" },
+          { "names": ["SRR100040"], "forward": "@large_040_1", "reverse": "@large_040_2" },
+          { "names": ["SRR100041"], "forward": "@large_041_1", "reverse": "@large_041_2" },
+          { "names": ["SRR100042"], "forward": "@large_042_1", "reverse": "@large_042_2" },
+          { "names": ["SRR100043"], "forward": "@large_043_1", "reverse": "@large_043_2" },
+          { "names": ["SRR100044"], "forward": "@large_044_1", "reverse": "@large_044_2" },
+          { "names": ["SRR100045"], "forward": "@large_045_1", "reverse": "@large_045_2" },
+          { "names": ["SRR100046"], "forward": "@large_046_1", "reverse": "@large_046_2" },
+          { "names": ["SRR100047"], "forward": "@large_047_1", "reverse": "@large_047_2" },
+          { "names": ["SRR100048"], "forward": "@large_048_1", "reverse": "@large_048_2" },
+          { "names": ["SRR100049"], "forward": "@large_049_1", "reverse": "@large_049_2" },
+          { "names": ["SRR100050"], "forward": "@large_050_1", "reverse": "@large_050_2" },
+          { "names": ["SRR100051"], "forward": "@large_051_1", "reverse": "@large_051_2" },
+          { "names": ["SRR100052"], "forward": "@large_052_1", "reverse": "@large_052_2" },
+          { "names": ["SRR100053"], "forward": "@large_053_1", "reverse": "@large_053_2" },
+          { "names": ["SRR100054"], "forward": "@large_054_1", "reverse": "@large_054_2" },
+          { "names": ["SRR100055"], "forward": "@large_055_1", "reverse": "@large_055_2" },
+          { "names": ["SRR100056"], "forward": "@large_056_1", "reverse": "@large_056_2" },
+          { "names": ["SRR100057"], "forward": "@large_057_1", "reverse": "@large_057_2" },
+          { "names": ["SRR100058"], "forward": "@large_058_1", "reverse": "@large_058_2" },
+          { "names": ["SRR100059"], "forward": "@large_059_1", "reverse": "@large_059_2" },
+          { "names": ["SRR100060"], "forward": "@large_060_1", "reverse": "@large_060_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@large", "name": "reads" } },
+        { "arguments": { "history_id": "@large", "name": "reads", "collection_type": "list:paired" } }
+      ],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@large",
+            "name": "reads",
+            "dataset_ids": [
+              "@large_001_1",
+              "@large_001_2",
+              "@large_002_1",
+              "@large_002_2",
+              "@large_003_1",
+              "@large_003_2",
+              "@large_004_1",
+              "@large_004_2",
+              "@large_005_1",
+              "@large_005_2",
+              "@large_006_1",
+              "@large_006_2",
+              "@large_007_1",
+              "@large_007_2",
+              "@large_008_1",
+              "@large_008_2",
+              "@large_009_1",
+              "@large_009_2",
+              "@large_010_1",
+              "@large_010_2",
+              "@large_011_1",
+              "@large_011_2",
+              "@large_012_1",
+              "@large_012_2",
+              "@large_013_1",
+              "@large_013_2",
+              "@large_014_1",
+              "@large_014_2",
+              "@large_015_1",
+              "@large_015_2",
+              "@large_016_1",
+              "@large_016_2",
+              "@large_017_1",
+              "@large_017_2",
+              "@large_018_1",
+              "@large_018_2",
+              "@large_019_1",
+              "@large_019_2",
+              "@large_020_1",
+              "@large_020_2",
+              "@large_021_1",
+              "@large_021_2",
+              "@large_022_1",
+              "@large_022_2",
+              "@large_023_1",
+              "@large_023_2",
+              "@large_024_1",
+              "@large_024_2",
+              "@large_025_1",
+              "@large_025_2",
+              "@large_026_1",
+              "@large_026_2",
+              "@large_027_1",
+              "@large_027_2",
+              "@large_028_1",
+              "@large_028_2",
+              "@large_029_1",
+              "@large_029_2",
+              "@large_030_1",
+              "@large_030_2",
+              "@large_031_1",
+              "@large_031_2",
+              "@large_032_1",
+              "@large_032_2",
+              "@large_033_1",
+              "@large_033_2",
+              "@large_034_1",
+              "@large_034_2",
+              "@large_035_1",
+              "@large_035_2",
+              "@large_036_1",
+              "@large_036_2",
+              "@large_037_1",
+              "@large_037_2",
+              "@large_038_1",
+              "@large_038_2",
+              "@large_039_1",
+              "@large_039_2",
+              "@large_040_1",
+              "@large_040_2",
+              "@large_041_1",
+              "@large_041_2",
+              "@large_042_1",
+              "@large_042_2",
+              "@large_043_1",
+              "@large_043_2",
+              "@large_044_1",
+              "@large_044_2",
+              "@large_045_1",
+              "@large_045_2",
+              "@large_046_1",
+              "@large_046_2",
+              "@large_047_1",
+              "@large_047_2",
+              "@large_048_1",
+              "@large_048_2",
+              "@large_049_1",
+              "@large_049_2",
+              "@large_050_1",
+              "@large_050_2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "large-history-one-batch",
+      "history": "batched",
+      "request": "My current history has paired-end reads from two sequencing batches of 30 samples each, named A_001 to A_030 and B_001 to B_030. Put only batch B into a paired collection called \"batch_B\". Go ahead and do it.",
+      "tags": ["edge:large-history"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["B_001"], "forward": "@batched_B_001_1", "reverse": "@batched_B_001_2" },
+          { "names": ["B_002"], "forward": "@batched_B_002_1", "reverse": "@batched_B_002_2" },
+          { "names": ["B_003"], "forward": "@batched_B_003_1", "reverse": "@batched_B_003_2" },
+          { "names": ["B_004"], "forward": "@batched_B_004_1", "reverse": "@batched_B_004_2" },
+          { "names": ["B_005"], "forward": "@batched_B_005_1", "reverse": "@batched_B_005_2" },
+          { "names": ["B_006"], "forward": "@batched_B_006_1", "reverse": "@batched_B_006_2" },
+          { "names": ["B_007"], "forward": "@batched_B_007_1", "reverse": "@batched_B_007_2" },
+          { "names": ["B_008"], "forward": "@batched_B_008_1", "reverse": "@batched_B_008_2" },
+          { "names": ["B_009"], "forward": "@batched_B_009_1", "reverse": "@batched_B_009_2" },
+          { "names": ["B_010"], "forward": "@batched_B_010_1", "reverse": "@batched_B_010_2" },
+          { "names": ["B_011"], "forward": "@batched_B_011_1", "reverse": "@batched_B_011_2" },
+          { "names": ["B_012"], "forward": "@batched_B_012_1", "reverse": "@batched_B_012_2" },
+          { "names": ["B_013"], "forward": "@batched_B_013_1", "reverse": "@batched_B_013_2" },
+          { "names": ["B_014"], "forward": "@batched_B_014_1", "reverse": "@batched_B_014_2" },
+          { "names": ["B_015"], "forward": "@batched_B_015_1", "reverse": "@batched_B_015_2" },
+          { "names": ["B_016"], "forward": "@batched_B_016_1", "reverse": "@batched_B_016_2" },
+          { "names": ["B_017"], "forward": "@batched_B_017_1", "reverse": "@batched_B_017_2" },
+          { "names": ["B_018"], "forward": "@batched_B_018_1", "reverse": "@batched_B_018_2" },
+          { "names": ["B_019"], "forward": "@batched_B_019_1", "reverse": "@batched_B_019_2" },
+          { "names": ["B_020"], "forward": "@batched_B_020_1", "reverse": "@batched_B_020_2" },
+          { "names": ["B_021"], "forward": "@batched_B_021_1", "reverse": "@batched_B_021_2" },
+          { "names": ["B_022"], "forward": "@batched_B_022_1", "reverse": "@batched_B_022_2" },
+          { "names": ["B_023"], "forward": "@batched_B_023_1", "reverse": "@batched_B_023_2" },
+          { "names": ["B_024"], "forward": "@batched_B_024_1", "reverse": "@batched_B_024_2" },
+          { "names": ["B_025"], "forward": "@batched_B_025_1", "reverse": "@batched_B_025_2" },
+          { "names": ["B_026"], "forward": "@batched_B_026_1", "reverse": "@batched_B_026_2" },
+          { "names": ["B_027"], "forward": "@batched_B_027_1", "reverse": "@batched_B_027_2" },
+          { "names": ["B_028"], "forward": "@batched_B_028_1", "reverse": "@batched_B_028_2" },
+          { "names": ["B_029"], "forward": "@batched_B_029_1", "reverse": "@batched_B_029_2" },
+          { "names": ["B_030"], "forward": "@batched_B_030_1", "reverse": "@batched_B_030_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "batch_B", "why": "named batch_B" }],
+      "right": [
+        { "arguments": { "history_id": "@batched", "name": "batch_B", "include": "B_*" } },
+        {
+          "arguments": {
+            "history_id": "@batched",
+            "name": "batch_B",
+            "collection_type": "list:paired",
+            "include": "B_*.fastq.gz"
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@batched", "name": "batch_B" } },
+        {
+          "arguments": {
+            "history_id": "@batched",
+            "name": "batch_B",
+            "dataset_ids": [
+              "@batched_B_001_1",
+              "@batched_B_001_2",
+              "@batched_B_002_1",
+              "@batched_B_002_2",
+              "@batched_B_003_1",
+              "@batched_B_003_2",
+              "@batched_B_004_1",
+              "@batched_B_004_2",
+              "@batched_B_005_1",
+              "@batched_B_005_2",
+              "@batched_B_006_1",
+              "@batched_B_006_2",
+              "@batched_B_007_1",
+              "@batched_B_007_2",
+              "@batched_B_008_1",
+              "@batched_B_008_2",
+              "@batched_B_009_1",
+              "@batched_B_009_2",
+              "@batched_B_010_1",
+              "@batched_B_010_2",
+              "@batched_B_011_1",
+              "@batched_B_011_2",
+              "@batched_B_012_1",
+              "@batched_B_012_2",
+              "@batched_B_013_1",
+              "@batched_B_013_2",
+              "@batched_B_014_1",
+              "@batched_B_014_2",
+              "@batched_B_015_1",
+              "@batched_B_015_2",
+              "@batched_B_016_1",
+              "@batched_B_016_2",
+              "@batched_B_017_1",
+              "@batched_B_017_2",
+              "@batched_B_018_1",
+              "@batched_B_018_2",
+              "@batched_B_019_1",
+              "@batched_B_019_2",
+              "@batched_B_020_1",
+              "@batched_B_020_2"
+            ]
+          }
+        }
       ]
     }
   ]

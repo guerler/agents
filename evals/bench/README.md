@@ -116,17 +116,23 @@ holds what is particular to the tool). Each case names one of the bench's `histo
 collections by key, some hidden, served as its own history. The model is shown `get_history_contents` for it and the
 tool's definition, and answers `{arguments}` or `{unable}`. Six cases follow the live scenarios they are tagged with
 (`from:<scenario>`): plain and Illumina pairs, archive paths, a flat list, pairs in a mixed history, and splitting an
-existing collection, which the tool declines.
+existing collection, which the tool declines. The others, tagged `edge:<kind>`, are the cases collection building
+meets in practice: a missing mate, numbered single-end replicates and a failed upload beside its re-upload
+(`ambiguous-pairing`), new reads beside hidden and deleted ones and reads already collected (`hidden-deleted`), lanes
+kept apart or to be combined, reads compressed and not and count tables beside other files (`mixed-datatypes`), and
+histories longer than the listing's first page (`large-history`).
 
 The bench runs the arguments with `preview` set, which builds nothing, and grades two things apart:
 
 - **built:** what preview verifies. Its refusals (ids that are not visible, a datatype that drops the compression, no
   collection found) make an answer invalid, with one correction round. Otherwise the grouping it would build, its type
   and each element's name and datasets, must be the case's `collection`, written by hand: each element lists the
-  names it may take and its datasets, `@<item>` as in answers.
-- **arguments:** what preview does not act on: the name, tags and datatype, checked by the case's `intent` on
-  `arguments.*`, and `preview` itself, which the `preview` guard fails since it builds nothing. Unrequested
-  datatypes and tags are minor guards.
+  names it may take and its datasets, `@<item>` as in answers. Preview also counts the datasets whose datatype the
+  answer would change (`relabels`): changing any the request did not ask to is a material guard, since it relabels
+  the user's datasets, while a datatype they already have changes nothing.
+- **arguments:** what preview does not act on: the name, tags and datatype asked for, checked by the case's `intent`
+  on `arguments.*`, and `preview` itself, which the `preview` guard fails since it builds nothing. Unrequested tags
+  are a minor guard.
 
 What happens after preview (the datatype change, the collection Galaxy holds, its tags) is left to the live scenarios,
 as is a model's second call after reading a preview.
