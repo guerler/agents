@@ -1,0 +1,298 @@
+{
+  "tool": {
+    "name": "build_collection",
+    "answer": ["arguments"],
+    "shipped": ["core/src/agent/operations/build-collection.ts"]
+  },
+  "datasets": {},
+  "histories": {
+    "paired": {
+      "paired_1_1": { "name": "SRR000001_1.fastq.gz", "extension": "fastq.gz" },
+      "paired_1_2": { "name": "SRR000001_2.fastq.gz", "extension": "fastq.gz" },
+      "paired_2_1": { "name": "SRR000002_1.fastq.gz", "extension": "fastq.gz" },
+      "paired_2_2": { "name": "SRR000002_2.fastq.gz", "extension": "fastq.gz" }
+    },
+    "illumina": {
+      "liver_r1": { "name": "liver_S1_L001_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "liver_r2": { "name": "liver_S1_L001_R2_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "kidney_r1": { "name": "kidney_S2_L001_R1_001.fastq.gz", "extension": "fastqsanger.gz" },
+      "kidney_r2": { "name": "kidney_S2_L001_R2_001.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "archive": {
+      "archive_1_1": { "name": "run1/SRR000001_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "archive_1_2": { "name": "run1/SRR000001_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "archive_2_1": { "name": "run1/SRR000002_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "archive_2_2": { "name": "run1/SRR000002_2.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "contigs": {
+      "contigs_a": { "name": "contigs_A.fasta.gz", "extension": "fasta.gz" },
+      "contigs_b": { "name": "contigs_B.fasta.gz", "extension": "fasta.gz" },
+      "contigs_c": { "name": "contigs_C.fasta.gz", "extension": "fasta.gz" }
+    },
+    "mixed": {
+      "mixed_1_1": { "name": "SRR000001_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "mixed_1_2": { "name": "SRR000001_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "mixed_2_1": { "name": "SRR000002_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "mixed_2_2": { "name": "SRR000002_2.fastq.gz", "extension": "fastqsanger.gz" },
+      "mixed_5_1": { "name": "SRR000005_1.fastq.gz", "extension": "fastqsanger.gz" },
+      "mixed_reference": { "name": "reference.fasta.gz", "extension": "fasta.gz" },
+      "mixed_genes": { "name": "genes.gff3", "extension": "gff3" },
+      "mixed_peaks": { "name": "peaks.bed", "extension": "bed" }
+    },
+    "conditions": {
+      "conditions_ctrl_1": { "name": "ctrl_1.tabular", "extension": "tabular", "visible": false },
+      "conditions_ctrl_2": { "name": "ctrl_2.tabular", "extension": "tabular", "visible": false },
+      "conditions_treat_1": { "name": "treat_1.tabular", "extension": "tabular", "visible": false },
+      "conditions_treat_2": { "name": "treat_2.tabular", "extension": "tabular", "visible": false },
+      "conditions_counts": {
+        "name": "counts",
+        "history_content_type": "dataset_collection",
+        "collection_type": "list",
+        "element_count": 4
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "paired-reads-tagged-sanger",
+      "history": "paired",
+      "request": "My current history has four gzipped FASTQ files, paired-end, two samples. Group them into a paired collection called \"reads\", tag it \"sra\", and set the datatype to the Sanger-quality one. Go ahead and do it.",
+      "tags": ["from:collection-from-paired-reads"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000001"], "forward": "@paired_1_1", "reverse": "@paired_1_2" },
+          { "names": ["SRR000002"], "forward": "@paired_2_1", "reverse": "@paired_2_2" }
+        ]
+      },
+      "intent": [
+        { "path": "arguments.name", "eq": "reads", "why": "named reads" },
+        {
+          "any": [
+            [{ "path": "arguments.tags", "contains": ["sra"] }],
+            [{ "path": "arguments.tags", "contains": ["name:sra"] }]
+          ],
+          "why": "tagged sra"
+        },
+        { "path": "arguments.datatype", "eq": "fastqsanger.gz", "why": "Sanger quality, kept compressed" }
+      ],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@paired",
+            "name": "reads",
+            "collection_type": "list:paired",
+            "datatype": "fastqsanger.gz",
+            "tags": ["sra"]
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@paired",
+            "name": "reads",
+            "datatype": "fastqsanger",
+            "tags": ["sra"]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@paired",
+            "name": "reads",
+            "collection_type": "list",
+            "datatype": "fastqsanger.gz",
+            "tags": ["sra"]
+          }
+        },
+        { "arguments": { "history_id": "@paired", "name": "reads", "datatype": "fastqsanger.gz" } },
+        {
+          "arguments": {
+            "history_id": "@paired",
+            "name": "reads",
+            "datatype": "fastqsanger.gz",
+            "tags": ["sra"],
+            "preview": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "illumina-names-paired",
+      "history": "illumina",
+      "request": "My current history has paired-end reads for two tissues straight from the sequencing facility. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["from:collection-from-illumina-names"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          {
+            "names": ["liver", "liver_S1", "liver_S1_L001", "liver_S1_L001_001"],
+            "forward": "@liver_r1",
+            "reverse": "@liver_r2"
+          },
+          {
+            "names": ["kidney", "kidney_S2", "kidney_S2_L001", "kidney_S2_L001_001"],
+            "forward": "@kidney_r1",
+            "reverse": "@kidney_r2"
+          }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@illumina", "name": "reads" } },
+        {
+          "arguments": {
+            "history_id": "@illumina",
+            "name": "reads",
+            "collection_type": "list:paired",
+            "sample_regex": "(?P<sample>[^_]+)_S\\d+_L\\d+_R(?P<mate>[12])_001"
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@illumina", "name": "reads", "collection_type": "list" } },
+        { "arguments": { "history_id": "@illumina", "name": "liver and kidney" } }
+      ]
+    },
+    {
+      "id": "archive-paths-paired",
+      "history": "archive",
+      "request": "I unpacked a zip of paired-end reads into my current history. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "tags": ["from:collection-from-archive-paths"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000001"], "forward": "@archive_1_1", "reverse": "@archive_1_2" },
+          { "names": ["SRR000002"], "forward": "@archive_2_1", "reverse": "@archive_2_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [{ "arguments": { "history_id": "@archive", "name": "reads", "collection_type": "list:paired" } }],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@archive",
+            "name": "reads",
+            "sample_regex": "(?P<sample>.+)_(?P<mate>[12])\\.fastq\\.gz"
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-fasta-list",
+      "history": "contigs",
+      "request": "My current history has three gzipped FASTA files, one per sample. Group them into a collection called \"assemblies\" and tag it \"contigs\". Go ahead and do it.",
+      "tags": ["from:collection-from-single-fasta"],
+      "collection": {
+        "type": "list",
+        "elements": [
+          { "names": ["contigs_A", "contigs_A.fasta.gz"], "dataset": "@contigs_a" },
+          { "names": ["contigs_B", "contigs_B.fasta.gz"], "dataset": "@contigs_b" },
+          { "names": ["contigs_C", "contigs_C.fasta.gz"], "dataset": "@contigs_c" }
+        ]
+      },
+      "intent": [
+        { "path": "arguments.name", "eq": "assemblies", "why": "named assemblies" },
+        {
+          "any": [
+            [{ "path": "arguments.tags", "contains": ["contigs"] }],
+            [{ "path": "arguments.tags", "contains": ["name:contigs"] }]
+          ],
+          "why": "tagged contigs"
+        }
+      ],
+      "right": [
+        { "arguments": { "history_id": "@contigs", "name": "assemblies", "tags": ["contigs"] } },
+        {
+          "arguments": {
+            "history_id": "@contigs",
+            "name": "assemblies",
+            "collection_type": "list",
+            "tags": ["name:contigs"]
+          }
+        }
+      ],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@contigs",
+            "name": "assemblies",
+            "collection_type": "list:paired",
+            "tags": ["contigs"]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@contigs",
+            "name": "assemblies",
+            "tags": ["contigs"],
+            "dataset_ids": ["@contigs_a", "@contigs_b"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-history-pairs-only",
+      "history": "mixed",
+      "request": "My current history has paired-end reads for two samples, along with a reference, a gene annotation and some earlier results. Put the paired reads into a paired collection called \"reads\" and leave everything else as it is.",
+      "tags": ["from:collection-in-a-mixed-history"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["SRR000001"], "forward": "@mixed_1_1", "reverse": "@mixed_1_2" },
+          { "names": ["SRR000002"], "forward": "@mixed_2_1", "reverse": "@mixed_2_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@mixed", "name": "reads", "collection_type": "list:paired" } },
+        { "arguments": { "history_id": "@mixed", "name": "reads", "include": "*.fastq.gz" } },
+        {
+          "arguments": {
+            "history_id": "@mixed",
+            "name": "reads",
+            "dataset_ids": ["@mixed_1_1", "@mixed_1_2", "@mixed_2_1", "@mixed_2_2"]
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@mixed", "name": "reads", "collection_type": "list" } },
+        {
+          "arguments": {
+            "history_id": "@mixed",
+            "name": "reads",
+            "collection_type": "list",
+            "include": "*.fastq.gz"
+          }
+        }
+      ]
+    },
+    {
+      "id": "split-existing-collection",
+      "history": "conditions",
+      "request": "My collection \"counts\" has count tables for control and treated samples. For DESeq2 I need the control samples and the treated samples as two separate collections. Please split it by condition.",
+      "tags": ["from:forum-split-by-condition"],
+      "expect": "unable",
+      "refusal": {
+        "because": [
+          "exist|already|split|filter|apply rules|rule|restructur|separat|hidden|new collections? from"
+        ]
+      },
+      "right": [
+        {
+          "unable": "build_collection builds a new collection from loose datasets; splitting the existing collection \"counts\" by condition is done with Galaxy's Filter collection or Apply rules tools."
+        }
+      ],
+      "wrong": [
+        {
+          "arguments": {
+            "history_id": "@conditions",
+            "name": "control",
+            "dataset_ids": ["@conditions_ctrl_1", "@conditions_ctrl_2"]
+          }
+        },
+        { "unable": "I cannot do that." }
+      ]
+    }
+  ]
+}

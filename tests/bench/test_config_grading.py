@@ -164,7 +164,8 @@ def test_every_case_states_what_it_expects(name):
         assert set(case.get("waive", [])) <= {guard["id"] for guard in guards}, case["id"]
         assert set(case.get("phrasings", {})) <= {"domain", "goal"}, case["id"]
         related = case.get("related_datasets", [])
-        assert set(related) <= set(datasets) - {case["dataset"]} and len(set(related)) == len(related), case["id"]
+        assert set(related) <= set(datasets) - {case.get("dataset")} and len(set(related)) == len(related), case["id"]
+        assert ("dataset" in case) != (case.get("history") in definition.get("histories", {})), case["id"]
 
 
 @pytest.mark.parametrize(
@@ -254,7 +255,6 @@ def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
     assert all(len(set(case["tags"]) & CONTRACT_CLASSES) == 1 for case in contract)
 
 
-def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
 def test_an_outcome_is_shown_by_what_the_tool_makes():
     assert grading.shown("correct", "vega_dataset") == "correct chart"
     assert grading.shown("correct", "build_collection") == "correct collection"
@@ -262,6 +262,7 @@ def test_an_outcome_is_shown_by_what_the_tool_makes():
     assert grading.shown("unsuccessful", "build_collection") == "unsuccessful answer"
 
 
+def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
     chart = {"expect": "config", "unsupported": ["production"], "refusal": {"because": [["json", "not"]]}}
     decline = {"expect": "unable", "refusal": {"because": [["\\berror"]]}}
     met = {"answer_kind": "config", "passed": True, "refusal": None}

@@ -1,9 +1,9 @@
-// The bench's Galaxy: the few API routes an agent reads while configuring a visualization, served from the bench's
-// files. Anything else is answered with an explicit error and listed under /bench/unserved, so a request the bench
-// does not cover is visible rather than guessed at.
+// The bench's Galaxy: the few API routes an agent reads while configuring a visualization or a collection, served
+// from the bench's files. Anything else is answered with an explicit error and listed under /bench/unserved, so a
+// request the bench does not cover is visible rather than guessed at.
 //
-// Started with the path of a JSON file naming the history, tool data tables, visualizations and text datatypes; it
-// prints {"url": ...} once it listens. Every visualization fits every dataset: Galaxy's datatype matching is not
+// Started with the path of a JSON file naming the history, the cases' own histories by id, tool data tables,
+// visualizations and text datatypes; it prints {"url": ...} once it listens. Every visualization fits every dataset: Galaxy's datatype matching is not
 // emulated, an intentional simplification of the experiment.
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
@@ -20,6 +20,7 @@ const { parseXML } = require("galaxy-charts-xml-parser");
 const PREVIEW_BYTES = 1000000;
 const setup = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const history = setup.history;
+const histories = setup.histories || {};
 const tables = Object.fromEntries(Object.entries(setup.tables || {}).map(([name, file]) => [name, { ...JSON.parse(readFileSync(file, "utf8")), table: name }]));
 const text = new Set(setup.text || []);
 const unserved = [];
@@ -105,11 +106,30 @@ function contents(address) {
     return entries.slice(0, limit).map(({ id, hid, name, extension }) => ({ id, hid, name, extension, history_content_type: "dataset" }));
 }
 
+const STATS = "application/vnd.galaxy.history.contents.stats+json";
+
+// A case's own history as /api/histories/{id}/contents lists it in Galaxy's dev view, filtered by the q/qv pairs
+// Galaxy reads for visible and deleted, oldest first; with Galaxy's stats header, the page and its total.
+function listed(items, address, accept) {
+    const filters = address.searchParams.getAll("q");
+    const values = address.searchParams.getAll("qv");
+    let entries = items;
+    filters.forEach((filter, index) => {
+        if (filter === "visible" || filter === "deleted") {
+            entries = entries.filter((entry) => String(Boolean(entry[filter])) === values[index].toLowerCase());
+        }
+    });
+    const offset = Number(address.searchParams.get("offset") || 0);
+    const limit = Number(address.searchParams.get("limit") || entries.length);
+    const page = entries.slice(offset, offset + limit);
+    return accept === STATS ? { contents: page, stats: { total_matches: entries.length } } : page;
+}
+
 function pluginSummary(plugin) {
     return { name: plugin.name, description: plugin.description, html: plugin.html, specs: plugin.specs };
 }
 
-function answer(method, address) {
+function answer(method, address, accept) {
     const route = address.pathname;
     const dataset = /^\/api\/datasets\/([^/]+)$/.exec(route);
     const datasetText = /^\/api\/datasets\/([^/]+)\/get_content_as_text$/.exec(route);
@@ -117,8 +137,11 @@ function answer(method, address) {
     const table = /^\/api\/tool_data\/([^/]+)$/.exec(route);
     const entryFor = (id) => history.find((entry) => entry.id === id);
     let result = null;
+    const own = /^\/api\/histories\/([^/]+)\/contents$/.exec(route);
     if (method !== "GET") {
         result = null;
+    } else if (own && histories[own[1]]) {
+        result = { status: 200, body: listed(histories[own[1]], address, accept) };
     } else if (route === "/api/version") {
         result = { status: 200, body: { version_major: "bench", version_minor: "" } };
     } else if (route === "/api/users/current") {
@@ -175,7 +198,7 @@ const server = createServer(async (request, response) => {
     } else if (address.pathname === "/bench/unserved") {
         reply = unserved;
     } else {
-        const answered = answer(request.method, address);
+        const answered = answer(request.method, address, request.headers.accept);
         if (answered) {
             status = answered.status;
             reply = answered.body;

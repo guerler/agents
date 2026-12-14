@@ -108,6 +108,29 @@ python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.htm
 An HTML page of the given snapshots: valid@2 against pass, the outcomes of the final answers, each operation set
 against the production snapshot of its bench, and the paired effect of full help texts against none.
 
+## Evaluating build_collection
+
+The `collections` bench passes its answers to `build_collection`, core's operation, which Olit's operations build
+leaves out: the tool's `shipped` names the file the bench bundles from the checkout (`src/bench/build_collection.py`
+holds what is particular to the tool). Each case names one of the bench's `histories`, a set of datasets and
+collections by key, some hidden, served as its own history. The model is shown `get_history_contents` for it and the
+tool's definition, and answers `{arguments}` or `{unable}`. Six cases follow the live scenarios they are tagged with
+(`from:<scenario>`): plain and Illumina pairs, archive paths, a flat list, pairs in a mixed history, and splitting an
+existing collection, which the tool declines.
+
+The bench runs the arguments with `preview` set, which builds nothing, and grades two things apart:
+
+- **built:** what preview verifies. Its refusals (ids that are not visible, a datatype that drops the compression, no
+  collection found) make an answer invalid, with one correction round. Otherwise the grouping it would build, its type
+  and each element's name and datasets, must be the case's `collection`, written by hand: each element lists the
+  names it may take and its datasets, `@<item>` as in answers.
+- **arguments:** what preview does not act on: the name, tags and datatype, checked by the case's `intent` on
+  `arguments.*`, and `preview` itself, which the `preview` guard fails since it builds nothing. Unrequested
+  datatypes and tags are minor guards.
+
+What happens after preview (the datatype change, the collection Galaxy holds, its tags) is left to the live scenarios,
+as is a model's second call after reading a preview.
+
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.
@@ -165,7 +188,9 @@ python3 src/bench/replay.py artifacts/bench/<snapshot>.jsonl.gz --operation oper
 ```
 
 Then name it in `operations/operations.json`: `plugin`, `files` (relative to `operations/`), and optionally
-`supplied`, operations the bench calls for each dataset and shows the model as calls already made.
+`supplied`, operations the bench calls for each dataset and shows the model as calls already made, and `beside`, the
+folder of the checkout the files are written for, such as `core/src/agent/operations` for a `build_collection`
+variant importing `./dataset-grouping`.
 
 ### Adding a bench
 
@@ -268,6 +293,7 @@ galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when
 src/bench/run.py               runner and grading, the engine
 src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
+src/bench/build_collection.py  the collections bench: case histories, preview check, structure comparison
 src/bench/galaxy_api.mjs       the bench's Galaxy
 src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
 src/bench/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader

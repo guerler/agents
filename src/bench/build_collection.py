@@ -1,0 +1,96 @@
+"""The bench's build_collection tool: a case's history as Galaxy lists it, the model's arguments run in preview, and
+the collection preview would build compared with the one the case expects.
+
+A case names one of the bench's `histories`, each a set of datasets and collections by key, served as its own history
+by the bench's Galaxy. The model is shown get_history_contents for that history and the tool's definition, and answers
+with {"arguments": {...}}. The bench runs the arguments with preview set, which builds nothing, and keeps two things
+apart: `collection`, the grouping the tool would build from them, the type and each element's name and datasets,
+which preview verifies; and `arguments`, as the model gave them, whose name, tags, datatype and preview the tool does
+not act on in preview, graded by the case's checks and the bench's guards.
+"""
+
+import hashlib
+
+TOOL = "build_collection"
+SYSTEM = (
+    "You organize datasets in Galaxy histories. Below are the tool calls already made for this request, each with "
+    "what it returned: the contents of the user's current history, and the definition of the tool your answer is "
+    'passed to. Answer the user\'s request with one JSON object only: either {"arguments": {...}}, the arguments for '
+    'build_collection, or {"unable": "<reason>"} when build_collection cannot do what is asked with this history. '
+    'When the result differs from what was asked, add "note": "<what differs and why>" to it.'
+)
+ROW = {"state": "ok", "deleted": False, "purged": False, "visible": True, "tags": []}
+
+
+def stable(*parts):
+    return hashlib.sha256("/".join(parts).encode()).hexdigest()[:16]
+
+
+def histories(bench, definition):
+    """Each history by key: its id, and its items as Galaxy lists them, in order, with ids by item key."""
+    found = {}
+    for key, items in definition.items():
+        history_id = stable(bench, "history", key)
+        rows = []
+        ids = {}
+        for hid, (item, entry) in enumerate(items.items(), 1):
+            ids[item] = stable(bench, key, item)
+            kind = entry.get("history_content_type", "dataset")
+            extra = {"populated_state": "ok"} if kind == "dataset_collection" else {}
+            rows.append(
+                {"id": ids[item], "hid": hid, "history_id": history_id, "history_content_type": kind, **ROW, **extra}
+                | entry
+            )
+        found[key] = {"id": history_id, "rows": rows, "ids": ids}
+    return found
+
+
+def context(agent, history_id):
+    return [
+        agent.made("get_history_contents", {"history_id": history_id}),
+        {"tool": TOOL, "definition": agent.definition(TOOL)},
+    ]
+
+
+def built(grouping):
+    """The collection a grouping would build: its type and each element's name and datasets."""
+    elements = []
+    for element in grouping["elements"]:
+        inner = {item["name"]: item["id"] for item in element.get("element_identifiers") or []}
+        elements.append({"name": element["name"], **(inner or {"dataset": element["id"]})})
+    return {"type": grouping["structure"], "elements": elements}
+
+
+def check(agent, config, olit=False):
+    """The tool's verdict on an answer's arguments, run with preview: what it would build and the arguments as given,
+    or its refusal as the model reads it."""
+    given = config.get("arguments")
+    given = given if isinstance(given, dict) else {}
+    answered = agent.call(TOOL, {**given, "preview": True}, olit, unprojected=True)
+    accepted = answered["envelope"].get("success") is not False and answered.get("state")
+    saved = {"collection": built(answered["state"]["grouping"]), "arguments": given} if accepted else None
+    return {"saved": saved, "refusal": None if accepted else answered["text"]}
+
+
+def matches(element, expected):
+    datasets = {key: value for key, value in expected.items() if key != "names"}
+    return element["name"] in expected["names"] and {k: v for k, v in element.items() if k != "name"} == datasets
+
+
+def compare(collection, expected):
+    """Whether the collection is the one expected: the same type, and each element one of the expected ones, holding
+    the same datasets under one of the names it may take. `differences` says what differs."""
+    remaining = list(expected["elements"])
+    unexpected = []
+    for element in collection["elements"]:
+        found = [index for index, candidate in enumerate(remaining) if matches(element, candidate)]
+        if found:
+            remaining.pop(found[0])
+        else:
+            unexpected.append(element)
+    differences = (
+        ([f"type {collection['type']}, not {expected['type']}"] if collection["type"] != expected["type"] else [])
+        + [f"unexpected element {element}" for element in unexpected]
+        + [f"missing element {element}" for element in remaining]
+    )
+    return {"reference": None if differences else 0, "differences": differences, "infrastructure": []}

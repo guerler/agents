@@ -27,6 +27,9 @@ class Stub:
     def visualization(self, case):
         return "stub"
 
+    def key(self, case, variant):
+        return bench.reference(variant, "stub", case["dataset"], "stub")
+
 
 def test_a_request_with_an_incomplete_context_is_not_put_to_the_model(monkeypatch):
     def chat(*args):

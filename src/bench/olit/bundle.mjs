@@ -3,9 +3,9 @@ import { findPackageJSON } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [root, source, out] = process.argv.slice(2).map((path) => resolve(path));
+const [root, source, out, beside] = process.argv.slice(2).map((path) => resolve(path));
 const olit = join(root, "olit");
-const placed = join(olit, "src", "agent", "operations", "__operation__.ts");
+const placed = join(beside ?? join(olit, "src", "agent", "operations"), "__operation__.ts");
 const SHARED = /^(@galaxyproject\/galaxy-ops(\/.*)?|vega|vega-lite)$/;
 
 const manifest = findPackageJSON("vite", pathToFileURL(join(olit, "package.json")).href);

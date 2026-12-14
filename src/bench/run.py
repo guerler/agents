@@ -31,7 +31,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import generated, grading
+from bench import build_collection, generated, grading
 from bench.olit.adapter import Olit, built
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -86,6 +86,7 @@ SYSTEMS["vega_dataset"] = (
     'cannot be charted as asked. When the chart differs from what was asked, add "note": "<what differs and why>" '
     "to it."
 )
+SYSTEMS[build_collection.TOOL] = build_collection.SYSTEM
 
 
 def inputs_of(inputs):
@@ -143,8 +144,13 @@ class Bench:
     in place of its own, such as a state other than ok, and `generate` the generator in generated.py that makes the
     file, whose hash `sha256` states. Help variants apply to benches with XMLs; the others run `full`.
 
+    A bench whose tool is build_collection holds `histories` instead, one per case, each served as its own history;
+    see build_collection.py. A tool's `shipped` names the files of Olit's checkout that ship it where Olit's operations
+    build leaves it out.
+
     `operation` is an operation set from operations/operations.json, run in place of Olit's operations of the same
-    names; without one, the configuration is `production`, Olit's own."""
+    names, its files bundled `beside` the folder that entry names, if any; without one, the configuration is
+    `production`, Olit's own."""
 
     def __init__(self, name, operation=None):
         folder = BENCH / name
@@ -182,12 +188,17 @@ class Bench:
                 "record": galaxy_fixture(path)["record"],
                 "shown": entry.get("shown", {}),
             }
+        self.histories = build_collection.histories(name, self.definition.get("histories", {}))
+        self.listed = {key: entry["id"] for key, entry in self.histories.items()} | {
+            item: id for entry in self.histories.values() for item, id in entry["ids"].items()
+        }
         served = self.definition.get("sources", {})
         self.galaxy = {
             "history": [
                 {**{key: value for key, value in entry.items() if key != "path"}, "file": str(entry["path"])}
                 for entry in self.history.values()
             ],
+            "histories": {entry["id"]: entry["rows"] for entry in self.histories.values()},
             "tables": {table: str(folder / file) for table, file in served.get("tool_data", {}).items()},
             "urls": {url: str(folder / file) for url, file in served.get("urls", {}).items()},
             "visualizations": {key: str(folder / entry["file"]) for key, entry in self.sources.items()},
@@ -202,8 +213,8 @@ class Bench:
         self.url = json.loads(self.server.stdout.readline())["url"]
         self.plugins = self.galaxy_call("bench/plugins")
         self.show(self.plugins)
-        bundles = [built(OPERATIONS / file) for file in operation.get("files", ())]
-        self.agent = Olit(self.url, self.galaxy["urls"], bundles=bundles)
+        bundles = [built(OPERATIONS / file, operation.get("beside")) for file in operation.get("files", ())]
+        self.agent = Olit(self.url, self.galaxy["urls"], bundles=bundles, shipped=self.tool.get("shipped", ()))
         self.serving = threading.Lock()
         self.files = {entry["id"]: str(entry["path"]) for entry in self.history.values() if servable(entry["shown"])}
         self.plots = {}
@@ -241,14 +252,29 @@ class Bench:
     def dataset_id(self, case):
         return self.history[case["dataset"]]["id"]
 
+    def collecting(self):
+        return self.tool["name"] == build_collection.TOOL
+
+    def key(self, case, variant):
+        """The key of the system message a case's request is put with."""
+        return (
+            f"{variant}/{case['history']}"
+            if self.collecting()
+            else reference(variant, self.visualization(case), case["dataset"], self.name, related_datasets(case))
+        )
+
     def context(self, case):
         """The tool calls gathering a request's context, and the requests the bench's Galaxy did not serve for it."""
-        related = [self.history[key]["id"] for key in related_datasets(case)]
-        return self.served(
-            lambda: self.agent.context(
-                self.tool["name"], self.visualization(case), self.dataset_id(case), related, self.supplied
+        if self.collecting():
+            gathered = self.served(lambda: build_collection.context(self.agent, self.histories[case["history"]]["id"]))
+        else:
+            related = [self.history[key]["id"] for key in related_datasets(case)]
+            gathered = self.served(
+                lambda: self.agent.context(
+                    self.tool["name"], self.visualization(case), self.dataset_id(case), related, self.supplied
+                )
             )
-        )
+        return gathered
 
     def resolve(self, value):
         """An answer with each "@<dataset>" replaced by the id the bench's Galaxy serves that dataset under, also
@@ -258,7 +284,11 @@ class Bench:
         elif isinstance(value, list):
             resolved = [self.resolve(item) for item in value]
         elif isinstance(value, str):
-            resolved = re.sub(r"@(\w+)", lambda found: self.history.get(found[1], {}).get("id", found[0]), value)
+            resolved = re.sub(
+                r"@(\w+)",
+                lambda found: self.history.get(found[1], {}).get("id") or self.listed.get(found[1], found[0]),
+                value,
+            )
         else:
             resolved = value
         return resolved
@@ -266,12 +296,15 @@ class Bench:
     def check(self, case, config, olit=False):
         """The bench's tool's verdict on a config; with `olit`, Olit's own tool's, as for right answers, which are
         graded alike whichever operation is under test."""
-        arguments = {"dataset_id": self.dataset_id(case), **config}
-        if self.sources:
-            arguments["visualization"] = self.visualization(case)
-        checked, unserved = self.served(
-            lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"], olit)
-        )
+        if self.collecting():
+            checked, unserved = self.served(lambda: build_collection.check(self.agent, config, olit))
+        else:
+            arguments = {"dataset_id": self.dataset_id(case), **config}
+            if self.sources:
+                arguments["visualization"] = self.visualization(case)
+            checked, unserved = self.served(
+                lambda: self.agent.check(self.tool["name"], arguments, self.tool["accepted"], olit)
+            )
         return {**checked, "unserved": unserved}
 
     def evaluate(self, spec):
@@ -331,10 +364,22 @@ class Bench:
         return compared(self.tool, case)
 
     def grade(self, case, answer):
-        compare = (lambda saved: self.compare(case, saved)) if self.compares(case) else None
-        draws = self.draws if self.tool.get("plotted") and compare is None else None
+        if self.collecting():
+            expected = self.resolve(case.get("collection"))
+            compare = (lambda saved: build_collection.compare(saved["collection"], expected)) if expected else None
+            draws = None
+        else:
+            compare = (lambda saved: self.compare(case, saved)) if self.compares(case) else None
+            draws = self.draws if self.tool.get("plotted") and compare is None else None
         result = grade(
-            case, answer, lambda config: self.check(case, config), self.guards, self.tool["answer"], compare, draws
+            case,
+            answer,
+            lambda config: self.check(case, config),
+            self.guards,
+            self.tool["answer"],
+            compare,
+            draws,
+            "built" if self.collecting() else "plotted",
         )
         supported = self.configuration not in case.get("unsupported", [])
         return {**result, "outcome": grading.outcome(case, answer or {}, result, supported)}
@@ -480,11 +525,12 @@ def basis(tool, cases):
     )
 
 
-def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=None, draws=None):
+def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=None, draws=None, measure="plotted"):
     """`check` is the agent's verdict on the answer's `fields`: what it accepts, or its refusal, and the requests the
     bench's Galaxy did not serve while checking it. A verdict reached without them is the environment's failure, not
-    the model's. `compare`, where given, tells whether what an accepted config plots is what a right answer plots;
-    `draws`, for a case graded by its checks alone, what it plots, which has to hold data.
+    the model's. `compare`, where given, tells whether what an accepted config plots, or for a collection builds, is
+    what a right answer does, kept under `measure`; `draws`, for a case graded by its checks alone, what it plots,
+    which has to hold data.
 
     `intent` holds every check; `common` leaves the checks that bind data, such as a field name, to the plotted
     comparison where there is one, so that it does not depend on how columns are named."""
@@ -514,14 +560,14 @@ def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=No
             result["adjustment"] = grading.adjustment(case, answer.get("note"))
             measured = compare or draws
             if measured is not None:
-                result["plotted"] = measured(saved)
-                result["environment"] += result["plotted"].get("infrastructure", [])
+                result[measure] = measured(saved)
+                result["environment"] += result[measure].get("infrastructure", [])
             shared = (
                 "config" in expected
                 and not material(result["unrequested"])
                 and result["adjustment"] != "silent"
-                and (compare is None or result["plotted"]["reference"] is not None)
-                and (draws is None or result["plotted"]["items"] > 0)
+                and (compare is None or result[measure]["reference"] is not None)
+                and (draws is None or result[measure]["items"] > 0)
             )
             result["intent"] = shared and all(item["ok"] for item in result["checks"])
             result["common"] = shared and all(
@@ -588,7 +634,7 @@ def retry_message(reason):
 def run_one(job, context):
     case, variant, repeat = job
     bench, settings, key, pacer, system_messages, unserved = context
-    ref = reference(variant, bench.visualization(case), case["dataset"], bench.name, related_datasets(case))
+    ref = bench.key(case, variant)
     messages = [{"role": "system", "content": system_messages[ref]}, {"role": "user", "content": case["request"]}]
     # The conversation as sent, with the system message named by its key in meta.prompt.system_messages.
     transcript = [{"role": "system", "ref": ref}, messages[1]]
@@ -908,7 +954,7 @@ def main():
     for variant in variants:
         bench.show({name: help_variant(plugin, variant) for name, plugin in bench.plugins.items()})
         for case in cases:
-            ref = reference(variant, bench.visualization(case), case["dataset"], bench.name, related_datasets(case))
+            ref = bench.key(case, variant)
             if ref not in contexts:
                 contexts[ref], context_unserved[ref] = bench.context(case)
     bench.show(bench.plugins)
@@ -950,6 +996,7 @@ def main():
             for name in visualizations
         },
         "datasets": dataset_files(bench.history),
+        "histories": {key: {"id": entry["id"], "rows": entry["rows"]} for key, entry in bench.histories.items()},
         "sources": {
             "tool_data": {table: served(file) for table, file in bench.galaxy["tables"].items()},
             "urls": {url: served(file) for url, file in bench.galaxy["urls"].items()},

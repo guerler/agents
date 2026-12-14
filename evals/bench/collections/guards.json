@@ -1,0 +1,25 @@
+{
+  "guards": [
+    {
+      "id": "preview",
+      "severity": "material",
+      "why": "preview builds nothing, so the collection asked for is not built",
+      "check": { "not": { "path": "arguments.preview", "eq": true } },
+      "paths": ["arguments.preview"]
+    },
+    {
+      "id": "datatype",
+      "severity": "minor",
+      "why": "the collected datasets' datatype is set though the request did not ask for it",
+      "check": { "path": "arguments.datatype", "exists": false },
+      "paths": ["arguments.datatype"]
+    },
+    {
+      "id": "tags",
+      "severity": "minor",
+      "why": "the collection is tagged though the request did not ask for it",
+      "check": { "any": [[{ "path": "arguments.tags", "exists": false }], [{ "path": "arguments.tags", "len": 0 }]] },
+      "paths": ["arguments.tags"]
+    }
+  ]
+}

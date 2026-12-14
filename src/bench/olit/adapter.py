@@ -6,7 +6,7 @@ whose first lines the record's peek already holds. For show_visualization: get_v
 get_dataset_details for the dataset and any related datasets, and get_visualization_options for each property the
 schema marks with gx_source, once per conditional case. For vega_dataset: get_dataset_details, and the tool's
 definition as Olit offers it to the model. An answer is checked by the tool it is meant for; show_visualization runs
-the checks save_visualization runs and saves nothing.
+the checks save_visualization runs and saves nothing. build_collection's context and check are in build_collection.py.
 """
 
 import hashlib
@@ -76,25 +76,34 @@ def nested(case):
     return config
 
 
-def built(source):
-    """An operation file bundled as if it sat among Olit's operations, with Olit's helpers and galaxy-ops."""
+def built(source, beside=None):
+    """An operation file bundled with Olit's helpers and galaxy-ops, as if it sat among Olit's operations, or in
+    `beside`, a folder of the checkout, such as that of the operation it replaces."""
     source = pathlib.Path(source).resolve()
     out = BUILT / f"{source.parent.name}-{source.stem}.mjs"
-    subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out)], check=True)
+    placed = [str(subject.root() / beside)] if beside else []
+    subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out), *placed], check=True)
     return out
 
 
 class Olit:
-    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized. Bundled
-    operations take the place of Olit's operations of the same name."""
+    """Olit's operations, run directly with galaxy-ops against the bench's Galaxy; calls are serialized. `shipped` are
+    Olit's operations its operations build leaves out, such as core's, bundled from its checkout. Bundled operations
+    take the place of Olit's operations of the same name."""
 
-    def __init__(self, galaxy_url, urls, galaxy_key="bench", bundles=()):
+    def __init__(self, galaxy_url, urls, galaxy_key="bench", bundles=(), shipped=()):
         self.galaxy_url = galaxy_url
         self.galaxy_key = galaxy_key
         env = {**os.environ, "BENCH_URLS": json.dumps(urls), "NODE_OPTIONS": f"--import={PRELOAD}"}
         self.lock = threading.Lock()
         self.runner = subprocess.Popen(
-            ["node", str(OPERATIONS), str(subject.root() / REGISTRY), *map(str, bundles)],
+            [
+                "node",
+                str(OPERATIONS),
+                str(subject.root() / REGISTRY),
+                json.dumps([str(built(subject.root() / source, pathlib.Path(source).parent)) for source in shipped]),
+                *map(str, bundles),
+            ],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -112,11 +121,12 @@ class Olit:
             raise RuntimeError(f"{request['operation']} failed: {reply['error']}")
         return reply
 
-    def call(self, tool, args, olit=False):
+    def call(self, tool, args, olit=False, unprojected=False):
         """One operation call and what it answered: galaxy-ops' envelope, and its text as the model reads it. With
-        `olit`, Olit's own operation answers even where another operation takes its place."""
+        `olit`, Olit's own operation answers even where another operation takes its place; with `unprojected`, the
+        answer also holds `state`, what the operation returned before its projection for the model."""
         request = {"operation": tool, "arguments": args, "galaxy": self.galaxy_url, "key": self.galaxy_key}
-        return self._ask({**request, "olit": olit})
+        return self._ask({**request, "olit": olit, "unprojected": unprojected})
 
     def definition(self, tool):
         """An operation as the model is offered it: its name, description and parameters."""
