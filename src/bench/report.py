@@ -73,16 +73,23 @@ class Run:
         self.xml = ", ".join(pins) or "none"
 
     def definitions(self):
-        """Each case as run, with its dataset's hash and Galaxy metadata."""
-        datasets, grading = self.meta["datasets"], self.meta["grading"]
+        """Each case as run, with its dataset's hash and Galaxy metadata, or its history as the bench's Galaxy listed
+        it."""
         return {
-            case["id"]: {
-                **{key: case.get(key) for key in DEFINITION},
-                "dataset_sha256": datasets[case["dataset"]]["sha256"],
-                "dataset_metadata": grading["metadata"].get(case["dataset"]),
-            }
+            case["id"]: {**{key: case.get(key) for key in DEFINITION}, **self.subject(case)}
             for case in self.meta["cases"]
         }
+
+    def subject(self, case):
+        meta = self.meta
+        return (
+            {
+                "dataset_sha256": meta["datasets"][case["dataset"]]["sha256"],
+                "dataset_metadata": meta["grading"]["metadata"].get(case["dataset"]),
+            }
+            if "dataset" in case
+            else {"history": digest(json.dumps(meta["histories"][case["history"]], sort_keys=True))}
+        )
 
     def inputs(self):
         """What the run read: versions, settings, and digests of the larger inputs."""
@@ -137,19 +144,20 @@ def scores(run, records=None, title=None):
         counted = (row["attempted"], row["environment"], row.get("errors", 0), row["runs"], row.get("cases", "–"))
         counts = " | ".join(str(value) for value in counted)
         print(f"| {row['variant']} | {counts} | {rest} |")
-    outcomes(rows, run.meta["run"]["tool"]["name"])
+    outcomes(rows, makes(run))
     show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
 
 
-def outcomes(rows, tool):
+def outcomes(rows, made):
     """The final answers' outcomes against each case's target, over all scenarios and over the common supported ones:
-    breadth and reliability apart. Shown only for answers graded with outcomes."""
+    breadth and reliability apart, a correct answer named by what the tool makes. Shown only for answers graded with
+    outcomes."""
     graded = [row for row in rows if row["runs"] and row["scopes"]["all"]["outcomes"]]
     if graded:
-        labels = [grading.shown(kind, tool) for kind in OUTCOME_KINDS]
+        labels = [grading.shown(kind, made) for kind in OUTCOME_KINDS]
         print("\n| variant | scope | runs | cases | pass | pass 95% CI | " + " | ".join(labels) + " |")
         print("|---" * (len(OUTCOME_KINDS) + 6) + "|")
         for row in graded:
@@ -224,6 +232,9 @@ def reason(attempt):
                     else "no data" if not plotted.get("items") else "other data"
                 )
             )
+        built = attempt.get("built") or {}
+        if built and built.get("reference") is None:
+            parts.append("builds " + "; ".join(built["differences"]))
         text = "; ".join(part for part in parts if part) or "configured a request that needed a refusal"
     return text
 
@@ -237,7 +248,7 @@ def band(case):
 
 def grouped(run, by):
     groups = collections.defaultdict(list)
-    datasets = {case["id"]: case["dataset"] for case in run.meta["cases"]}
+    subjects = {case["id"]: bench.subject(case) for case in run.meta["cases"]}
     sizes = {case["id"]: band(case) for case in run.meta["cases"]}
     for record in run.records + run.environment + run.errors:
         if by == "tag":
@@ -245,7 +256,7 @@ def grouped(run, by):
         elif by == "size":
             keys = [f"answer size {sizes[record['case']]}"]
         else:
-            keys = [datasets[record["case"]]]
+            keys = [subjects[record["case"]]]
         for key in keys:
             groups[key].append(record)
     for key in sorted(groups):
@@ -329,10 +340,19 @@ def setup(settings):
     return settings["plugin"], settings.get("operation") or settings.get("candidate")
 
 
+def defined(run):
+    """The run's bench as it is now, its cases.json."""
+    return json.loads((bench.BENCH / run.meta["run"]["plugin"] / "cases.json").read_text())
+
+
+def makes(run):
+    """What the run's tool makes, as its bench declares it now, which also names it for runs recorded before."""
+    return defined(run)["tool"].get("makes")
+
+
 def outside(run):
     """The underlying cases of the run's bench that some configuration cannot serve."""
-    definition = json.loads((bench.BENCH / run.meta["run"]["plugin"] / "cases.json").read_text())
-    return bench.unsupported(definition["cases"])
+    return bench.unsupported(defined(run)["cases"])
 
 
 def regrade(run):
@@ -350,7 +370,7 @@ def regrade(run):
                     record["case"],
                     record["variant"],
                     last["passed"],
-                    now and f"{verdict(now)}, {grading.shown(now['outcome'], loaded.tool['name'])}",
+                    now and f"{verdict(now)}, {grading.shown(now['outcome'], loaded.tool.get('makes'))}",
                     now and not now["passed"] and reason({**now, "answer": last["answer"]}),
                 )
             )
@@ -551,10 +571,10 @@ def chart(runs, path):
                         ),
                     }
                 )
-    tools = {run.meta["run"]["tool"]["name"] for run in runs}
-    tool = tools.pop() if len(tools) == 1 else None
+    made = {makes(run) for run in runs}
+    making = made.pop() if len(made) == 1 else None
     data = {
-        "outcomes": [grading.shown(kind, tool) for kind in OUTCOME_KINDS],
+        "outcomes": [grading.shown(kind, making) for kind in OUTCOME_KINDS],
         "rows": rows,
         "differences": differences,
         "help": helped,
@@ -579,7 +599,7 @@ def main():
     parser.add_argument(
         "--by",
         choices=("tag", "dataset", "size"),
-        help="group the scores by case tag, by dataset, or by the size of the case's right answer",
+        help="group the scores by case tag, by dataset or history, or by the size of the case's right answer",
     )
     parser.add_argument("--compare", action="store_true", help="compare exactly two runs")
     parser.add_argument("--pair", action="store_true", help="pair exactly two runs of different benches by case id")

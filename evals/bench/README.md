@@ -203,16 +203,30 @@ A folder `evals/bench/<name>/` with:
   placeholders. `visualizations/<name>.galaxy.json` is what Galaxy's plugin API shows for the XML. All from
   `src/bench/galaxy.py`.
 - `cases.json`: `tool`, `visualizations` (none for `vega`), `datasets` (a file name, or `{file, dbkey, bench}`, where
-  `bench` names the folder whose dataset it is), optional `sources` (tool data
-  tables and URLs to serve), and `cases`. A case may name `related_datasets`, other datasets its request involves, whose
-  `get_dataset_details` results the model is shown beside its own dataset's.
-  Each case lists its `right` answers (one, or several where the request leaves a choice open) and `wrong` ones; a
-  dataset id in an answer is written `@<dataset>`. The tests run them through the agent and need its build
+  `bench` names the folder whose dataset it is), optional `histories` (for `collections`), optional `sources` (tool
+  data tables and URLs to serve), and `cases`. The `tool` names the tool answers are passed to (`name`), the fields of
+  an answer passed on (`answer`), the fields of what it accepts that are graded (`accepted`), whether answers are
+  compared by what they plot (`plotted`), what a correct answer is called in reports (`makes`, such as `chart`), and
+  any files of Olit's checkout it ships from (`shipped`). Each case is about its `dataset` or its `history`, its
+  subject. A case may name `related_datasets`, other datasets its request involves, whose `get_dataset_details`
+  results the model is shown beside its own dataset's.
+  Each case lists its `right` answers (one, or several where the request leaves a choice open) and `wrong` ones; an
+  id in an answer is written `@<key>`, the key of a dataset, history or history item, unique in the bench. The tests run them through the agent and need its build
   (`npm run build:session` in `OLIT_ROOT`), and check that generic breakages of a right answer fail. A case may add
   `phrasings`, the same request worded by its domain (`domain`) or by the question behind it (`goal`); each runs as
   its own case (`<id>~domain`, `<id>~goal`) with the same checks and answers, tagged `phrasing:<register>`, the
   original being `phrasing:explicit`.
 - `guards.json`, optional.
+
+### A new tool
+
+A tool's family is a module with three functions, named in `FAMILIES` in `src/bench/run.py`: `context(bench, case)`,
+the tool calls the model is shown; `check(bench, case, config, olit)`, the tool's verdict on an answer, what it accepts
+or its refusal; and `compare(bench, case)`, how an accepted answer is measured, kept under the module's `MEASURE`.
+`src/bench/datasets.py` serves `show_visualization` and `vega_dataset`, whose differences are declared in the tool's
+definition and the bench's files; `src/bench/build_collection.py` serves `build_collection`. The tool's system
+message is in `SYSTEMS`. Everything else, the runner, correction round, checks, guards, refusals, outcomes and
+reports, is the same for every tool.
 
 ## Commands and options
 
@@ -293,7 +307,8 @@ galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when
 src/bench/run.py               runner and grading, the engine
 src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
-src/bench/build_collection.py  the collections bench: case histories, preview check, structure comparison
+src/bench/datasets.py          the dataset tools' family: context, check, and plotted comparison
+src/bench/build_collection.py  build_collection's family: case histories, preview check, structure comparison
 src/bench/galaxy_api.mjs       the bench's Galaxy
 src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
 src/bench/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader

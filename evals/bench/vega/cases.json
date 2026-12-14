@@ -1,6 +1,6 @@
 {
     "plugin": "vega",
-    "tool": {"name": "vega_dataset", "answer": ["spec", "title"], "accepted": ["spec"], "plotted": true},
+    "tool": {"name": "vega_dataset", "answer": ["spec", "title"], "accepted": ["spec"], "plotted": true, "makes": "chart"},
     "datasets": {
         "penguins": {"file": "penguins.csv", "bench": "plotly"},
         "penguin_counts": {"file": "penguin_counts.csv", "bench": "plotly"},

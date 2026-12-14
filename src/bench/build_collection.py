@@ -12,6 +12,7 @@ not act on in preview, graded by the case's checks and the bench's guards.
 import hashlib
 
 TOOL = "build_collection"
+MEASURE = "built"
 SYSTEM = (
     "You organize datasets in Galaxy histories. Below are the tool calls already made for this request, each with "
     "what it returned: the contents of the user's current history, and the definition of the tool your answer is "
@@ -45,10 +46,12 @@ def histories(bench, definition):
     return found
 
 
-def context(agent, history_id):
+def context(bench, case):
+    """The tool calls made for a request, as the model is shown them: the case's history and the tool's definition."""
+    history_id = bench.histories[case["history"]]["id"]
     return [
-        agent.made("get_history_contents", {"history_id": history_id}),
-        {"tool": TOOL, "definition": agent.definition(TOOL)},
+        bench.agent.made("get_history_contents", {"history_id": history_id}),
+        {"tool": TOOL, "definition": bench.agent.definition(TOOL)},
     ]
 
 
@@ -61,12 +64,12 @@ def built(grouping):
     return {"type": grouping["structure"], "elements": elements}
 
 
-def check(agent, config, olit=False):
+def check(bench, case, config, olit=False):
     """The tool's verdict on an answer's arguments, run with preview: what it would build and the arguments as given,
     or its refusal as the model reads it."""
     given = config.get("arguments")
     given = given if isinstance(given, dict) else {}
-    answered = agent.call(TOOL, {**given, "preview": True}, olit, unprojected=True)
+    answered = bench.agent.call(TOOL, {**given, "preview": True}, olit, unprojected=True)
     accepted = answered["envelope"].get("success") is not False and answered.get("state")
     saved = {"collection": built(answered["state"]["grouping"]), "arguments": given} if accepted else None
     return {"saved": saved, "refusal": None if accepted else answered["text"]}
@@ -77,7 +80,13 @@ def matches(element, expected):
     return element["name"] in expected["names"] and {k: v for k, v in element.items() if k != "name"} == datasets
 
 
-def compare(collection, expected):
+def compare(bench, case):
+    """How an accepted answer is measured: against the case's `collection`, where it has one."""
+    expected = bench.resolve(case.get("collection"))
+    return ((lambda saved: matched(saved["collection"], expected)) if expected else None), None
+
+
+def matched(collection, expected):
     """Whether the collection is the one expected: the same type, and each element one of the expected ones, holding
     the same datasets under one of the names it may take. `differences` says what differs."""
     remaining = list(expected["elements"])

@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from bench import generated, grading
+from bench import datasets, generated, grading
 from bench import run as bench
 from bench.olit import adapter
 
@@ -136,14 +136,17 @@ def test_numeric_text_on_a_discrete_scale_is_text(native):
     case = next(case for case in native.cases if case["id"] == "co2-seasonal-cycle")
     answer = bench.configs(case["right"])[0]
     spec = native.resolve(translated(answer["spec"], case["dataset"], native.history, parsed=False))
-    assert roles(native.evaluate(spec)) == {"y"} and roles(native.references(case)[0]) == {"x", "y"}
+    assert roles(datasets.evaluate(native, spec)) == {"y"} and roles(datasets.references(native, case)[0]) == {"x", "y"}
 
 
 def test_points_on_colored_lines_plot_what_the_lines_plot(native):
     case = next(case for case in native.cases if case["id"] == "samples-reads-over-time")
     spec = translated(bench.configs(case["right"])[0]["spec"], case["dataset"], native.history)
     pointed = {**spec, "mark": {"type": "line", "point": True}}
-    assert native.evaluate(native.resolve(pointed))["groups"] == native.evaluate(native.resolve(spec))["groups"]
+    assert (
+        datasets.evaluate(native, native.resolve(pointed))["groups"]
+        == datasets.evaluate(native, native.resolve(spec))["groups"]
+    )
 
 
 def test_a_dotted_column_is_parsed_only_by_a_calculate(native):
@@ -174,7 +177,7 @@ def test_the_header_cases_pass_in_both_forms_and_fail_with_the_header_row_plotte
     top = next(case for case in dataset.cases if case["id"] == "deg-volcano-top-25")
     labels = [
         label
-        for group in dataset.references(top)[0]["groups"]
+        for group in datasets.references(dataset, top)[0]["groups"]
         for label in group["labels"]
         if label.startswith("text:")
     ]
@@ -184,7 +187,7 @@ def test_the_header_cases_pass_in_both_forms_and_fail_with_the_header_row_plotte
 def test_a_spec_that_exhausts_the_grader_fails_and_a_grader_that_does_not_run_is_the_environment(native, monkeypatch):
     case = next(case for case in native.cases if case["id"] == "coverage-depth-histogram")
     answer = native.resolve(written(case)[0])
-    native.references(case)
+    datasets.references(native, case)
     probe = {"runs": True}
 
     def stopped(request):
@@ -227,7 +230,7 @@ def test_galaxy_serves_whole_content_at_its_display_and_download_routes_only(nat
             "mark": "point",
             "encoding": {"x": {"field": "year", "type": "quantitative"}},
         }
-        return native.evaluate(spec)
+        return datasets.evaluate(native, spec)
 
     assert all(plotted(url)["groups"] and not plotted(url).get("unserved") for url in served)
     assert all(not plotted(url)["groups"] and plotted(url)["unserved"] == [url] for url in unserved)

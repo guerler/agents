@@ -2,6 +2,7 @@
   "tool": {
     "name": "build_collection",
     "answer": ["arguments"],
+    "makes": "collection",
     "shipped": ["core/src/agent/operations/build-collection.ts"]
   },
   "datasets": {},

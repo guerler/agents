@@ -21,7 +21,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench.run import Bench, operation_entry
 
-FIELDS = ("valid", "intent", "common", "passed", "passed_common", "issues", "refusal", "saved", "checks", "plotted")
+FIELDS = (
+    "valid",
+    "intent",
+    "common",
+    "passed",
+    "passed_common",
+    "issues",
+    "refusal",
+    "saved",
+    "checks",
+    "plotted",
+    "built",
+)
 
 
 def records(snapshot):

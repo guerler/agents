@@ -41,7 +41,6 @@ LABELS = {
     "unsuccessful": "unsuccessful answer",
     "unjustified_decline": "unjustified decline",
 }
-PRODUCTS = {"show_visualization": "chart", "vega_dataset": "chart", "build_collection": "collection"}
 RECORDED = {label: outcome for outcome, label in LABELS.items()} | {"correct chart": "correct"}
 
 
@@ -241,9 +240,10 @@ def outcome(case, answer, result, supported):
     return found
 
 
-def shown(found, tool=None):
-    """An outcome as reports name it: a correct answer by what the tool makes, such as a chart or a collection."""
-    return f"correct {PRODUCTS[tool]}" if found == "correct" and tool in PRODUCTS else LABELS[found]
+def shown(found, makes=None):
+    """An outcome as reports name it: a correct answer by what the tool makes, its definition's `makes`, such as a
+    chart or a collection."""
+    return f"correct {makes}" if found == "correct" and makes else LABELS[found]
 
 
 def recorded(found):

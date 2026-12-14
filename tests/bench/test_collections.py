@@ -11,9 +11,9 @@ OPERATION = "core/src/agent/operations/build-collection.ts"
 
 def test_an_element_matches_under_any_name_it_may_take_with_the_same_datasets():
     expected = {"type": "list", "elements": [{"names": ["a", "a.fa"], "dataset": "1"}]}
-    named = build_collection.compare({"type": "list", "elements": [{"name": "a.fa", "dataset": "1"}]}, expected)
-    other = build_collection.compare({"type": "list", "elements": [{"name": "a.fa", "dataset": "2"}]}, expected)
-    paired = build_collection.compare({"type": "list:paired", "elements": []}, expected)
+    named = build_collection.matched({"type": "list", "elements": [{"name": "a.fa", "dataset": "1"}]}, expected)
+    other = build_collection.matched({"type": "list", "elements": [{"name": "a.fa", "dataset": "2"}]}, expected)
+    paired = build_collection.matched({"type": "list:paired", "elements": []}, expected)
     assert named["reference"] == 0
     assert other["differences"] == [
         "unexpected element {'name': 'a.fa', 'dataset': '2'}",

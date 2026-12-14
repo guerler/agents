@@ -256,10 +256,16 @@ def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
 
 
 def test_an_outcome_is_shown_by_what_the_tool_makes():
-    assert grading.shown("correct", "vega_dataset") == "correct chart"
-    assert grading.shown("correct", "build_collection") == "correct collection"
+    assert grading.shown("correct", "chart") == "correct chart"
+    assert grading.shown("correct", "collection") == "correct collection"
     assert grading.shown("correct") == "correct answer"
-    assert grading.shown("unsuccessful", "build_collection") == "unsuccessful answer"
+    assert grading.shown("unsuccessful", "collection") == "unsuccessful answer"
+
+
+def test_every_bench_tool_says_what_it_makes():
+    for name in BENCHES:
+        definition = json.loads((bench.BENCH / name / "cases.json").read_text())
+        assert definition["tool"].get("makes") and definition["tool"]["name"] in bench.FAMILIES, name
 
 
 def test_an_answer_is_one_of_five_outcomes_against_the_same_target():

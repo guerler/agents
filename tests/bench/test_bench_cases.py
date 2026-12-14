@@ -313,7 +313,7 @@ def test_swapped_axes_another_grouping_and_another_layer_plot_something_else(ben
     island = {"field": "island", "type": "nominal"}
 
     def plotted(spec):
-        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+        return vega.agent.plotted(vega.check(case, {"spec": spec})["saved"], vega.files)
 
     plain = {"mark": "point", "encoding": {"x": x, "y": y}}
     reference = plotted(plain)
@@ -331,7 +331,7 @@ def test_markers_on_a_line_plot_nothing_more_but_other_points_do(benches):
     x = {"field": "decimal date", "type": "quantitative"}
 
     def plotted(spec):
-        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+        return vega.agent.plotted(vega.check(case, {"spec": spec})["saved"], vega.files)
 
     line = {"mark": "line", "encoding": {"x": x, "y": {"field": "average", "type": "quantitative"}}}
     reference = plotted(line)
@@ -345,7 +345,7 @@ def test_markers_on_an_aggregated_line_plot_nothing_more(benches):
     case = next(case for case in vega.cases if case["id"] == "co2-seasonal-cycle")
 
     def plotted(spec):
-        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+        return vega.agent.plotted(vega.check(case, {"spec": spec})["saved"], vega.files)
 
     month = {"field": "month", "type": "ordinal"}
     line = {
@@ -362,7 +362,7 @@ def test_bars_compare_alike_with_or_without_a_zero_baseline(benches):
     case = next(case for case in vega.cases if case["id"] == "aminoacids-bars")
 
     def plotted(spec):
-        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+        return vega.agent.plotted(vega.check(case, {"spec": spec})["saved"], vega.files)
 
     x = {"field": "col:1", "type": "nominal"}
     y = {"field": "col:2", "type": "quantitative"}
@@ -388,7 +388,7 @@ def test_an_encoding_that_repeats_a_field_plots_nothing_more_but_another_field_d
     case = next(case for case in vega.cases if case["id"] == "penguins-groups-species")
 
     def plotted(spec):
-        return vega.agent.plotted("vega_dataset", vega.check(case, {"spec": spec})["saved"], vega.files)
+        return vega.agent.plotted(vega.check(case, {"spec": spec})["saved"], vega.files)
 
     x = {"field": "bill_length_mm", "type": "quantitative"}
     y = {"field": "bill_depth_mm", "type": "quantitative"}
@@ -505,7 +505,7 @@ def test_plotted_p_values_differ_by_a_millionth_but_not_by_float_noise(benches):
             },
         }
         saved = vega.check(case, {"spec": spec})["saved"]
-        return vega.agent.plotted("vega_dataset", saved, vega.files)
+        return vega.agent.plotted(saved, vega.files)
 
     exact = plotted(1)
     smallest = min(value for group in exact["groups"] for item in group["items"] for role, value in item if role == "y")
