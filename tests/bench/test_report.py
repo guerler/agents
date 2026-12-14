@@ -28,7 +28,13 @@ def attempt(passed):
 def saved(folder, name, passed, operation=None):
     meta = {
         "model": {"id": "model"},
-        "run": {"plugin": "vega", "repeat": 1, "variants": ["full"], "operation": operation},
+        "run": {
+            "plugin": "vega",
+            "tool": {"name": "vega_dataset"},
+            "repeat": 1,
+            "variants": ["full"],
+            "operation": operation,
+        },
         "versions": {"bench": {"commit": name}},
         "visualizations": {},
         "prompt": {"system": "", "contexts": {}, "system_messages": {}},
@@ -60,7 +66,13 @@ def test_chart_draws_each_run_and_pairs_an_operation_set_with_production(tmp_pat
     data = json.loads(page.read_text().split("const DATA = ")[1].split(";\nconst ROWS")[0])
     assert [row["config"] for row in data["rows"]] == ["production", "native-plain"]
     assert data["rows"][1]["outcomes"][0] == 1.0
+    assert data["outcomes"][0] == "correct chart"
     assert data["differences"] == [
         {"label": "vega · native-plain", "all": [1.0, 1.0, 1.0], "supported": [1.0, 1.0, 1.0]}
     ]
     assert data["help"] == []
+
+
+def test_a_snapshot_that_recorded_outcome_labels_reads_as_the_outcomes_runs_record_now(tmp_path):
+    run = saved(tmp_path, "labelled", True)
+    assert {record["attempts"][-1]["outcome"] for record in run.records} == {"correct"}

@@ -33,7 +33,16 @@ import re
 OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match", "null")
 REFUSALS = ("justified", "unexplained", "incorrect")
 ADJUSTMENTS = ("communicated", "silent")
-OUTCOMES = ("correct chart", "correct decline", "justified decline", "unsuccessful answer", "unjustified decline")
+OUTCOMES = ("correct", "correct_decline", "justified_decline", "unsuccessful", "unjustified_decline")
+LABELS = {
+    "correct": "correct answer",
+    "correct_decline": "correct decline",
+    "justified_decline": "justified decline",
+    "unsuccessful": "unsuccessful answer",
+    "unjustified_decline": "unjustified decline",
+}
+PRODUCTS = {"show_visualization": "chart", "vega_dataset": "chart", "build_collection": "collection"}
+RECORDED = {label: outcome for outcome, label in LABELS.items()} | {"correct chart": "correct"}
 
 
 def resolve(data, path):
@@ -217,19 +226,29 @@ def refusal(case, reason):
 
 
 def outcome(case, answer, result, supported):
-    """What an answer achieves against the case's target, the same for every configuration: a correct chart or a
-    correct decline meets it; a justified decline is a configuration that cannot serve the case saying why, as the
-    case's `refusal` states; any other answer that is not a decline, whether a wrong chart, a config the operation
-    refused or no usable answer, is unsuccessful, and any other decline unjustified."""
+    """What an answer achieves against the case's target, the same for every configuration and tool: a correct
+    answer or a correct decline meets it; a justified decline is a configuration that cannot serve the case saying
+    why, as the case's `refusal` states; any other answer that is not a decline, whether a wrong one, one the
+    operation refused or no usable answer, is unsuccessful, and any other decline unjustified."""
     if result["answer_kind"] != "unable":
-        found = "correct chart" if result["passed"] else "unsuccessful answer"
+        found = "correct" if result["passed"] else "unsuccessful"
     elif result["refusal"] == "justified":
-        found = "correct decline"
+        found = "correct_decline"
     elif not supported and explains((case.get("refusal") or {}).get("because") or [], answer.get("unable")):
-        found = "justified decline"
+        found = "justified_decline"
     else:
-        found = "unjustified decline"
+        found = "unjustified_decline"
     return found
+
+
+def shown(found, tool=None):
+    """An outcome as reports name it: a correct answer by what the tool makes, such as a chart or a collection."""
+    return f"correct {PRODUCTS[tool]}" if found == "correct" and tool in PRODUCTS else LABELS[found]
+
+
+def recorded(found):
+    """An outcome as runs record it, also from a snapshot that recorded its label, such as "correct chart"."""
+    return RECORDED.get(found, found)
 
 
 def adjustment(case, note):

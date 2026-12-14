@@ -85,7 +85,9 @@ python3 src/bench/report.py artifacts/bench/<snapshot>.jsonl.gz
 - **pass:** a correct chart or a correct decline, with a 95% interval over underlying cases.
 - **Outcomes** of the final answer: correct chart; correct decline; justified decline (an unsupported configuration
   declining for the case's reason); unsuccessful answer (a wrong chart, a refused config or no usable answer);
-  unjustified decline.
+  unjustified decline. Runs record them as `correct`, `correct_decline`, `justified_decline`, `unsuccessful` and
+  `unjustified_decline`, the same for every tool; reports name a correct answer by what the tool makes, a chart or a
+  collection. Snapshots that recorded the labels read as these.
 - **Scopes:** `all` scenarios (breadth), and `supported`, those every configuration serves (reliability).
 
 ### Comparing

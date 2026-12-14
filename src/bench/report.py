@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+from bench import grading
 from bench import run as bench
 from bench.grading import ADJUSTMENTS, REFUSALS
 from bench.grading import OUTCOMES as OUTCOME_KINDS
@@ -57,6 +58,10 @@ class Run:
             lines = [json.loads(line) for line in handle if line.strip()]
         self.meta = lines[0]["meta"]
         recorded = [line for line in lines[1:] if "case" in line]
+        for record in recorded:
+            for attempt in record["attempts"]:
+                if "outcome" in attempt:
+                    attempt["outcome"] = grading.recorded(attempt["outcome"])
         self.errors = [record for record in recorded if record.get("error")]
         self.records = [record for record in recorded if not record["environment"] and not record.get("error")]
         self.environment = [record for record in recorded if record["environment"] and not record.get("error")]
@@ -132,19 +137,20 @@ def scores(run, records=None, title=None):
         counted = (row["attempted"], row["environment"], row.get("errors", 0), row["runs"], row.get("cases", "–"))
         counts = " | ".join(str(value) for value in counted)
         print(f"| {row['variant']} | {counts} | {rest} |")
-    outcomes(rows)
+    outcomes(rows, run.meta["run"]["tool"]["name"])
     show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
 
 
-def outcomes(rows):
+def outcomes(rows, tool):
     """The final answers' outcomes against each case's target, over all scenarios and over the common supported ones:
     breadth and reliability apart. Shown only for answers graded with outcomes."""
     graded = [row for row in rows if row["runs"] and row["scopes"]["all"]["outcomes"]]
     if graded:
-        print("\n| variant | scope | runs | cases | pass | pass 95% CI | " + " | ".join(OUTCOME_KINDS) + " |")
+        labels = [grading.shown(kind, tool) for kind in OUTCOME_KINDS]
+        print("\n| variant | scope | runs | cases | pass | pass 95% CI | " + " | ".join(labels) + " |")
         print("|---" * (len(OUTCOME_KINDS) + 6) + "|")
         for row in graded:
             for name, scope in row["scopes"].items():
@@ -344,7 +350,7 @@ def regrade(run):
                     record["case"],
                     record["variant"],
                     last["passed"],
-                    now and f"{verdict(now)}, {now['outcome']}",
+                    now and f"{verdict(now)}, {grading.shown(now['outcome'], loaded.tool['name'])}",
                     now and not now["passed"] and reason({**now, "answer": last["answer"]}),
                 )
             )
@@ -545,7 +551,14 @@ def chart(runs, path):
                         ),
                     }
                 )
-    data = {"outcomes": list(OUTCOME_KINDS), "rows": rows, "differences": differences, "help": helped}
+    tools = {run.meta["run"]["tool"]["name"] for run in runs}
+    tool = tools.pop() if len(tools) == 1 else None
+    data = {
+        "outcomes": [grading.shown(kind, tool) for kind in OUTCOME_KINDS],
+        "rows": rows,
+        "differences": differences,
+        "help": helped,
+    }
     template = (pathlib.Path(__file__).parent / "chart.html").read_text()
     pathlib.Path(path).write_text(template.replace("__DATA__", json.dumps(data, indent=1)))
     print(f"wrote {path}: {len(rows)} rows, {len(differences)} paired differences, {len(helped)} help effects")

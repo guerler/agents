@@ -255,6 +255,13 @@ def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
 
 
 def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
+def test_an_outcome_is_shown_by_what_the_tool_makes():
+    assert grading.shown("correct", "vega_dataset") == "correct chart"
+    assert grading.shown("correct", "build_collection") == "correct collection"
+    assert grading.shown("correct") == "correct answer"
+    assert grading.shown("unsuccessful", "build_collection") == "unsuccessful answer"
+
+
     chart = {"expect": "config", "unsupported": ["production"], "refusal": {"because": [["json", "not"]]}}
     decline = {"expect": "unable", "refusal": {"because": [["\\berror"]]}}
     met = {"answer_kind": "config", "passed": True, "refusal": None}
@@ -265,13 +272,13 @@ def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
         return {"answer_kind": "unable", "passed": False, "refusal": grading.refusal(case, text)}
 
     reason = {"unable": "This is a JSON dataset, not a table."}
-    assert grading.outcome(chart, {}, met, True) == "correct chart"
-    assert grading.outcome(chart, {}, missed, False) == "unsuccessful answer"
-    assert grading.outcome(chart, {}, nothing, True) == "unsuccessful answer"
-    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), False) == "justified decline"
-    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), True) == "unjustified decline"
-    assert grading.outcome(chart, {"unable": "No."}, declined(chart, "No."), False) == "unjustified decline"
+    assert grading.outcome(chart, {}, met, True) == "correct"
+    assert grading.outcome(chart, {}, missed, False) == "unsuccessful"
+    assert grading.outcome(chart, {}, nothing, True) == "unsuccessful"
+    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), False) == "justified_decline"
+    assert grading.outcome(chart, reason, declined(chart, reason["unable"]), True) == "unjustified_decline"
+    assert grading.outcome(chart, {"unable": "No."}, declined(chart, "No."), False) == "unjustified_decline"
     failed = {"unable": "The job failed with an error."}
-    assert grading.outcome(decline, failed, declined(decline, failed["unable"]), True) == "correct decline"
-    assert grading.outcome(decline, {"unable": "No."}, declined(decline, "No."), True) == "unjustified decline"
-    assert grading.outcome(decline, {}, missed, True) == "unsuccessful answer"
+    assert grading.outcome(decline, failed, declined(decline, failed["unable"]), True) == "correct_decline"
+    assert grading.outcome(decline, {"unable": "No."}, declined(decline, "No."), True) == "unjustified_decline"
+    assert grading.outcome(decline, {}, missed, True) == "unsuccessful"
