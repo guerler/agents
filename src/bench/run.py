@@ -15,39 +15,31 @@ Usage:
 import argparse
 import concurrent.futures
 import datetime
-import gzip
 import hashlib
 import json
 import pathlib
-import platform
 import random
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import threading
-import time
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import build_collection, datasets, generated, grading
+from bench import build_collection, datasets, generated, grading, model, provenance, stats
 from bench.olit.adapter import Olit, built
+from bench.provenance import REPO
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[1]
 BENCH = REPO / "evals" / "bench"
 TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
-MODELS = REPO / "models.json"
 RECORDS = REPO / "records" / "bench"
-SNAPSHOTS = REPO / "artifacts" / "bench"
 OPERATIONS = REPO / "operations"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
 MAIN_VARIANTS = ("full", "none")
-BOOTSTRAP = 2000
-BOOTSTRAP_SEED = 0
 HELP_SEED = 0
 CORRECTION_ROUNDS = 1
 SERVED_STATES = ("ok", "error")
@@ -318,89 +310,6 @@ class Bench:
         self.server.wait(timeout=10)
 
 
-class Pacer:
-    def __init__(self, per_minute):
-        self.interval = 60.0 / per_minute
-        self.lock = threading.Lock()
-        self.next = 0.0
-
-    def wait(self):
-        with self.lock:
-            now = time.monotonic()
-            start = max(now, self.next)
-            self.next = start + self.interval
-        time.sleep(max(0.0, start - now))
-
-
-def resolve_model(model_id, temperature, reasoning_effort=None):
-    """A models.json entry with the endpoint and key the agent's provider registry gives it, and the
-    request settings sent with every call. The key itself is returned apart, never recorded."""
-    from shared import config
-
-    entries = {entry["id"]: entry for entry in json.loads(MODELS.read_text())["models"]}
-    if model_id not in entries:
-        raise SystemExit(f"no model {model_id!r} in {MODELS.relative_to(REPO)}; one of {sorted(entries)}")
-    entry = entries[model_id]
-    base = config.upstream(entry)
-    if not base or entry.get("provider") == "galaxy":
-        raise SystemExit(f"{model_id} has no OpenAI-compatible endpoint the benchmark can call directly")
-    provider = config._providers().get(entry.get("provider")) or {}
-    key = config._api_key(entry)
-    if not key:
-        raise SystemExit(f"set {provider.get('auth_env') or 'the key'} for {model_id}")
-    request = {"response_format": {"type": "json_object"}, **entry.get("request", {})}
-    if temperature is not None:
-        request["temperature"] = temperature
-    if reasoning_effort is not None:
-        request["reasoning_effort"] = reasoning_effort
-    settings = {
-        "id": model_id,
-        "provider": entry.get("provider"),
-        "model": entry["model"],
-        "endpoint": base.rstrip("/") + "/chat/completions",
-        "key_env": provider.get("auth_env"),
-        "request": request,
-        "request_source": entry.get("request_source"),
-    }
-    return settings, key
-
-
-def chat(settings, key, messages, pacer, attempts=4):
-    body = json.dumps({"model": settings["model"], "messages": messages, **settings["request"]}).encode()
-    for attempt in range(attempts):
-        pacer.wait()
-        request = urllib.request.Request(
-            settings["endpoint"],
-            data=body,
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        )
-        started = time.monotonic()
-        try:
-            with urllib.request.urlopen(request, timeout=300) as response:
-                reply = json.load(response)
-            served = {key: reply[key] for key in ("model", "system_fingerprint") if reply.get(key)}
-            content = reply["choices"][0]["message"]["content"] or ""
-            return content, reply.get("usage", {}), time.monotonic() - started, served
-        except Exception:
-            if attempt == attempts - 1:
-                raise
-            time.sleep(5 * (attempt + 1))
-
-
-def parse_answer(text):
-    match = re.search(r"\{.*\}", text, re.S)
-    answer = None
-    try:
-        answer = json.loads(match.group(0) if match else text)
-    except json.JSONDecodeError:
-        pass
-    return answer if isinstance(answer, dict) else None
-
-
-def material(items):
-    return [item for item in items if item["severity"] == "material"]
-
-
 def phrased(cases):
     """Each case, and a case for each other phrasing of its request (`phrasings`, by register), with the same checks
     and answers. The original request is the explicit one; every case of a phrased intent is tagged with its
@@ -485,7 +394,7 @@ def grade(case, answer, check, guards, fields=("settings", "tracks"), compare=No
                 result["environment"] += result[measure].get("infrastructure", [])
             shared = (
                 "config" in expected
-                and not material(result["unrequested"])
+                and not grading.material(result["unrequested"])
                 and result["adjustment"] != "silent"
                 and (compare is None or result[measure]["reference"] is not None)
                 and (draws is None or result[measure]["items"] > 0)
@@ -577,11 +486,11 @@ def run_one(job, context):
     rounds = 0 if record["environment"] else 1 + bench.corrections
     for attempt in range(rounds):
         try:
-            text, usage, seconds, served = chat(settings, key, messages, pacer)
+            text, usage, seconds, served = model.chat(settings, key, messages, pacer)
         except Exception as error:
             record["error"] = f"{type(error).__name__}: {error}"
             break
-        answer = parse_answer(text)
+        answer = model.parse_answer(text)
         graded = bench.grade(case, answer)
         record["attempts"].append(
             {"answer": answer, "reply": text, "usage": usage, "seconds": round(seconds, 2), "served": served, **graded}
@@ -595,104 +504,6 @@ def run_one(job, context):
         messages += [{"role": "assistant", "content": text}, retry]
         transcript.append(retry)
     return record
-
-
-def uncommitted():
-    """The bench's own files that differ from its commit, untracked ones included."""
-    listed = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(REPO),
-            "status",
-            "--porcelain",
-            "--",
-            "evals/bench",
-            "src/bench",
-            "operations",
-            "models.json",
-        ],
-        capture_output=True,
-        text=True,
-    ).stdout
-    return [line[3:] for line in listed.splitlines() if "__pycache__" not in line]
-
-
-def git_state(root):
-    """A checkout's commit, and whether it differed from that commit when the run started."""
-
-    def git(*args):
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True).stdout.strip()
-
-    return {
-        "commit": git("rev-parse", "--short", "HEAD"),
-        "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
-    }
-
-
-def versions(bench):
-    node = subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip()
-    return {
-        "bench": git_state(REPO),
-        "agent": bench.agent.versions(),
-        "galaxy_api": sha256(GALAXY_API),
-        "node": node,
-        "python": platform.python_version(),
-    }
-
-
-def sha256(path):
-    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
-
-
-def dataset_files(history):
-    """Datasets by hash, since the files stay in the repository, with the history entry each is served as."""
-    return {
-        name: {
-            "file": str(entry["path"].relative_to(REPO)),
-            "sha256": sha256(entry["path"]),
-            "bytes": entry["path"].stat().st_size,
-            **{key: entry[key] for key in ("id", "hid", "name", "extension", "dbkey")},
-        }
-        for name, entry in history.items()
-    }
-
-
-def served(file):
-    """A file the grader reads, by its path in the repository and its hash."""
-    return {"file": str(pathlib.Path(file).relative_to(REPO)), "sha256": sha256(file)}
-
-
-def bootstrap(values, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP):
-    """A 95% interval for the mean of `values`, one per case, resampling cases with replacement."""
-    chance = random.Random(seed)
-    means = sorted(sum(chance.choice(values) for _ in values) / len(values) for _ in range(draws if values else 0))
-    return (means[int(0.025 * draws)], means[int(0.975 * draws) - 1]) if means else (0.0, 0.0)
-
-
-def underlying(case_id):
-    """The case a phrasing rewords, or the case itself."""
-    return case_id.split("~")[0]
-
-
-def clustered(values):
-    """`values`, a list of (case id, value), as one list per underlying case: its phrasings and repeats together."""
-    found = {}
-    for case_id, value in values:
-        found.setdefault(underlying(case_id), []).append(value)
-    return list(found.values())
-
-
-def cluster_interval(clusters, seed=BOOTSTRAP_SEED, draws=BOOTSTRAP):
-    """A 95% interval for the mean over all values, resampling clusters with replacement, since the phrasings and
-    repeats of one underlying case are not independent."""
-    chance = random.Random(seed)
-    means = []
-    for _ in range(draws if clusters else 0):
-        drawn = [chance.choice(clusters) for _ in clusters]
-        means.append(sum(sum(cluster) for cluster in drawn) / sum(len(cluster) for cluster in drawn))
-    means.sort()
-    return (means[int(0.025 * draws)], means[int(0.975 * draws) - 1]) if means else (0.0, 0.0)
 
 
 def leaves(value):
@@ -712,109 +523,6 @@ def answer_size(case):
     return leaves(right[0]) if right else None
 
 
-def rate(values):
-    values = list(values)
-    return sum(values) / len(values) if values else 0.0
-
-
-def succeeded(attempt, kind):
-    """Whether an attempt passed the common grade with an answer of this kind: a chart, or a justified refusal."""
-    return bool(attempt.get("passed_common")) and attempt["answer_kind"] == kind
-
-
-def unsupported(cases):
-    """The underlying cases some configuration cannot serve, which the common supported scope leaves out."""
-    return {underlying(case["id"]) for case in cases if case.get("unsupported")}
-
-
-def scoped(subset):
-    """Pass rate, its interval over underlying cases, and the final answers' outcomes, over some runs."""
-    cases = {}
-    for record in subset:
-        cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
-    low, high = cluster_interval(clustered((case, value) for case, values in cases.items() for value in values))
-    outcomes = [record["attempts"][-1].get("outcome") for record in subset]
-    return {
-        "runs": len(subset),
-        "cases": len(cases),
-        "pass": rate(record["attempts"][-1]["passed"] for record in subset),
-        "pass_95ci": [round(low, 3), round(high, 3)],
-        "outcomes": {kind: outcomes.count(kind) for kind in grading.OUTCOMES} if all(outcomes) else None,
-    }
-
-
-def summarize(records, repeat, outside=()):
-    """Scores per help variant, over the runs the bench's Galaxy fully served and the provider answered; the others are
-    counted apart. pass@1 is the first answer's verdict, pass the verdict after Olit's correction round; common@1 and
-    common the same under the grade every configuration shares, and charted@1 and refused@1 the share of first answers
-    passing it with a chart and with a justified refusal. The interval resamples underlying cases, not runs, since a
-    case's repeats and phrasings are not independent. `scopes` gives pass and outcomes over all scenarios and over the
-    common supported ones, leaving out the underlying cases in `outside`."""
-    rows = []
-    for variant in VARIANTS:
-        mine = [record for record in records if record["variant"] == variant]
-        subset = [record for record in mine if not record["environment"] and not record.get("error")]
-        environment = sum(bool(record["environment"]) and not record.get("error") for record in mine)
-        errors = sum(bool(record.get("error")) for record in mine)
-        if subset:
-            first = [record["attempts"][0] for record in subset]
-            last = [record["attempts"][-1] for record in subset]
-            configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
-            refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
-            adjustments = [attempt.get("adjustment") for attempt in configs if attempt.get("adjustment")]
-            cases = {}
-            for record in subset:
-                cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
-            passed = sum(attempt["passed"] for attempt in last)
-            low, high = cluster_interval(clustered((case, value) for case, values in cases.items() for value in values))
-            rows.append(
-                {
-                    "variant": variant,
-                    "attempted": len(subset) + environment + errors,
-                    "environment": environment,
-                    "errors": errors,
-                    "runs": len(subset),
-                    "cases": len(cases),
-                    "valid@1": sum(attempt["valid"] for attempt in first) / len(first),
-                    "valid@2": sum(attempt["valid"] for attempt in last) / len(last),
-                    "intent": rate(attempt["intent"] for attempt in last),
-                    "pass@1": sum(attempt["passed"] for attempt in first) / len(first),
-                    "pass": passed / len(last),
-                    "common@1": rate(bool(attempt.get("passed_common")) for attempt in first),
-                    "common": rate(bool(attempt.get("passed_common")) for attempt in last),
-                    "charted@1": rate(succeeded(attempt, "config") for attempt in first),
-                    "refused@1": rate(succeeded(attempt, "unable") for attempt in first),
-                    "pass_95ci": [round(low, 3), round(high, 3)],
-                    "pass^k": sum(all(values) for values in cases.values()) / len(cases),
-                    "scopes": {
-                        "all": scoped(subset),
-                        "supported": scoped([record for record in subset if underlying(record["case"]) not in outside]),
-                    },
-                    "unrequested": rate(bool(material(attempt["unrequested"])) for attempt in configs),
-                    "refusals": {kind: refusals.count(kind) for kind in grading.REFUSALS},
-                    "adjustments": {kind: adjustments.count(kind) for kind in grading.ADJUSTMENTS},
-                    "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
-                    "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"])
-                    / len(subset),
-                    "tokens": sum(
-                        attempt["usage"].get("total_tokens", 0) for record in subset for attempt in record["attempts"]
-                    )
-                    / len(subset),
-                }
-            )
-        elif environment or errors:
-            rows.append(
-                {
-                    "variant": variant,
-                    "attempted": environment + errors,
-                    "environment": environment,
-                    "errors": errors,
-                    "runs": 0,
-                }
-            )
-    return rows
-
-
 def grading_inputs(bench):
     """What only the grader reads: the Galaxy metadata, the plugin definitions the bench's Galaxy served, and the
     guards."""
@@ -823,14 +531,6 @@ def grading_inputs(bench):
         "metadata": {key: entry["galaxy"] for key, entry in bench.history.items()},
         "plugins": bench.plugins,
     }
-
-
-def write_snapshot(out):
-    SNAPSHOTS.mkdir(parents=True, exist_ok=True)
-    snapshot = SNAPSHOTS / f"{out.name}.gz"
-    with out.open("rb") as source, gzip.GzipFile(snapshot, "wb", mtime=0) as target:
-        shutil.copyfileobj(source, target)
-    return snapshot
 
 
 def main():
@@ -858,8 +558,8 @@ def main():
     parser.add_argument("--per-minute", type=int, default=30)
     args = parser.parse_args()
 
-    settings, key = resolve_model(args.model, args.temperature, args.reasoning_effort)
-    changed = uncommitted()
+    settings, key = model.resolve_model(args.model, args.temperature, args.reasoning_effort)
+    changed = provenance.uncommitted()
     if changed and not args.allow_dirty:
         raise SystemExit(f"the bench differs from its commit: {changed}; commit it, or pass --allow-dirty")
     bench = Bench(args.plugin, operation_entry(args.operation) if args.operation else None)
@@ -905,7 +605,7 @@ def main():
             "operation": (
                 {
                     **bench.operation,
-                    "sha256": {file: sha256(OPERATIONS / file) for file in bench.operation.get("files", ())},
+                    "sha256": {file: generated.sha256(OPERATIONS / file) for file in bench.operation.get("files", ())},
                 }
                 if bench.operation
                 else None
@@ -916,17 +616,20 @@ def main():
             "allow_dirty": args.allow_dirty,
         },
         "model": settings,
-        "versions": versions(bench),
+        "versions": provenance.versions(bench.agent, GALAXY_API),
         "visualizations": {
             name: {**bench.sources[name], "xml": (bench.folder / bench.sources[name]["file"]).read_text()}
             for name in visualizations
         },
-        "datasets": dataset_files(bench.history),
+        "datasets": provenance.dataset_files(bench.history),
         "histories": {key: {"id": entry["id"], "rows": entry["rows"]} for key, entry in bench.histories.items()},
         "sources": {
-            "tool_data": {table: served(file) for table, file in bench.galaxy["tables"].items()},
-            "urls": {url: served(file) for url, file in bench.galaxy["urls"].items()},
-            "text_datatypes": {**served(TEXT_DATATYPES), "source": json.loads(TEXT_DATATYPES.read_text())["source"]},
+            "tool_data": {table: provenance.served(file) for table, file in bench.galaxy["tables"].items()},
+            "urls": {url: provenance.served(file) for url, file in bench.galaxy["urls"].items()},
+            "text_datatypes": {
+                **provenance.served(TEXT_DATATYPES),
+                "source": json.loads(TEXT_DATATYPES.read_text())["source"],
+            },
             "galaxy_fields": {
                 key: {
                     "dataset": galaxy_fixture(entry["path"])["source"],
@@ -953,7 +656,7 @@ def main():
         "grading": grading_inputs(bench),
     }
     jobs = [(case, variant, repeat) for repeat in range(args.repeat) for variant in variants for case in cases]
-    context = (bench, settings, key, Pacer(args.per_minute), system_messages, context_unserved)
+    context = (bench, settings, key, model.Pacer(args.per_minute), system_messages, context_unserved)
     records = []
     with out.open("w") as sink, concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         sink.write(json.dumps({"meta": meta}) + "\n")
@@ -966,7 +669,7 @@ def main():
             mark = {"pass": "pass", "fail": "FAIL", "environment": "ENV ", "error": "ERR "}[outcome(record)]
             print(f"[{done}/{len(jobs)}] {mark} {record['variant']:9} {record['case']}", file=sys.stderr)
 
-        rows = summarize(records, args.repeat, unsupported(bench.cases))
+        rows = stats.summarize(records, VARIANTS, stats.unsupported(bench.cases))
         finished = datetime.datetime.now().isoformat(timespec="seconds")
         sink.write(json.dumps({"summary": rows, "finished": finished, "unserved": bench.unserved()}) + "\n")
 
@@ -974,7 +677,7 @@ def main():
     bench.close()
     if unserved:
         print(f"the bench's Galaxy did not serve: {unserved}", file=sys.stderr)
-    snapshot = write_snapshot(out)
+    snapshot = provenance.write_snapshot(out)
     print(json.dumps({"model": settings["id"], "summary": rows}, indent=2))
     print(f"records: {out}\nsnapshot: {snapshot.relative_to(REPO)}", file=sys.stderr)
 

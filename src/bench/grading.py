@@ -193,6 +193,11 @@ def concerns(guard, requested):
     return any(path == own or path.startswith(own + ".") for own in guard["paths"] for path in requested)
 
 
+def material(items):
+    """The broken guards whose change is material."""
+    return [item for item in items if item["severity"] == "material"]
+
+
 def unrequested(config, guards, case):
     """Guards the config breaks that the case did not waive, each with its severity."""
     requested = paths(case.get("intent", []))

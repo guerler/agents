@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import grading
+from bench import grading, stats
 from bench import run as bench
 from bench.grading import ADJUSTMENTS, REFUSALS
 from bench.grading import OUTCOMES as OUTCOME_KINDS
@@ -131,7 +131,7 @@ def scores(run, records=None, title=None):
         + " | pass 95% CI over cases | refusals j/u/i | adjustments c/s |"
     )
     print("|---" * (len(COLUMNS) + 9) + "|")
-    rows = bench.summarize(records, run.repeat, outside(run))
+    rows = stats.summarize(records, bench.VARIANTS, outside(run))
     for row in rows:
         if row["runs"]:
             cells = " | ".join(cell(row, column) for column in COLUMNS)
@@ -289,7 +289,7 @@ def compare(a, b):
     print("|---" * (len(measures) + 5) + "|")
     for variant in bench.VARIANTS:
         for run in (a, b):
-            rows = bench.summarize([r for r in run.records if r["case"] in same], run.repeat)
+            rows = stats.summarize([r for r in run.records if r["case"] in same], bench.VARIANTS)
             row = next((row for row in rows if row["variant"] == variant), None)
             if row:
                 low, high = row["pass_95ci"]
@@ -304,7 +304,7 @@ def compare(a, b):
     print("| variant | scope | cases | difference | 95% CI over underlying cases |\n|---|---|---|---|---|")
     for variant in bench.VARIANTS:
         both = [case for case in same if (case, variant) in rates_a and (case, variant) in rates_b]
-        supported = [case for case in both if bench.underlying(case) not in excluded]
+        supported = [case for case in both if stats.underlying(case) not in excluded]
         for scope, cases in (("all", both), ("supported", supported)):
             if cases:
                 mean, low, high = paired(
@@ -352,7 +352,7 @@ def makes(run):
 
 def outside(run):
     """The underlying cases of the run's bench that some configuration cannot serve."""
-    return bench.unsupported(defined(run)["cases"])
+    return stats.unsupported(defined(run)["cases"])
 
 
 def regrade(run):
@@ -508,7 +508,7 @@ def ratio(results):
 
 def paired(differences):
     """The mean of (case, difference) pairs and its 95% interval over underlying cases."""
-    low, high = bench.cluster_interval(bench.clustered(differences))
+    low, high = stats.cluster_interval(stats.clustered(differences))
     return [sum(value for _, value in differences) / len(differences), low, high]
 
 
@@ -524,7 +524,7 @@ def chart(runs, path):
     for run in runs:
         plugin, named = run.meta["run"]["plugin"], configuration(run)
         rates = pass_rates(run)
-        for row in bench.summarize(run.records, run.repeat):
+        for row in stats.summarize(run.records, bench.VARIANTS):
             counts = row["scopes"]["all"]["outcomes"]
             total = sum(counts.values()) or 1
             rows.append(
@@ -551,7 +551,7 @@ def chart(runs, path):
             base_rates, excluded = pass_rates(base), outside(run) | outside(base)
             for variant in run.variants:
                 both = sorted({case for case, kind in rates if kind == variant and (case, variant) in base_rates})
-                supported = [case for case in both if bench.underlying(case) not in excluded]
+                supported = [case for case in both if stats.underlying(case) not in excluded]
                 entry: dict = {"label": f"{plugin} · {named}" + (f" · {variant}" if len(run.variants) > 1 else "")}
                 for scope, cases in (("all", both), ("supported", supported)):
                     if cases:

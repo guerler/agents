@@ -305,6 +305,9 @@ galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when
 
 ```
 src/bench/run.py               runner and grading, the engine
+src/bench/stats.py             scores per help variant, pass rates and their intervals over underlying cases
+src/bench/model.py             the model under test: endpoint and key from models.json, paced chat calls
+src/bench/provenance.py        commits, versions, file hashes and snapshots a run records
 src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
 src/bench/datasets.py          the dataset tools' family: context, check, and plotted comparison
