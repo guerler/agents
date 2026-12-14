@@ -157,6 +157,10 @@ The same for every visualization; nothing of a plugin runs.
 - **refusal:** justified, unexplained or incorrect, from the reason given (`refusal.because` in the case).
 - **adjustment:** for a request that can only be met in part (`adjust` in the case), the config's `note` must say
   what changed: communicated or silent. A silent one misses the intent.
+- **explanation:** where a case lists `contradicted` patterns, a config's `note` that matches one states something
+  the result contradicts, such as an element the collection leaves out; it misses the intent whatever the config
+  builds. A note that matches none is consistent. The config's checks and comparison are kept as they are, so a
+  right result with a contradicted note shows as such.
 
 A run passes when it is valid and meets the intent, or declines where its case expects a decline: `pass@1` with the
 first answer, `pass` after Olit's correction round. A run during which the bench's Galaxy did not serve a request is an environment failure, and a run the

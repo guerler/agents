@@ -21,7 +21,9 @@ A group's digits are read as a number, commas removed.
 A top-level check may carry "why", which names it in reports. Guards are checks on changes the request did not
 ask for, defined per bench; a case's own checks on the same paths waive them, as does the case's "waive" list.
 
-Refusals and adjustments are graded by the reason or note the model gives: it must match the case's patterns.
+Refusals and adjustments are graded by the reason or note the model gives: it must match the case's patterns. A
+note is graded apart from what the config does: one that matches the case's `contradicted` patterns states something
+the result contradicts.
 
 Where the agent can evaluate what an answer plots, a config must also plot what one of the case's right answers
 plots: the same groups, each with the same labels and values (`plotted`). Checks then only state what the data cannot
@@ -33,6 +35,7 @@ import re
 OPS = ("eq", "ne", "in", "not_in", "between", "len", "len_between", "contains", "same_items", "exists", "match", "null")
 REFUSALS = ("justified", "unexplained", "incorrect")
 ADJUSTMENTS = ("communicated", "silent")
+EXPLANATIONS = ("consistent", "contradicted")
 OUTCOMES = ("correct", "correct_decline", "justified_decline", "unsuccessful", "unjustified_decline")
 LABELS = {
     "correct": "correct answer",
@@ -263,6 +266,17 @@ def adjustment(case, note):
     result = None
     if because:
         result = "communicated" if explains(because, note) else "silent"
+    return result
+
+
+def explanation(case, note):
+    """Whether a config's note states something the result contradicts, by the case's `contradicted` patterns:
+    contradicted when it matches them, consistent otherwise. None for a case without them or a config without a
+    note."""
+    contradicted = case.get("contradicted")
+    result = None
+    if contradicted and note:
+        result = "contradicted" if explains(contradicted, note) else "consistent"
     return result
 
 

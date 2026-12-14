@@ -22,7 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from bench import grading, stats
 from bench import run as bench
-from bench.grading import ADJUSTMENTS, REFUSALS
+from bench.grading import ADJUSTMENTS, EXPLANATIONS, REFUSALS
 from bench.grading import OUTCOMES as OUTCOME_KINDS
 
 COLUMNS = (
@@ -37,7 +37,7 @@ COLUMNS = (
     "seconds",
     "tokens",
 )
-DEFINITION = ("dataset", "request", "expect", "intent", "refusal", "adjust", "waive")
+DEFINITION = ("dataset", "request", "expect", "intent", "refusal", "adjust", "contradicted", "waive")
 CATEGORIES = {
     "shared": "shared capabilities",
     "extension": "capability extensions",
@@ -128,9 +128,9 @@ def scores(run, records=None, title=None):
     print(
         "| variant | attempted | environment | provider errors | scored | cases | "
         + " | ".join(COLUMNS)
-        + " | pass 95% CI over cases | refusals j/u/i | adjustments c/s |"
+        + " | pass 95% CI over cases | refusals j/u/i | adjustments c/s | notes consistent/contradicted |"
     )
-    print("|---" * (len(COLUMNS) + 9) + "|")
+    print("|---" * (len(COLUMNS) + 10) + "|")
     rows = stats.summarize(records, bench.VARIANTS, outside(run))
     for row in rows:
         if row["runs"]:
@@ -138,9 +138,10 @@ def scores(run, records=None, title=None):
             low, high = row["pass_95ci"]
             refused = "/".join(str(row["refusals"][kind]) for kind in REFUSALS)
             adjusted = "/".join(str(row["adjustments"][kind]) for kind in ADJUSTMENTS)
-            rest = f"{cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted}"
+            explained = "/".join(str(row["explanations"][kind]) for kind in EXPLANATIONS)
+            rest = f"{cells} | {low:.2f}–{high:.2f} | {refused} | {adjusted} | {explained}"
         else:
-            rest = " | ".join(["–"] * (len(COLUMNS) + 3))
+            rest = " | ".join(["–"] * (len(COLUMNS) + 4))
         counted = (row["attempted"], row["environment"], row.get("errors", 0), row["runs"], row.get("cases", "–"))
         counts = " | ".join(str(value) for value in counted)
         print(f"| {row['variant']} | {counts} | {rest} |")
@@ -223,6 +224,8 @@ def reason(attempt):
         ]
         if attempt.get("adjustment") == "silent":
             parts.append("adjusted silently")
+        if attempt.get("explanation") == "contradicted":
+            parts.append("note contradicted by the result")
         plotted = attempt.get("plotted") or {}
         if plotted and plotted.get("reference") is None:
             parts.append(

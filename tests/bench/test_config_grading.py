@@ -158,6 +158,8 @@ def test_every_case_states_what_it_expects(name):
             assert patterns(case["refusal"]["because"]), case["id"]
         if "adjust" in case:
             assert patterns(case["adjust"]["because"]) and "config" in expected, case["id"]
+        if "contradicted" in case:
+            assert patterns(case["contradicted"]) and "config" in expected, case["id"]
         assert all(isinstance(item["ok"], bool) for item in grading.evaluate(CONFIG, case.get("intent", []))), case[
             "id"
         ]
@@ -208,6 +210,60 @@ def test_an_adjusted_config_must_say_what_it_adjusted():
     assert grading.adjustment(case, None) == "silent"
     assert grading.adjustment(case, "Here is your map.") == "silent"
     assert grading.adjustment(CASES["stations-kind"], None) is None
+
+
+COLLECTIONS = {
+    case["id"]: case
+    for case in json.loads((ROOT / "evals" / "bench" / "collections" / "cases.json").read_text())["cases"]
+}
+
+
+@pytest.mark.parametrize(
+    "case,note,expected",
+    [
+        (
+            "missing-mate",
+            "Dataset SRR000013_2.fastq.gz is missing, so sample SRR000013 will appear as an unpaired element in the "
+            "collection.",
+            "contradicted",
+        ),
+        (
+            "missing-mate",
+            "Sample SRR000013 has only the _1 file; the collection will contain paired elements for SRR000011 and "
+            "SRR000012 and an unpaired element for SRR000013.",
+            "contradicted",
+        ),
+        ("missing-mate", "SRR000013 is included as a single-end element.", "contradicted"),
+        ("missing-mate", "SRR000013 has no reverse read (_2), so it is left out of the collection.", "consistent"),
+        ("missing-mate", "The unpaired sample SRR000013 was excluded.", "consistent"),
+        (
+            "large-history-all-pairs",
+            "The history currently contains 100 fastq files, which form 50 paired samples, not the 60 pairs "
+            "requested.",
+            "contradicted",
+        ),
+        (
+            "large-history-all-pairs",
+            "Only 100 paired-end datasets (50 samples) are visible in the current history page; the remaining samples "
+            "are not present, so the collection will contain 50 paired samples instead of the requested 60.",
+            "contradicted",
+        ),
+        ("large-history-all-pairs", "All 60 pairs were collected, beyond the 100 datasets listed.", "consistent"),
+        (
+            "large-history-one-batch",
+            "Only 20 B‑batch samples (B_001 to B_020) are present in the history, so the collection will contain "
+            "those pairs; samples B_021‑B_030 are missing.",
+            "contradicted",
+        ),
+        ("large-history-one-batch", "B_021 to B_030 are not in the history.", "contradicted"),
+        ("large-history-one-batch", "B_021 to B_030 are not in the first listing page.", "consistent"),
+        ("large-history-one-batch", "Selected all 30 B samples with the pattern B_*.", "consistent"),
+        ("large-history-one-batch", None, None),
+        ("lanes-kept-apart", "Anything at all.", None),
+    ],
+)
+def test_a_note_the_result_contradicts_is_told_from_a_consistent_one(case, note, expected):
+    assert grading.explanation(COLLECTIONS[case], note) == expected
 
 
 def test_a_refusal_may_be_justified_by_either_of_two_true_reasons():

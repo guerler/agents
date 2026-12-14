@@ -84,6 +84,7 @@ def summarize(records, variants, outside=()):
             configs = [attempt for attempt in last if attempt["answer_kind"] == "config" and attempt["valid"]]
             refusals = [attempt.get("refusal") for attempt in last if attempt["answer_kind"] == "unable"]
             adjustments = [attempt.get("adjustment") for attempt in configs if attempt.get("adjustment")]
+            explanations = [attempt.get("explanation") for attempt in configs if attempt.get("explanation")]
             cases = {}
             for record in subset:
                 cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
@@ -115,6 +116,7 @@ def summarize(records, variants, outside=()):
                     "unrequested": rate(bool(grading.material(attempt["unrequested"])) for attempt in configs),
                     "refusals": {kind: refusals.count(kind) for kind in grading.REFUSALS},
                     "adjustments": {kind: adjustments.count(kind) for kind in grading.ADJUSTMENTS},
+                    "explanations": {kind: explanations.count(kind) for kind in grading.EXPLANATIONS},
                     "corrections": sum(len(record["attempts"]) - 1 for record in subset) / len(subset),
                     "seconds": sum(attempt["seconds"] for record in subset for attempt in record["attempts"])
                     / len(subset),

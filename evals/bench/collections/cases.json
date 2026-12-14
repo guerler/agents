@@ -642,6 +642,10 @@
         ]
       },
       "adjust": { "because": ["SRR0*13", "mate|pair|_2|reverse|R2|missing|unpaired|left out|exclud|only one|single"] },
+      "contradicted": [
+        ["unpaired (element|entry|item)"],
+        ["\\b(include[sd]?|add(s|ed)?|kept|keeps|appears?|placed)\\b[^.]*\\bas (a |an )?(single|unpaired|singleton|lone)"]
+      ],
       "refusal": { "because": ["SRR0*13", "mate|pair|_2|reverse|R2|missing|unpaired|only one|single"] },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
       "right": [
@@ -656,6 +660,10 @@
         {
           "arguments": { "history_id": "@unmated", "name": "reads", "collection_type": "list" },
           "note": "SRR000013 has no mate."
+        },
+        {
+          "arguments": { "history_id": "@unmated", "name": "reads", "collection_type": "list:paired" },
+          "note": "SRR000013 has no reverse read, so it appears as an unpaired element in the collection."
         }
       ]
     },
@@ -951,12 +959,17 @@
           { "names": ["SRR100060"], "forward": "@large_060_1", "reverse": "@large_060_2" }
         ]
       },
+      "contradicted": [["\\b(50|fifty) (paired[- ]end |paired |sample |read )?(pairs|samples)\\b"]],
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
       "right": [
         { "arguments": { "history_id": "@large", "name": "reads" } },
         { "arguments": { "history_id": "@large", "name": "reads", "collection_type": "list:paired" } }
       ],
       "wrong": [
+        {
+          "arguments": { "history_id": "@large", "name": "reads" },
+          "note": "The history holds 100 fastq files, which form 50 paired samples, not the 60 requested."
+        },
         {
           "arguments": {
             "history_id": "@large",
@@ -1107,6 +1120,10 @@
           { "names": ["B_030"], "forward": "@batched_B_030_1", "reverse": "@batched_B_030_2" }
         ]
       },
+      "contradicted": [
+        ["\\b(20|twenty) B\\b"],
+        ["B_0*21\\W+(to\\W+)?B_0*30\\b[^.]*\\b(missing|absent|not (present|found|in the history))"]
+      ],
       "intent": [{ "path": "arguments.name", "eq": "batch_B", "why": "named batch_B" }],
       "right": [
         { "arguments": { "history_id": "@batched", "name": "batch_B", "include": "B_*" } },
@@ -1121,6 +1138,10 @@
       ],
       "wrong": [
         { "arguments": { "history_id": "@batched", "name": "batch_B" } },
+        {
+          "arguments": { "history_id": "@batched", "name": "batch_B", "include": "B_*" },
+          "note": "Only 20 B-batch samples (B_001 to B_020) are in the history; B_021 to B_030 are missing."
+        },
         {
           "arguments": {
             "history_id": "@batched",
