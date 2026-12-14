@@ -43,7 +43,9 @@
         "signal": {"file": "coverage.bedgraph", "bench": "igv"},
         "genes_bed": {"file": "genes.bed", "bench": "igv", "dbkey": "hg38"},
         "variants": {"file": "variants.vcf", "bench": "igv", "dbkey": "hg19"},
-        "stations": {"file": "stations.geocsv", "bench": "kepler"}
+        "stations": {"file": "stations.geocsv", "bench": "kepler"},
+        "counts": "counts.tabular",
+        "enrichment": "enrichment.tsv"
     },
     "cases": [
         {
@@ -5258,6 +5260,1284 @@
                                 "y": {"field": "loss", "type": "quantitative"},
                                 "color": {"field": "run", "type": "nominal"}
                             }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "counts-heatmap-genes",
+            "dataset": "counts",
+            "request": "Heatmap of the normalised counts of these genes in every sample: Mcl1, Hbegf, Tgfb2, Cxcl16, Csf1, Pdgfb, Edn1, Lif, Kitl, Bmp1, Pdgfa, Cmtm3, Cx3cl1, Ctgf, Wnt5a, Ptn, Spp1, Bmp3, Cmtm8, Gmfg, Cxcl2, Cxcl3, Il15, Egf, Cmtm7, Il34, Pdgfd, Nov, Cmtm6, Ccl28.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": {
+                                    "field": "col:2",
+                                    "oneOf": [
+                                        "Mcl1",
+                                        "Hbegf",
+                                        "Tgfb2",
+                                        "Cxcl16",
+                                        "Csf1",
+                                        "Pdgfb",
+                                        "Edn1",
+                                        "Lif",
+                                        "Kitl",
+                                        "Bmp1",
+                                        "Pdgfa",
+                                        "Cmtm3",
+                                        "Cx3cl1",
+                                        "Ctgf",
+                                        "Wnt5a",
+                                        "Ptn",
+                                        "Spp1",
+                                        "Bmp3",
+                                        "Cmtm8",
+                                        "Gmfg",
+                                        "Cxcl2",
+                                        "Cxcl3",
+                                        "Il15",
+                                        "Egf",
+                                        "Cmtm7",
+                                        "Il34",
+                                        "Pdgfd",
+                                        "Nov",
+                                        "Cmtm6",
+                                        "Ccl28"
+                                    ]
+                                }
+                            },
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": {
+                                    "field": "col:2",
+                                    "oneOf": [
+                                        "Mcl1",
+                                        "Hbegf",
+                                        "Tgfb2",
+                                        "Cxcl16",
+                                        "Csf1",
+                                        "Pdgfb",
+                                        "Edn1",
+                                        "Lif",
+                                        "Kitl",
+                                        "Bmp1",
+                                        "Pdgfa",
+                                        "Cmtm3",
+                                        "Cx3cl1",
+                                        "Ctgf",
+                                        "Wnt5a",
+                                        "Ptn",
+                                        "Spp1",
+                                        "Bmp3",
+                                        "Cmtm8",
+                                        "Gmfg",
+                                        "Cxcl2",
+                                        "Cxcl3",
+                                        "Il15",
+                                        "Egf",
+                                        "Cmtm7",
+                                        "Il34",
+                                        "Pdgfd",
+                                        "Nov",
+                                        "Cmtm6",
+                                        "Ccl28"
+                                    ]
+                                }
+                            },
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal"},
+                            "y": {"field": "sample", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": {
+                                    "field": "col:2",
+                                    "oneOf": [
+                                        "Mcl1",
+                                        "Hbegf",
+                                        "Tgfb2",
+                                        "Cxcl16",
+                                        "Csf1",
+                                        "Pdgfb",
+                                        "Edn1",
+                                        "Lif",
+                                        "Kitl",
+                                        "Bmp1",
+                                        "Pdgfa",
+                                        "Cmtm3",
+                                        "Cx3cl1",
+                                        "Ctgf",
+                                        "Wnt5a",
+                                        "Ptn",
+                                        "Spp1",
+                                        "Bmp3",
+                                        "Cmtm8",
+                                        "Gmfg",
+                                        "Cxcl2",
+                                        "Cxcl3",
+                                        "Il15",
+                                        "Egf",
+                                        "Cmtm7",
+                                        "Il34",
+                                        "Pdgfd",
+                                        "Nov",
+                                        "Cmtm6",
+                                        "Ccl28"
+                                    ]
+                                }
+                            },
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": {
+                                    "field": "col:2",
+                                    "oneOf": [
+                                        "Mcl1",
+                                        "Hbegf",
+                                        "Tgfb2",
+                                        "Cxcl16",
+                                        "Csf1",
+                                        "Pdgfb",
+                                        "Edn1",
+                                        "Lif",
+                                        "Kitl",
+                                        "Bmp1",
+                                        "Pdgfa",
+                                        "Cmtm3",
+                                        "Cx3cl1",
+                                        "Ctgf",
+                                        "Wnt5a",
+                                        "Ptn",
+                                        "Spp1",
+                                        "Bmp3",
+                                        "Cmtm8",
+                                        "Gmfg",
+                                        "Cxcl2",
+                                        "Cxcl3",
+                                        "Il15",
+                                        "Egf",
+                                        "Cmtm7",
+                                        "Il34",
+                                        "Pdgfd",
+                                        "Nov",
+                                        "Cmtm6",
+                                        "Ccl28"
+                                    ]
+                                }
+                            },
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal"},
+                            "y": {"field": "sample", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "filter": {
+                                    "field": "col:2",
+                                    "oneOf": [
+                                        "Mcl1",
+                                        "Hbegf",
+                                        "Tgfb2",
+                                        "Cxcl16",
+                                        "Csf1",
+                                        "Pdgfb",
+                                        "Edn1",
+                                        "Lif",
+                                        "Kitl",
+                                        "Bmp1",
+                                        "Pdgfa",
+                                        "Cmtm3",
+                                        "Cx3cl1",
+                                        "Ctgf",
+                                        "Wnt5a",
+                                        "Ptn",
+                                        "Spp1",
+                                        "Bmp3",
+                                        "Cmtm8",
+                                        "Gmfg",
+                                        "Cxcl2",
+                                        "Cxcl3",
+                                        "Il15",
+                                        "Egf",
+                                        "Cmtm7",
+                                        "Il34",
+                                        "Pdgfd",
+                                        "Nov",
+                                        "Cmtm6",
+                                        "Ccl28"
+                                    ]
+                                }
+                            },
+                            {"fold": ["col:4", "col:5", "col:6", "col:7", "col:8", "col:9"], "as": ["sample", "count"]}
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@counts/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {
+                                    "filter": {
+                                        "field": "SYMBOL",
+                                        "oneOf": [
+                                            "Mcl1",
+                                            "Hbegf",
+                                            "Tgfb2",
+                                            "Cxcl16",
+                                            "Csf1",
+                                            "Pdgfb",
+                                            "Edn1",
+                                            "Lif",
+                                            "Kitl",
+                                            "Bmp1",
+                                            "Pdgfa",
+                                            "Cmtm3",
+                                            "Cx3cl1",
+                                            "Ctgf",
+                                            "Wnt5a",
+                                            "Ptn",
+                                            "Spp1",
+                                            "Bmp3",
+                                            "Cmtm8",
+                                            "Gmfg",
+                                            "Cxcl2",
+                                            "Cxcl3",
+                                            "Il15",
+                                            "Egf",
+                                            "Cmtm7",
+                                            "Il34",
+                                            "Pdgfd",
+                                            "Nov",
+                                            "Cmtm6",
+                                            "Ccl28"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "fold": [
+                                        "MCL1\\.DG",
+                                        "MCL1\\.DH",
+                                        "MCL1\\.DI",
+                                        "MCL1\\.DJ",
+                                        "MCL1\\.DK",
+                                        "MCL1\\.DL",
+                                        "MCL1\\.LA",
+                                        "MCL1\\.LB",
+                                        "MCL1\\.LC",
+                                        "MCL1\\.LD",
+                                        "MCL1\\.LE",
+                                        "MCL1\\.LF"
+                                    ],
+                                    "as": ["sample", "count"]
+                                },
+                                {"calculate": "toNumber(datum.count)", "as": "count"}
+                            ],
+                            "mark": "rect",
+                            "encoding": {
+                                "x": {"field": "sample", "type": "nominal"},
+                                "y": {"field": "SYMBOL", "type": "nominal"},
+                                "color": {"field": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ],
+                "wrong": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@counts/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {
+                                    "fold": [
+                                        "MCL1\\.DG",
+                                        "MCL1\\.DH",
+                                        "MCL1\\.DI",
+                                        "MCL1\\.DJ",
+                                        "MCL1\\.DK",
+                                        "MCL1\\.DL",
+                                        "MCL1\\.LA",
+                                        "MCL1\\.LB",
+                                        "MCL1\\.LC",
+                                        "MCL1\\.LD",
+                                        "MCL1\\.LE",
+                                        "MCL1\\.LF"
+                                    ],
+                                    "as": ["sample", "count"]
+                                },
+                                {"calculate": "toNumber(datum.count)", "as": "count"}
+                            ],
+                            "mark": "rect",
+                            "encoding": {
+                                "x": {"field": "sample", "type": "nominal"},
+                                "y": {"field": "SYMBOL", "type": "nominal"},
+                                "color": {"field": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "counts-sample-boxes",
+            "dataset": "counts",
+            "request": "Box plot of the normalised counts of each sample, to check that the normalisation worked.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            }
+                        ],
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            }
+                        ],
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "count", "type": "quantitative"},
+                            "y": {"field": "sample", "type": "nominal"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "count", "type": "quantitative"},
+                            "y": {"field": "sample", "type": "nominal"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {"spec": {"mark": "boxplot", "encoding": {"y": {"field": "col:4", "type": "quantitative"}}}},
+                {
+                    "spec": {
+                        "transform": [
+                            {"fold": ["col:4", "col:5", "col:6", "col:7", "col:8", "col:9"], "as": ["sample", "count"]}
+                        ],
+                        "mark": "boxplot",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@counts/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {
+                                    "fold": [
+                                        "MCL1\\.DG",
+                                        "MCL1\\.DH",
+                                        "MCL1\\.DI",
+                                        "MCL1\\.DJ",
+                                        "MCL1\\.DK",
+                                        "MCL1\\.DL",
+                                        "MCL1\\.LA",
+                                        "MCL1\\.LB",
+                                        "MCL1\\.LC",
+                                        "MCL1\\.LD",
+                                        "MCL1\\.LE",
+                                        "MCL1\\.LF"
+                                    ],
+                                    "as": ["sample", "count"]
+                                },
+                                {"calculate": "toNumber(datum.count)", "as": "count"}
+                            ],
+                            "mark": "boxplot",
+                            "encoding": {
+                                "x": {"field": "sample", "type": "nominal"},
+                                "y": {"field": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "counts-sample-scatter",
+            "dataset": "counts",
+            "request": "Scatter plot of sample MCL1.DG against sample MCL1.LA, showing the gene symbol when I hover over a point.",
+            "tags": ["held-out"],
+            "intent": [
+                {
+                    "any": [
+                        [{"track": [{"path": "field", "eq": "col:2"}], "of": "spec.encoding.tooltip"}],
+                        [{"track": [{"path": "field", "eq": "SYMBOL"}], "of": "spec.encoding.tooltip"}]
+                    ],
+                    "why": "the gene symbol on hover"
+                }
+            ],
+            "right": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:10", "type": "quantitative"},
+                            "y": {"field": "col:4", "type": "quantitative"},
+                            "tooltip": [{"field": "col:2"}]
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:4", "type": "quantitative"},
+                            "y": {"field": "col:10", "type": "quantitative"},
+                            "tooltip": [{"field": "col:2"}]
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:10", "type": "quantitative"},
+                            "y": {"field": "col:5", "type": "quantitative"},
+                            "tooltip": [{"field": "col:2"}]
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "col:10", "type": "quantitative"},
+                            "y": {"field": "col:4", "type": "quantitative"},
+                            "tooltip": [{"field": "col:3"}]
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@counts/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {"calculate": "toNumber(datum['MCL1.LA'])", "as": "la"},
+                                {"calculate": "toNumber(datum['MCL1.DG'])", "as": "dg"}
+                            ],
+                            "mark": "point",
+                            "encoding": {
+                                "x": {"field": "la", "type": "quantitative"},
+                                "y": {"field": "dg", "type": "quantitative"},
+                                "tooltip": [{"field": "SYMBOL"}]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "counts-variable-heatmap",
+            "dataset": "counts",
+            "request": "Heatmap of the 30 genes with the highest variance across the samples.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 30"}
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 30"}
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal"},
+                            "y": {"field": "sample", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 30"},
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 30"},
+                            {
+                                "calculate": "{'col:4': 'MCL1.DG', 'col:5': 'MCL1.DH', 'col:6': 'MCL1.DI', 'col:7': 'MCL1.DJ', 'col:8': 'MCL1.DK', 'col:9': 'MCL1.DL', 'col:10': 'MCL1.LA', 'col:11': 'MCL1.LB', 'col:12': 'MCL1.LC', 'col:13': 'MCL1.LD', 'col:14': 'MCL1.LE', 'col:15': 'MCL1.LF'}[datum.sample]",
+                                "as": "sample"
+                            }
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "col:2", "type": "nominal"},
+                            "y": {"field": "sample", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 10"}
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {
+                                "fold": [
+                                    "col:4",
+                                    "col:5",
+                                    "col:6",
+                                    "col:7",
+                                    "col:8",
+                                    "col:9",
+                                    "col:10",
+                                    "col:11",
+                                    "col:12",
+                                    "col:13",
+                                    "col:14",
+                                    "col:15"
+                                ],
+                                "as": ["sample", "count"]
+                            },
+                            {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                            {
+                                "joinaggregate": [{"op": "mean", "field": "count", "as": "variance"}],
+                                "groupby": ["col:1"]
+                            },
+                            {
+                                "window": [{"op": "dense_rank", "as": "rank"}],
+                                "sort": [{"field": "variance", "order": "descending"}]
+                            },
+                            {"filter": "datum.rank <= 30"}
+                        ],
+                        "mark": "rect",
+                        "encoding": {
+                            "x": {"field": "sample", "type": "nominal"},
+                            "y": {"field": "col:2", "type": "nominal"},
+                            "color": {"field": "count", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {"url": "/api/datasets/@counts/display", "format": {"type": "tsv"}},
+                            "transform": [
+                                {
+                                    "fold": [
+                                        "MCL1\\.DG",
+                                        "MCL1\\.DH",
+                                        "MCL1\\.DI",
+                                        "MCL1\\.DJ",
+                                        "MCL1\\.DK",
+                                        "MCL1\\.DL",
+                                        "MCL1\\.LA",
+                                        "MCL1\\.LB",
+                                        "MCL1\\.LC",
+                                        "MCL1\\.LD",
+                                        "MCL1\\.LE",
+                                        "MCL1\\.LF"
+                                    ],
+                                    "as": ["sample", "count"]
+                                },
+                                {"calculate": "toNumber(datum.count)", "as": "count"},
+                                {"filter": "isValid(datum.count) && isFinite(datum.count)"},
+                                {
+                                    "joinaggregate": [{"op": "variance", "field": "count", "as": "variance"}],
+                                    "groupby": ["ENTREZID"]
+                                },
+                                {
+                                    "window": [{"op": "dense_rank", "as": "rank"}],
+                                    "sort": [{"field": "variance", "order": "descending"}]
+                                },
+                                {"filter": "datum.rank <= 30"}
+                            ],
+                            "mark": "rect",
+                            "encoding": {
+                                "x": {"field": "sample", "type": "nominal"},
+                                "y": {"field": "SYMBOL", "type": "nominal"},
+                                "color": {"field": "count", "type": "quantitative"}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "enrichment-dotplot",
+            "dataset": "enrichment",
+            "request": "Dot plot of the enriched pathways: treatment on the x axis, pathway on the y axis, dot size by gene count and colour by -log10 of the adjusted p-value. Show the pathway ID, gene ratio and adjusted p-value when I hover over a dot.",
+            "tags": ["held-out"],
+            "intent": [
+                {
+                    "any": [
+                        [
+                            {"track": [{"path": "field", "eq": "ID"}], "of": "spec.encoding.tooltip"},
+                            {"track": [{"path": "field", "eq": "GeneRatio"}], "of": "spec.encoding.tooltip"},
+                            {"track": [{"path": "field", "eq": "padj"}], "of": "spec.encoding.tooltip"}
+                        ]
+                    ],
+                    "why": "pathway ID, gene ratio and adjusted p-value on hover"
+                }
+            ],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                        "mark": "circle",
+                        "encoding": {
+                            "x": {"field": "Cluster", "type": "nominal"},
+                            "y": {"field": "Description", "type": "nominal"},
+                            "size": {"field": "Count", "type": "quantitative"},
+                            "color": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "tooltip": [{"field": "ID"}, {"field": "GeneRatio"}, {"field": "padj"}]
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                        "mark": "point",
+                        "encoding": {
+                            "x": {"field": "Cluster", "type": "nominal"},
+                            "y": {"field": "Description", "type": "nominal"},
+                            "size": {"field": "Count", "type": "quantitative"},
+                            "color": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "tooltip": [{"field": "ID"}, {"field": "GeneRatio"}, {"field": "padj"}]
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                        "mark": {"type": "point", "filled": true},
+                        "encoding": {
+                            "x": {"field": "Cluster", "type": "nominal"},
+                            "y": {"field": "Description", "type": "nominal"},
+                            "size": {"field": "Count", "type": "quantitative"},
+                            "color": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "tooltip": [{"field": "ID"}, {"field": "GeneRatio"}, {"field": "padj"}]
+                        }
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                        "mark": "circle",
+                        "encoding": {
+                            "x": {"field": "Cluster", "type": "nominal"},
+                            "y": {"field": "Description", "type": "nominal"},
+                            "size": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "color": {"field": "Count", "type": "quantitative"}
+                        }
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                        "mark": "circle",
+                        "encoding": {
+                            "x": {"field": "Cluster", "type": "nominal"},
+                            "y": {"field": "Description", "type": "nominal"},
+                            "size": {"field": "Count", "type": "quantitative"},
+                            "color": {"field": "minus_log10_padj", "type": "quantitative"}
+                        }
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@enrichment/display",
+                                "format": {"type": "tsv", "parse": {"padj": "number", "Count": "number"}}
+                            },
+                            "transform": [{"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"}],
+                            "mark": "circle",
+                            "encoding": {
+                                "x": {"field": "Cluster", "type": "nominal"},
+                                "y": {"field": "Description", "type": "nominal"},
+                                "size": {"field": "Count", "type": "quantitative"},
+                                "color": {"field": "minus_log10_padj", "type": "quantitative"},
+                                "tooltip": [{"field": "ID"}, {"field": "GeneRatio"}, {"field": "padj"}]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "enrichment-top-per-treatment",
+            "dataset": "enrichment",
+            "request": "For each treatment, a bar chart of its 6 most significant pathways by -log10 adjusted p-value.",
+            "tags": ["held-out"],
+            "right": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "groupby": ["Cluster"],
+                                "sort": [{"field": "padj"}]
+                            },
+                            {"filter": "datum.rank <= 6"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "y": {"field": "Description", "type": "nominal", "sort": "-x"},
+                            "row": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "groupby": ["Cluster"],
+                                "sort": [{"field": "padj"}]
+                            },
+                            {"filter": "datum.rank <= 6"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "y": {"field": "Description", "type": "nominal", "sort": "-x"},
+                            "column": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "groupby": ["Cluster"],
+                                "sort": [{"field": "padj"}]
+                            },
+                            {"filter": "datum.rank <= 6"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "Description", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "row": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"x": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "groupby": ["Cluster"],
+                                "sort": [{"field": "padj"}]
+                            },
+                            {"filter": "datum.rank <= 6"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "Description", "type": "nominal", "sort": "-y"},
+                            "y": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "column": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"x": "independent"}}
+                    }
+                }
+            ],
+            "wrong": [
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {"window": [{"op": "row_number", "as": "rank"}], "sort": [{"field": "padj"}]},
+                            {"filter": "datum.rank <= 6"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "y": {"field": "Description", "type": "nominal", "sort": "-x"},
+                            "row": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                },
+                {
+                    "spec": {
+                        "transform": [
+                            {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                            {
+                                "window": [{"op": "row_number", "as": "rank"}],
+                                "groupby": ["Cluster"],
+                                "sort": [{"field": "padj"}]
+                            },
+                            {"filter": "datum.rank <= 5"}
+                        ],
+                        "mark": "bar",
+                        "encoding": {
+                            "x": {"field": "minus_log10_padj", "type": "quantitative"},
+                            "y": {"field": "Description", "type": "nominal", "sort": "-x"},
+                            "row": {"field": "Cluster", "type": "nominal"}
+                        },
+                        "resolve": {"scale": {"y": "independent"}}
+                    }
+                }
+            ],
+            "native": {
+                "right": [
+                    {
+                        "spec": {
+                            "data": {
+                                "url": "/api/datasets/@enrichment/display",
+                                "format": {"type": "tsv", "parse": {"padj": "number"}}
+                            },
+                            "transform": [
+                                {"calculate": "-log(datum.padj)/LN10", "as": "minus_log10_padj"},
+                                {
+                                    "window": [{"op": "row_number", "as": "rank"}],
+                                    "groupby": ["Cluster"],
+                                    "sort": [{"field": "padj"}]
+                                },
+                                {"filter": "datum.rank <= 6"}
+                            ],
+                            "mark": "bar",
+                            "encoding": {
+                                "x": {"field": "minus_log10_padj", "type": "quantitative"},
+                                "y": {"field": "Description", "type": "nominal", "sort": "-x"},
+                                "row": {"field": "Cluster", "type": "nominal"}
+                            },
+                            "resolve": {"scale": {"y": "independent"}}
                         }
                     }
                 ]

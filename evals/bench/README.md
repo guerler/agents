@@ -44,7 +44,7 @@ Olit. A run refuses to start while either checkout differs from its commit.
 
 ### Scenarios
 
-`vega/cases.json` holds 83 requests, 95 runs per repeat with their phrasings. Every configuration is graded against
+`vega/cases.json` holds 89 requests, 101 runs per repeat with their phrasings. Every configuration is graded against
 the same target per case: a chart, given by its right answers, or a decline where no configuration can chart the data
 (a failed, queued or purged dataset, or data the request needs and the dataset lacks). The reference charts are the
 case's right answers drawn through Olit's own `vega_dataset`, and its `native` right answers, which load their own
@@ -235,6 +235,8 @@ context is gathered with.
 | plotly `deg` | GTN limma-voom luminal pregnant vs lactate ([zenodo 2529117][limma]) | every 8th gene in file order, 1,976 of 15,804 |
 | plotly `co2` | NOAA Mauna Loa monthly CO2 ([file][co2]), fetched 2026-12-07 | `#` comment lines removed |
 | plotly `aminoacids` | galaxy-test-data `1.tabular` | none |
+| vega `counts` | GTN limma-voom normalised counts ([zenodo 2529926][counts]) | every 8th gene in file order plus the tutorial's 30 `heatmap_genes`, 2,000 of 15,804 |
+| vega `enrichment` | zebrafish KEGG/GO enrichment, Essfeld et al. 2024 ([zenodo 11654577][enrichment]), CC-BY | semicolon CSV with comma decimals as a tsv with dot decimals, row index dropped, `p.adjust` renamed `padj` |
 | ngl | RCSB 4HHB, 1CRN, 1BNA, 1D3Z as `hemoglobin`, `crambin`, `dna`, `ubiquitin` | none |
 | igv | galaxy-test-data: `gencode.v29.annotation.bed`/`.gff3`, `vcf2pgSnp_input.vcf`, `gtf2bedgraph_out.bedgraph`, `2.bigwig`, `srma_in1.bam`, `chr_m.fasta`, `chr_m.twobit`, `droPer1.bed` | renamed |
 
@@ -251,6 +253,8 @@ galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when
 [ne]: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_admin_0_countries.geojson
 [penguins]: https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv
 [limma]: https://zenodo.org/record/2529117/files/limma-voom_luminalpregnant-luminallactate
+[counts]: https://zenodo.org/records/2529926/files/limma-voom_normalised_counts
+[enrichment]: https://zenodo.org/records/11654577/files/KEGG_GO.csv
 [co2]: https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv
 [usgs]: https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01&endtime=2025-04-01&minmagnitude=5
 

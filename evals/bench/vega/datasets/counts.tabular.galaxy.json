@@ -1,0 +1,111 @@
+{
+    "source": "galaxy@372dc6902287aa6cffbad95cfacdfe3f93d3e839 for lib/galaxy/datatypes and lib/galaxy/config/sample/datatypes_conf.xml.sample; the rest galaxyproject/galaxy@e5cea97d981bc8491582b8ce13247045c05db4ed",
+    "dataset": {
+        "metadata_data_lines": 2001,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 15,
+        "metadata_column_types": [
+            "int",
+            "str",
+            "str",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t",
+        "misc_blurb": "2,001 lines 15 columns",
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th><th class=\"column-index-header\" title=\"Column 9. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">9</span></span></th><th class=\"column-index-header\" title=\"Column 10. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">10</span></span></th><th class=\"column-index-header\" title=\"Column 11. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">11</span></span></th><th class=\"column-index-header\" title=\"Column 12. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">12</span></span></th><th class=\"column-index-header\" title=\"Column 13. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">13</span></span></th><th class=\"column-index-header\" title=\"Column 14. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">14</span></span></th><th class=\"column-index-header\" title=\"Column 15. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">15</span></span></th></tr><tr><td>ENTREZID</td><td>SYMBOL</td><td>GENENAME</td><td>MCL1.DG</td><td>MCL1.DH</td><td>MCL1.DI</td><td>MCL1.DJ</td><td>MCL1.DK</td><td>MCL1.DL</td><td>MCL1.LA</td><td>MCL1.LB</td><td>MCL1.LC</td><td>MCL1.LD</td><td>MCL1.LE</td><td>MCL1.LF</td></tr><tr><td>497097</td><td>Xkr4</td><td>X-linked Kx blood group related 4</td><td>3.93253153255059</td><td>3.50736793560979</td><td>1.27231729655031</td><td>3.29254065696737</td><td>3.99098507652237</td><td>3.72425183806036</td><td>-5.8019424213329</td><td>-5.88878209569114</td><td>-5.48164214309541</td><td>-5.34314331254641</td><td>-4.70920565987935</td><td>-4.72261462976062</td></tr><tr><td>319263</td><td>Pcmtd1</td><td>protein-L-isoaspartate (D-aspartate) O-methyltransferase domain containing 1</td><td>5.54895253997873</td><td>5.55517689134826</td><td>5.66358548652581</td><td>6.03874025752691</td><td>6.50825188398055</td><td>6.50993884281996</td><td>5.28220158928224</td><td>5.02036095164875</td><td>5.53586225801401</td><td>5.8173584350</td><td></td><td></td></tr><tr><td>620986</td><td>Gm6195</td><td>predicted pseudogene 6195</td><td>1.09861300544509</td><td>1.4156981072974</td><td>1.10925901459626</td><td>1.36654123841114</td><td>1.4638577646221</td><td>1.27107920989475</td><td>2.19241101552596</td><td>2.0120847122896</td><td>1.59517345395542</td><td>1.25676952964072</td><td>1.35688353057842</td><td>0.892095214354591</td></tr><tr><td>109294</td><td>Prex2</td><td>phosphatidylinositol-3,4,5-trisphosphate-dependent Rac exchange factor 2</td><td>3.75786928851356</td><td>4.38858626168016</td><td>2.42376963792114</td><td>2.60532809799826</td><td>2.62463106769488</td><td>2.89222404692255</td><td>2.30134538707912</td><td>2.35439188778181</td><td>0.133067701019802</td><td>0.92364322814849</td><td></td><td></td></tr></table>"
+    },
+    "record_source": "deg.tabular's record (galaxy@e96d49e84163eaf714560f9a38e0d43b5991276c, Galaxy 27.0, /api/datasets/<id> after an upload through tools/fetch), with this file's name and SHA-256",
+    "record": {
+        "hid": 3,
+        "display_apps": [],
+        "validated_state_message": null,
+        "sources": [],
+        "deleted": false,
+        "file_name": "{files}/000/dataset_{number}.dat",
+        "download_url": "/api/histories/{history_id}/contents/{id}/download",
+        "purged": false,
+        "id": "{id}",
+        "name": "counts.tabular",
+        "resubmitted": false,
+        "hda_ldda": "hda",
+        "state": "ok",
+        "history_content_type": "dataset",
+        "display_types": [],
+        "rerunnable": false,
+        "history_id": "{history_id}",
+        "annotation": null,
+        "model_class": "HistoryDatasetAssociation",
+        "meta_files": [],
+        "type_id": "dataset-{id}",
+        "quota_source_label": null,
+        "file_size": 255942,
+        "visible": true,
+        "peek": "<table cellspacing=\"0\" cellpadding=\"3\"><tr><th class=\"column-index-header\" title=\"Column 1. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">1</span></span></th><th class=\"column-index-header\" title=\"Column 2. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">2</span></span></th><th class=\"column-index-header\" title=\"Column 3. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">3</span></span></th><th class=\"column-index-header\" title=\"Column 4. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">4</span></span></th><th class=\"column-index-header\" title=\"Column 5. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">5</span></span></th><th class=\"column-index-header\" title=\"Column 6. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">6</span></span></th><th class=\"column-index-header\" title=\"Column 7. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">7</span></span></th><th class=\"column-index-header\" title=\"Column 8. Galaxy metadata, not part of the file.\"><span class=\"column-index\"><span class=\"column-number\">8</span></span></th></tr><tr><td>ENTREZID</td><td>SYMBOL</td><td>GENENAME</td><td>logFC</td><td>AveExpr</td><td>t</td><td>P.Value</td><td>adj.P.Val</td></tr><tr><td>12992</td><td>Csn1s2b</td><td>casein alpha s2-like B</td><td>-8.603611114762</td><td>3.56295004142591</td><td>-43.7964980711435</td><td>3.83064977005569e-15</td><td>6.05395889659601e-11</td></tr><tr><td>19659</td><td>Rbp1</td><td>retinol binding protein 1, cellular</td><td>5.44304402150002</td><td>6.10703318183881</td><td>21.0523576693295</td><td>1.47914323855668e-11</td><td>2.36474559807046e-08</td></tr><tr><td>14598</td><td>Ggt1</td><td>gamma-glutamyltransferase 1</td><td>-3.01819177566823</td><td>6.09575392527724</td><td>-18.8509168394327</td><td>5.47272875410914e-11</td><td>5.08770618999652e-08</td></tr><tr><td>56072</td><td>Lgals12</td><td>lectin, galactose binding, soluble 12</td><td>-2.36670331390876</td><td>3.01334054334204</td><td>-17.3480405724431</td><td>1.51241057026553e-10</td><td>9.21056351570098e-08</td></tr></table>",
+        "extension": "tabular",
+        "data_type": "galaxy.datatypes.tabular.Tabular",
+        "misc_blurb": "1,977 lines 8 columns",
+        "drs_id": "{drs_id}",
+        "api_type": "file",
+        "file_ext": "tabular",
+        "creating_job": "{job}",
+        "hashes": [
+            {
+                "model_class": "DatasetHash",
+                "id": "{number}",
+                "hash_function": "SHA-256",
+                "hash_value": "e40b7a4c2edeea2d234f8f1f5f558659e27631df4d0bc63c5e5c3f0f4c10900d",
+                "extra_files_path": null
+            }
+        ],
+        "misc_info": "uploaded tabular file",
+        "create_time": "{create_time}",
+        "tags": [],
+        "update_time": "{update_time}",
+        "validated_state": "unknown",
+        "permissions": {
+            "manage": [
+                "{role}"
+            ],
+            "access": [
+                "{role}"
+            ]
+        },
+        "object_store_id": null,
+        "dataset_id": "{dataset_id}",
+        "created_from_basename": null,
+        "uuid": "{uuid}",
+        "genome_build": "?",
+        "copied_from_ldda_id": null,
+        "url": "/api/histories/{history_id}/contents/{id}",
+        "type": "file",
+        "accessible": true,
+        "metadata_dbkey": "?",
+        "metadata_data_lines": 1977,
+        "metadata_comment_lines": 0,
+        "metadata_columns": 8,
+        "metadata_column_types": [
+            "int",
+            "str",
+            "str",
+            "float",
+            "float",
+            "float",
+            "float",
+            "float"
+        ],
+        "metadata_column_names": [],
+        "metadata_delimiter": "\t"
+    }
+}
