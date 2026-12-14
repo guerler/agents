@@ -145,7 +145,7 @@ def scores(run, records=None, title=None):
         counts = " | ".join(str(value) for value in counted)
         print(f"| {row['variant']} | {counts} | {rest} |")
     outcomes(rows, makes(run))
-    show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
+    show_basis(run.name, bench.basis(run.meta["run"].get("tool", {}), run.meta["cases"]))
     unserved = sorted({request for record in run.environment for request in record["environment"]})
     if unserved:
         print("\nNot scored, the bench's Galaxy did not serve: " + ", ".join(f"`{request}`" for request in unserved))
@@ -162,12 +162,13 @@ def outcomes(rows, made):
         print("|---" * (len(OUTCOME_KINDS) + 6) + "|")
         for row in graded:
             for name, scope in row["scopes"].items():
-                low, high = scope["pass_95ci"]
-                shares = " | ".join(f"{scope['outcomes'][kind] / scope['runs']:.2f}" for kind in OUTCOME_KINDS)
-                print(
-                    f"| {row['variant']} | {name} | {scope['runs']} | {scope['cases']} | {scope['pass']:.2f} | "
-                    f"{low:.2f}–{high:.2f} | {shares} |"
-                )
+                if scope["runs"]:
+                    low, high = scope["pass_95ci"]
+                    shares = " | ".join(f"{scope['outcomes'][kind] / scope['runs']:.2f}" for kind in OUTCOME_KINDS)
+                    rest = f"{scope['pass']:.2f} | {low:.2f}–{high:.2f} | {shares}"
+                else:
+                    rest = " | ".join(["–"] * (len(OUTCOME_KINDS) + 2))
+                print(f"| {row['variant']} | {name} | {scope['runs']} | {scope['cases']} | {rest} |")
 
 
 def show_basis(name, found):
@@ -436,7 +437,7 @@ def pair(a, b):
     cases_a = {case["id"]: case for case in a.meta["cases"]}
     cases_b = {case["id"]: case for case in b.meta["cases"]}
     for run in (a, b):
-        show_basis(run.name, bench.basis(run.meta["run"]["tool"], run.meta["cases"]))
+        show_basis(run.name, bench.basis(run.meta["run"].get("tool", {}), run.meta["cases"]))
     shared = sorted(set(cases_a) & set(cases_b))
     variants = [variant for variant in a.variants if variant in b.variants]
     seen = {run.name: collections.defaultdict(list) for run in (a, b)}

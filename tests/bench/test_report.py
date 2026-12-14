@@ -96,3 +96,20 @@ def test_a_case_about_a_history_is_defined_by_the_history_listed(tmp_path):
     listed = run.subject({"history": "reads"})
     run.meta["histories"]["reads"]["rows"].append({"name": "a_2.fastq.gz"})
     assert set(listed) == {"history"} and run.subject({"history": "reads"}) != listed
+
+
+def test_a_run_that_did_not_record_its_tool_is_reported_without_a_grading_basis(tmp_path, capsys):
+    run = saved(tmp_path, "untooled", True)
+    del run.meta["run"]["tool"]
+    report.scores(run)
+    shown = capsys.readouterr().out
+    assert "| full | all | 2 | 2 | 1.00 |" in shown
+    assert "graded by plotted data" not in shown
+
+
+def test_a_group_without_supported_cases_reports_no_supported_results(tmp_path, capsys):
+    run = saved(tmp_path, "unsupported", True)
+    report.scores(run, [record for record in run.records if record["case"] == "stations-riders"])
+    shown = capsys.readouterr().out
+    assert "| full | all | 1 | 1 | 1.00 |" in shown
+    assert "| full | supported | 0 | 0 | – | – | – | – | – | – | – |" in shown
