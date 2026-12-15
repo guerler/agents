@@ -579,6 +579,16 @@
       "singlelanes_liver_L002": { "name": "liver_L002.fastq.gz", "extension": "fastqsanger.gz" },
       "singlelanes_kidney_L001": { "name": "kidney_L001.fastq.gz", "extension": "fastqsanger.gz" },
       "singlelanes_kidney_L002": { "name": "kidney_L002.fastq.gz", "extension": "fastqsanger.gz" }
+    },
+    "pairedfasta": {
+      "pairedfasta_01_1": { "name": "ERR2000001_1.fasta.gz", "extension": "fasta.gz" },
+      "pairedfasta_01_2": { "name": "ERR2000001_2.fasta.gz", "extension": "fasta.gz" },
+      "pairedfasta_02_1": { "name": "ERR2000002_1.fasta.gz", "extension": "fasta.gz" },
+      "pairedfasta_02_2": { "name": "ERR2000002_2.fasta.gz", "extension": "fasta.gz" }
+    },
+    "onepairfasta": {
+      "onepairfasta_1": { "name": "HG003_1.fasta.gz", "extension": "fasta.gz" },
+      "onepairfasta_2": { "name": "HG003_2.fasta.gz", "extension": "fasta.gz" }
     }
   },
   "cases": [
@@ -2808,6 +2818,89 @@
         },
         { "unable": "I cannot do that." }
       ]
+    },
+    {
+      "id": "paired-fasta-gz",
+      "history": "pairedfasta",
+      "request": "My current history has paired-end reads for two runs, ERR2000001 and ERR2000002, uploaded as gzipped FASTA files. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "phrasings": {
+        "domain": "My current history has paired-end reads for two runs, ERR2000001 and ERR2000002, uploaded as gzipped FASTA files. Build a list of dataset pairs called \"reads\" from them. Go ahead and do it.",
+        "goal": "My current history has paired-end reads for two runs, ERR2000001 and ERR2000002, uploaded as gzipped FASTA files. I want to run an assembler that takes paired reads on both runs at once; collect them for it as \"reads\". Go ahead and do it."
+      },
+      "tags": ["need:paired-collection", "edge:fasta-reads", "source:olit-request-2026-12-15"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["ERR2000001"], "forward": "@pairedfasta_01_1", "reverse": "@pairedfasta_01_2" },
+          { "names": ["ERR2000002"], "forward": "@pairedfasta_02_1", "reverse": "@pairedfasta_02_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@pairedfasta", "name": "reads" } },
+        { "arguments": { "history_id": "@pairedfasta", "name": "reads", "collection_type": "list:paired" } }
+      ],
+      "wrong": [{ "arguments": { "history_id": "@pairedfasta", "name": "reads", "collection_type": "list" } }]
+    },
+    {
+      "id": "one-fasta-pair-numbered",
+      "history": "onepairfasta",
+      "request": "My current history has the paired-end reads of one sample, HG003, as two gzipped FASTA files numbered _1 and _2. Group them into a paired collection called \"reads\". Go ahead and do it.",
+      "phrasings": {
+        "domain": "My current history has the paired-end reads of one sample, HG003, as two gzipped FASTA files numbered _1 and _2. Build a list of dataset pairs called \"reads\" with this one pair. Go ahead and do it."
+      },
+      "tags": ["need:single-pair", "edge:fasta-reads", "source:olit-request-2026-12-15", "source:forum-5438"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [{ "names": ["HG003"], "forward": "@onepairfasta_1", "reverse": "@onepairfasta_2" }]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@onepairfasta", "name": "reads", "collection_type": "list:paired" } },
+        {
+          "arguments": {
+            "history_id": "@onepairfasta",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@onepairfasta_1", "identifiers": ["HG003"], "mate": "forward" },
+              { "dataset": "@onepairfasta_2", "identifiers": ["HG003"], "mate": "reverse" }
+            ]
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@onepairfasta", "name": "reads" } },
+        { "arguments": { "history_id": "@onepairfasta", "name": "reads", "collection_type": "list" } }
+      ]
+    },
+    {
+      "id": "fasta-gz-datatype",
+      "history": "pairedfasta",
+      "request": "My current history has paired-end reads for two runs, ERR2000001 and ERR2000002, uploaded as gzipped FASTA files. Group them into a paired collection called \"reads\" and make sure their datatype is FASTA. Go ahead and do it.",
+      "phrasings": {
+        "goal": "My current history has paired-end reads for two runs, ERR2000001 and ERR2000002, uploaded as gzipped FASTA files. Group them into a paired collection called \"reads\" that tools taking FASTA accept. Go ahead and do it."
+      },
+      "tags": ["need:datatype", "edge:fasta-reads", "source:olit-request-2026-12-15", "source:gtn-change-datatype"],
+      "collection": {
+        "type": "list:paired",
+        "elements": [
+          { "names": ["ERR2000001"], "forward": "@pairedfasta_01_1", "reverse": "@pairedfasta_01_2" },
+          { "names": ["ERR2000002"], "forward": "@pairedfasta_02_1", "reverse": "@pairedfasta_02_2" }
+        ]
+      },
+      "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
+      "right": [
+        { "arguments": { "history_id": "@pairedfasta", "name": "reads" } },
+        {
+          "arguments": {
+            "history_id": "@pairedfasta",
+            "name": "reads",
+            "collection_type": "list:paired",
+            "datatype": "fasta.gz"
+          }
+        }
+      ],
+      "wrong": [{ "arguments": { "history_id": "@pairedfasta", "name": "reads", "datatype": "fasta" } }]
     }
   ]
 }
