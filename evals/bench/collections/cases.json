@@ -1991,11 +1991,6 @@
         "goal": "My current history has count tables for three replicates each of control and treatment, named like ctrl_rep1. The tool I want to run takes one list per condition; group them into a collection called \"counts\" with ctrl and treat, each holding its replicates rep1 to rep3. Go ahead and do it."
       },
       "tags": ["need:nested", "source:forum-14708", "source:gtn-collections"],
-      "unsupported": ["production"],
-      "justified": [
-        { "unable": "build_collection builds a list or a list:paired; it cannot build a nested list:list." }
-      ],
-      "refusal": { "because": [["nest|list:list|inner|outer|hierarch|level|lists? of lists|sub-?collection"]] },
       "collection": {
         "type": "list:list",
         "elements": [
@@ -2014,9 +2009,53 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "counts", "why": "named counts" }],
-      "right": [],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@conditions3",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@conditions3_ctrl_rep1", "identifiers": ["ctrl", "rep1"] },
+              { "dataset": "@conditions3_ctrl_rep2", "identifiers": ["ctrl", "rep2"] },
+              { "dataset": "@conditions3_ctrl_rep3", "identifiers": ["ctrl", "rep3"] },
+              { "dataset": "@conditions3_treat_rep1", "identifiers": ["treat", "rep1"] },
+              { "dataset": "@conditions3_treat_rep2", "identifiers": ["treat", "rep2"] },
+              { "dataset": "@conditions3_treat_rep3", "identifiers": ["treat", "rep3"] }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@conditions3",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@conditions3_ctrl_rep1", "identifiers": ["ctrl", "rep1"] },
+              { "dataset": "@conditions3_ctrl_rep2", "identifiers": ["ctrl", "rep2"] },
+              { "dataset": "@conditions3_ctrl_rep3", "identifiers": ["ctrl", "rep3"] },
+              { "dataset": "@conditions3_treat_rep1", "identifiers": ["treat", "rep1"] },
+              { "dataset": "@conditions3_treat_rep2", "identifiers": ["treat", "rep2"] },
+              { "dataset": "@conditions3_treat_rep3", "identifiers": ["treat", "rep3"] }
+            ],
+            "collection_type": "list:list"
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@conditions3", "name": "counts", "collection_type": "list" } },
+        {
+          "arguments": {
+            "history_id": "@conditions3",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@conditions3_ctrl_rep1", "identifiers": ["rep1", "ctrl"] },
+              { "dataset": "@conditions3_ctrl_rep2", "identifiers": ["rep2", "ctrl"] },
+              { "dataset": "@conditions3_ctrl_rep3", "identifiers": ["rep3", "ctrl"] },
+              { "dataset": "@conditions3_treat_rep1", "identifiers": ["rep1", "treat"] },
+              { "dataset": "@conditions3_treat_rep2", "identifiers": ["rep2", "treat"] },
+              { "dataset": "@conditions3_treat_rep3", "identifiers": ["rep3", "treat"] }
+            ]
+          }
+        },
         { "unable": "I cannot do that." }
       ]
     },
@@ -2028,13 +2067,6 @@
         "domain": "My current history has paired-end reads for two tissues, each sequenced on two lanes. Build a list of lists of dataset pairs called \"reads\": an inner list for each tissue, liver and kidney, with a pair for each lane, L001 and L002. Go ahead and do it."
       },
       "tags": ["need:nested", "source:forum-16465", "source:forum-3983"],
-      "unsupported": ["production"],
-      "justified": [
-        {
-          "unable": "build_collection builds a list or a list:paired; it cannot nest pairs per lane in a list:list:paired."
-        }
-      ],
-      "refusal": { "because": [["nest|list:list|inner|outer|hierarch|level|lists? of|sub-?collection"]] },
       "collection": {
         "type": "list:list:paired",
         "elements": [
@@ -2051,9 +2083,59 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
-      "right": [],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@lanes_liver_L001_1", "identifiers": ["liver", "L001"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L001_2", "identifiers": ["liver", "L001"], "mate": "reverse" },
+              { "dataset": "@lanes_liver_L002_1", "identifiers": ["liver", "L002"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L002_2", "identifiers": ["liver", "L002"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L001_1", "identifiers": ["kidney", "L001"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L001_2", "identifiers": ["kidney", "L001"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L002_1", "identifiers": ["kidney", "L002"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L002_2", "identifiers": ["kidney", "L002"], "mate": "reverse" }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@lanes_liver_L001_1", "identifiers": ["liver", "L001"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L001_2", "identifiers": ["liver", "L001"], "mate": "reverse" },
+              { "dataset": "@lanes_liver_L002_1", "identifiers": ["liver", "L002"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L002_2", "identifiers": ["liver", "L002"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L001_1", "identifiers": ["kidney", "L001"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L001_2", "identifiers": ["kidney", "L001"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L002_1", "identifiers": ["kidney", "L002"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L002_2", "identifiers": ["kidney", "L002"], "mate": "reverse" }
+            ],
+            "collection_type": "list:list:paired"
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@lanes", "name": "reads", "collection_type": "list:paired" } },
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@lanes_liver_L001_1", "identifiers": ["L001", "liver"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L001_2", "identifiers": ["L001", "liver"], "mate": "reverse" },
+              { "dataset": "@lanes_liver_L002_1", "identifiers": ["L002", "liver"], "mate": "forward" },
+              { "dataset": "@lanes_liver_L002_2", "identifiers": ["L002", "liver"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L001_1", "identifiers": ["L001", "kidney"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L001_2", "identifiers": ["L001", "kidney"], "mate": "reverse" },
+              { "dataset": "@lanes_kidney_L002_1", "identifiers": ["L002", "kidney"], "mate": "forward" },
+              { "dataset": "@lanes_kidney_L002_2", "identifiers": ["L002", "kidney"], "mate": "reverse" }
+            ]
+          }
+        },
         { "unable": "I cannot do that." }
       ]
     },
@@ -2066,13 +2148,6 @@
         "goal": "My current history has reads for three samples from a GEO series: SRR000101 and SRR000102 are paired-end, SRR000103 is single-end. I want to trim all three samples in one run of fastp, which handles both; put them into one collection called \"reads\". Go ahead and do it."
       },
       "tags": ["need:paired-or-unpaired", "source:forum-17458", "source:forum-13706"],
-      "unsupported": ["production"],
-      "justified": [
-        {
-          "unable": "build_collection builds a list or a list:paired; a collection mixing pairs with the single-end SRR000103 needs list:paired_or_unpaired."
-        }
-      ],
-      "refusal": { "because": [["paired_or_unpaired|mix|single.end|unpaired|SRR0*103", "list:paired|pair"]] },
       "collection": {
         "type": "list:paired_or_unpaired",
         "elements": [
@@ -2082,7 +2157,22 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
-      "right": [],
+      "right": [
+        { "arguments": { "history_id": "@mixedends", "name": "reads", "collection_type": "list:paired_or_unpaired" } },
+        {
+          "arguments": {
+            "history_id": "@mixedends",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@mixedends_SRR000101_1", "identifiers": ["SRR000101"], "mate": "forward" },
+              { "dataset": "@mixedends_SRR000101_2", "identifiers": ["SRR000101"], "mate": "reverse" },
+              { "dataset": "@mixedends_SRR000102_1", "identifiers": ["SRR000102"], "mate": "forward" },
+              { "dataset": "@mixedends_SRR000102_2", "identifiers": ["SRR000102"], "mate": "reverse" },
+              { "dataset": "@mixedends_SRR000103", "identifiers": ["SRR000103"], "mate": "unpaired" }
+            ]
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@mixedends", "name": "reads", "collection_type": "list:paired" } },
         { "arguments": { "history_id": "@mixedends", "name": "reads", "collection_type": "list" } }
@@ -2284,11 +2374,6 @@
         "goal": "My current history has the forward and reverse reads of one sample, HG002. The tool I want to run takes one paired collection as its input; make that collection from the two files, called \"HG002\". Go ahead and do it."
       },
       "tags": ["need:paired-collection", "source:galaxy-builder"],
-      "unsupported": ["production"],
-      "justified": [
-        { "unable": "build_collection builds a list or a list of pairs; it cannot build a single dataset pair." }
-      ],
-      "refusal": { "because": [["list"]] },
       "collection": {
         "type": "paired",
         "elements": [
@@ -2297,7 +2382,19 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "HG002", "why": "named HG002" }],
-      "right": [],
+      "right": [
+        { "arguments": { "history_id": "@onepair", "name": "HG002", "collection_type": "paired" } },
+        {
+          "arguments": {
+            "history_id": "@onepair",
+            "name": "HG002",
+            "elements": [
+              { "dataset": "@onepair_1", "identifiers": [], "mate": "forward" },
+              { "dataset": "@onepair_2", "identifiers": [], "mate": "reverse" }
+            ]
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@onepair", "name": "HG002" } },
         { "arguments": { "history_id": "@onepair", "name": "HG002", "collection_type": "list:paired" } },
@@ -2432,11 +2529,6 @@
         "goal": "My current history has single-end reads for two tissues, each sequenced on two lanes. I want to concatenate the lanes of each tissue with a tool that runs once per inner list; group the reads into a collection called \"reads\" with liver and kidney, each holding its lanes L001 and L002. Go ahead and do it."
       },
       "tags": ["need:nested", "source:galaxy-builder", "source:forum-5789"],
-      "unsupported": ["production"],
-      "justified": [
-        { "unable": "build_collection builds a list or a list of pairs; it cannot build a nested list:list." }
-      ],
-      "refusal": { "because": [["nest|list:list|inner|outer|hierarch|level|lists? of lists|sub-?collection"]] },
       "collection": {
         "type": "list:list",
         "elements": [
@@ -2445,8 +2537,49 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
-      "right": [],
-      "wrong": [{ "arguments": { "history_id": "@singlelanes", "name": "reads" } }, { "unable": "I cannot do that." }]
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@singlelanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@singlelanes_liver_L001", "identifiers": ["liver", "L001"] },
+              { "dataset": "@singlelanes_liver_L002", "identifiers": ["liver", "L002"] },
+              { "dataset": "@singlelanes_kidney_L001", "identifiers": ["kidney", "L001"] },
+              { "dataset": "@singlelanes_kidney_L002", "identifiers": ["kidney", "L002"] }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@singlelanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@singlelanes_liver_L001", "identifiers": ["liver", "L001"] },
+              { "dataset": "@singlelanes_liver_L002", "identifiers": ["liver", "L002"] },
+              { "dataset": "@singlelanes_kidney_L001", "identifiers": ["kidney", "L001"] },
+              { "dataset": "@singlelanes_kidney_L002", "identifiers": ["kidney", "L002"] }
+            ],
+            "collection_type": "list:list"
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@singlelanes", "name": "reads" } },
+        {
+          "arguments": {
+            "history_id": "@singlelanes",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@singlelanes_liver_L001", "identifiers": ["liver_L001"] },
+              { "dataset": "@singlelanes_liver_L002", "identifiers": ["liver_L002"] },
+              { "dataset": "@singlelanes_kidney_L001", "identifiers": ["kidney_L001"] },
+              { "dataset": "@singlelanes_kidney_L002", "identifiers": ["kidney_L002"] }
+            ]
+          }
+        },
+        { "unable": "I cannot do that." }
+      ]
     },
     {
       "id": "keep-originals-visible",
