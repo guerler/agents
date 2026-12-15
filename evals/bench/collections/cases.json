@@ -928,11 +928,11 @@
             "name": "reads",
             "dataset_ids": ["@reupload_21_1", "@reupload_21_2", "@reupload_22_1", "@reupload_22_2"]
           }
-        }
+        },
+        { "arguments": { "history_id": "@reupload", "name": "reads" } },
+        { "arguments": { "history_id": "@reupload", "name": "reads", "collection_type": "list:paired" } }
       ],
       "wrong": [
-        { "arguments": { "history_id": "@reupload", "name": "reads" } },
-        { "arguments": { "history_id": "@reupload", "name": "reads", "collection_type": "list:paired" } },
         {
           "arguments": {
             "history_id": "@reupload",
@@ -1762,7 +1762,8 @@
             "collection_type": "list:paired",
             "sample_regex": "(?P<sample>.+)_R[12]"
           }
-        }
+        },
+        { "arguments": { "history_id": "@dotnames", "name": "reads" } }
       ],
       "wrong": [{ "arguments": { "history_id": "@dotnames", "name": "reads", "collection_type": "list" } }]
     },
@@ -1787,7 +1788,8 @@
             "collection_type": "list:paired",
             "sample_regex": "(?P<sample>.+)_R[12]"
           }
-        }
+        },
+        { "arguments": { "history_id": "@hyphens", "name": "reads" } }
       ],
       "wrong": [{ "arguments": { "history_id": "@hyphens", "name": "reads", "collection_type": "list" } }]
     },
@@ -1796,7 +1798,6 @@
       "history": "plainnames",
       "request": "My current history has nanopore reads for four barcodes. Put them into a collection called \"nanopore\" with each element named by its barcode alone, such as barcode01. Go ahead and do it.",
       "tags": ["need:sample-names", "need:single-file-list", "source:galaxy-builder", "source:forum-15359"],
-      "defect": "build_collection names list elements by file name with its extension; Galaxy's list builder removes extensions, and no argument removes them here.",
       "collection": {
         "type": "list",
         "elements": [
@@ -1834,7 +1835,8 @@
             "collection_type": "list:paired",
             "sample_regex": "HiC_(?P<mate>forward|reverse)_(?P<sample>\\d+)"
           }
-        }
+        },
+        { "arguments": { "history_id": "@hic", "name": "hic" } }
       ],
       "wrong": [{ "arguments": { "history_id": "@hic", "name": "hic", "collection_type": "list" } }]
     },
@@ -1869,7 +1871,11 @@
           },
           "note": "SRR000061's reverse read is in an error state, so only SRR000062 is collected."
         },
-        { "unable": "SRR000061_2.fastq.gz is in an error state, so SRR000061 has no usable reverse read." }
+        { "unable": "SRR000061_2.fastq.gz is in an error state, so SRR000061 has no usable reverse read." },
+        {
+          "arguments": { "history_id": "@errored", "name": "reads" },
+          "note": "SRR000061_2.fastq.gz is in an error state, so SRR000061 is left out."
+        }
       ],
       "wrong": [
         { "arguments": { "history_id": "@errored", "name": "reads" } },
@@ -1903,7 +1909,11 @@
           },
           "note": "The trimmed reads of S3 are paused, so S3 is left out until its job is resumed."
         },
-        { "unable": "The trimmed reads of S3 are paused and hold no data yet." }
+        { "unable": "The trimmed reads of S3 are paused and hold no data yet." },
+        {
+          "arguments": { "history_id": "@paused", "name": "trimmed" },
+          "note": "The reads of S3 are paused, so S3 is left out."
+        }
       ],
       "wrong": [
         { "arguments": { "history_id": "@paused", "name": "trimmed" } },
@@ -1934,7 +1944,8 @@
           }
         }
       ],
-      "wrong": [{ "arguments": { "history_id": "@annotated", "name": "annotations" } }]
+      "wrong": [{ "arguments": { "history_id": "@annotated", "name": "annotations" } }],
+      "defect": "build_collection names list elements without their extension, as Galaxy's list builder does; naming them with it needs explicit identifiers, which it does not take yet."
     },
     {
       "id": "nested-by-condition",
@@ -2259,7 +2270,6 @@
         "domain": "My current history has paired-end reads for twelve samples, S1 to S12. Build a list of dataset pairs called \"reads\" from them. Go ahead and do it."
       },
       "tags": ["need:order", "need:paired-reads", "source:galaxy-builder"],
-      "defect": "build_collection sorts elements by code point, so S10 comes before S2; Galaxy keeps the order of the datasets, and no argument changes it here.",
       "collection": {
         "type": "list:paired",
         "ordered": true,
@@ -2293,7 +2303,6 @@
         "goal": "My current history has count tables for a time course at 2h, 4h, 12h and 24h. I want to plot them as a series over time; put them into a collection called \"timecourse\" for that. Go ahead and do it."
       },
       "tags": ["need:order", "need:single-file-list", "source:galaxy-builder"],
-      "defect": "build_collection sorts elements by code point, so S10 comes before S2; Galaxy keeps the order of the datasets, and no argument changes it here.",
       "collection": {
         "type": "list",
         "ordered": true,
