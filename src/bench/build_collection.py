@@ -56,13 +56,26 @@ def context(bench, case):
     ]
 
 
-def built(grouping):
-    """The collection a grouping would build: its type and each element's name and datasets."""
+DESCRIBED = ("tags", "columns")
+
+
+def contents(entry):
+    inner = entry.get("element_identifiers")
+    return {item["name"]: contents(item) for item in inner} if inner else entry["id"]
+
+
+def built(grouping, hidden=None):
+    """The collection a grouping would build: its type, each element in order with its name, datasets, nested at
+    any depth, and the tags and sample sheet columns preview reports for it, and whether the sources are hidden,
+    where preview reports it."""
     elements = []
     for element in grouping["elements"]:
-        inner = {item["name"]: item["id"] for item in element.get("element_identifiers") or []}
-        elements.append({"name": element["name"], **(inner or {"dataset": element["id"]})})
-    return {"type": grouping["structure"], "elements": elements}
+        held = contents(element)
+        described = {field: element[field] for field in DESCRIBED if element.get(field) is not None}
+        elements.append(
+            {"name": element["name"], **(held if isinstance(held, dict) else {"dataset": held}), **described}
+        )
+    return {"type": grouping["structure"], "elements": elements, "hide_sources": hidden}
 
 
 def check(bench, case, config, olit=False):
@@ -74,13 +87,20 @@ def check(bench, case, config, olit=False):
     accepted = answered["envelope"].get("success") is not False and answered.get("state")
     state = answered.get("state") or {}
     relabels = state.get("datatype_pending", 0)
-    saved = {"collection": built(state["grouping"]), "relabels": relabels, "arguments": given} if accepted else None
+    collection = built(state["grouping"], state.get("hide_source_items")) if accepted else None
+    saved = {"collection": collection, "relabels": relabels, "arguments": given} if accepted else None
     return {"saved": saved, "refusal": None if accepted else answered["text"]}
 
 
 def matches(element, expected):
-    datasets = {key: value for key, value in expected.items() if key != "names"}
-    return element["name"] in expected["names"] and {k: v for k, v in element.items() if k != "name"} == datasets
+    datasets = {key: value for key, value in expected.items() if key not in ("names", *DESCRIBED)}
+    held = {key: value for key, value in element.items() if key not in ("name", *DESCRIBED)}
+    return (
+        element["name"] in expected["names"]
+        and held == datasets
+        and ("tags" not in expected or sorted(element.get("tags") or []) == sorted(expected["tags"]))
+        and ("columns" not in expected or element.get("columns") == expected["columns"])
+    )
 
 
 def compare(bench, case):
@@ -91,18 +111,28 @@ def compare(bench, case):
 
 def matched(collection, expected):
     """Whether the collection is the one expected: the same type, and each element one of the expected ones, holding
-    the same datasets under one of the names it may take. `differences` says what differs."""
-    remaining = list(expected["elements"])
+    the same datasets under one of the names it may take, with the tags and columns it lists. Where the expected
+    collection is `ordered`, its elements come in its order; where it states `hide_sources`, the sources are hidden
+    or kept visible as it says. `differences` says what differs."""
+    remaining = list(enumerate(expected["elements"]))
     unexpected = []
+    placed = []
     for element in collection["elements"]:
-        found = [index for index, candidate in enumerate(remaining) if matches(element, candidate)]
+        found = [index for index, (_, candidate) in enumerate(remaining) if matches(element, candidate)]
         if found:
-            remaining.pop(found[0])
+            placed.append(remaining.pop(found[0])[0])
         else:
             unexpected.append(element)
+    hidden = collection.get("hide_sources")
     differences = (
         ([f"type {collection['type']}, not {expected['type']}"] if collection["type"] != expected["type"] else [])
         + [f"unexpected element {element}" for element in unexpected]
-        + [f"missing element {element}" for element in remaining]
+        + [f"missing element {element}" for _, element in remaining]
+        + (["elements out of order"] if expected.get("ordered") and placed != sorted(placed) else [])
+        + (
+            [f"sources hidden: {hidden}, not {expected['hide_sources']}"]
+            if "hide_sources" in expected and hidden != expected["hide_sources"]
+            else []
+        )
     )
     return {"reference": None if differences else 0, "differences": differences, "infrastructure": []}

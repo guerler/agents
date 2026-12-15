@@ -88,7 +88,8 @@ python3 src/bench/report.py artifacts/bench/<snapshot>.jsonl.gz
   unjustified decline. Runs record them as `correct`, `correct_decline`, `justified_decline`, `unsuccessful` and
   `unjustified_decline`, the same for every tool; reports name a correct answer by what the tool makes, a chart or a
   collection. Snapshots that recorded the labels read as these.
-- **Scopes:** `all` scenarios (breadth), and `supported`, those every configuration serves (reliability).
+- **Scopes:** `all` scenarios, the primary measure: how much of what users ask is fulfilled, where a justified
+  decline still fails; and `supported`, those every configuration serves (reliability).
 
 ### Comparing
 
@@ -122,28 +123,35 @@ meets in practice: a missing mate, numbered single-end replicates and a failed u
 kept apart or to be combined, reads compressed and not and count tables beside other files (`mixed-datatypes`), and
 histories longer than the listing's first page (`large-history`).
 
-Every case names the requirement it tests (`need:<requirement>`) and where the requirement comes from
+The bench measures build_collection against what an experienced Galaxy user would ask for and expect, whatever the
+tool offers. Every case names the requirement it tests (`need:<requirement>`) and where the requirement comes from
 (`source:<origin>`: a help forum thread by id, IWC workflows or test data, a training tutorial, Galaxy's collection
-builders). Expected collections are written from the request and Galaxy's builders, not from what the tool builds:
+builders). Expected collections are written from the request and Galaxy's builders, not from what the tool builds.
+Core requests are also worded in Galaxy's terms (`domain`: a list, a list of dataset pairs, a dataset pair, a list of
+lists, a sample sheet) and by the analysis they serve (`goal`), as `phrasings`.
 
 - **Needs the tool meets:** pairing conventions (`_R1/_R2`, `.1/.2`, forward/reverse, 10x, two conventions in one
   history, a single pair), lists of reads, alignments and spectra, a datatype on a list, uploads still running.
 - **Agreement with Galaxy's builders:** sample names keep their dots and hyphens, Hi-C runs pair forward with reverse,
   datasets in an error or paused state are left out, list elements named without or, when asked, with their
-  extension. Where no arguments reach the expected collection, the case records it as a `defect`: its right answers
-  are expected to fail until the tool changes.
-- **Needs the tool does not meet:** a nested list by condition or by lane, pairs and single reads together, a sample
-  sheet, identifiers from a table. Each lists `production` in `unsupported`, has no right answers and counts a decline
-  that says why as justified, as in the vega bench.
-- **Out of the tool's scope:** interleaved reads, building from accessions, condition tags on elements; the tool
-  declines or, for the tags, builds and says what it left undone.
+  extension, elements in the order of the datasets (`S2` before `S10`). Where no arguments reach the expected
+  collection, the case records it as a `defect`: its right answers are expected to fail until the tool changes.
+- **Builds the tool does not offer:** a dataset pair, lists of lists by condition or by lane, pairs and single reads
+  together, a sample sheet with its columns, elements named as the request says or as a table maps them, condition
+  tags on elements, sources kept visible. Each lists `production` in `unsupported`, has no right answers and counts a
+  decline that says why as justified, as in the vega bench; it stays a failure in the `all` scope.
+- **Not collection building:** interleaved reads, building from accessions, merging lanes and splitting an existing
+  collection are transformations or uploads, done by tools; the tool declines.
 
 The bench runs the arguments with `preview` set, which builds nothing, and grades two things apart:
 
 - **built:** what preview verifies. Its refusals (ids that are not visible, a datatype that drops the compression, no
   collection found) make an answer invalid, with one correction round. Otherwise the grouping it would build, its type
   and each element's name and datasets, must be the case's `collection`, written by hand: each element lists the
-  names it may take and its datasets, `@<item>` as in answers. Preview also counts the datasets whose datatype the
+  names it may take and its datasets, `@<item>` as in answers, nested by identifier for nested types. Where the
+  collection or an element states it, more must hold: `ordered`, the elements in its order; an element's `tags` and
+  sample sheet `columns`; `hide_sources`, whether the sources are hidden. Preview reports these as the element's
+  `tags` and `columns` and the state's `hide_source_items`; what it does not report counts as not done. Preview also counts the datasets whose datatype the
   answer would change (`relabels`): changing any the request did not ask to is a material guard, since it relabels
   the user's datasets, while a datatype they already have changes nothing.
 - **arguments:** what preview does not act on: the name, tags and datatype asked for, checked by the case's `intent`
