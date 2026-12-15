@@ -69,9 +69,14 @@ def built(grouping, hidden=None):
     any depth, and the tags and sample sheet columns preview reports for it, and whether the sources are hidden,
     where preview reports it."""
     elements = []
+    names = [column["name"] for column in grouping.get("column_definitions") or []]
+    sheet = grouping.get("sheet") or {}
     for element in grouping["elements"]:
         held = contents(element)
         described = {field: element[field] for field in DESCRIBED if element.get(field) is not None}
+        if element["name"] in sheet:
+            values = zip(names, sheet[element["name"]])
+            described["columns"] = {name: value for name, value in values if value is not None}
         elements.append(
             {"name": element["name"], **(held if isinstance(held, dict) else {"dataset": held}), **described}
         )

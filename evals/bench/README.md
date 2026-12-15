@@ -138,7 +138,7 @@ lists, a sample sheet) and by the analysis they serve (`goal`), as `phrasings`.
   datasets in an error or paused state are left out, list elements named without or, when asked, with their
   extension, elements in the order of the datasets (`S2` before `S10`). Where no arguments reach the expected
   collection, the case records it as a `defect`: its right answers are expected to fail until the tool changes.
-- **Builds the tool does not offer:** a sample sheet with its columns, elements named as a table maps them. Each lists `production` in `unsupported`, has no right answers and counts a
+- **Builds the tool does not offer:** elements named as a table maps them. Each lists `production` in `unsupported`, has no right answers and counts a
   decline that says why as justified, as in the vega bench; it stays a failure in the `all` scope.
 - **Not collection building:** interleaved reads, building from accessions, merging lanes and splitting an existing
   collection are transformations or uploads, done by tools; the tool declines.

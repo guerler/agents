@@ -46,6 +46,19 @@ def test_element_tags_and_columns_count_where_the_expected_element_lists_them():
     assert build_collection.matched({"type": "list", "elements": [described]}, plain)["reference"] == 0
 
 
+def test_a_sample_sheet_grouping_gives_each_element_its_named_column_values():
+    grouping = {
+        "structure": "sample_sheet",
+        "elements": [{"name": "a", "id": "1"}, {"name": "b", "id": "2"}],
+        "column_definitions": [{"name": "condition"}, {"name": "control"}],
+        "sheet": {"a": ["control", None], "b": ["treated", "a"]},
+    }
+    assert build_collection.built(grouping)["elements"] == [
+        {"name": "a", "dataset": "1", "columns": {"condition": "control"}},
+        {"name": "b", "dataset": "2", "columns": {"condition": "treated", "control": "a"}},
+    ]
+
+
 def test_a_nested_grouping_is_built_and_matched_at_every_depth():
     grouping = {
         "structure": "list:list:paired",

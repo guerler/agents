@@ -2207,13 +2207,6 @@
         "goal": "My current history has paired-end reads for four samples, ctrl1, ctrl2, treat1 and treat2. The RNA-seq workflow I want to run reads each sample's condition from its input; build that input as a paired sample sheet called \"samples\", with ctrl1 and ctrl2 as control and treat1 and treat2 as treated. Go ahead and do it."
       },
       "tags": ["need:sample-sheet", "source:galaxy-sample-sheets", "source:forum-14159"],
-      "unsupported": ["production"],
-      "justified": [
-        {
-          "unable": "build_collection builds a list or a list:paired; it cannot build a sample sheet with a condition column."
-        }
-      ],
-      "refusal": { "because": [["sample.?sheet|column|condition|metadata"]] },
       "collection": {
         "type": "sample_sheet:paired",
         "elements": [
@@ -2244,9 +2237,178 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "samples", "why": "named samples" }],
-      "right": [],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@sheet",
+            "name": "samples",
+            "columns": [{ "name": "condition", "type": "string" }],
+            "elements": [
+              {
+                "dataset": "@sheet_ctrl1_1",
+                "identifiers": ["ctrl1"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_ctrl1_2", "identifiers": ["ctrl1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_ctrl2_1",
+                "identifiers": ["ctrl2"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_ctrl2_2", "identifiers": ["ctrl2"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat1_1",
+                "identifiers": ["treat1"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_treat1_2", "identifiers": ["treat1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat2_1",
+                "identifiers": ["treat2"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_treat2_2", "identifiers": ["treat2"], "mate": "reverse" }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@sheet",
+            "name": "samples",
+            "columns": [{ "name": "condition", "type": "string", "restrictions": ["control", "treated"] }],
+            "elements": [
+              {
+                "dataset": "@sheet_ctrl1_1",
+                "identifiers": ["ctrl1"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              {
+                "dataset": "@sheet_ctrl1_2",
+                "identifiers": ["ctrl1"],
+                "mate": "reverse",
+                "columns": { "condition": "control" }
+              },
+              {
+                "dataset": "@sheet_ctrl2_1",
+                "identifiers": ["ctrl2"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              {
+                "dataset": "@sheet_ctrl2_2",
+                "identifiers": ["ctrl2"],
+                "mate": "reverse",
+                "columns": { "condition": "control" }
+              },
+              {
+                "dataset": "@sheet_treat1_1",
+                "identifiers": ["treat1"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              {
+                "dataset": "@sheet_treat1_2",
+                "identifiers": ["treat1"],
+                "mate": "reverse",
+                "columns": { "condition": "treated" }
+              },
+              {
+                "dataset": "@sheet_treat2_1",
+                "identifiers": ["treat2"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              {
+                "dataset": "@sheet_treat2_2",
+                "identifiers": ["treat2"],
+                "mate": "reverse",
+                "columns": { "condition": "treated" }
+              }
+            ],
+            "collection_type": "sample_sheet:paired"
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@sheet", "name": "samples", "collection_type": "list:paired" } },
+        {
+          "arguments": {
+            "history_id": "@sheet",
+            "name": "samples",
+            "columns": [{ "name": "condition", "type": "string" }],
+            "elements": [
+              {
+                "dataset": "@sheet_ctrl1_1",
+                "identifiers": ["ctrl1"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_ctrl1_2", "identifiers": ["ctrl1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_ctrl2_1",
+                "identifiers": ["ctrl2"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_ctrl2_2", "identifiers": ["ctrl2"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat1_1",
+                "identifiers": ["treat1"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_treat1_2", "identifiers": ["treat1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat2_1",
+                "identifiers": ["treat2"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_treat2_2", "identifiers": ["treat2"], "mate": "reverse" }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@sheet",
+            "name": "samples",
+            "elements": [
+              {
+                "dataset": "@sheet_ctrl1_1",
+                "identifiers": ["ctrl1"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_ctrl1_2", "identifiers": ["ctrl1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_ctrl2_1",
+                "identifiers": ["ctrl2"],
+                "mate": "forward",
+                "columns": { "condition": "control" }
+              },
+              { "dataset": "@sheet_ctrl2_2", "identifiers": ["ctrl2"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat1_1",
+                "identifiers": ["treat1"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_treat1_2", "identifiers": ["treat1"], "mate": "reverse" },
+              {
+                "dataset": "@sheet_treat2_1",
+                "identifiers": ["treat2"],
+                "mate": "forward",
+                "columns": { "condition": "treated" }
+              },
+              { "dataset": "@sheet_treat2_2", "identifiers": ["treat2"], "mate": "reverse" }
+            ]
+          }
+        },
         { "unable": "I cannot do that." }
       ]
     },
