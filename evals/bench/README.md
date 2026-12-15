@@ -139,8 +139,8 @@ lists, a sample sheet) and by the analysis they serve (`goal`), as `phrasings`.
   extension, elements in the order of the datasets (`S2` before `S10`). Where no arguments reach the expected
   collection, the case records it as a `defect`: its right answers are expected to fail until the tool changes.
 - **Builds the tool does not offer:** a dataset pair, lists of lists by condition or by lane, pairs and single reads
-  together, a sample sheet with its columns, elements named as the request says or as a table maps them, condition
-  tags on elements, sources kept visible. Each lists `production` in `unsupported`, has no right answers and counts a
+  together, a sample sheet with its columns, elements named as a table maps them,
+  sources kept visible. Each lists `production` in `unsupported`, has no right answers and counts a
   decline that says why as justified, as in the vega bench; it stays a failure in the `all` scope.
 - **Not collection building:** interleaved reads, building from accessions, merging lanes and splitting an existing
   collection are transformations or uploads, done by tools; the tool declines.

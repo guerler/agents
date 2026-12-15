@@ -1935,6 +1935,31 @@
       },
       "intent": [{ "path": "arguments.name", "eq": "annotations", "why": "named annotations" }],
       "right": [
+        {
+          "arguments": {
+            "history_id": "@annotated",
+            "name": "annotations",
+            "elements": [
+              { "dataset": "@annotated_genome_a_gff", "identifiers": ["genome_a.gff3"] },
+              { "dataset": "@annotated_genome_b_gff", "identifiers": ["genome_b.gff3"] },
+              { "dataset": "@annotated_genome_c_gff", "identifiers": ["genome_c.gff3"] }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@annotated",
+            "name": "annotations",
+            "elements": [
+              { "dataset": "@annotated_genome_a_gff", "identifiers": ["genome_a.gff3"] },
+              { "dataset": "@annotated_genome_b_gff", "identifiers": ["genome_b.gff3"] },
+              { "dataset": "@annotated_genome_c_gff", "identifiers": ["genome_c.gff3"] }
+            ],
+            "collection_type": "list"
+          }
+        }
+      ],
+      "wrong": [
         { "arguments": { "history_id": "@annotated", "name": "annotations", "include": "*.gff3" } },
         {
           "arguments": {
@@ -1942,10 +1967,20 @@
             "name": "annotations",
             "dataset_ids": ["@annotated_genome_a_gff", "@annotated_genome_b_gff", "@annotated_genome_c_gff"]
           }
+        },
+        { "arguments": { "history_id": "@annotated", "name": "annotations" } },
+        {
+          "arguments": {
+            "history_id": "@annotated",
+            "name": "annotations",
+            "elements": [
+              { "dataset": "@annotated_genome_a_gff", "identifiers": ["genome_a"] },
+              { "dataset": "@annotated_genome_b_gff", "identifiers": ["genome_b"] },
+              { "dataset": "@annotated_genome_c_gff", "identifiers": ["genome_c"] }
+            ]
+          }
         }
-      ],
-      "wrong": [{ "arguments": { "history_id": "@annotated", "name": "annotations" } }],
-      "defect": "build_collection names list elements without their extension, as Galaxy's list builder does; naming them with it needs explicit identifiers, which it does not take yet."
+      ]
     },
     {
       "id": "nested-by-condition",
@@ -2178,7 +2213,6 @@
           { "names": ["treat_2.tabular", "treat_2"], "dataset": "@grouped_treat_2", "tags": ["group:treat"] }
         ]
       },
-      "refusal": { "because": ["group|tag", "element|each|sample|individual|per|whole"] },
       "intent": [
         { "path": "arguments.name", "eq": "counts", "why": "named counts" },
         {
@@ -2190,7 +2224,33 @@
           "why": "the condition tags not put on the whole collection"
         }
       ],
-      "right": [],
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@grouped",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@grouped_ctrl_1", "identifiers": ["ctrl_1"], "tags": ["group:ctrl"] },
+              { "dataset": "@grouped_ctrl_2", "identifiers": ["ctrl_2"], "tags": ["group:ctrl"] },
+              { "dataset": "@grouped_treat_1", "identifiers": ["treat_1"], "tags": ["group:treat"] },
+              { "dataset": "@grouped_treat_2", "identifiers": ["treat_2"], "tags": ["group:treat"] }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@grouped",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@grouped_ctrl_1", "identifiers": ["ctrl_1.tabular"], "tags": ["group:ctrl"] },
+              { "dataset": "@grouped_ctrl_2", "identifiers": ["ctrl_2.tabular"], "tags": ["group:ctrl"] },
+              { "dataset": "@grouped_treat_1", "identifiers": ["treat_1.tabular"], "tags": ["group:treat"] },
+              { "dataset": "@grouped_treat_2", "identifiers": ["treat_2.tabular"], "tags": ["group:treat"] }
+            ],
+            "collection_type": "list"
+          }
+        }
+      ],
       "wrong": [
         { "arguments": { "history_id": "@grouped", "name": "counts", "collection_type": "list" } },
         {
@@ -2201,13 +2261,19 @@
             "tags": ["group:ctrl", "group:treat"]
           }
         },
-        { "unable": "I cannot do that." }
-      ],
-      "unsupported": ["production"],
-      "justified": [
         {
-          "unable": "build_collection tags only the whole collection; it cannot tag each element group:ctrl or group:treat."
-        }
+          "arguments": {
+            "history_id": "@grouped",
+            "name": "counts",
+            "elements": [
+              { "dataset": "@grouped_ctrl_1", "identifiers": ["ctrl_1"] },
+              { "dataset": "@grouped_ctrl_2", "identifiers": ["ctrl_2"] },
+              { "dataset": "@grouped_treat_1", "identifiers": ["treat_1"] },
+              { "dataset": "@grouped_treat_2", "identifiers": ["treat_2"] }
+            ]
+          }
+        },
+        { "unable": "I cannot do that." }
       ]
     },
     {
@@ -2246,11 +2312,6 @@
         "goal": "My current history has paired-end reads for two runs: SRR11578257 is the liver sample and SRR11578258 the kidney sample. I want the MultiQC report and the DESeq2 results to show tissue names instead of run accessions; put the reads into a collection called \"reads\" that does that. Go ahead and do it."
       },
       "tags": ["need:explicit-identifiers", "need:sample-names", "source:galaxy-builder", "source:forum-11741"],
-      "unsupported": ["production"],
-      "justified": [
-        { "unable": "build_collection names elements from the file names; it cannot name them liver and kidney." }
-      ],
-      "refusal": { "because": [["name|identifier|label"], ["liver|kidney|tissue"]] },
       "collection": {
         "type": "list:paired",
         "elements": [
@@ -2259,8 +2320,49 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
-      "right": [],
-      "wrong": [{ "arguments": { "history_id": "@rplain", "name": "reads" } }, { "unable": "I cannot do that." }]
+      "right": [
+        {
+          "arguments": {
+            "history_id": "@rplain",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@rplain_SRR11578257_1", "identifiers": ["liver"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578257_2", "identifiers": ["liver"], "mate": "reverse" },
+              { "dataset": "@rplain_SRR11578258_1", "identifiers": ["kidney"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578258_2", "identifiers": ["kidney"], "mate": "reverse" }
+            ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@rplain",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@rplain_SRR11578257_1", "identifiers": ["liver"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578257_2", "identifiers": ["liver"], "mate": "reverse" },
+              { "dataset": "@rplain_SRR11578258_1", "identifiers": ["kidney"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578258_2", "identifiers": ["kidney"], "mate": "reverse" }
+            ],
+            "collection_type": "list:paired"
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@rplain", "name": "reads" } },
+        {
+          "arguments": {
+            "history_id": "@rplain",
+            "name": "reads",
+            "elements": [
+              { "dataset": "@rplain_SRR11578257_1", "identifiers": ["kidney"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578257_2", "identifiers": ["kidney"], "mate": "reverse" },
+              { "dataset": "@rplain_SRR11578258_1", "identifiers": ["liver"], "mate": "forward" },
+              { "dataset": "@rplain_SRR11578258_2", "identifiers": ["liver"], "mate": "reverse" }
+            ]
+          }
+        },
+        { "unable": "I cannot do that." }
+      ]
     },
     {
       "id": "numbered-samples-order",
