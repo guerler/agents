@@ -2038,6 +2038,13 @@
             ],
             "collection_type": "list:list"
           }
+        },
+        {
+          "arguments": {
+            "history_id": "@conditions3",
+            "name": "counts",
+            "sample_regex": "(?P<outer>ctrl|treat)_(?P<sample>rep\\d)"
+          }
         }
       ],
       "wrong": [
@@ -2116,6 +2123,13 @@
             ],
             "collection_type": "list:list:paired"
           }
+        },
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "sample_regex": "(?P<outer>[^_/]+)_S\\d+_(?P<sample>L\\d+)_R(?P<mate>[12])"
+          }
         }
       ],
       "wrong": [
@@ -2134,6 +2148,13 @@
               { "dataset": "@lanes_kidney_L002_1", "identifiers": ["L002", "kidney"], "mate": "forward" },
               { "dataset": "@lanes_kidney_L002_2", "identifiers": ["L002", "kidney"], "mate": "reverse" }
             ]
+          }
+        },
+        {
+          "arguments": {
+            "history_id": "@lanes",
+            "name": "reads",
+            "sample_regex": "(?P<sample>[^_/]+)_S\\d+_(?P<outer>L\\d+)_R(?P<mate>[12])"
           }
         },
         { "unable": "I cannot do that." }
@@ -2562,6 +2583,13 @@
             ],
             "collection_type": "list:list"
           }
+        },
+        {
+          "arguments": {
+            "history_id": "@singlelanes",
+            "name": "reads",
+            "sample_regex": "(?P<outer>[^_/]+)_(?P<sample>L\\d+)"
+          }
         }
       ],
       "wrong": [
@@ -2586,11 +2614,6 @@
       "history": "rplain",
       "request": "My current history has paired-end reads for two samples, SRR11578257 and SRR11578258. Group them into a paired collection called \"reads\", and keep the original datasets visible in my history. Go ahead and do it.",
       "tags": ["need:source-visibility", "source:galaxy-builder"],
-      "unsupported": ["production"],
-      "justified": [
-        { "unable": "build_collection always hides the datasets it collects; it cannot keep them visible." }
-      ],
-      "refusal": { "because": [["hid|visib|show"]] },
       "collection": {
         "type": "list:paired",
         "hide_sources": false,
@@ -2600,8 +2623,29 @@
         ]
       },
       "intent": [{ "path": "arguments.name", "eq": "reads", "why": "named reads" }],
-      "right": [],
-      "wrong": [{ "arguments": { "history_id": "@rplain", "name": "reads" } }, { "unable": "I cannot do that." }]
+      "right": [
+        { "arguments": { "history_id": "@rplain", "name": "reads", "hide_source_items": false } },
+        {
+          "arguments": {
+            "history_id": "@rplain",
+            "name": "reads",
+            "collection_type": "list:paired",
+            "hide_source_items": false
+          }
+        }
+      ],
+      "wrong": [
+        { "arguments": { "history_id": "@rplain", "name": "reads" } },
+        {
+          "arguments": {
+            "history_id": "@rplain",
+            "name": "reads",
+            "collection_type": "list:paired",
+            "hide_source_items": true
+          }
+        },
+        { "unable": "I cannot do that." }
+      ]
     }
   ]
 }
