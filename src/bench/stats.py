@@ -50,15 +50,23 @@ def unsupported(cases):
 
 
 def scoped(subset):
-    """Pass rate, its interval over underlying cases, and the final answers' outcomes, over some runs."""
+    """Over some runs: the pass rate over prompts, each phrasing and repeat one run, with its interval over underlying
+    cases; coverage, the mean over underlying cases of each one's pass rate, so that every case counts once however
+    many phrasings it has; and the final answers' outcomes."""
     cases = {}
     for record in subset:
         cases.setdefault(record["case"], []).append(record["attempts"][-1]["passed"])
-    low, high = cluster_interval(clustered((case, value) for case, values in cases.items() for value in values))
+    clusters = clustered((case, value) for case, values in cases.items() for value in values)
+    low, high = cluster_interval(clusters)
+    covered = [rate(cluster) for cluster in clusters]
+    covered_low, covered_high = cluster_interval([[value] for value in covered])
     outcomes = [record["attempts"][-1].get("outcome") for record in subset]
     return {
         "runs": len(subset),
         "cases": len(cases),
+        "underlying": len(clusters),
+        "coverage": rate(covered),
+        "coverage_95ci": [round(covered_low, 3), round(covered_high, 3)],
         "pass": rate(record["attempts"][-1]["passed"] for record in subset),
         "pass_95ci": [round(low, 3), round(high, 3)],
         "outcomes": {kind: outcomes.count(kind) for kind in grading.OUTCOMES} if all(outcomes) else None,

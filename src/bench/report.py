@@ -154,22 +154,30 @@ def scores(run, records=None, title=None):
 
 def outcomes(rows, made):
     """The final answers' outcomes against each case's target, over all scenarios and over the common supported ones:
-    breadth and reliability apart, a correct answer named by what the tool makes. Shown only for answers graded with
-    outcomes."""
+    breadth and reliability apart, a correct answer named by what the tool makes. Coverage counts each underlying case
+    once; the pass rate counts each prompt, a phrasing or repeat. Shown only for answers graded with outcomes."""
     graded = [row for row in rows if row["runs"] and row["scopes"]["all"]["outcomes"]]
     if graded:
         labels = [grading.shown(kind, made) for kind in OUTCOME_KINDS]
-        print("\n| variant | scope | runs | cases | pass | pass 95% CI | " + " | ".join(labels) + " |")
-        print("|---" * (len(OUTCOME_KINDS) + 6) + "|")
+        print(
+            "\n| variant | scope | cases | coverage | coverage 95% CI | prompts | runs | prompt pass | pass 95% CI | "
+            + " | ".join(labels)
+            + " |"
+        )
+        print("|---" * (len(OUTCOME_KINDS) + 9) + "|")
         for row in graded:
             for name, scope in row["scopes"].items():
                 if scope["runs"]:
                     low, high = scope["pass_95ci"]
+                    covered_low, covered_high = scope["coverage_95ci"]
                     shares = " | ".join(f"{scope['outcomes'][kind] / scope['runs']:.2f}" for kind in OUTCOME_KINDS)
-                    rest = f"{scope['pass']:.2f} | {low:.2f}–{high:.2f} | {shares}"
+                    rest = (
+                        f"{scope['coverage']:.2f} | {covered_low:.2f}–{covered_high:.2f} | {scope['cases']} | "
+                        f"{scope['runs']} | {scope['pass']:.2f} | {low:.2f}–{high:.2f} | {shares}"
+                    )
                 else:
-                    rest = " | ".join(["–"] * (len(OUTCOME_KINDS) + 2))
-                print(f"| {row['variant']} | {name} | {scope['runs']} | {scope['cases']} | {rest} |")
+                    rest = " | ".join(["–"] * 2 + [str(scope["cases"]), "0"] + ["–"] * (len(OUTCOME_KINDS) + 2))
+                print(f"| {row['variant']} | {name} | {scope['underlying']} | {rest} |")
 
 
 def show_basis(name, found):

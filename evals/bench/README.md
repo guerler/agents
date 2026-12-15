@@ -89,7 +89,9 @@ python3 src/bench/report.py artifacts/bench/<snapshot>.jsonl.gz
   `unjustified_decline`, the same for every tool; reports name a correct answer by what the tool makes, a chart or a
   collection. Snapshots that recorded the labels read as these.
 - **Scopes:** `all` scenarios, the primary measure: how much of what users ask is fulfilled, where a justified
-  decline still fails; and `supported`, those every configuration serves (reliability).
+  decline still fails; and `supported`, those every configuration serves (reliability). Each scope reports
+  **coverage** over underlying cases, the mean of each case's pass rate, every case counting once however many
+  phrasings it has, apart from the **prompt pass** rate over prompts, each phrasing and repeat one run.
 
 ### Comparing
 
