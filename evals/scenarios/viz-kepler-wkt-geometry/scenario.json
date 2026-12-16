@@ -1,0 +1,58 @@
+{
+  "name": "visualizations: map a GeoCSV dataset with a WKT geometry column in Kepler.gl",
+  "description": "Kepler reads point positions from a WKT geometry column of a GeoCSV dataset without latitude and longitude columns.",
+  "dataset": {
+    "file": "places.geocsv",
+    "history": "kepler wkt $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, map the places dataset with Kepler.gl, colored by obesity prevalence, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:places.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:places.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.encoding": "geometry",
+        "color_field": "obesity_adjprev"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}

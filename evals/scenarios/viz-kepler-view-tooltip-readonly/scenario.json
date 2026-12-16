@@ -1,0 +1,83 @@
+{
+  "name": "visualizations: set the view, tooltip and read-only mode of a Kepler.gl map",
+  "description": "Kepler point map opened on a chosen centre and zoom, with chosen tooltip fields and the side panel hidden.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler view $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, map the cities of the city disease dataset with Kepler.gl, opened centred on Chicago at zoom 6, showing the city name and diabetes prevalence when hovering over a point, with the side panel hidden. Save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.layer.type": "point"
+      },
+      "settingsContain": [
+        {
+          "view.mode": "custom",
+          "view.zoom": 6,
+          "tooltip_fields": "diabetes_adjprev",
+          "read_only": true
+        },
+        {
+          "view.mode": "custom",
+          "view.zoom": 6,
+          "tooltip_fields": "diabetes_adjprev",
+          "read_only": "true"
+        },
+        {
+          "view.mode": "custom",
+          "view.zoom": "6",
+          "tooltip_fields": "diabetes_adjprev",
+          "read_only": true
+        },
+        {
+          "view.mode": "custom",
+          "view.zoom": "6",
+          "tooltip_fields": "diabetes_adjprev",
+          "read_only": "true"
+        }
+      ]
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}

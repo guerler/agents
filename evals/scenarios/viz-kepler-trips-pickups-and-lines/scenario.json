@@ -1,0 +1,58 @@
+{
+  "name": "visualizations: combine a point layer and a line layer in one Kepler.gl map",
+  "description": "Two Kepler tracks on one dataset: pickup points and straight lines from pickup to drop-off; the grader checks the line track.",
+  "dataset": {
+    "file": "trips.geocsv",
+    "history": "kepler two layers $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, make one Kepler.gl map of the trips dataset with two layers: the pickup locations as points, and a straight line from each pickup to its drop-off. Save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:trips.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:trips.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.layer.type": "line",
+        "position.layer.lat0": "pickup_lat"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}
