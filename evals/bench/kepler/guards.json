@@ -34,6 +34,54 @@
             "why": "more tracks than the request asks for",
             "check": {"any": [[{"path": "tracks", "exists": false}], [{"path": "tracks", "len_between": [0, 1]}]]},
             "paths": ["tracks"]
+        },
+        {
+            "id": "color-aggregation",
+            "severity": "material",
+            "why": "cells or clusters combine the color field differently from the default average, which changes what the colors mean",
+            "check": {
+                "tracks": [
+                    {
+                        "any": [
+                            [{"path": "position.layer.color_aggregation", "exists": false}],
+                            [{"path": "position.layer.color_aggregation", "in": ["average", "mode"]}]
+                        ]
+                    }
+                ]
+            },
+            "paths": ["track.position.layer.color_aggregation"]
+        },
+        {
+            "id": "height-aggregation",
+            "severity": "material",
+            "why": "cells combine the height field differently from the default average, which changes what the heights mean",
+            "check": {
+                "tracks": [
+                    {
+                        "any": [
+                            [{"path": "position.layer.height_aggregation", "exists": false}],
+                            [{"path": "position.layer.height_aggregation", "in": ["average"]}]
+                        ]
+                    }
+                ]
+            },
+            "paths": ["track.position.layer.height_aggregation"]
+        },
+        {
+            "id": "height-scale",
+            "severity": "minor",
+            "why": "the 3D heights are scaled differently from the default",
+            "check": {
+                "tracks": [
+                    {
+                        "any": [
+                            [{"path": "position.layer.elevation_scale", "exists": false}],
+                            [{"path": "position.layer.elevation_scale", "in": [50]}]
+                        ]
+                    }
+                ]
+            },
+            "paths": ["track.position.layer.elevation_scale"]
         }
     ]
 }

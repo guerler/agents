@@ -6,7 +6,7 @@
             "file": "visualizations/kepler.xml",
             "source": {
                 "repository": "https://github.com/guerler/galaxy-visualizations",
-                "commit": "6a2173b4b0eda02ca2e0b53a4672f83790b4098e",
+                "commit": "501882e203e50176a7b86275d44eb9289cfc85d1",
                 "path": "packages/kepler/public/kepler.xml"
             }
         }
@@ -1230,9 +1230,9 @@
                 {
                     "track": [
                         {"path": "position.layer.type", "eq": "hexagon"},
-                        {"path": "position.layer.world_unit_size", "between": [0.45, 0.55]}
+                        {"path": "position.layer.world_unit_size", "between": [0.2, 0.55]}
                     ],
-                    "why": "500 m cells"
+                    "why": "500 m cells, read as width or radius"
                 }
             ],
             "right": [
@@ -2795,6 +2795,351 @@
                             "position": {
                                 "encoding": "columns",
                                 "layer": {"type": "point", "size_field": "elevation_m", "lat": "lat", "lng": "lon"}
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "stations-hexagon-total-and-average",
+            "dataset": "stations",
+            "request": "Show the stations as 3D hexagons whose heights give the total ridership in each cell and whose colors give the average ridership.",
+            "tags": ["hexagon", "aggregation", "3d"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "hexagon"},
+                        {"path": "position.layer.enable_3d", "eq": true},
+                        {"path": "position.layer.size_field", "eq": "riders"},
+                        {"path": "position.layer.height_aggregation", "eq": "sum"}
+                    ],
+                    "why": "heights sum the ridership per cell"
+                },
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "hexagon"},
+                        {"path": "color_field", "eq": "riders"},
+                        {"path": "position.layer.color_aggregation", "eq": "average"}
+                    ],
+                    "why": "colors average the ridership per cell"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "lat",
+                                    "lng": "lon",
+                                    "enable_3d": true,
+                                    "size_field": "riders",
+                                    "height_aggregation": "sum",
+                                    "color_aggregation": "average"
+                                }
+                            },
+                            "color_field": "riders"
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "lat",
+                                    "lng": "lon",
+                                    "enable_3d": true,
+                                    "size_field": "riders"
+                                }
+                            },
+                            "color_field": "riders"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "trips-grid-median-fare",
+            "dataset": "trips",
+            "request": "Aggregate the pickups into a grid colored by the median fare in each cell.",
+            "tags": ["grid", "aggregation"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "grid"},
+                        {"path": "color_field", "eq": "fare"},
+                        {"path": "position.layer.color_aggregation", "eq": "median"},
+                        {
+                            "any": [
+                                [
+                                    {"path": "position.layer.lat", "eq": "pickup_lat"},
+                                    {"path": "position.layer.lng", "eq": "pickup_lng"}
+                                ],
+                                [
+                                    {"path": "position.layer.lat", "exists": false},
+                                    {"path": "position.layer.lng", "exists": false}
+                                ]
+                            ]
+                        }
+                    ],
+                    "why": "pickup cells colored by the median fare"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "grid",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "color_aggregation": "median"
+                                }
+                            },
+                            "color_field": "fare"
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {"encoding": "columns", "layer": {"type": "grid", "lat": "pickup_lat", "lng": "pickup_lng"}},
+                            "color_field": "fare"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "trips-hexagon-largest-party",
+            "dataset": "trips",
+            "request": "Show the pickups as hexagons colored by the largest number of passengers on any trip that starts in the cell.",
+            "tags": ["hexagon", "aggregation", "paraphrase"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "hexagon"},
+                        {"path": "color_field", "eq": "passengers"},
+                        {"path": "position.layer.color_aggregation", "eq": "maximum"},
+                        {
+                            "any": [
+                                [
+                                    {"path": "position.layer.lat", "eq": "pickup_lat"},
+                                    {"path": "position.layer.lng", "eq": "pickup_lng"}
+                                ],
+                                [
+                                    {"path": "position.layer.lat", "exists": false},
+                                    {"path": "position.layer.lng", "exists": false}
+                                ]
+                            ]
+                        }
+                    ],
+                    "why": "pickup cells colored by the maximum passenger count"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "color_aggregation": "maximum"
+                                }
+                            },
+                            "color_field": "passengers"
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "color_aggregation": "sum"
+                                }
+                            },
+                            "color_field": "passengers"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "trips-grid-fare-spread",
+            "dataset": "trips",
+            "request": "Show the pickups as a 3D grid where the height shows how much the fares vary within each cell.",
+            "tags": ["grid", "aggregation", "3d", "paraphrase"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "grid"},
+                        {"path": "position.layer.enable_3d", "eq": true},
+                        {"path": "position.layer.size_field", "eq": "fare"},
+                        {"path": "position.layer.height_aggregation", "in": ["stdev", "variance"]}
+                    ],
+                    "why": "heights show the spread of fares per cell"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "grid",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "enable_3d": true,
+                                    "size_field": "fare",
+                                    "height_aggregation": "stdev"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "grid",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "enable_3d": true,
+                                    "size_field": "fare"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "trips-cluster-distinct-vendors",
+            "dataset": "trips",
+            "request": "Cluster the pickups and color each cluster by how many different vendors it contains.",
+            "tags": ["cluster", "aggregation", "text"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "cluster"},
+                        {"path": "color_field", "eq": "vendor"},
+                        {"path": "position.layer.color_aggregation", "eq": "countUnique"}
+                    ],
+                    "why": "clusters colored by the number of distinct vendors"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "cluster",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "color_aggregation": "countUnique"
+                                }
+                            },
+                            "color_field": "vendor"
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "cluster",
+                                    "lat": "pickup_lat",
+                                    "lng": "pickup_lng",
+                                    "color_aggregation": "mode"
+                                }
+                            },
+                            "color_field": "vendor"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "stations-hexagon-3d-city-scale",
+            "dataset": "stations",
+            "request": "Show the stations as 3D hexagons by ridership, with column heights suited to a city map.",
+            "tags": ["hexagon", "3d", "height-scale"],
+            "intent": [
+                {
+                    "track": [
+                        {"path": "position.layer.type", "eq": "hexagon"},
+                        {"path": "position.layer.enable_3d", "eq": true},
+                        {"path": "position.layer.size_field", "eq": "riders"},
+                        {"path": "position.layer.elevation_scale", "between": [1, 10]}
+                    ],
+                    "why": "3D hexagons by ridership at a city height scale"
+                }
+            ],
+            "right": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "lat",
+                                    "lng": "lon",
+                                    "enable_3d": true,
+                                    "size_field": "riders",
+                                    "elevation_scale": 5
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "wrong": [
+                {
+                    "tracks": [
+                        {
+                            "position": {
+                                "encoding": "columns",
+                                "layer": {
+                                    "type": "hexagon",
+                                    "lat": "lat",
+                                    "lng": "lon",
+                                    "enable_3d": true,
+                                    "size_field": "riders"
+                                }
                             }
                         }
                     ]
