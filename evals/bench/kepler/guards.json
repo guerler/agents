@@ -38,13 +38,64 @@
         {
             "id": "color-aggregation",
             "severity": "material",
-            "why": "cells or clusters combine the color field differently from the default average, which changes what the colors mean",
+            "why": "cells or clusters combine the color field differently from Kepler's default for its type (average for numbers, the most common value for text), which changes what the colors mean",
             "check": {
                 "tracks": [
                     {
                         "any": [
                             [{"path": "position.layer.color_aggregation", "exists": false}],
-                            [{"path": "position.layer.color_aggregation", "in": ["average", "mode"]}]
+                            [{"path": "position.layer.color_aggregation", "eq": "average"}],
+                            [{"path": "color_field", "exists": false}],
+                            [
+                                {
+                                    "path": "color_field",
+                                    "in": [
+                                        "latitude",
+                                        "longitude",
+                                        "value",
+                                        "trip_id",
+                                        "pickup_lat",
+                                        "pickup_lng",
+                                        "dropoff_lat",
+                                        "dropoff_lng",
+                                        "fare",
+                                        "passengers",
+                                        "lat",
+                                        "lon",
+                                        "riders",
+                                        "elevation_m"
+                                    ]
+                                },
+                                {"path": "position.layer.color_aggregation", "in": ["count", "mode", "countUnique"]}
+                            ],
+                            [
+                                {"path": "color_field", "in": ["vendor", "station", "kind"]},
+                                {"path": "position.layer.color_aggregation", "ne": "countUnique"}
+                            ],
+                            [
+                                {
+                                    "path": "color_field",
+                                    "not_in": [
+                                        "latitude",
+                                        "longitude",
+                                        "value",
+                                        "trip_id",
+                                        "pickup_lat",
+                                        "pickup_lng",
+                                        "dropoff_lat",
+                                        "dropoff_lng",
+                                        "fare",
+                                        "passengers",
+                                        "lat",
+                                        "lon",
+                                        "riders",
+                                        "elevation_m",
+                                        "vendor",
+                                        "station",
+                                        "kind"
+                                    ]
+                                }
+                            ]
                         ]
                     }
                 ]
@@ -60,7 +111,8 @@
                     {
                         "any": [
                             [{"path": "position.layer.height_aggregation", "exists": false}],
-                            [{"path": "position.layer.height_aggregation", "in": ["average"]}]
+                            [{"path": "position.layer.height_aggregation", "eq": "average"}],
+                            [{"path": "position.layer.size_field", "exists": false}]
                         ]
                     }
                 ]

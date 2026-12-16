@@ -345,3 +345,55 @@ def test_an_answer_is_one_of_five_outcomes_against_the_same_target():
     assert grading.outcome(decline, failed, declined(decline, failed["unable"]), True) == "correct_decline"
     assert grading.outcome(decline, {"unable": "No."}, declined(decline, "No."), True) == "unjustified_decline"
     assert grading.outcome(decline, {}, missed, True) == "unsuccessful"
+
+
+KEPLER_COLOR = {
+    "riders": {
+        "average": "average",
+        "sum": "sum",
+        "median": "median",
+        "minimum": "minimum",
+        "maximum": "maximum",
+        "stdev": "stdev",
+        "variance": "variance",
+        "count": "average",
+        "mode": "average",
+        "countUnique": "average",
+    },
+    "kind": {
+        "average": "mode",
+        "sum": "mode",
+        "median": "mode",
+        "minimum": "mode",
+        "maximum": "mode",
+        "stdev": "mode",
+        "variance": "mode",
+        "count": "mode",
+        "mode": "mode",
+        "countUnique": "countUnique",
+    },
+}
+KEPLER_DEFAULT = {"riders": "average", "kind": "mode"}
+
+
+def aggregated(layer, color_field=None):
+    track = {"position": {"encoding": "columns", "layer": {"type": "hexagon", "lat": "lat", "lng": "lon", **layer}}}
+    return {"settings": {}, "tracks": [{**track, **({"color_field": color_field} if color_field else {})}]}
+
+
+def broken(config, guard):
+    return guard in {item["id"] for item in grading.unrequested(config, GUARDS, {"intent": []})}
+
+
+@pytest.mark.parametrize("field", sorted(KEPLER_COLOR))
+def test_the_color_aggregation_guard_fails_only_when_kepler_applies_another_method_than_its_default(field):
+    for chosen, applied in KEPLER_COLOR[field].items():
+        config = aggregated({"color_aggregation": chosen}, field)
+        assert broken(config, "color-aggregation") == (applied != KEPLER_DEFAULT[field]), (field, chosen)
+    assert not broken(aggregated({"color_aggregation": "sum"}), "color-aggregation")
+
+
+def test_the_height_aggregation_guard_ignores_the_method_without_a_height_field():
+    assert broken(aggregated({"size_field": "riders", "height_aggregation": "sum"}), "height-aggregation")
+    assert not broken(aggregated({"size_field": "riders", "height_aggregation": "average"}), "height-aggregation")
+    assert not broken(aggregated({"height_aggregation": "sum"}), "height-aggregation")
