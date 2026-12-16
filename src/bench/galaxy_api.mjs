@@ -4,7 +4,8 @@
 //
 // Started with the path of a JSON file naming the history, the cases' own histories by id, tool data tables,
 // visualizations and text datatypes; it prints {"url": ...} once it listens. Every visualization fits every dataset: Galaxy's datatype matching is not
-// emulated, an intentional simplification of the experiment.
+// emulated, an intentional simplification of the experiment. A bench that records `listings`, what a running Galaxy listed for each dataset, and
+// `preferred`, its datatype-to-visualization mappings, is served those in place of the full list.
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -24,6 +25,8 @@ const histories = setup.histories || {};
 const tables = Object.fromEntries(Object.entries(setup.tables || {}).map(([name, file]) => [name, { ...JSON.parse(readFileSync(file, "utf8")), table: name }]));
 const text = new Set(setup.text || []);
 const unserved = [];
+const listings = setup.listings || {};
+const preferred = setup.preferred || {};
 let plugins = {};
 
 function galaxyError(status, message) {
@@ -135,6 +138,8 @@ function answer(method, address, accept) {
     const datasetText = /^\/api\/datasets\/([^/]+)\/get_content_as_text$/.exec(route);
     const plugin = /^\/api\/plugins\/([^/]+)$/.exec(route);
     const table = /^\/api\/tool_data\/([^/]+)$/.exec(route);
+    const mapped = /^\/api\/datatypes\/([^/]+)\/visualizations$/.exec(route);
+    const listing = listings[address.searchParams.get("dataset_id")];
     const entryFor = (id) => history.find((entry) => entry.id === id);
     let result = null;
     const own = /^\/api\/histories\/([^/]+)\/contents$/.exec(route);
@@ -146,6 +151,10 @@ function answer(method, address, accept) {
         result = { status: 200, body: { version_major: "bench", version_minor: "" } };
     } else if (route === "/api/users/current") {
         result = { status: 200, body: { id: "bench", username: "bench" } };
+    } else if (route === "/api/plugins" && listing) {
+        result = { status: 200, body: listing };
+    } else if (mapped && preferred[mapped[1]]) {
+        result = { status: 200, body: preferred[mapped[1]] };
     } else if (route === "/api/plugins") {
         result = { status: 200, body: Object.values(plugins).map(pluginSummary) };
     } else if (plugin) {

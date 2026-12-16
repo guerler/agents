@@ -28,7 +28,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import build_collection, datasets, generated, grading, model, provenance, stats
+from bench import build_collection, choose_visualization, datasets, generated, grading, model, provenance, stats
 from bench.olit.adapter import Olit, built
 from bench.provenance import REPO
 
@@ -80,7 +80,13 @@ SYSTEMS["vega_dataset"] = (
     "to it."
 )
 SYSTEMS[build_collection.TOOL] = build_collection.SYSTEM
-FAMILIES = {"show_visualization": datasets, "vega_dataset": datasets, build_collection.TOOL: build_collection}
+SYSTEMS[choose_visualization.TOOL] = choose_visualization.SYSTEM
+FAMILIES = {
+    "show_visualization": datasets,
+    "vega_dataset": datasets,
+    build_collection.TOOL: build_collection,
+    choose_visualization.TOOL: choose_visualization,
+}
 
 
 def inputs_of(inputs):
@@ -200,6 +206,7 @@ class Bench:
             repeated = sorted({key for key, _ in keyed if [other for other, _ in keyed].count(key) > 1})
             raise SystemExit(f"bench {name} gives more than one dataset, history or item the key {repeated}")
         served = self.definition.get("sources", {})
+        recorded = json.loads((folder / served["listings"]).read_text()) if "listings" in served else {}
         self.galaxy = {
             "history": [
                 {**{key: value for key, value in entry.items() if key != "path"}, "file": str(entry["path"])}
@@ -210,6 +217,11 @@ class Bench:
             "urls": {url: str(folder / file) for url, file in served.get("urls", {}).items()},
             "visualizations": {key: str(folder / entry["file"]) for key, entry in self.sources.items()},
             "text": json.loads(TEXT_DATATYPES.read_text())["extensions"],
+            "listings": {
+                self.history[key]["id"]: [recorded["plugins"][name] for name in names]
+                for key, names in recorded.get("datasets", {}).items()
+            },
+            "preferred": recorded.get("datatypes", {}),
         }
         setup = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
         setup.write(json.dumps(self.galaxy))

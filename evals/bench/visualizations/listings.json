@@ -1,0 +1,3043 @@
+{
+ "datasets": {
+  "aminoacids": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "chrm_fasta": [
+   "aceeditor",
+   "igv",
+   "alignment",
+   "alignmentviewer",
+   "olit",
+   "seqviz"
+  ],
+  "co2": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "countries": [
+   "aceeditor",
+   "jsonviewer",
+   "kepler",
+   "openlayers",
+   "olit",
+   "rustgis"
+  ],
+  "coverage": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "igv",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "deg": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "dna": [
+   "aceeditor",
+   "molstar",
+   "ngl",
+   "olit"
+  ],
+  "genes_bed": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "igv",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "genes_gff3": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "igv",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "hemoglobin": [
+   "aceeditor",
+   "molstar",
+   "ngl",
+   "olit"
+  ],
+  "penguin_counts": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "penguins": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "places": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "kepler",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "rustgis",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "quakes": [
+   "aceeditor",
+   "jsonviewer",
+   "kepler",
+   "openlayers",
+   "olit",
+   "rustgis"
+  ],
+  "readings": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "kepler",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "rustgis",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "reads": [
+   "igv"
+  ],
+  "signal": [
+   "igv"
+  ],
+  "trips": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "kepler",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "rustgis",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ],
+  "variants": [
+   "plotly",
+   "plotly_box",
+   "aceeditor",
+   "atlas",
+   "heatmap",
+   "plotly_heatmap",
+   "plotly_histogram",
+   "igv",
+   "olit",
+   "pca",
+   "plotly_pie",
+   "webr",
+   "plotly_groups",
+   "plotly_surface",
+   "tabulator",
+   "vintent",
+   "venn",
+   "plotly_volcano"
+  ]
+ },
+ "datatypes": {
+  "bam": [
+   {
+    "datatype": "bam",
+    "visualization": "igv"
+   }
+  ],
+  "bed": [],
+  "bedgraph": [],
+  "bigwig": [],
+  "csv": [],
+  "fasta": [],
+  "geocsv": [
+   {
+    "datatype": "geocsv",
+    "visualization": "kepler"
+   }
+  ],
+  "geojson": [
+   {
+    "datatype": "geojson",
+    "visualization": "openlayers"
+   }
+  ],
+  "gff3": [],
+  "pdb": [
+   {
+    "datatype": "pdb",
+    "visualization": "molstar"
+   }
+  ],
+  "tabular": [],
+  "vcf": []
+ },
+ "plugins": {
+  "aceeditor": {
+   "description": "Manually edit text content",
+   "name": "aceeditor",
+   "settings": null,
+   "tags": [
+    "Text",
+    "Editor"
+   ],
+   "tracks": null
+  },
+  "alignment": {
+   "description": "Large-scale Sequence Alignment Browser",
+   "name": "alignment",
+   "settings": null,
+   "tags": [
+    "multiple",
+    "sequence",
+    "alignment"
+   ],
+   "tracks": null
+  },
+  "alignmentviewer": {
+   "description": "Advanced Multiple Sequence Alignment Viewer",
+   "name": "alignmentviewer",
+   "settings": null,
+   "tags": [
+    "multiple",
+    "sequence",
+    "alignment"
+   ],
+   "tracks": null
+  },
+  "atlas": {
+   "description": "Interactive embedding with clustering and search",
+   "name": "atlas",
+   "settings": null,
+   "tags": [
+    "embedding",
+    "scatter",
+    "UMAP",
+    "t-SNE",
+    "clustering"
+   ],
+   "tracks": null
+  },
+  "heatmap": {
+   "description": "Renders a heatmap from matrix data provided in 3-column format (x, y, observation).",
+   "name": "heatmap",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Cold-to-Hot",
+       "value": "hot"
+      },
+      {
+       "label": "Cool",
+       "value": "cool"
+      },
+      {
+       "label": "Copper",
+       "value": "copper"
+      },
+      {
+       "label": "Gray scale",
+       "value": "gray"
+      },
+      {
+       "label": "Jet",
+       "value": "jet"
+      },
+      {
+       "label": "No-Green",
+       "value": "no_green"
+      },
+      {
+       "label": "Ocean",
+       "value": "ocean"
+      },
+      {
+       "label": "Polar",
+       "value": "polar"
+      },
+      {
+       "label": "Red-to-Green",
+       "value": "redgreen"
+      },
+      {
+       "label": "Red-to-Green (saturated)",
+       "value": "red2green"
+      },
+      {
+       "label": "Relief",
+       "value": "relief"
+      },
+      {
+       "label": "Seismograph",
+       "value": "seis"
+      },
+      {
+       "label": "Sealand",
+       "value": "sealand"
+      },
+      {
+       "label": "Split",
+       "value": "split"
+      },
+      {
+       "label": "Wysiwyg",
+       "value": "wysiwyg"
+      }
+     ],
+     "help": "Select a color scheme for your heatmap.",
+     "label": "Color scheme",
+     "name": "color_set",
+     "type": "select",
+     "value": "jet"
+    },
+    {
+     "help": "Enter a url to link the labels with external sources. Use __LABEL__ as placeholder.",
+     "label": "Url template",
+     "name": "url_template",
+     "placeholder": "http://someurl.com?id=__LABEL__",
+     "type": "text",
+     "value": null
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "X-axis"
+    },
+    {
+     "cases": [
+      {
+       "value": "hide"
+      },
+      {
+       "value": "auto"
+      },
+      {
+       "value": "d"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "e"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "f"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "p"
+      },
+      {
+       "value": "s"
+      }
+     ],
+     "name": "x_axis_type",
+     "test_param": {
+      "data": [
+       {
+        "label": "-- Do not show values --",
+        "value": "hide"
+       },
+       {
+        "label": "Auto",
+        "value": "auto"
+       },
+       {
+        "label": "Integer",
+        "value": "d"
+       },
+       {
+        "label": "Exponent",
+        "value": "e"
+       },
+       {
+        "label": "Float",
+        "value": "f"
+       },
+       {
+        "label": "Percent",
+        "value": "p"
+       },
+       {
+        "label": "SI-prefix",
+        "value": "s"
+       }
+      ],
+      "help": "Select the value type of the axis.",
+      "label": "X-Axis value type",
+      "name": "type",
+      "type": "select",
+      "value": "auto"
+     },
+     "type": "conditional"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "Y-axis"
+    },
+    {
+     "cases": [
+      {
+       "value": "hide"
+      },
+      {
+       "value": "auto"
+      },
+      {
+       "value": "d"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "e"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "f"
+      },
+      {
+       "inputs": [
+        {
+         "data": [
+          {
+           "label": "0.00001",
+           "value": "5"
+          },
+          {
+           "label": "0.0001",
+           "value": "4"
+          },
+          {
+           "label": "0.001",
+           "value": "3"
+          },
+          {
+           "label": "0.01",
+           "value": "2"
+          },
+          {
+           "label": "0.1",
+           "value": "1"
+          },
+          {
+           "label": "1",
+           "value": "0"
+          }
+         ],
+         "help": "Select the tick format for the axis.",
+         "label": "Axis tick format",
+         "name": "precision",
+         "type": "select",
+         "value": "1"
+        }
+       ],
+       "value": "p"
+      },
+      {
+       "value": "s"
+      }
+     ],
+     "name": "y_axis_type",
+     "test_param": {
+      "data": [
+       {
+        "label": "-- Do not show values --",
+        "value": "hide"
+       },
+       {
+        "label": "Auto",
+        "value": "auto"
+       },
+       {
+        "label": "Integer",
+        "value": "d"
+       },
+       {
+        "label": "Exponent",
+        "value": "e"
+       },
+       {
+        "label": "Float",
+        "value": "f"
+       },
+       {
+        "label": "Percent",
+        "value": "p"
+       },
+       {
+        "label": "SI-prefix",
+        "value": "s"
+       }
+      ],
+      "help": "Select the value type of the axis.",
+      "label": "Y-Axis value type",
+      "name": "type",
+      "type": "select",
+      "value": "auto"
+     },
+     "type": "conditional"
+    },
+    {
+     "help": "Would you like to add a legend?",
+     "label": "Show legend",
+     "name": "show_legend",
+     "type": "boolean",
+     "value": "true"
+    }
+   ],
+   "tags": [
+    "Heatmap",
+    "Matrix",
+    "Clustering"
+   ],
+   "tracks": [
+    {
+     "label": "Provide a label",
+     "name": "key",
+     "placeholder": "Data label",
+     "type": "text",
+     "value": "Data label"
+    },
+    {
+     "label": "Column labels",
+     "name": "x",
+     "type": "data_column"
+    },
+    {
+     "label": "Row labels",
+     "name": "y",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Observation",
+     "name": "z",
+     "type": "data_column"
+    }
+   ]
+  },
+  "igv": {
+   "description": "Explore Genomic Data",
+   "name": "igv",
+   "settings": [
+    {
+     "deferred": "true",
+     "help": "Select a gene locus e.g. chr1:1-100.",
+     "label": "Locus",
+     "name": "locus",
+     "type": "text",
+     "value": "all"
+    },
+    {
+     "cases": [
+      {
+       "inputs": [
+        {
+         "help": "Select a reference genome.",
+         "label": "Genome",
+         "name": "genome",
+         "tables": [
+          "fasta_indexes"
+         ],
+         "type": "data_table"
+        }
+       ],
+       "value": "builtin"
+      },
+      {
+       "inputs": [
+        {
+         "help": "Select a reference genome from IGV.",
+         "label": "Genome",
+         "name": "genome",
+         "type": "data_json",
+         "url": "https://s3.amazonaws.com/igv.org.genomes/genomes.json"
+        }
+       ],
+       "value": "igv"
+      },
+      {
+       "inputs": [
+        {
+         "extension": "fasta,twobit",
+         "help": "Select a `fasta` or `twobit` dataset from your History.",
+         "label": "Genome",
+         "name": "genome",
+         "type": "data"
+        }
+       ],
+       "value": "history"
+      }
+     ],
+     "help": "Pick a genome source.",
+     "label": "Source",
+     "name": "source",
+     "test_param": {
+      "data": [
+       {
+        "label": "IGV Remote Genome",
+        "value": "igv"
+       },
+       {
+        "label": "Galaxy Reference Genome",
+        "value": "builtin"
+       },
+       {
+        "label": "Galaxy History Dataset",
+        "value": "history"
+       }
+      ],
+      "name": "origin",
+      "type": "select",
+      "value": "igv"
+     },
+     "type": "conditional"
+    }
+   ],
+   "tags": null,
+   "tracks": [
+    {
+     "extension": "bam,bcf,bed,bedgraph,bigbed,bigwig,cram,fasta,gff,gff3,gtf,twobit,vcf,vcf_bgzip,wig",
+     "help": "Select or drag and drop a track dataset from your history.",
+     "label": "Dataset",
+     "name": "urlDataset",
+     "type": "data"
+    },
+    {
+     "help": "Select an index (or auto-detect from dataset metadata).",
+     "label": "Index",
+     "name": "indexUrlDataset",
+     "optional": "true",
+     "type": "data"
+    },
+    {
+     "data": [
+      {
+       "label": "Auto",
+       "value": "auto"
+      },
+      {
+       "label": "Annotation",
+       "value": "annotation"
+      },
+      {
+       "label": "Copy Number Variation (CNV)",
+       "value": "cnv"
+      },
+      {
+       "label": "SNP",
+       "value": "snp"
+      },
+      {
+       "label": "GA4GH",
+       "value": "ga4gh"
+      }
+     ],
+     "help": "Select the track type (or auto-detect from dataset format).",
+     "label": "Type",
+     "name": "type",
+     "type": "select",
+     "value": "auto"
+    },
+    {
+     "data": [
+      {
+       "label": "Collapsed",
+       "value": "COLLAPSED"
+      },
+      {
+       "label": "Squished",
+       "value": "SQUISHED"
+      },
+      {
+       "label": "Expanded",
+       "value": "EXPANDED"
+      }
+     ],
+     "help": "Select a display mode.",
+     "label": "Mode",
+     "name": "displayMode",
+     "type": "select",
+     "value": "EXPANDED"
+    },
+    {
+     "help": "Specify a track name.",
+     "label": "Name",
+     "name": "name",
+     "type": "text",
+     "value": null
+    },
+    {
+     "help": "Pick a color.",
+     "label": "Color",
+     "name": "color",
+     "type": "color"
+    }
+   ]
+  },
+  "jsonviewer": {
+   "description": "Interactive viewer for JSON, YAML, and JSON-LD data",
+   "name": "jsonviewer",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Tree",
+       "value": "tree"
+      },
+      {
+       "label": "Text",
+       "value": "text"
+      },
+      {
+       "label": "Table",
+       "value": "table"
+      }
+     ],
+     "label": "Default view mode",
+     "name": "mode",
+     "type": "select",
+     "value": "tree"
+    },
+    {
+     "label": "Expand JSON-LD",
+     "name": "expand_jsonld",
+     "type": "boolean",
+     "value": "false"
+    }
+   ],
+   "tags": [
+    "JSON",
+    "YAML",
+    "JSON-LD",
+    "Viewer"
+   ],
+   "tracks": null
+  },
+  "kepler": {
+   "description": "Geospatial analysis tool for large-scale data sets",
+   "name": "kepler",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Dark Matter",
+       "value": "dark-matter"
+      },
+      {
+       "label": "Positron",
+       "value": "positron"
+      },
+      {
+       "label": "Voyager",
+       "value": "voyager"
+      },
+      {
+       "label": "No base map",
+       "value": "no_map"
+      }
+     ],
+     "help": "Map drawn underneath the layers. Dark Matter is Kepler's default, Positron is light, Voyager shows streets in color, and No base map shows only the layers.",
+     "label": "Base map",
+     "name": "map_style",
+     "type": "select",
+     "value": "dark-matter"
+    },
+    {
+     "help": "Show only the map, without Kepler's side panel for editing layers and filters. The panel is always hidden when the visualization is embedded, for example in a Galaxy page.",
+     "label": "Hide side panel",
+     "name": "read_only",
+     "type": "boolean",
+     "value": "false"
+    },
+    {
+     "help": "Names of the fields shown when hovering over a feature, separated by commas and spelled exactly as in the data (for example name, value). Leave empty to show Kepler's default, the first few fields.",
+     "label": "Tooltip fields",
+     "name": "tooltip_fields",
+     "type": "text"
+    },
+    {
+     "cases": [
+      {
+       "value": "fit"
+      },
+      {
+       "inputs": [
+        {
+         "help": "Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to center the map on the data.",
+         "label": "Center latitude",
+         "max": "85",
+         "min": "-85",
+         "name": "latitude",
+         "type": "float"
+        },
+        {
+         "help": "Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to center the map on the data.",
+         "label": "Center longitude",
+         "max": "180",
+         "min": "-180",
+         "name": "longitude",
+         "type": "float"
+        },
+        {
+         "help": "Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Leave empty to fit the zoom to the data.",
+         "label": "Zoom",
+         "max": "20",
+         "min": "0",
+         "name": "zoom",
+         "type": "float"
+        },
+        {
+         "help": "Tilt of the map in degrees, from 0 for a view from straight above to 60. Use 40 to 50 to see the heights of 3D layers.",
+         "label": "Tilt",
+         "max": "60",
+         "min": "0",
+         "name": "pitch",
+         "type": "integer",
+         "value": "0"
+        }
+       ],
+       "value": "custom"
+      }
+     ],
+     "help": "Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt; a center or zoom left empty is taken from the data.",
+     "label": "Starting view",
+     "name": "view",
+     "test_param": {
+      "data": [
+       {
+        "label": "Fit to data",
+        "value": "fit"
+       },
+       {
+        "label": "Custom",
+        "value": "custom"
+       }
+      ],
+      "name": "mode",
+      "type": "select",
+      "value": "fit"
+     },
+     "type": "conditional"
+    }
+   ],
+   "tags": [
+    "Geospatial",
+    "Map",
+    "Visualization"
+   ],
+   "tracks": [
+    {
+     "help": "Name of this layer in Kepler's layer list and legend. Leave empty to name it after the layer type.",
+     "label": "Layer name",
+     "name": "label",
+     "type": "text"
+    },
+    {
+     "data": [
+      {
+       "label": "Automatic",
+       "value": "auto"
+      },
+      {
+       "label": "Orange",
+       "value": "#E69F00"
+      },
+      {
+       "label": "Sky blue",
+       "value": "#56B4E9"
+      },
+      {
+       "label": "Bluish green",
+       "value": "#009E73"
+      },
+      {
+       "label": "Yellow",
+       "value": "#F0E442"
+      },
+      {
+       "label": "Blue",
+       "value": "#0072B2"
+      },
+      {
+       "label": "Vermillion",
+       "value": "#D55E00"
+      },
+      {
+       "label": "Reddish purple",
+       "value": "#CC79A7"
+      },
+      {
+       "label": "Black",
+       "value": "#000000"
+      },
+      {
+       "label": "White",
+       "value": "#FFFFFF"
+      }
+     ],
+     "help": "Color of the layer when it is not colored by a field. Automatic lets Kepler pick a color. The other colors are the color-blind safe Okabe-Ito palette; black suits light base maps, white suits dark ones.",
+     "label": "Color",
+     "name": "color",
+     "type": "select",
+     "value": "auto"
+    },
+    {
+     "help": "Opacity of the layer, from 0.1 for nearly transparent to 1 for opaque.",
+     "label": "Opacity",
+     "max": "1",
+     "min": "0.1",
+     "name": "opacity",
+     "type": "float",
+     "value": "0.8"
+    },
+    {
+     "help": "Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers combine the values in each cell or cluster as chosen in Color aggregation. Leave empty to use the single color; hexagon, grid and cluster layers are then colored by the number of points. Heatmap layers do not use it.",
+     "label": "Color by field",
+     "name": "color_field",
+     "optional": "true",
+     "type": "data_field"
+    },
+    {
+     "data": [
+      {
+       "label": "Global Warming (sequential, color-blind safe)",
+       "value": "Global Warming"
+      },
+      {
+       "label": "Viridis (sequential, color-blind safe)",
+       "value": "Viridis"
+      },
+      {
+       "label": "Cividis (sequential, color-blind safe)",
+       "value": "Cividis"
+      },
+      {
+       "label": "Magma (sequential, color-blind safe)",
+       "value": "Magma"
+      },
+      {
+       "label": "Yellow, orange and red (sequential, color-blind safe)",
+       "value": "YlOrRd"
+      },
+      {
+       "label": "Blues (sequential, color-blind safe)",
+       "value": "Blues"
+      },
+      {
+       "label": "Greens (sequential, color-blind safe)",
+       "value": "Greens"
+      },
+      {
+       "label": "Red and blue (diverging, color-blind safe)",
+       "value": "RdBu"
+      },
+      {
+       "label": "Purple and orange (diverging, color-blind safe)",
+       "value": "PuOr"
+      },
+      {
+       "label": "Brown and teal (diverging, color-blind safe)",
+       "value": "BrBG"
+      },
+      {
+       "label": "Okabe Ito (qualitative, color-blind safe)",
+       "value": "Okabe Ito"
+      },
+      {
+       "label": "Tableau 10 (qualitative)",
+       "value": "Tableau10"
+      },
+      {
+       "label": "Set 2 (qualitative, color-blind safe)",
+       "value": "Set2"
+      }
+     ],
+     "help": "Colors used when the layer is colored by a field, and for the density of heatmap layers. Use a sequential palette for numbers, a diverging palette for numbers around a meaningful midpoint such as zero, and a qualitative palette for text values. Global Warming is Kepler's default.",
+     "label": "Color palette",
+     "name": "color_range",
+     "type": "select",
+     "value": "Global Warming"
+    },
+    {
+     "cases": [
+      {
+       "inputs": [
+        {
+         "cases": [
+          {
+           "inputs": [
+            {
+             "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Latitude field",
+             "name": "lat",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Longitude field",
+             "name": "lng",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Radius of each point in pixels, from 1 to 50. Ignored when the points are sized by a field, which sizes them from 0 to 50 pixels.",
+             "label": "Point radius",
+             "max": "50",
+             "min": "1",
+             "name": "radius",
+             "type": "integer",
+             "value": "10"
+            },
+            {
+             "help": "Field whose values scale the point radius. Leave empty for equal sizes.",
+             "is_number": "true",
+             "label": "Size by field",
+             "name": "size_field",
+             "optional": "true",
+             "type": "data_field"
+            }
+           ],
+           "value": "point"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Source latitude field",
+             "name": "lat0",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Source longitude field",
+             "name": "lng0",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Target latitude field",
+             "name": "lat1",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Target longitude field",
+             "name": "lng1",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Width of each line in pixels, from 0.5 to 10.",
+             "label": "Line width",
+             "max": "10",
+             "min": "0.5",
+             "name": "thickness",
+             "type": "float",
+             "value": "2"
+            },
+            {
+             "help": "Field whose values scale the line width. Leave empty for equal widths.",
+             "is_number": "true",
+             "label": "Width by field",
+             "name": "size_field",
+             "optional": "true",
+             "type": "data_field"
+            }
+           ],
+           "value": "arc"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Source latitude field",
+             "name": "lat0",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Source longitude field",
+             "name": "lng0",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Target latitude field",
+             "name": "lat1",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Target longitude field",
+             "name": "lng1",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Width of each line in pixels, from 0.5 to 10.",
+             "label": "Line width",
+             "max": "10",
+             "min": "0.5",
+             "name": "thickness",
+             "type": "float",
+             "value": "2"
+            },
+            {
+             "help": "Field whose values scale the line width. Leave empty for equal widths.",
+             "is_number": "true",
+             "label": "Width by field",
+             "name": "size_field",
+             "optional": "true",
+             "type": "data_field"
+            }
+           ],
+           "value": "line"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Latitude field",
+             "name": "lat",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Longitude field",
+             "name": "lng",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Radius of each hexagon in kilometers, from its center to a corner, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each hexagon: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.",
+             "label": "Cell size",
+             "max": "100",
+             "min": "0.01",
+             "name": "world_unit_size",
+             "type": "float",
+             "value": "10"
+            },
+            {
+             "data": [
+              {
+               "label": "Average (Kepler's default)",
+               "value": "average"
+              },
+              {
+               "label": "Sum",
+               "value": "sum"
+              },
+              {
+               "label": "Median",
+               "value": "median"
+              },
+              {
+               "label": "Minimum",
+               "value": "minimum"
+              },
+              {
+               "label": "Maximum",
+               "value": "maximum"
+              },
+              {
+               "label": "Standard deviation",
+               "value": "stdev"
+              },
+              {
+               "label": "Variance",
+               "value": "variance"
+              },
+              {
+               "label": "Count of values (number fields)",
+               "value": "count"
+              },
+              {
+               "label": "Most common value (text fields)",
+               "value": "mode"
+              },
+              {
+               "label": "Number of distinct values (text fields)",
+               "value": "countUnique"
+              }
+             ],
+             "help": "How the values of the color field are combined in each hexagon to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each hexagon is colored by the number of points in it.",
+             "label": "Color aggregation",
+             "name": "color_aggregation",
+             "type": "select",
+             "value": "average"
+            },
+            {
+             "help": "Raise each hexagon as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.",
+             "label": "Show in 3D",
+             "name": "enable_3d",
+             "type": "boolean",
+             "value": "false"
+            },
+            {
+             "help": "Number field whose values, combined per hexagon as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.",
+             "is_number": "true",
+             "label": "Height by field",
+             "name": "size_field",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "data": [
+              {
+               "label": "Average (Kepler's default)",
+               "value": "average"
+              },
+              {
+               "label": "Sum",
+               "value": "sum"
+              },
+              {
+               "label": "Median",
+               "value": "median"
+              },
+              {
+               "label": "Minimum",
+               "value": "minimum"
+              },
+              {
+               "label": "Maximum",
+               "value": "maximum"
+              },
+              {
+               "label": "Standard deviation",
+               "value": "stdev"
+              },
+              {
+               "label": "Variance",
+               "value": "variance"
+              }
+             ],
+             "help": "How the values of the height field are combined in each hexagon to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each hexagon.",
+             "label": "Height aggregation",
+             "name": "height_aggregation",
+             "type": "select",
+             "value": "average"
+            },
+            {
+             "help": "How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.",
+             "label": "Height scale",
+             "max": "100",
+             "min": "0",
+             "name": "elevation_scale",
+             "type": "float",
+             "value": "50"
+            }
+           ],
+           "value": "hexagon"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Latitude field",
+             "name": "lat",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Longitude field",
+             "name": "lng",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Width of each grid cell in kilometers, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each grid cell: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.",
+             "label": "Cell size",
+             "max": "100",
+             "min": "0.01",
+             "name": "world_unit_size",
+             "type": "float",
+             "value": "10"
+            },
+            {
+             "data": [
+              {
+               "label": "Average (Kepler's default)",
+               "value": "average"
+              },
+              {
+               "label": "Sum",
+               "value": "sum"
+              },
+              {
+               "label": "Median",
+               "value": "median"
+              },
+              {
+               "label": "Minimum",
+               "value": "minimum"
+              },
+              {
+               "label": "Maximum",
+               "value": "maximum"
+              },
+              {
+               "label": "Standard deviation",
+               "value": "stdev"
+              },
+              {
+               "label": "Variance",
+               "value": "variance"
+              },
+              {
+               "label": "Count of values (number fields)",
+               "value": "count"
+              },
+              {
+               "label": "Most common value (text fields)",
+               "value": "mode"
+              },
+              {
+               "label": "Number of distinct values (text fields)",
+               "value": "countUnique"
+              }
+             ],
+             "help": "How the values of the color field are combined in each grid cell to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each grid cell is colored by the number of points in it.",
+             "label": "Color aggregation",
+             "name": "color_aggregation",
+             "type": "select",
+             "value": "average"
+            },
+            {
+             "help": "Raise each grid cell as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.",
+             "label": "Show in 3D",
+             "name": "enable_3d",
+             "type": "boolean",
+             "value": "false"
+            },
+            {
+             "help": "Number field whose values, combined per grid cell as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.",
+             "is_number": "true",
+             "label": "Height by field",
+             "name": "size_field",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "data": [
+              {
+               "label": "Average (Kepler's default)",
+               "value": "average"
+              },
+              {
+               "label": "Sum",
+               "value": "sum"
+              },
+              {
+               "label": "Median",
+               "value": "median"
+              },
+              {
+               "label": "Minimum",
+               "value": "minimum"
+              },
+              {
+               "label": "Maximum",
+               "value": "maximum"
+              },
+              {
+               "label": "Standard deviation",
+               "value": "stdev"
+              },
+              {
+               "label": "Variance",
+               "value": "variance"
+              }
+             ],
+             "help": "How the values of the height field are combined in each grid cell to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each grid cell.",
+             "label": "Height aggregation",
+             "name": "height_aggregation",
+             "type": "select",
+             "value": "average"
+            },
+            {
+             "help": "How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.",
+             "label": "Height scale",
+             "max": "100",
+             "min": "0",
+             "name": "elevation_scale",
+             "type": "float",
+             "value": "50"
+            }
+           ],
+           "value": "grid"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Latitude field",
+             "name": "lat",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Longitude field",
+             "name": "lng",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Radius over which each point adds to the density, from 5 to 100. Kepler grows it with the zoom: 2 pixels for the whole world, rising to this many pixels at the closest zoom, so about a third of it when a country fills the map.",
+             "label": "Radius",
+             "max": "100",
+             "min": "5",
+             "name": "radius",
+             "type": "integer",
+             "value": "20"
+            },
+            {
+             "help": "Field whose values weight each point. Leave empty to weight all points equally.",
+             "is_number": "true",
+             "label": "Weight by field",
+             "name": "weight_field",
+             "optional": "true",
+             "type": "data_field"
+            }
+           ],
+           "value": "heatmap"
+          },
+          {
+           "inputs": [
+            {
+             "help": "Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Latitude field",
+             "name": "lat",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.",
+             "is_number": "true",
+             "label": "Longitude field",
+             "name": "lng",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "Distance in pixels within which points are merged into one cluster, from 10 to 200.",
+             "label": "Cluster radius",
+             "max": "200",
+             "min": "10",
+             "name": "cluster_radius",
+             "type": "integer",
+             "value": "40"
+            },
+            {
+             "data": [
+              {
+               "label": "Average (Kepler's default)",
+               "value": "average"
+              },
+              {
+               "label": "Sum",
+               "value": "sum"
+              },
+              {
+               "label": "Median",
+               "value": "median"
+              },
+              {
+               "label": "Minimum",
+               "value": "minimum"
+              },
+              {
+               "label": "Maximum",
+               "value": "maximum"
+              },
+              {
+               "label": "Standard deviation",
+               "value": "stdev"
+              },
+              {
+               "label": "Variance",
+               "value": "variance"
+              },
+              {
+               "label": "Count of values (number fields)",
+               "value": "count"
+              },
+              {
+               "label": "Most common value (text fields)",
+               "value": "mode"
+              },
+              {
+               "label": "Number of distinct values (text fields)",
+               "value": "countUnique"
+              }
+             ],
+             "help": "How the values of the color field are combined in each cluster to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each cluster is colored by the number of points in it.",
+             "label": "Color aggregation",
+             "name": "color_aggregation",
+             "type": "select",
+             "value": "average"
+            }
+           ],
+           "value": "cluster"
+          }
+         ],
+         "help": "How the rows of the dataset are drawn. Each layer type has its own inputs, including the fields it reads positions from.",
+         "label": "Layer type",
+         "name": "layer",
+         "test_param": {
+          "data": [
+           {
+            "label": "Points: one circle per row at its latitude and longitude",
+            "value": "point"
+           },
+           {
+            "label": "Arcs: one curve per row from a source to a target location",
+            "value": "arc"
+           },
+           {
+            "label": "Lines: one straight line per row from a source to a target location",
+            "value": "line"
+           },
+           {
+            "label": "Hexagon bins: points counted in hexagonal cells",
+            "value": "hexagon"
+           },
+           {
+            "label": "Grid bins: points counted in square cells",
+            "value": "grid"
+           },
+           {
+            "label": "Heatmap: density of points as a continuous surface",
+            "value": "heatmap"
+           },
+           {
+            "label": "Clusters: nearby points merged into circles sized by their count",
+            "value": "cluster"
+           }
+          ],
+          "name": "type",
+          "type": "select",
+          "value": "point"
+         },
+         "type": "conditional"
+        }
+       ],
+       "value": "columns"
+      },
+      {
+       "inputs": [
+        {
+         "cases": [
+          {
+           "inputs": [
+            {
+             "help": "Width of lines and polygon outlines in pixels, from 0.1 to 10.",
+             "label": "Line width",
+             "max": "10",
+             "min": "0.1",
+             "name": "thickness",
+             "type": "float",
+             "value": "0.5"
+            },
+            {
+             "help": "Raise polygons by the height field. A map fitted to the data is tilted to show the heights.",
+             "label": "Show in 3D",
+             "name": "enable_3d",
+             "type": "boolean",
+             "value": "false"
+            },
+            {
+             "help": "Field whose values set the height of each polygon in 3D.",
+             "is_number": "true",
+             "label": "Height by field",
+             "name": "height_field",
+             "optional": "true",
+             "type": "data_field"
+            },
+            {
+             "help": "How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.",
+             "label": "Height scale",
+             "max": "100",
+             "min": "0",
+             "name": "elevation_scale",
+             "type": "float",
+             "value": "50"
+            }
+           ],
+           "value": "geojson"
+          }
+         ],
+         "help": "How the geometries of the dataset are drawn.",
+         "label": "Layer type",
+         "name": "layer",
+         "test_param": {
+          "data": [
+           {
+            "label": "GeoJSON: points, lines and polygons from GeoJSON geometries",
+            "value": "geojson"
+           }
+          ],
+          "name": "type",
+          "type": "select",
+          "value": "geojson"
+         },
+         "type": "conditional"
+        }
+       ],
+       "value": "geometry"
+      }
+     ],
+     "help": "Where the layer reads its positions from. Columns reads latitudes and longitudes from columns of a GeoCSV dataset. Geometries reads the features of a GeoJSON dataset, or the column of WKT or GeoJSON geometries in a GeoCSV dataset, which Kepler detects itself.",
+     "label": "Positions",
+     "name": "position",
+     "test_param": {
+      "data": [
+       {
+        "label": "Columns: latitude and longitude columns",
+        "value": "columns"
+       },
+       {
+        "label": "Geometries: GeoJSON features or a geometry column",
+        "value": "geometry"
+       }
+      ],
+      "name": "encoding",
+      "type": "select",
+      "value": "columns"
+     },
+     "type": "conditional"
+    }
+   ]
+  },
+  "molstar": {
+   "description": "Complex Biomolecular Structures",
+   "name": "molstar",
+   "settings": null,
+   "tags": null,
+   "tracks": null
+  },
+  "ngl": {
+   "description": "Display Molecular Structures of Proteins, DNA and more",
+   "name": "ngl",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "High",
+       "value": "high"
+      },
+      {
+       "label": "Medium",
+       "value": "medium"
+      },
+      {
+       "label": "Low",
+       "value": "low"
+      }
+     ],
+     "display": "radio",
+     "help": "Select the rendering quality",
+     "label": "Quality",
+     "name": "quality",
+     "type": "select",
+     "value": "medium"
+    },
+    {
+     "data": [
+      {
+       "label": "Axes",
+       "value": "axes"
+      },
+      {
+       "label": "Base",
+       "value": "base"
+      },
+      {
+       "label": "Backbone",
+       "value": "backbone"
+      },
+      {
+       "label": "Ball+Stick",
+       "value": "ball+stick"
+      },
+      {
+       "label": "Cartoon",
+       "value": "cartoon"
+      },
+      {
+       "label": "Contact",
+       "value": "contact"
+      },
+      {
+       "label": "Helixorient",
+       "value": "helixorient"
+      },
+      {
+       "label": "Hyperball",
+       "value": "hyperball"
+      },
+      {
+       "label": "Label",
+       "value": "label"
+      },
+      {
+       "label": "Licorice",
+       "value": "licorice"
+      },
+      {
+       "label": "Line",
+       "value": "line"
+      },
+      {
+       "label": "Point",
+       "value": "point"
+      },
+      {
+       "label": "Ribbon",
+       "value": "ribbon"
+      },
+      {
+       "label": "Rocket",
+       "value": "rocket"
+      },
+      {
+       "label": "Rope",
+       "value": "rope"
+      },
+      {
+       "label": "Spacefill",
+       "value": "spacefill"
+      },
+      {
+       "label": "Surface",
+       "value": "surface"
+      },
+      {
+       "label": "Trace",
+       "value": "trace"
+      },
+      {
+       "label": "Tube",
+       "value": "tube"
+      },
+      {
+       "label": "Unitcell",
+       "value": "unitcell"
+      }
+     ],
+     "display": "radio",
+     "help": "Select the rendering mode",
+     "label": "Display mode",
+     "name": "mode",
+     "type": "select",
+     "value": "cartoon"
+    },
+    {
+     "help": "Select a number providing a fixed radius used for rendering the representation.",
+     "label": "Radius",
+     "max": "10.0",
+     "min": "0.001",
+     "name": "radius",
+     "type": "float",
+     "value": "0.05"
+    },
+    {
+     "data": [
+      {
+       "label": "Element",
+       "value": "element"
+      },
+      {
+       "label": "Picking",
+       "value": "picking"
+      },
+      {
+       "label": "Random",
+       "value": "random"
+      },
+      {
+       "label": "Uniform",
+       "value": "uniform"
+      },
+      {
+       "label": "Atomindex",
+       "value": "atomindex"
+      },
+      {
+       "label": "Residue Index",
+       "value": "residueindex"
+      },
+      {
+       "label": "Chain Index",
+       "value": "chainindex"
+      },
+      {
+       "label": "Chain Name",
+       "value": "chainname"
+      },
+      {
+       "label": "Chain Id",
+       "value": "chainid"
+      },
+      {
+       "label": "Polymer",
+       "value": "polymer"
+      },
+      {
+       "label": "Model Index",
+       "value": "modelindex"
+      },
+      {
+       "label": "Entity Type",
+       "value": "entitytype"
+      },
+      {
+       "label": "Molecule Type",
+       "value": "moleculetype"
+      },
+      {
+       "label": "Secondary Structure",
+       "value": "sstruc"
+      },
+      {
+       "label": "Bfactor",
+       "value": "bfactor"
+      },
+      {
+       "label": "Resname",
+       "value": "resname"
+      },
+      {
+       "label": "Hydrophobicity",
+       "value": "hydrophobicity"
+      },
+      {
+       "label": "Value",
+       "value": "value"
+      },
+      {
+       "label": "Volume",
+       "value": "volume"
+      },
+      {
+       "label": "Occupancy",
+       "value": "occupancy"
+      }
+     ],
+     "display": "radio",
+     "help": "Select color scheme of the molecule scene.",
+     "label": "Color Scheme",
+     "name": "colorscheme",
+     "type": "select",
+     "value": "atomindex"
+    },
+    {
+     "data": [
+      {
+       "label": "Light",
+       "value": "white"
+      },
+      {
+       "label": "Dark",
+       "value": "black"
+      }
+     ],
+     "display": "radio",
+     "help": "Select background color of the viewer.",
+     "label": "Background Color",
+     "name": "backcolor",
+     "type": "select",
+     "value": "white"
+    },
+    {
+     "data": [
+      {
+       "label": "On",
+       "value": "true"
+      },
+      {
+       "label": "Off",
+       "value": "false"
+      }
+     ],
+     "display": "radio",
+     "help": "Spin the molecule view.",
+     "label": "Spin",
+     "name": "spin",
+     "type": "select",
+     "value": "false"
+    },
+    {
+     "data": [
+      {
+       "label": "Default",
+       "value": "default"
+      },
+      {
+       "label": "AU",
+       "value": null
+      },
+      {
+       "label": "BU1",
+       "value": "BU1"
+      },
+      {
+       "label": "UNITCELL",
+       "value": "UNITCELL"
+      },
+      {
+       "label": "SUPERCELL",
+       "value": "SUPERCELL"
+      }
+     ],
+     "display": "radio",
+     "help": "Select a name of an assembly object.",
+     "label": "Assembly",
+     "name": "assembly",
+     "type": "select",
+     "value": "default"
+    },
+    {
+     "help": "Select opacity for the molecule scene.",
+     "label": "Opacity",
+     "max": "1.0",
+     "min": "0.0",
+     "name": "opacity",
+     "type": "float",
+     "value": "1.0"
+    }
+   ],
+   "tags": null,
+   "tracks": null
+  },
+  "olit": {
+   "description": "AI Research Assistant",
+   "name": "olit",
+   "settings": null,
+   "tags": null,
+   "tracks": null
+  },
+  "openlayers": {
+   "description": "Display Geospatial Data on a Map",
+   "name": "openlayers",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "None",
+       "value": "None"
+      },
+      {
+       "label": "LineString",
+       "value": "LineString"
+      },
+      {
+       "label": "Circle",
+       "value": "Circle"
+      },
+      {
+       "label": "Polygon",
+       "value": "Polygon"
+      }
+     ],
+     "display": "radio",
+     "help": "Select a geometry type.",
+     "label": "Types of geometry",
+     "name": "geometry_type",
+     "type": "select",
+     "value": "None"
+    },
+    {
+     "label": "Select a color for the geometry",
+     "name": "geometry_color",
+     "type": "color",
+     "value": "#ec1515"
+    }
+   ],
+   "tags": [
+    "OpenLayers",
+    "Map",
+    "GeoJSON"
+   ],
+   "tracks": null
+  },
+  "pca": {
+   "description": "Principle Component Analysis",
+   "name": "pca",
+   "settings": null,
+   "tags": [
+    "PCA",
+    "Eigenvector"
+   ],
+   "tracks": null
+  },
+  "plotly": {
+   "description": "Basic Diagrams from http://plotly.com",
+   "name": "plotly",
+   "settings": [
+    {
+     "help": "Would you like to stack bars?",
+     "label": "Stack Bars",
+     "name": "stack_bar",
+     "type": "boolean",
+     "value": "false"
+    },
+    {
+     "help": "Would you like to stack lines and fill the area under the curve?",
+     "label": "Stack Lines",
+     "name": "stack_lines",
+     "type": "boolean",
+     "value": "false"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "X-axis"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "Y-axis"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Chart",
+    "Diagram"
+   ],
+   "tracks": [
+    {
+     "label": "Pick a series color",
+     "name": "color",
+     "type": "color"
+    },
+    {
+     "data": [
+      {
+       "label": "Bar",
+       "value": "bar"
+      },
+      {
+       "label": "Lines",
+       "value": "lines"
+      },
+      {
+       "label": "Scatter",
+       "value": "scatter"
+      }
+     ],
+     "help": "Choose the chart type.",
+     "label": "Select type",
+     "name": "type",
+     "type": "select",
+     "value": "bar"
+    },
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Track label",
+     "type": "text",
+     "value": "Track label"
+    },
+    {
+     "is_auto": "true",
+     "label": "Column of data labels",
+     "name": "label",
+     "type": "data_column"
+    },
+    {
+     "is_auto": "true",
+     "label": "Column of x-axis values",
+     "name": "x",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of y-axis values",
+     "name": "y",
+     "type": "data_column"
+    }
+   ]
+  },
+  "plotly_box": {
+   "description": "Box Plot from http://plotly.com",
+   "name": "plotly_box",
+   "settings": [
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "X-axis"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "Y-axis"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Boxplot",
+    "Statistics"
+   ],
+   "tracks": [
+    {
+     "label": "Pick a series color",
+     "name": "color",
+     "type": "color"
+    },
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Data label",
+     "type": "text",
+     "value": "Data label"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of y-axis values",
+     "name": "y",
+     "type": "data_column"
+    }
+   ]
+  },
+  "plotly_groups": {
+   "description": "Scatter plot colored by a group column from http://plotly.com",
+   "name": "plotly_groups",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Classic",
+       "value": "classic"
+      },
+      {
+       "label": "Earth",
+       "value": "earth"
+      },
+      {
+       "label": "Fire",
+       "value": "fire"
+      },
+      {
+       "label": "Forest",
+       "value": "forest"
+      },
+      {
+       "label": "Galaxy",
+       "value": "galaxy"
+      },
+      {
+       "label": "Muted",
+       "value": "muted"
+      },
+      {
+       "label": "Night",
+       "value": "night"
+      },
+      {
+       "label": "Ocean",
+       "value": "ocean"
+      },
+      {
+       "label": "Pastel",
+       "value": "pastel"
+      },
+      {
+       "label": "Vibrant",
+       "value": "vibrant"
+      }
+     ],
+     "help": "Colors for the groups.",
+     "label": "Color scheme",
+     "name": "colorschema",
+     "type": "select",
+     "value": "classic"
+    },
+    {
+     "help": "Marker size in pixels.",
+     "label": "Point size",
+     "max": "20",
+     "min": "1",
+     "name": "point_size",
+     "type": "float",
+     "value": "4"
+    },
+    {
+     "help": "Keep one unit the same length on both axes, for coordinates and projections such as PCA.",
+     "label": "Equal axis scales",
+     "name": "equal_axes",
+     "type": "boolean",
+     "value": "false"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "x"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "y"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Scatter",
+    "Group"
+   ],
+   "tracks": [
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Panel label",
+     "type": "text",
+     "value": "Panel"
+    },
+    {
+     "help": "Points are colored by the values of this column. With the default, no column is used and all points share one color.",
+     "is_auto": "true",
+     "label": "Column of groups",
+     "name": "group",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of x-axis values",
+     "name": "x",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of y-axis values",
+     "name": "y",
+     "type": "data_column"
+    }
+   ]
+  },
+  "plotly_heatmap": {
+   "description": "Renders a heatmap from a CSV matrix with first row and column as labels",
+   "name": "plotly_heatmap",
+   "settings": null,
+   "tags": [
+    "Plotly",
+    "2D",
+    "Heatmap"
+   ],
+   "tracks": null
+  },
+  "plotly_histogram": {
+   "description": "based on Plotly",
+   "name": "plotly_histogram",
+   "settings": [
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "X-axis"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "Y-axis"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Histogram",
+    "Distribution"
+   ],
+   "tracks": [
+    {
+     "label": "Pick a series color",
+     "name": "color",
+     "type": "color"
+    },
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Data label",
+     "type": "text",
+     "value": "Data label"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of x-axis values",
+     "name": "x",
+     "type": "data_column"
+    }
+   ]
+  },
+  "plotly_pie": {
+   "description": "Pie Chart from http://plotly.com",
+   "name": "plotly_pie",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Classic",
+       "value": "classic"
+      },
+      {
+       "label": "Earth",
+       "value": "earth"
+      },
+      {
+       "label": "Fire",
+       "value": "fire"
+      },
+      {
+       "label": "Forest",
+       "value": "forest"
+      },
+      {
+       "label": "Galaxy",
+       "value": "galaxy"
+      },
+      {
+       "label": "Muted",
+       "value": "muted"
+      },
+      {
+       "label": "Night",
+       "value": "night"
+      },
+      {
+       "label": "Ocean",
+       "value": "ocean"
+      },
+      {
+       "label": "Pastel",
+       "value": "pastel"
+      },
+      {
+       "label": "Plotly",
+       "value": "plotly"
+      },
+      {
+       "label": "Vibrant",
+       "value": "vibrant"
+      }
+     ],
+     "help": "Select a color map",
+     "label": "Color Schema",
+     "name": "colorschema",
+     "type": "select",
+     "value": "galaxy"
+    },
+    {
+     "data": [
+      {
+       "label": "Label",
+       "value": "label"
+      },
+      {
+       "label": "Label+Percent",
+       "value": "label+percent"
+      },
+      {
+       "label": "Percent",
+       "value": "percent"
+      },
+      {
+       "label": "Value",
+       "value": "value"
+      }
+     ],
+     "help": "Select text information.",
+     "label": "Text Information",
+     "name": "textinfo",
+     "type": "select",
+     "value": "label+percent"
+    },
+    {
+     "data": [
+      {
+       "label": "Label",
+       "value": "label"
+      },
+      {
+       "label": "Label+Percent",
+       "value": "label+percent"
+      },
+      {
+       "label": "Label+Value",
+       "value": "label+value"
+      },
+      {
+       "label": "Label+Value+Percent",
+       "value": "label+value+percent"
+      },
+      {
+       "label": "Percent",
+       "value": "percent"
+      },
+      {
+       "label": "Value",
+       "value": "value"
+      }
+     ],
+     "help": "Select hover information.",
+     "label": "Hover Information",
+     "name": "hoverinfo",
+     "type": "select",
+     "value": "label+value+percent"
+    },
+    {
+     "help": "Specify the hole size.",
+     "label": "Donut",
+     "max": "0.9",
+     "min": "0",
+     "name": "hole",
+     "type": "float",
+     "value": "0"
+    },
+    {
+     "help": "Sort labels by value or preserve original order.",
+     "label": "Sort",
+     "name": "sort",
+     "type": "boolean",
+     "value": "true"
+    },
+    {
+     "help": "Show or hide the legend.",
+     "label": "Legend",
+     "name": "showlegend",
+     "type": "boolean",
+     "value": "true"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Pie"
+   ],
+   "tracks": [
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Data label",
+     "type": "text",
+     "value": "Data label"
+    },
+    {
+     "label": "Column of labels",
+     "name": "labels",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of values",
+     "name": "values",
+     "type": "data_column"
+    }
+   ]
+  },
+  "plotly_surface": {
+   "description": "Surface Plot from http://plotly.com",
+   "name": "plotly_surface",
+   "settings": null,
+   "tags": [
+    "Plotly",
+    "3D",
+    "Surface"
+   ],
+   "tracks": null
+  },
+  "plotly_volcano": {
+   "description": "Volcano plot of differential analysis results from http://plotly.com",
+   "name": "plotly_volcano",
+   "settings": [
+    {
+     "help": "Minimum absolute log2 fold change for a feature to count as significant.",
+     "label": "Fold change threshold",
+     "max": "20",
+     "min": "0",
+     "name": "fold_threshold",
+     "type": "float",
+     "value": "1"
+    },
+    {
+     "help": "Maximum p-value (or adjusted p-value) for a feature to count as significant.",
+     "label": "P-value threshold",
+     "max": "1",
+     "min": "0",
+     "name": "p_threshold",
+     "type": "float",
+     "value": "0.05"
+    },
+    {
+     "help": "Number of most significant features to label in each panel.",
+     "label": "Labeled features",
+     "max": "100",
+     "min": "0",
+     "name": "label_count",
+     "type": "integer",
+     "value": "10"
+    },
+    {
+     "help": "Color of significant features with a positive fold change.",
+     "label": "Up color",
+     "name": "up_color",
+     "type": "color",
+     "value": "#b2182b"
+    },
+    {
+     "help": "Color of significant features with a negative fold change.",
+     "label": "Down color",
+     "name": "down_color",
+     "type": "color",
+     "value": "#2166ac"
+    },
+    {
+     "help": "Color of all other features.",
+     "label": "Not significant color",
+     "name": "none_color",
+     "type": "color",
+     "value": "#bbbbbb"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "X-Axis label",
+     "name": "x_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "log2 fold change"
+    },
+    {
+     "help": "Provide a label for the axis.",
+     "label": "Y-Axis label",
+     "name": "y_axis_label",
+     "placeholder": "Axis label",
+     "type": "text",
+     "value": "-log10 p-value"
+    }
+   ],
+   "tags": [
+    "Plotly",
+    "Volcano",
+    "Differential Analysis"
+   ],
+   "tracks": [
+    {
+     "label": "Provide a label",
+     "name": "name",
+     "placeholder": "Contrast label",
+     "type": "text",
+     "value": "Contrast"
+    },
+    {
+     "is_auto": "true",
+     "label": "Column of feature names",
+     "name": "label",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of log2 fold changes",
+     "name": "x",
+     "type": "data_column"
+    },
+    {
+     "is_number": "true",
+     "label": "Column of p-values",
+     "name": "y",
+     "type": "data_column"
+    }
+   ]
+  },
+  "rustgis": {
+   "description": "Explore geographic data and LAS/LAZ point clouds",
+   "name": "rustgis",
+   "settings": null,
+   "tags": [
+    "GIS",
+    "Map",
+    "LiDAR",
+    "LAZ"
+   ],
+   "tracks": null
+  },
+  "seqviz": {
+   "description": "Visualize DNA, RNA, and protein sequences using SeqViz",
+   "name": "seqviz",
+   "settings": [
+    {
+     "data": [
+      {
+       "label": "Circular",
+       "value": "circular"
+      },
+      {
+       "label": "Linear",
+       "value": "linear"
+      },
+      {
+       "label": "Both",
+       "value": "both"
+      }
+     ],
+     "help": "Select how the sequence is displayed.",
+     "label": "Viewer Mode",
+     "name": "viewer",
+     "type": "select",
+     "value": "both"
+    },
+    {
+     "help": "Toggle annotation lines in the visualization.",
+     "label": "Show Annotations",
+     "name": "show_annotation_lines",
+     "type": "boolean",
+     "value": "true"
+    }
+   ],
+   "tags": [
+    "Sequence",
+    "FASTA",
+    "GenBank"
+   ],
+   "tracks": null
+  },
+  "tabulator": {
+   "description": "Table Viewer",
+   "name": "tabulator",
+   "settings": null,
+   "tags": [
+    "Spreadsheet",
+    "Table"
+   ],
+   "tracks": null
+  },
+  "venn": {
+   "description": "Area proportional Venn and Euler Diagrams",
+   "name": "venn",
+   "settings": null,
+   "tags": [
+    "Venn",
+    "Euler",
+    "Diagram"
+   ],
+   "tracks": [
+    {
+     "label": "Provide a label",
+     "name": "key",
+     "placeholder": "Data label",
+     "type": "text",
+     "value": "Data label"
+    },
+    {
+     "is_label": "true",
+     "label": "Column with observations",
+     "name": "observation",
+     "type": "data_column"
+    }
+   ]
+  },
+  "vintent": {
+   "description": "Intent driven Charts",
+   "name": "vintent",
+   "settings": [
+    {
+     "help": "Enable to reduce latency by combining LLM requests. Disable for better accuracy.",
+     "label": "Combine LLM calls",
+     "name": "ai_pipeline_combine",
+     "type": "boolean",
+     "value": "false"
+    }
+   ],
+   "tags": null,
+   "tracks": null
+  },
+  "webr": {
+   "description": "Run R and Bioconductor in your browser",
+   "name": "webr",
+   "settings": [
+    {
+     "help": "webR package repositories, separated by commas, in priority order. The default is Bioconductor's webR repository followed by CRAN's. Restart R after changing them.",
+     "label": "Package repositories",
+     "name": "repositories",
+     "type": "text",
+     "value": "https://webr.bioconductor.org/3.23, https://repo.r-wasm.org"
+    }
+   ],
+   "tags": [
+    "R",
+    "Bioconductor",
+    "Notebook"
+   ],
+   "tracks": null
+  }
+ },
+ "source": {
+  "galaxy": "27.0.dev0",
+  "recorded": "2026-12-17"
+ }
+}

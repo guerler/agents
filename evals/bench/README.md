@@ -161,6 +161,17 @@ The bench runs the arguments with `preview` set, which builds nothing, and grade
 What happens after preview (the datatype change, the collection Galaxy holds, its tags) is left to the live scenarios,
 as is a model's second call after reading a preview.
 
+## Evaluating the choice of a visualization
+
+The `visualizations` bench asks which way to show a dataset, a step the plugin benches skip by naming the plugin. Each
+case is a plain request about one dataset, reused from the plugin benches, without the visualization. The model is
+shown `get_dataset_details`, `list_visualizations` for the dataset and `vega_dataset`'s definition, and answers
+`{visualization}`, a listed name or `vega_dataset`, or `{unable}`. The bench's Galaxy serves `list_visualizations` what
+a running Galaxy listed for each dataset (`listings.json`, from `src/bench/listings.py`, under `sources.listings`), so
+every listed visualization is a real option. An answer is valid when it is listed, or is `vega_dataset` for a dataset
+with columns; the case's `intent` names the accepted choices. Some cases are traps where a listed visualization looks
+right and cannot do what is asked (`trap`), and some have no listed visualization that can (`unable`).
+
 ## Grading
 
 The same for every visualization; nothing of a plugin runs.
@@ -238,7 +249,7 @@ A folder `evals/bench/<name>/` with:
   `src/bench/galaxy.py`.
 - `cases.json`: `tool`, `visualizations` (none for `vega`), `datasets` (a file name, or `{file, dbkey, bench}`, where
   `bench` names the folder whose dataset it is), optional `histories` (for `collections`), optional `sources` (tool
-  data tables and URLs to serve), and `cases`. The `tool` names the tool answers are passed to (`name`), the fields of
+  data tables, URLs and plugin listings to serve), and `cases`. The `tool` names the tool answers are passed to (`name`), the fields of
   an answer passed on (`answer`), the fields of what it accepts that are graded (`accepted`), whether answers are
   compared by what they plot (`plotted`), what a correct answer is called in reports (`makes`, such as `chart`), and
   any files of Olit's checkout it ships from (`shipped`). Each case is about its `dataset` or its `history`, its
@@ -346,6 +357,8 @@ src/bench/report.py            reports from snapshots, and regrading them
 src/bench/grading.py           check language, guards, refusals
 src/bench/datasets.py          the dataset tools' family: context, check, and plotted comparison
 src/bench/build_collection.py  build_collection's family: case histories, preview check, structure comparison
+src/bench/choose_visualization.py  the visualization choice's family: listings, choice check
+src/bench/listings.py          what a running Galaxy lists for each dataset of a bench
 src/bench/galaxy_api.mjs       the bench's Galaxy
 src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
 src/bench/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader

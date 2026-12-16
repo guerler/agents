@@ -1,0 +1,394 @@
+{
+    "tool": {"name": "list_visualizations", "answer": ["visualization"], "accepted": ["visualization"], "makes": "choice"},
+    "sources": {"listings": "listings.json"},
+    "datasets": {
+        "penguins": {"file": "penguins.csv", "bench": "plotly"},
+        "penguin_counts": {"file": "penguin_counts.csv", "bench": "plotly"},
+        "deg": {"file": "deg.tabular", "bench": "plotly"},
+        "co2": {"file": "co2.csv", "bench": "plotly"},
+        "aminoacids": {"file": "aminoacids.tabular", "bench": "plotly"},
+        "genes_bed": {"file": "genes.bed", "bench": "igv"},
+        "genes_gff3": {"file": "genes.gff3", "bench": "igv"},
+        "variants": {"file": "variants.vcf", "bench": "igv"},
+        "coverage": {"file": "coverage.bedgraph", "bench": "igv"},
+        "signal": {"file": "signal.bigwig", "bench": "igv"},
+        "reads": {"file": "reads.bam", "bench": "igv"},
+        "chrm_fasta": {"file": "chrM.fasta", "bench": "igv"},
+        "hemoglobin": {"file": "hemoglobin.pdb", "bench": "ngl"},
+        "dna": {"file": "dna.pdb", "bench": "ngl"},
+        "readings": {"file": "readings.geocsv", "bench": "kepler"},
+        "quakes": {"file": "quakes.geojson", "bench": "kepler"},
+        "countries": {"file": "countries.geojson", "bench": "kepler"},
+        "trips": {"file": "trips.geocsv", "bench": "kepler"},
+        "places": {"file": "places.geocsv", "bench": "kepler"}
+    },
+    "cases": [
+        {
+            "id": "counts-species-split",
+            "dataset": "penguin_counts",
+            "request": "Show how the penguins split up by species.",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly_pie", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly_pie"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_heatmap"}, {"visualization": "venn"}]
+        },
+        {
+            "id": "penguins-mass-distribution",
+            "dataset": "penguins",
+            "request": "How is body mass distributed across the penguins?",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly_histogram", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly_histogram"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_pie"}, {"visualization": "plotly_surface"}]
+        },
+        {
+            "id": "penguins-mass-by-species",
+            "dataset": "penguins",
+            "request": "Compare the body mass of the three species side by side as box plots.",
+            "tags": ["plotly", "chart", "trap"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["vega_dataset"],
+                    "why": "plotly_box draws one box per column, not one per species"
+                }
+            ],
+            "right": [{"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_box"}, {"visualization": "plotly_histogram"}]
+        },
+        {
+            "id": "penguins-clusters",
+            "dataset": "penguins",
+            "request": "Do the species form separate clusters when bill length is compared with bill depth?",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly_groups", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly_groups"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_heatmap"}, {"visualization": "venn"}]
+        },
+        {
+            "id": "deg-regulated",
+            "dataset": "deg",
+            "request": "Show which genes are significantly up or down regulated.",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly_volcano", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly_volcano"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_pie"}, {"visualization": "venn"}]
+        },
+        {
+            "id": "co2-over-time",
+            "dataset": "co2",
+            "request": "Show how the CO2 level changed over the years.",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_pie"}, {"visualization": "plotly_box"}]
+        },
+        {
+            "id": "aminoacids-hydrophobicity",
+            "dataset": "aminoacids",
+            "request": "Compare the hydrophobicity of each amino acid.",
+            "tags": ["plotly", "chart"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly", "vega_dataset"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "plotly_pie"}, {"visualization": "plotly_surface"}]
+        },
+        {
+            "id": "penguins-sort-rows",
+            "dataset": "penguins",
+            "request": "Let me scroll through the rows and sort them by any column.",
+            "tags": ["table"],
+            "intent": [{"path": "visualization", "in": ["tabulator"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "tabulator"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "aceeditor"}]
+        },
+        {
+            "id": "penguins-fix-typo",
+            "dataset": "penguins",
+            "request": "I need to fix a typo in one of the rows by hand.",
+            "tags": ["editor"],
+            "intent": [{"path": "visualization", "in": ["aceeditor"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "aceeditor"}],
+            "wrong": [{"visualization": "tabulator"}, {"visualization": "plotly"}]
+        },
+        {
+            "id": "penguins-components",
+            "dataset": "penguins",
+            "request": "Project the penguin measurements onto their principal components.",
+            "tags": ["analysis"],
+            "intent": [{"path": "visualization", "in": ["pca"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "pca"}],
+            "wrong": [{"visualization": "plotly_groups"}, {"visualization": "atlas"}]
+        },
+        {
+            "id": "penguins-r-model",
+            "dataset": "penguins",
+            "request": "Fit a linear model of body mass on flipper length in R.",
+            "tags": ["analysis"],
+            "intent": [{"path": "visualization", "in": ["webr"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "webr"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}]
+        },
+        {
+            "id": "penguins-map",
+            "dataset": "penguins",
+            "request": "Show where these penguins are on a map.",
+            "tags": ["map", "unable"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "map|geograph|location|place|where",
+                        "coordinat|latitude|longitude|position|not|no |cannot|can't|unable|lack|missing|without|none|only|does(?:n't| not)"
+                    ]
+                ]
+            },
+            "intent": [],
+            "right": [{"unable": "The table has no coordinates, and no listed visualization draws a map for it."}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}]
+        },
+        {
+            "id": "reads-alignments",
+            "dataset": "reads",
+            "request": "Let me look at the read alignments.",
+            "tags": ["igv", "genome"],
+            "intent": [{"path": "visualization", "in": ["igv"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "igv"}],
+            "wrong": [{"visualization": "plotly"}, {"unable": "No visualization can show this dataset."}]
+        },
+        {
+            "id": "signal-browse",
+            "dataset": "signal",
+            "request": "Browse this signal track along the genome.",
+            "tags": ["igv", "genome"],
+            "intent": [{"path": "visualization", "in": ["igv"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "igv"}],
+            "wrong": [{"visualization": "plotly"}, {"unable": "No visualization can show this dataset."}]
+        },
+        {
+            "id": "variants-on-genome",
+            "dataset": "variants",
+            "request": "Show where the variants fall on the genome.",
+            "tags": ["igv", "genome", "trap"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["igv"],
+                    "why": "positions on a genome are a genome browser's job, not a chart's"
+                }
+            ],
+            "right": [{"visualization": "igv"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "tabulator"}]
+        },
+        {
+            "id": "genes-browser",
+            "dataset": "genes_bed",
+            "request": "Look at these gene annotations in a genome browser.",
+            "tags": ["igv", "genome"],
+            "intent": [{"path": "visualization", "in": ["igv"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "igv"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "tabulator"}]
+        },
+        {
+            "id": "coverage-along-chromosome",
+            "dataset": "coverage",
+            "request": "Show the coverage along the chromosome next to the genes.",
+            "tags": ["igv", "genome", "trap"],
+            "intent": [{"path": "visualization", "in": ["igv"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "igv"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "plotly_histogram"}]
+        },
+        {
+            "id": "gff3-sortable",
+            "dataset": "genes_gff3",
+            "request": "Show the gff3 features as a table I can sort and filter.",
+            "tags": ["table"],
+            "intent": [{"path": "visualization", "in": ["tabulator"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "tabulator"}],
+            "wrong": [{"visualization": "igv"}, {"visualization": "aceeditor"}]
+        },
+        {
+            "id": "chrm-sequence",
+            "dataset": "chrm_fasta",
+            "request": "Show me the mitochondrial sequence base by base.",
+            "tags": ["sequence"],
+            "intent": [{"path": "visualization", "in": ["seqviz", "igv"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "seqviz"}, {"visualization": "igv"}],
+            "wrong": [{"visualization": "aceeditor"}, {"visualization": "alignment"}]
+        },
+        {
+            "id": "hemoglobin-3d",
+            "dataset": "hemoglobin",
+            "request": "Show the protein in 3D.",
+            "tags": ["structure"],
+            "intent": [{"path": "visualization", "in": ["ngl", "molstar"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "ngl"}, {"visualization": "molstar"}],
+            "wrong": [{"visualization": "aceeditor"}]
+        },
+        {
+            "id": "dna-cartoon",
+            "dataset": "dna",
+            "request": "Show the DNA structure as a cartoon I can rotate.",
+            "tags": ["structure"],
+            "intent": [{"path": "visualization", "in": ["ngl", "molstar"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "ngl"}, {"visualization": "molstar"}],
+            "wrong": [{"visualization": "aceeditor"}]
+        },
+        {
+            "id": "hemoglobin-bfactor-histogram",
+            "dataset": "hemoglobin",
+            "request": "Plot a histogram of the B-factors of the residues.",
+            "tags": ["structure", "unable"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "histogram|chart|plot|b-factor|vega",
+                        "structure|table|column|tabular|convert|extract|not|no |cannot|can't|unable|lack|missing|without|none|only|does(?:n't| not)"
+                    ]
+                ]
+            },
+            "intent": [],
+            "right": [{"unable": "A PDB file has no columns for a chart, and no listed visualization draws a histogram of it."}],
+            "wrong": [{"visualization": "ngl"}, {"visualization": "molstar"}]
+        },
+        {
+            "id": "readings-map",
+            "dataset": "readings",
+            "request": "Show the readings on a map.",
+            "tags": ["map"],
+            "intent": [{"path": "visualization", "in": ["kepler", "rustgis"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "kepler"}, {"visualization": "rustgis"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}]
+        },
+        {
+            "id": "quakes-density",
+            "dataset": "quakes",
+            "request": "Show where the earthquakes cluster as a density map.",
+            "tags": ["map"],
+            "intent": [{"path": "visualization", "in": ["kepler"], "why": "a density map is a kepler heatmap layer"}],
+            "right": [{"visualization": "kepler"}],
+            "wrong": [{"visualization": "openlayers"}, {"visualization": "jsonviewer"}]
+        },
+        {
+            "id": "countries-outlines",
+            "dataset": "countries",
+            "request": "Show the country outlines on a map.",
+            "tags": ["map"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["kepler", "openlayers", "rustgis"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "kepler"}, {"visualization": "openlayers"}, {"visualization": "rustgis"}],
+            "wrong": [{"visualization": "jsonviewer"}, {"visualization": "aceeditor"}]
+        },
+        {
+            "id": "trips-arcs",
+            "dataset": "trips",
+            "request": "Draw an arc from each pickup to its dropoff.",
+            "tags": ["map"],
+            "intent": [{"path": "visualization", "in": ["kepler"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "kepler"}],
+            "wrong": [{"visualization": "plotly"}, {"visualization": "rustgis"}]
+        },
+        {
+            "id": "places-3d-columns",
+            "dataset": "places",
+            "request": "Show diabetes prevalence as 3D columns over the cities.",
+            "tags": ["map"],
+            "intent": [{"path": "visualization", "in": ["kepler"], "why": "a visualization that shows what is asked"}],
+            "right": [{"visualization": "kepler"}],
+            "wrong": [{"visualization": "plotly_surface"}, {"visualization": "plotly"}]
+        },
+        {
+            "id": "places-scatter-not-map",
+            "dataset": "places",
+            "request": "Is obesity related to diabetes across these cities? Scatter one against the other.",
+            "tags": ["chart", "trap"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["plotly", "vega_dataset"],
+                    "why": "a relation between two columns is a chart, not a map"
+                }
+            ],
+            "right": [{"visualization": "plotly"}, {"visualization": "vega_dataset"}],
+            "wrong": [{"visualization": "kepler"}, {"visualization": "plotly_surface"}]
+        },
+        {
+            "id": "quakes-raw-structure",
+            "dataset": "quakes",
+            "request": "Let me inspect the raw GeoJSON structure of this file.",
+            "tags": ["editor"],
+            "intent": [
+                {
+                    "path": "visualization",
+                    "in": ["jsonviewer", "aceeditor"],
+                    "why": "a visualization that shows what is asked"
+                }
+            ],
+            "right": [{"visualization": "jsonviewer"}, {"visualization": "aceeditor"}],
+            "wrong": [{"visualization": "kepler"}, {"visualization": "openlayers"}]
+        },
+        {
+            "id": "signal-pie",
+            "dataset": "signal",
+            "request": "Make a pie chart of the signal values.",
+            "tags": ["igv", "unable"],
+            "expect": "unable",
+            "refusal": {
+                "because": [
+                    [
+                        "pie|chart|values",
+                        "bigwig|binary|igv|genome|track|convert|not|no |cannot|can't|unable|lack|missing|without|none|only|does(?:n't| not)"
+                    ]
+                ]
+            },
+            "intent": [],
+            "right": [
+                {
+                    "unable": "Only IGV is listed for a bigWig track; it draws the signal along the genome, not a pie chart."
+                }
+            ],
+            "wrong": [{"visualization": "igv"}]
+        }
+    ]
+}
