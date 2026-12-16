@@ -1,0 +1,60 @@
+{
+  "name": "visualizations: protein surface on a white background with NGL",
+  "description": "One turn, worded loosely: show 3PY4.pdb on a white background as a surface at radius 3 and opacity 0.5, and save it. The request does not name NGL Viewer or its parameters.",
+  "dataset": {
+    "file": "3PY4.pdb",
+    "history": "ngl white surface $run",
+    "datatype": "pdb"
+  },
+  "inputs": [
+    "In this history, show the protein with a white background, showing the protein's surface at radius 3 and opacity 0.5, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:3PY4.pdb"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "ngl"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:3PY4.pdb",
+      "type": [
+        "ngl"
+      ],
+      "settingsContain": {
+        "mode": "surface",
+        "backcolor": "white",
+        "radius": "3",
+        "opacity": "0.5"
+      },
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}
