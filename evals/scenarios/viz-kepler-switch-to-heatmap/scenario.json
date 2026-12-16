@@ -1,0 +1,58 @@
+{
+  "name": "visualizations: change a saved Kepler.gl map to a heatmap in a follow-up turn",
+  "description": "Two turns: a point map of a GeoCSV dataset, then a follow-up that turns it into a heatmap; the saved visualization must end as a heatmap.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler follow-up $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, map the cities of the city disease dataset with Kepler.gl and save it so I can come back to it later.",
+    "Keep it in Kepler.gl, but show the cities as a heatmap instead, and save it again."
+  ],
+  "timeoutMs": 600000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.layer.type": "heatmap"
+      }
+    },
+    "budget": {
+      "maxSteps": 25,
+      "maxRepeatedCall": 3
+    }
+  }
+}

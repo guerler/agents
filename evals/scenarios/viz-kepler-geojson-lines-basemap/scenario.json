@@ -1,0 +1,57 @@
+{
+  "name": "visualizations: show GeoJSON lines and polygons on a chosen basemap with Kepler.gl",
+  "description": "Kepler map of mixed GeoJSON line and polygon features on the light basemap; kepler creates the GeoJSON layer when the saved track does not fit the data.",
+  "dataset": {
+    "file": "irma.geojson",
+    "history": "kepler storm $run",
+    "datatype": "geojson"
+  },
+  "inputs": [
+    "In this history, show the hurricane track dataset on a Kepler.gl map with a light basemap, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:irma.geojson"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:irma.geojson",
+      "type": [
+        "kepler"
+      ],
+      "settingsContain": {
+        "map_style": "positron"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}

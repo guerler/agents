@@ -1,0 +1,59 @@
+{
+  "name": "visualizations: size and color GeoCSV points by two columns with Kepler.gl",
+  "description": "Kepler point layer with radius from one column and color from another.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler points $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In this history, map the cities of the city disease dataset with Kepler.gl, with each point sized by total population and colored by obesity prevalence, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.layer.type": "point",
+        "position.layer.size_field": "totalpopulation",
+        "color_field": "obesity_adjprev"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}

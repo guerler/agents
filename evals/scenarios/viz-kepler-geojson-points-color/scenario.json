@@ -1,0 +1,58 @@
+{
+  "name": "visualizations: color GeoJSON points by a feature property with Kepler.gl",
+  "description": "Kepler GeoJSON layer of point features colored by a numeric property; needs a Galaxy with GeoJSON metadata (27.0, #25254).",
+  "dataset": {
+    "file": "quakes.geojson",
+    "history": "kepler quakes $run",
+    "datatype": "geojson"
+  },
+  "inputs": [
+    "In this history, map the earthquakes dataset with Kepler.gl, colored by magnitude, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:quakes.geojson"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:quakes.geojson",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "position.encoding": "geometry",
+        "color_field": "mag"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}

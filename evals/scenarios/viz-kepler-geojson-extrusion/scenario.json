@@ -1,0 +1,66 @@
+{
+  "name": "visualizations: extrude GeoJSON polygons by a feature property with Kepler.gl",
+  "description": "Kepler GeoJSON layer in 3D with height from a feature property; needs a Galaxy with GeoJSON metadata (27.0, #25254).",
+  "dataset": {
+    "file": "countries.geojson",
+    "history": "kepler extrusion $run",
+    "datatype": "geojson"
+  },
+  "inputs": [
+    "In this history, show the countries dataset in 3D with Kepler.gl, each country raised by its GDP, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:countries.geojson"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:countries.geojson",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": [
+        {
+          "position.encoding": "geometry",
+          "position.layer.enable_3d": true,
+          "position.layer.height_field": "GDP_MD"
+        },
+        {
+          "position.encoding": "geometry",
+          "position.layer.enable_3d": "true",
+          "position.layer.height_field": "GDP_MD"
+        }
+      ]
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}
