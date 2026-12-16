@@ -1,0 +1,58 @@
+{
+  "name": "visualizations: color a GeoJSON dataset by a feature property with Kepler.gl",
+  "description": "GeoJSON property names from Galaxy metadata reach kepler's color_field as a GeoJSON layer; needs a Galaxy with GeoJSON metadata (27.0, #25254).",
+  "dataset": {
+    "file": "countries.geojson",
+    "history": "kepler geojson $run",
+    "datatype": "geojson"
+  },
+  "inputs": [
+    "In this history, show the countries dataset on a map with Kepler.gl, colored by each country's estimated population, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:countries.geojson"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:countries.geojson",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": {
+        "color_field": "POP_EST",
+        "position.encoding": "geometry"
+      }
+    },
+    "budget": {
+      "maxSteps": 15,
+      "maxRepeatedCall": 3
+    }
+  }
+}
