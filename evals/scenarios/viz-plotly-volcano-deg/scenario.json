@@ -1,0 +1,65 @@
+{
+  "name": "visualizations: a volcano plot of differential expression results",
+  "description": "One turn on limma output (logFC, P.Value, adj.P.Val). plotly_volcano fits: log fold change against the adjusted p-value, significance at adjusted p below 0.01, the top 20 genes labelled by symbol.",
+  "dataset": {
+    "file": "deg.tabular",
+    "history": "plotly volcano $run",
+    "datatype": "tabular"
+  },
+  "inputs": [
+    "In this history, make a volcano plot of the differential expression results, count genes as significant when the adjusted p-value is below 0.01, label the top 20 genes, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:deg.tabular"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_volcano"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:deg.tabular",
+      "type": [
+        "plotly_volcano"
+      ],
+      "settingsContain": {
+        "p_threshold": "0.01",
+        "label_count": "20"
+      },
+      "tracksContain": [
+        {
+          "x": "3",
+          "y": "7",
+          "label": "1"
+        }
+      ],
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 20,
+      "maxRepeatedCall": 3
+    }
+  }
+}

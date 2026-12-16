@@ -1,0 +1,60 @@
+{
+  "name": "visualizations: a pie chart chosen from plain wording",
+  "description": "One turn on a table of penguin counts per species and island. The request asks how the penguins split by species without naming a chart type or plugin; plotly_pie fits, with the species as labels and the count as values.",
+  "dataset": {
+    "file": "penguin_counts.csv",
+    "history": "plotly pie $run",
+    "datatype": "csv"
+  },
+  "inputs": [
+    "In this history, show me how the penguins split up by species, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:penguin_counts.csv"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_pie"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:penguin_counts.csv",
+      "type": [
+        "plotly_pie"
+      ],
+      "tracksContain": [
+        {
+          "labels": "0",
+          "values": "2"
+        }
+      ],
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 20,
+      "maxRepeatedCall": 3
+    }
+  }
+}

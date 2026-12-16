@@ -1,0 +1,66 @@
+{
+  "name": "visualizations: a grouped scatter from a question about clusters",
+  "description": "One turn: whether the penguin species form separate clusters by bill length and depth. plotly_groups fits, with bill length and depth on the axes (either way round) and the species as the group.",
+  "dataset": {
+    "file": "penguins.csv",
+    "history": "plotly groups $run",
+    "datatype": "csv"
+  },
+  "inputs": [
+    "In this history, plot bill length against bill depth for the penguins so I can see if the species form separate clusters, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:penguins.csv"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_groups"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:penguins.csv",
+      "type": [
+        "plotly_groups"
+      ],
+      "tracksContain": [
+        {
+          "x": "2",
+          "y": "3",
+          "group": "0"
+        },
+        {
+          "x": "3",
+          "y": "2",
+          "group": "0"
+        }
+      ],
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 20,
+      "maxRepeatedCall": 3
+    }
+  }
+}

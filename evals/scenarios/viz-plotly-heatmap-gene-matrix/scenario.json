@@ -1,0 +1,54 @@
+{
+  "name": "visualizations: a heatmap after reshaping an expression table",
+  "description": "One turn on normalised RNA-seq counts with three annotation columns (ENTREZID, SYMBOL, GENENAME) before the samples. plotly_heatmap reads a matrix whose first row and column are labels, so the first 20 genes have to be reshaped into a new dataset (gene symbol, then the sample columns) before the heatmap is saved on it.",
+  "dataset": {
+    "file": "gtn_normalised_counts.tsv",
+    "history": "plotly heatmap $run",
+    "datatype": "tabular"
+  },
+  "inputs": [
+    "In this history, show the expression of the first 20 genes across the samples as a heatmap with the gene symbols as row names, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization"
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_heatmap"
+          ]
+        }
+      ]
+    },
+    "history": {
+      "producedDatasets": 1,
+      "descendsFrom": "$staged:gtn_normalised_counts.tsv"
+    },
+    "visualization": {
+      "type": [
+        "plotly_heatmap"
+      ],
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 3
+    }
+  }
+}

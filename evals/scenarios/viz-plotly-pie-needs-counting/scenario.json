@@ -1,0 +1,54 @@
+{
+  "name": "visualizations: counting the rows before a pie chart",
+  "description": "One turn on one row per penguin. A pie chart needs a count per species, which the table does not have, so the species have to be counted into a new history dataset first (in the browser or with a Galaxy tool) and the pie saved on that dataset.",
+  "dataset": {
+    "file": "penguins.csv",
+    "history": "plotly pie counting $run",
+    "datatype": "csv"
+  },
+  "inputs": [
+    "In this history, make a pie chart of how many penguins there are of each species, and save it so I can come back to it later."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization"
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_pie"
+          ]
+        }
+      ]
+    },
+    "history": {
+      "producedDatasets": 1,
+      "descendsFrom": "$staged:penguins.csv"
+    },
+    "visualization": {
+      "type": [
+        "plotly_pie"
+      ],
+      "scalarValues": true
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 3
+    }
+  }
+}

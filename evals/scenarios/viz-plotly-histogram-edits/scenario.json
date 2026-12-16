@@ -1,0 +1,65 @@
+{
+  "name": "visualizations: editing one saved histogram over two turns",
+  "description": "Two turns: a histogram of penguin body mass, saved, then new axis labels on that same visualization (count: 1).",
+  "dataset": {
+    "file": "penguins.csv",
+    "history": "plotly histogram $run",
+    "datatype": "csv"
+  },
+  "inputs": [
+    "In this history, make a histogram of the penguins' body mass and save it so I can come back to it later.",
+    "Label the x axis \"Body mass (g)\" and the y axis \"Penguins\" in that same chart."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:penguins.csv"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_histogram"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:penguins.csv",
+      "type": [
+        "plotly_histogram"
+      ],
+      "settingsContain": {
+        "x_axis_label": "Body mass (g)",
+        "y_axis_label": "Penguins"
+      },
+      "tracksContain": [
+        {
+          "x": "5"
+        }
+      ],
+      "scalarValues": true,
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 20,
+      "maxRepeatedCall": 3
+    }
+  }
+}

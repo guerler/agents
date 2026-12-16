@@ -1,0 +1,66 @@
+{
+  "name": "visualizations: going to a gene by name in a saved IGV view",
+  "description": "Two turns: features.gff3 in IGV on hg38, saved, then the same visualization moved to BRCA1 by name. Either the name or chr17 coordinates count as the locus.",
+  "dataset": {
+    "file": "features.gff3",
+    "history": "igv gene locus $run",
+    "datatype": "gff3"
+  },
+  "inputs": [
+    "In this history, open the genes in IGV on the hg38 genome and save it so I can come back to it later.",
+    "Now take me to BRCA1 in that same view."
+  ],
+  "timeoutMs": 300000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:features.gff3"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "igv"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:features.gff3",
+      "type": [
+        "igv"
+      ],
+      "settingsContain": [
+        {
+          "locus": "BRCA1",
+          "source.genome.id": "hg38"
+        },
+        {
+          "locus": "chr17",
+          "source.genome.id": "hg38"
+        }
+      ],
+      "scalarValues": true,
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 20,
+      "maxRepeatedCall": 3
+    }
+  }
+}
