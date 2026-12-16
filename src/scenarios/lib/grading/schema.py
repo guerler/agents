@@ -72,6 +72,7 @@ ASSERTION_KEYS = {
         "columnsAreIndices",
         "columnsExclude",
         "tracksDataset",
+        "tracksContain",
     },
     "container": {"resolves"},
     "record": {"slug", "notEmpty", "mustMention", "mustNotMention", "idsResolve"},

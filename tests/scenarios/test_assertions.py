@@ -173,6 +173,43 @@ def test_a_visualization_check_holds_in_one_visualization_not_across_several():
     assert grade([revised, viz("v2", {}, [])], {"count": 1}) == ["visualization.count"]
 
 
+def test_a_track_check_holds_in_one_track_of_a_saved_visualization():
+    from scenarios.lib.grading.visualization import _visualization
+
+    def viz(vid, tracks):
+        return {"id": vid, "type": "kepler", "latest_revision": {"config": {"dataset_id": "geo", "tracks": tracks}}}
+
+    class FakeGalaxy:
+        def __init__(self, saved):
+            self.saved = {v["id"]: v for v in saved}
+
+        def call(self, path):
+            if path == "api/visualizations":
+                return [{"id": vid} for vid in self.saved]
+            return self.saved[path.rsplit("/", 1)[1]]
+
+    class Run:
+        def __init__(self, saved):
+            self.staged = {"galaxy": FakeGalaxy(saved), "dataset_ids": {"countries.geojson": "geo"}}
+
+    spec = {
+        "referencesDataset": "$staged:countries.geojson",
+        "tracksContain": {"color_field": "POP_EST", "position.encoding": "geometry"},
+    }
+
+    def grade(saved):
+        failures = []
+        _visualization(spec, Run(saved), failures, set())
+        return [f.assertion for f in failures]
+
+    filled = {"color_field": "POP_EST", "position": {"encoding": "geometry", "layer": {"type": "geojson"}}}
+    points = {"color_field": "POP_EST", "position": {"encoding": "columns", "layer": {"type": "point"}}}
+    assert grade([viz("v1", [filled])]) == []
+    assert grade([viz("v1", [points])]) == ["visualization.tracksContain"]
+    split = [viz("v1", [points, {"position": {"encoding": "geometry"}}])]
+    assert grade(split) == ["visualization.tracksContain"]
+
+
 def test_a_step_is_read_where_the_latest_plan_writes_it():
     """A revised plan repeats a step's title. The first draft described it after a dash on the
     line, the revision in bullets below it; each is described, and the latest is the one graded."""

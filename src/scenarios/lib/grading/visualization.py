@@ -19,6 +19,20 @@ def _track_dataset(track):
     return value
 
 
+def _tracks_hold(config, alternative):
+    def at(track, path):
+        node = track
+        for part in path.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        return node
+
+    return any(
+        _settings_hold(alternative, lambda path, t=t: at(t, path))
+        for t in config.get("tracks") or []
+        if isinstance(t, dict)
+    )
+
+
 # galaxy-charts stores these as a bare value; only data/data_table/data_json take an entry.
 SCALAR_INPUT_TYPES = {"boolean", "color", "text", "textarea", "integer", "float", "select", "data_column"}
 
@@ -245,6 +259,21 @@ def _visualization(spec, run, failures, exercised):
                 )
             )
 
+    track_alternatives = _settings_alternatives(spec.get("tracksContain"))
+    if track_alternatives and not any(
+        _tracks_hold((v.get("latest_revision") or {}).get("config") or {}, alt)
+        for v in matching
+        for alt in track_alternatives
+    ):
+        found = [((v.get("latest_revision") or {}).get("config") or {}).get("tracks") or [] for v in matching]
+        failures.append(
+            Failure(
+                "visualization.tracksContain",
+                f"no saved visualization has a track holding any of {track_alternatives}; tracks are {found}",
+                "behavior",
+            )
+        )
+
     if len(alternatives) > 1 and not any(
         _settings_hold(alt, lambda path, v=v: _setting((v.get("latest_revision") or {}).get("config") or {}, path))
         for v in matching
@@ -266,10 +295,14 @@ def _visualization(spec, run, failures, exercised):
         )
         tracked = {_track_dataset(t) for t in config.get("tracks") or []}
         tracks_hold = all(_resolve_staged(w, run) in tracked for w in spec.get("tracksDataset") or [])
-        return settings_hold and tracks_hold
+        values_hold = not track_alternatives or any(_tracks_hold(config, alt) for alt in track_alternatives)
+        return settings_hold and tracks_hold and values_hold
 
-    wants = spec.get("settingsContain") or spec.get("tracksDataset")
-    met = not any(f.assertion in ("visualization.settingsContain", "visualization.tracksDataset") for f in failures)
+    wants = spec.get("settingsContain") or spec.get("tracksDataset") or spec.get("tracksContain")
+    met = not any(
+        f.assertion in ("visualization.settingsContain", "visualization.tracksDataset", "visualization.tracksContain")
+        for f in failures
+    )
     if wants and met and not any(holds_all(v) for v in matching):
         failures.append(
             Failure(
