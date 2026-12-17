@@ -92,8 +92,21 @@ def solved(run, label, variant="full"):
     return found
 
 
+def gained(run, variant):
+    """The correction's gain, final minus first answer per run, over the runs the bench scores (its Galaxy served them
+    and the provider answered), with its 95% interval over underlying cases."""
+    differences = [
+        (record["case"], int(record["attempts"][-1]["passed"]) - int(record["attempts"][0]["passed"]))
+        for record in run.records
+        if record["variant"] == variant and not record["environment"] and not record.get("error")
+    ]
+    low, high = stats.cluster_interval(stats.clustered(differences))
+    return [sum(value for _, value in differences) / len(differences), low, high]
+
+
 def bench_rows(run, label):
-    """A run's scores per help variant, as its snapshot recorded them."""
+    """A run's scores per help variant, as its snapshot recorded them: the first answers' pass, the pass after the
+    correction and its interval, and the correction's gain."""
     return [
         {
             "bench": run.meta["run"]["plugin"],
@@ -106,6 +119,8 @@ def bench_rows(run, label):
             "pass": row["pass"],
             "lo": row["pass_95ci"][0],
             "hi": row["pass_95ci"][1],
+            "first": row["pass@1"],
+            "d": gained(run, row["variant"]),
         }
         for row in stats.summarize(run.records, bench.VARIANTS)
         if row["runs"]
@@ -144,9 +159,23 @@ def comparison(entry):
                 (case, report.ratio(rates_after[case, variant]) - report.ratio(rates_before[case, variant]))
                 for case in cases
             ]
-            variants.append({"variant": variant, "cases": len(cases), "d": report.paired(differences)})
+            kept = set(cases)
+            counts = [
+                sum(r["attempts"][-1]["passed"] for r in run.records if r["variant"] == variant and r["case"] in kept)
+                for run in (before, after)
+            ]
+            variants.append(
+                {
+                    "variant": variant,
+                    "cases": len(cases),
+                    "d": report.paired(differences),
+                    "before": counts[0],
+                    "after": counts[1],
+                    "runs": sum(r["variant"] == variant and r["case"] in kept for r in after.records),
+                }
+            )
     return {
-        "title": entry["title"],
+        "title": entry.get("title", ""),
         "before": before.name,
         "after": after.name,
         "model": after.model,
@@ -303,7 +332,14 @@ def build(definition_path, out=OUT):
         effect = help_effect(run, label) if section.get("help", True) else None
         if effect:
             helped.append(effect)
-    comparisons = [comparison(entry) for entry in section.get("comparisons", [])]
+    compared = section.get("comparisons") or {}
+    if isinstance(compared, list):
+        compared = {"pairs": compared}
+    comparisons = {
+        "title": compared.get("title", "Comparisons: after minus before"),
+        "note": compared.get("note", ""),
+        "pairs": [comparison(entry) for entry in compared.get("pairs", [])],
+    }
     variants, shown = configurations(definition["variants"]) if definition.get("variants") else (None, [])
     sources += shown
     scenarios = scenario_rows(definition["scenarios"], current_digests()) if definition.get("scenarios") else None
@@ -330,7 +366,7 @@ def build(definition_path, out=OUT):
     write_csv(
         tables / "bench.csv",
         rows,
-        ["bench", "label", "model", "variant", "runs", "cases", "valid1", "pass", "lo", "hi"],
+        ["bench", "label", "model", "variant", "runs", "cases", "valid1", "first", "pass", "lo", "hi"],
     )
     if variants:
         write_csv(

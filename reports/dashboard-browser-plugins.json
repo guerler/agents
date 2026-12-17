@@ -43,23 +43,24 @@
                 ]
             }
         ],
-        "comparisons": [
-            {
-                "title": "IGV entry template",
-                "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b",
-                "after": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b"
-            },
-            {
-                "title": "IGV entry template",
-                "before": "2026-12-17T034444284-igv-js2-gemma-4-31b-it",
-                "after": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it"
-            },
-            {
-                "title": "IGV entry template",
-                "before": "2026-12-17T050755543-igv-js2-qwen-3.8-27b",
-                "after": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b"
-            }
-        ]
+        "comparisons": {
+            "title": "IGV entry template fix: after minus before",
+            "note": "Olit's config template showed a dataset input such as IGV's genome as a bare id placeholder, where Galaxy Charts expects an object; it now shows {id: \"<from get_visualization_options>\"} (Olit 55aa9243). Beside each, the difference, in bold where its interval excludes zero.",
+            "pairs": [
+                {
+                    "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b",
+                    "after": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b"
+                },
+                {
+                    "before": "2026-12-17T034444284-igv-js2-gemma-4-31b-it",
+                    "after": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it"
+                },
+                {
+                    "before": "2026-12-17T050755543-igv-js2-qwen-3.8-27b",
+                    "after": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b"
+                }
+            ]
+        }
     },
     "variants": {
         "title": "Vega-Lite: vega_dataset designs",

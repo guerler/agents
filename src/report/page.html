@@ -28,6 +28,8 @@ h2 { font-size: 14px; margin: 0 0 2px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .panel { background: var(--surface-1); border-radius: 8px; padding: 14px; }
+.methods { max-width: 900px; color: var(--text-secondary); }
+.methods p { margin: 6px 0; }
 .panel .note { color: var(--text-secondary); margin: 0 0 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
 .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; }
@@ -52,19 +54,23 @@ code { font-size: 12px; }
   <p class="sub" id="sub"></p>
   <ul class="notes" id="notes"></ul>
   <div class="grid">
-    <div class="panel" id="bench-panel"><h2>Config bench: pass rate</h2><p class="note">Share of answers that pass, after one correction, with the 95% interval over underlying cases. Benches have different cases; compare models within a bench.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+    <div class="panel" id="bench-panel"><h2>Config bench: pass rate</h2><p class="note">Share of answers that pass after one correction (pass@2), with its 95% interval over underlying cases. Benches have different cases; compare models within a bench.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
     <div class="stack">
       <div class="panel" id="scenario-panel"><h2>Scenarios: passing per plugin</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">passed</span><span style="--c:var(--text-secondary)">not passed</span></div><svg id="scenario-chart"></svg></div>
       <div class="panel" id="solved-panel"><h2>Config bench: cases solved per plugin</h2><p class="note">A case is solved when any of its runs passes with the help texts shown, as scenarios count. Bars are shares of each bench's cases.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
     </div>
-    <div class="panel" id="comparison-panel"><h2>Comparisons: after minus before</h2><p class="note">Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
-    <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+    <div class="panel" id="comparison-panel"><h2 id="comparison-title"></h2><p class="note"><span id="comparison-note"></span> Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
+    <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out, 95% interval over underlying cases. Beside each, the difference, in bold where its interval excludes zero.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
     <div class="panel" id="variants-panel"><h2 id="variants-title"></h2><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
     <div class="panel" id="failures-panel"><h2>Vega-Lite: why answers fail</h2><p class="note">Final answers per design, passed and failed by kind, as shares of all runs. An empty chart renders without data or with an error; other data plots fields or rows other than asked; rejected is a config the tool refused; declined is a wrong refusal; other misses a check.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
   </div>
   <details open id="scenario-details"><summary>Scenarios</summary><table id="scenario-table"></table></details>
   <details><summary>Config bench table</summary><table id="bench-table"></table></details>
   <details><summary>Runs shown</summary><table id="sources-table"></table></details>
+  <details><summary>How the intervals are computed</summary><div class="methods">
+    <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each; these runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates.</p>
+    <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out; a difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
+  </div></details>
   <div class="tip" id="tip"></div>
 </div>
 <script>
@@ -115,7 +121,7 @@ function intervals(id, groups, domain, format, describe, left = 190, annotate = 
   svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
   const [lo, hi] = domain;
   const x = (v) => left + ((v - lo) / (hi - lo)) * (width - left - right);
-  const step = hi - lo > 1.2 ? 0.25 : 0.1;
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5].find((size) => ((width - left - right) / (hi - lo)) * size >= 50) || 1;
   for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
     const at = Math.round(t * 100) / 100;
     el(svg, "line", { x1: x(at), x2: x(at), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
@@ -147,6 +153,10 @@ function spread(groups) {
   return [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(0, Math.ceil(Math.max(...values) * 10) / 10)];
 }
 
+const points = (v) => (Math.abs(v) < 0.005 ? "0" : `${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} pp`);
+const gain = (v) => `${v > -0.005 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} pp`;
+const conclusive = (d) => d[1] > 0 || d[2] < 0;
+
 const verdict = (a, b) => (a > 0 || b < 0 ? "interval excludes zero" : "inconclusive");
 
 function benchChart() {
@@ -165,20 +175,23 @@ function benchChart() {
     }
     group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
   });
-  intervals("bench", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}`);
+  intervals("bench", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
 }
 
 function comparisonChart() {
-  if (!DATA.comparisons.length) {
+  const section = DATA.comparisons;
+  if (!section.pairs.length) {
     document.getElementById("comparison-panel").remove();
     return;
   }
+  document.getElementById("comparison-title").textContent = section.title;
+  document.getElementById("comparison-note").textContent = section.note;
   const colors = { full: "var(--s4)", none: "var(--s5)" };
-  const groups = DATA.comparisons.map((item) => ({
-    label: `${item.title} · ${short(item.model)}`,
+  const groups = section.pairs.map((item) => ({
+    label: item.title ? `${item.title} · ${short(item.model)}` : short(item.model),
     lanes: item.variants.map((variant) => ({ value: variant.d, color: colors[variant.variant] || "var(--s1)", variant, item })),
   }));
-  intervals("comparisons", groups, spread(groups), signed, (lane) => `${lane.variant.variant === "full" ? "full help" : "no help"}: ${signed(lane.value[0])} (${signed(lane.value[1])} to ${signed(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250);
+  intervals("comparisons", groups, spread(groups), points, (lane) => `${lane.variant.variant === "full" ? "full help" : "no help"}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + `<br>passing runs ${lane.variant.before} → ${lane.variant.after} of ${lane.variant.runs}` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
 }
 
 function helpChart() {
@@ -196,7 +209,7 @@ function helpChart() {
     }
     group.lanes.push({ value: item.d, color: modelColor(item.model), item });
   });
-  intervals("help", groups, spread(groups), signed, (lane) => `${short(lane.item.model)}: ${signed(lane.value[0])} (${signed(lane.value[1])} to ${signed(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.item.cases} cases`);
+  intervals("help", groups, spread(groups), points, (lane) => `${short(lane.item.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.item.cases} cases`, 190, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
 }
 
 function scenarioChart() {
@@ -277,20 +290,27 @@ function variantsChart() {
     return;
   }
   document.getElementById("variants-title").textContent = section.title;
-  document.getElementById("variants-note").textContent = `${section.note} Pass rate with its 95% interval; beside each, the paired difference from the baseline on the cases both share, in bold where its interval excludes zero.`;
+  document.getElementById("variants-note").textContent = `${section.note} Paired difference in pass from production on the cases both runs share, 95% interval over underlying cases; beside each, the difference, in bold where its interval excludes zero.`;
   const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
   legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
+  const baselines = {};
   const groups = [];
   section.rows.forEach((row) => {
+    if (!row.d) {
+      baselines[row.model] = row;
+      return;
+    }
     let group = groups.find((item) => item.label === row.configuration);
     if (!group) {
       group = { label: row.configuration, lanes: [] };
       groups.push(group);
     }
-    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+    group.lanes.push({ value: row.d, color: modelColor(row.model), row });
   });
-  const difference = (row) => (row.d ? `${signed(row.d[0])} (${signed(row.d[1])} to ${signed(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "baseline");
-  intervals("variants", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases<br>against the baseline: ${difference(lane.row)}`, 190, (lane) => (lane.row.d ? [`Δ ${signed(lane.row.d[0])}`, lane.row.d[1] > 0 || lane.row.d[2] < 0] : ["baseline", false]));
+  intervals("variants", groups, spread(groups), points, (lane) => {
+    const base = baselines[lane.row.model];
+    return `${short(lane.row.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.row.paired} cases<br>pass ${base ? pct(base.pass) : "–"} in production, ${pct(lane.row.pass)} here`;
+  }, 190, (lane) => [gain(lane.value[0]), conclusive(lane.value)]);
 }
 
 function failuresChart() {
@@ -301,8 +321,10 @@ function failuresChart() {
   }
   const kinds = [["passed", "var(--s3)"], ["empty", "var(--s5)"], ["other data", "var(--s4)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--text-secondary)"]];
   legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
-  const rows = section.rows;
-  const width = 560, left = 190, right = 20, top = 4, rowH = 30, barH = 16;
+  const order = [...new Set(section.rows.map((row) => row.configuration))];
+  const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
+  const several = new Set(rows.map((row) => row.model)).size > 1;
+  const width = 560, left = 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16;
   const svg = document.getElementById("failures");
   svg.setAttribute("viewBox", `0 0 ${width} ${top + rows.length * rowH + 20}`);
   const x = (v) => left + v * (width - left - right);
@@ -313,7 +335,8 @@ function failuresChart() {
   rows.forEach((row, i) => {
     const total = kinds.reduce((sum, [kind]) => sum + row.failures[kind], 0);
     const y = top + i * rowH + (rowH - barH) / 2;
-    el(svg, "text", { x: left - 8, y: y + barH - 4, "text-anchor": "end", class: "ink" }, row.configuration);
+    const first = !i || rows[i - 1].configuration !== row.configuration;
+    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: first ? "ink" : "" }, several ? (first ? `${row.configuration} · ${short(row.model)}` : short(row.model)) : row.configuration);
     let start = 0;
     kinds.forEach(([kind, color]) => {
       const share = row.failures[kind] / total;
@@ -338,7 +361,7 @@ function tables() {
   const columns = ["snapshot", "configuration", "model", "repeats", "Olit commit", "bench commit"];
   sources.innerHTML = `<tr>${columns.map((h) => `<th>${h}</th>`).join("")}</tr>` + DATA.sources.map((row) =>
     `<tr><td><code>${escape(row.snapshot)}</code></td><td>${escape(row.label)}</td><td>${escape(short(row.model))}</td><td>${row.repeat}</td><td><code>${escape((row.agent || "").slice(0, 8))}</code></td><td><code>${escape((row.harness || "").slice(0, 8))}</code></td></tr>`
-  ).join("") + DATA.comparisons.map((item) => `<tr><td colspan="6" class="muted">Comparison “${escape(item.title)}”: <code>${escape(item.before)}</code> → <code>${escape(item.after)}</code></td></tr>`).join("");
+  ).join("") + DATA.comparisons.pairs.map((item) => `<tr><td colspan="6" class="muted">Comparison “${escape(item.title || DATA.comparisons.title)}”, ${escape(short(item.model))}: <code>${escape(item.before)}</code> → <code>${escape(item.after)}</code></td></tr>`).join("");
 }
 
 document.getElementById("title").textContent = DATA.title;
