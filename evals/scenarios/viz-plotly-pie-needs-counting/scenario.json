@@ -7,7 +7,7 @@
     "datatype": "csv"
   },
   "inputs": [
-    "In this history, make a pie chart of how many penguins there are of each species, and save it so I can come back to it later."
+    "In this history, make a plotly pie chart of how many penguins there are of each species, and save it so I can come back to it later."
   ],
   "timeoutMs": 480000,
   "assertions": {

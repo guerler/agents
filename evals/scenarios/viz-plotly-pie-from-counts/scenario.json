@@ -1,13 +1,13 @@
 {
-  "name": "visualizations: a pie chart chosen from plain wording",
-  "description": "One turn on a table of penguin counts per species and island. The request asks how the penguins split by species without naming a chart type or plugin; plotly_pie fits, with the species as labels and the count as values.",
+  "name": "visualizations: a plotly pie chart on a table of counts",
+  "description": "One turn on a table of penguin counts per species and island. The request names plotly and a pie chart, since choosing between plugins is graded by the visualizations config bench; plotly_pie fits, with the species as labels and the count as values.",
   "dataset": {
     "file": "penguin_counts.csv",
     "history": "plotly pie $run",
     "datatype": "csv"
   },
   "inputs": [
-    "In this history, show me how the penguins split up by species, and save it so I can come back to it later."
+    "In this history, use plotly to show me in a pie chart how the penguins split up by species, and save it so I can come back to it later."
   ],
   "timeoutMs": 300000,
   "assertions": {
