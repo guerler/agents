@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""A report page from a definition in reports/: config bench snapshots, the comparisons between them, and scenario
+results, each named explicitly, so the page shows exactly what its definition lists.
+
+    python3 src/report/build.py reports/<name>.json
+
+Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv and scenarios.csv. Bench
+scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs graded by its
+newest definition in the snapshots, and says when that differs from the scenario as it is now.
+"""
+
+import argparse
+import csv
+import fnmatch
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
+from bench import report, stats
+from bench import run as bench
+from scenarios.lib import harness
+from scenarios.lib.manifest import _declared, _digest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+BENCH_SNAPSHOTS = ROOT / "artifacts" / "bench" / "snapshots"
+SCENARIO_SNAPSHOTS = ROOT / "artifacts" / "scenarios" / "snapshots"
+SCENARIOS = ROOT / "evals" / "scenarios"
+OUT = ROOT / "artifacts" / "reports"
+TEMPLATE = pathlib.Path(__file__).resolve().parent / "page.html"
+AGGREGATES = ("best-of", "all")
+
+
+def snapshot(name):
+    """A bench snapshot by its name, with or without its suffix."""
+    path = BENCH_SNAPSHOTS / (name if name.endswith(".jsonl.gz") else f"{name}.jsonl.gz")
+    if not path.exists():
+        raise SystemExit(f"no bench snapshot {path.name} in {BENCH_SNAPSHOTS}")
+    return report.Run(path)
+
+
+def merged(names):
+    """One run from a snapshot and the snapshots that reran some of its cases, oldest first: a later snapshot's
+    records replace those of every case it ran, as do its cases' definitions."""
+    names = [names] if isinstance(names, str) else names
+    runs = [snapshot(name) for name in names]
+    run = runs[0]
+    for later in runs[1:]:
+        if (later.model, later.meta["run"]["plugin"]) != (run.model, run.meta["run"]["plugin"]):
+            raise SystemExit(f"{later.name} reruns another bench or model than {run.name}")
+        rerun = {record["case"] for record in later.records + later.environment + later.errors}
+        for kind in ("records", "environment", "errors"):
+            setattr(run, kind, [r for r in getattr(run, kind) if r["case"] not in rerun] + getattr(later, kind))
+        defined = {case["id"]: case for case in later.meta["cases"]}
+        run.meta["cases"] = [defined.get(case["id"], case) for case in run.meta["cases"]]
+    return run, runs
+
+
+def provenance(run, label):
+    versions = run.meta["versions"]
+    return {
+        "snapshot": run.name,
+        "bench": run.meta["run"]["plugin"],
+        "label": label,
+        "operation": report.configuration(run),
+        "model": run.model,
+        "date": run.name[:10],
+        "repeat": run.repeat,
+        "agent": (versions.get("agent") or {}).get("commit"),
+        "harness": (versions.get("bench") or {}).get("commit"),
+    }
+
+
+def bench_rows(run, label):
+    """A run's scores per help variant, as its snapshot recorded them."""
+    return [
+        {
+            "bench": run.meta["run"]["plugin"],
+            "label": label,
+            "model": run.model,
+            "variant": row["variant"],
+            "runs": row["runs"],
+            "cases": row["cases"],
+            "valid1": row["valid@1"],
+            "pass": row["pass"],
+            "lo": row["pass_95ci"][0],
+            "hi": row["pass_95ci"][1],
+        }
+        for row in stats.summarize(run.records, bench.VARIANTS)
+        if row["runs"]
+    ]
+
+
+def help_effect(run, label):
+    """Full help minus no help on the cases both variants ran, or None for a run without both."""
+    rates = report.pass_rates(run)
+    cases = sorted({case for case, _ in rates if (case, "full") in rates and (case, "none") in rates})
+    effect = None
+    if cases:
+        effect = {
+            "label": run.meta["run"]["plugin"] + ("" if label == "production" else f" · {label}"),
+            "model": run.model,
+            "cases": len(cases),
+            "d": report.paired(
+                [(case, report.ratio(rates[case, "full"]) - report.ratio(rates[case, "none"])) for case in cases]
+            ),
+        }
+    return effect
+
+
+def comparison(entry):
+    """After minus before per help variant, over the cases both ran with the same definition."""
+    before, after = snapshot(entry["before"]), snapshot(entry["after"])
+    defined_before, defined_after = before.definitions(), after.definitions()
+    shared = {r["case"] for r in before.records} & {r["case"] for r in after.records}
+    same = sorted(case for case in shared if defined_before[case] == defined_after.get(case))
+    rates_before, rates_after = report.pass_rates(before), report.pass_rates(after)
+    variants = []
+    for variant in bench.VARIANTS:
+        cases = [case for case in same if (case, variant) in rates_before and (case, variant) in rates_after]
+        if cases:
+            differences = [
+                (case, report.ratio(rates_after[case, variant]) - report.ratio(rates_before[case, variant]))
+                for case in cases
+            ]
+            variants.append({"variant": variant, "cases": len(cases), "d": report.paired(differences)})
+    return {
+        "title": entry["title"],
+        "before": before.name,
+        "after": after.name,
+        "model": after.model,
+        "changed": len(shared) - len(same),
+        "variants": variants,
+    }
+
+
+def selected(name, include, exclude):
+    included = not include or any(fnmatch.fnmatch(name, pattern) for pattern in include)
+    return included and not any(fnmatch.fnmatch(name, pattern) for pattern in exclude)
+
+
+def family(name, groups=None):
+    """A scenario's group: the first of `groups`, a name for each list of patterns, that matches it, and "other" when
+    none does; without groups, its plugin for a visualization scenario, otherwise its first word."""
+    parts = name.split("-")
+    found = parts[1] if parts[0] == "viz" and len(parts) > 1 else parts[0]
+    if groups:
+        found = next(
+            (group for group, patterns in groups.items() if any(fnmatch.fnmatch(name, p) for p in patterns)), "other"
+        )
+    return found
+
+
+def current_digests():
+    return {scenario["id"]: _digest(_declared(scenario)) for scenario in harness.load_scenarios(str(SCENARIOS))}
+
+
+def scenario_rows(section, current):
+    """Each selected scenario over the runs graded by its newest definition across the named snapshots."""
+    aggregate = section.get("aggregate", "best-of")
+    if aggregate not in AGGREGATES:
+        raise SystemExit(f"aggregate {aggregate!r} is not one of {', '.join(AGGREGATES)}")
+    runs = {}
+    for name in section["snapshots"]:
+        path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
+        if not path.exists():
+            raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
+        loaded = json.loads(path.read_text())
+        for entry in loaded["scenarios"]:
+            digests = entry.get("digests") or [None] * len(entry["runs"])
+            runs.setdefault(entry["scenario"], []).extend(
+                {"state": state, "digest": digest, "failures": entry["failures"]}
+                for state, digest in zip(entry["runs"], digests)
+            )
+    rows = []
+    for name in sorted(runs):
+        if selected(name, section.get("include", []), section.get("exclude", [])):
+            newest = runs[name][-1]["digest"]
+            counted = [run for run in runs[name] if run["digest"] == newest]
+            states = [run["state"] for run in counted]
+            passed = states.count("pass")
+            verdict = (passed > 0) if aggregate == "best-of" else (passed == len(states))
+            rows.append(
+                {
+                    "scenario": name,
+                    "family": family(name, section.get("groups")),
+                    "passed": passed,
+                    "runs": len(states),
+                    "verdict": "pass" if verdict else "fail",
+                    "superseded": len(runs[name]) - len(counted),
+                    "current": None if newest is None else newest == current.get(name),
+                    "failures": [] if verdict else counted[-1]["failures"][:3],
+                }
+            )
+    order = list(section.get("groups") or {}) + ["other"]
+    rows.sort(key=lambda row: (order.index(row["family"]) if row["family"] in order else len(order), row["scenario"]))
+    return {"aggregate": aggregate, "rows": rows}
+
+
+def write_csv(path, rows, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def build(definition_path, out=OUT):
+    """The page and its tables for one definition; returns the page's path."""
+    definition_path = pathlib.Path(definition_path)
+    definition = json.loads(definition_path.read_text())
+    section = definition.get("bench") or {}
+    rows, helped, sources = [], [], []
+    for entry in section.get("runs", []):
+        run, parts = merged(entry["snapshot"])
+        label = entry.get("label") or report.configuration(run)
+        rows += bench_rows(run, label)
+        sources += [provenance(part, label) for part in parts]
+        effect = help_effect(run, label) if section.get("help", True) else None
+        if effect:
+            helped.append(effect)
+    comparisons = [comparison(entry) for entry in section.get("comparisons", [])]
+    scenarios = scenario_rows(definition["scenarios"], current_digests()) if definition.get("scenarios") else None
+    data = {
+        "title": definition["title"],
+        "subtitle": definition.get("subtitle", ""),
+        "notes": definition.get("notes", []),
+        "models": definition.get("models") or sorted({row["model"] for row in rows}),
+        "bench": rows,
+        "help": helped,
+        "comparisons": comparisons,
+        "sources": sources,
+        "scenarios": scenarios,
+    }
+    name = definition_path.stem
+    page = pathlib.Path(out) / f"{name}.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(
+        TEMPLATE.read_text().replace("__TITLE__", definition["title"]).replace("__DATA__", json.dumps(data))
+    )
+    tables = pathlib.Path(out) / name
+    write_csv(
+        tables / "bench.csv",
+        rows,
+        ["bench", "label", "model", "variant", "runs", "cases", "valid1", "pass", "lo", "hi"],
+    )
+    if scenarios:
+        write_csv(
+            tables / "scenarios.csv",
+            scenarios["rows"],
+            ["scenario", "family", "verdict", "passed", "runs", "superseded", "current"],
+        )
+    return page
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("definition", help="a report definition, reports/<name>.json")
+    args = parser.parse_args()
+    print(f"wrote {build(args.definition)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser plugins: configuring Galaxy visualizations with Olit</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+    --s5: #e24d8b;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919;
+  --page: #0b0b0b;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+}
+body { margin: 0; background: var(--page); }
+.viz-root { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text-primary); background: var(--page); padding: 20px; max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+h2 { font-size: 14px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); margin: 0 0 12px; }
+.notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
+.panel { background: var(--surface-1); border-radius: 8px; padding: 14px; }
+.panel .note { color: var(--text-secondary); margin: 0 0 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+svg { width: 100%; height: auto; display: block; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg text.ink { fill: var(--text-primary); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
+details { margin-top: 16px; background: var(--surface-1); border-radius: 8px; padding: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+th, td { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
+td.num, th.num { text-align: right; }
+td.nowrap { white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; }
+.muted { color: var(--text-secondary); }
+code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <ul class="notes" id="notes"></ul>
+  <div class="grid">
+    <div class="panel" id="bench-panel"><h2>Config bench: pass rate</h2><p class="note">Share of answers that pass, after one correction, with the 95% interval over underlying cases. Benches have different cases; compare models within a bench.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+    <div class="panel" id="scenario-panel"><h2>Scenarios: passing per plugin</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">passed</span><span style="--c:var(--text-secondary)">not passed</span></div><svg id="scenario-chart"></svg></div>
+    <div class="panel" id="comparison-panel"><h2>Comparisons: after minus before</h2><p class="note">Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
+    <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+  </div>
+  <details open id="scenario-details"><summary>Scenarios</summary><table id="scenario-table"></table></details>
+  <details><summary>Config bench table</summary><table id="bench-table"></table></details>
+  <details><summary>Runs shown</summary><table id="sources-table"></table></details>
+  <div class="tip" id="tip"></div>
+</div>
+<script>
+const DATA = {"title": "Browser plugins: configuring Galaxy visualizations with Olit", "subtitle": "Config bench and end-to-end scenarios for igv, kepler, ngl, plotly and Vega-Lite, and the choice of a visualization.", "notes": ["Local Galaxy and Jetstream2 models; config bench 3 runs per case with and without the plugin help texts, scenarios 3 runs each on gpt-oss-120b with up to 3 reruns.", "IGV runs show the entry template of Olit 55aa9243; the comparison shows the change from the template before it.", "Vega runs use Olit 7a8c8e65, which refuses a transform that is not a list."], "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"], "bench": [{"bench": "igv", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 99, "cases": 33, "valid1": 0.9494949494949495, "pass": 0.9090909090909091, "lo": 0.828, "hi": 0.97}, {"bench": "igv", "label": "production", "model": "js2-gpt-oss-120b", "variant": "none", "runs": 99, "cases": 33, "valid1": 0.9090909090909091, "pass": 0.8888888888888888, "lo": 0.79, "hi": 0.975}, {"bench": "igv", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 99, "cases": 33, "valid1": 0.8181818181818182, "pass": 0.8686868686868687, "lo": 0.727, "hi": 0.97}, {"bench": "igv", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "none", "runs": 99, "cases": 33, "valid1": 0.8787878787878788, "pass": 0.8686868686868687, "lo": 0.736, "hi": 0.967}, {"bench": "igv", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 99, "cases": 33, "valid1": 0.9595959595959596, "pass": 0.9292929292929293, "lo": 0.839, "hi": 0.989}, {"bench": "igv", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "none", "runs": 99, "cases": 33, "valid1": 0.9696969696969697, "pass": 0.9191919191919192, "lo": 0.828, "hi": 0.981}, {"bench": "kepler", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 264, "cases": 88, "valid1": 0.75, "pass": 0.9128787878787878, "lo": 0.868, "hi": 0.952}, {"bench": "kepler", "label": "production", "model": "js2-gpt-oss-120b", "variant": "none", "runs": 264, "cases": 88, "valid1": 0.6666666666666666, "pass": 0.8674242424242424, "lo": 0.813, "hi": 0.917}, {"bench": "kepler", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 264, "cases": 88, "valid1": 0.9810606060606061, "pass": 0.8825757575757576, "lo": 0.814, "hi": 0.939}, {"bench": "kepler", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "none", "runs": 264, "cases": 88, "valid1": 0.9507575757575758, "pass": 0.8787878787878788, "lo": 0.814, "hi": 0.94}, {"bench": "kepler", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 264, "cases": 88, "valid1": 0.9962121212121212, "pass": 0.9772727272727273, "lo": 0.952, "hi": 0.996}, {"bench": "kepler", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "none", "runs": 264, "cases": 88, "valid1": 1.0, "pass": 0.9242424242424242, "lo": 0.871, "hi": 0.97}, {"bench": "ngl", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 108, "cases": 36, "valid1": 0.9814814814814815, "pass": 0.8703703703703703, "lo": 0.745, "hi": 0.963}, {"bench": "ngl", "label": "production", "model": "js2-gpt-oss-120b", "variant": "none", "runs": 108, "cases": 36, "valid1": 0.9907407407407407, "pass": 0.8981481481481481, "lo": 0.789, "hi": 0.979}, {"bench": "ngl", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 108, "cases": 36, "valid1": 0.9074074074074074, "pass": 0.7777777777777778, "lo": 0.6, "hi": 0.905}, {"bench": "ngl", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "none", "runs": 108, "cases": 36, "valid1": 0.6759259259259259, "pass": 0.7592592592592593, "lo": 0.589, "hi": 0.889}, {"bench": "ngl", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 108, "cases": 36, "valid1": 0.37037037037037035, "pass": 0.8425925925925926, "lo": 0.731, "hi": 0.938}, {"bench": "ngl", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "none", "runs": 108, "cases": 36, "valid1": 0.32407407407407407, "pass": 0.8796296296296297, "lo": 0.806, "hi": 0.942}, {"bench": "plotly", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 141, "cases": 47, "valid1": 0.8581560283687943, "pass": 0.9078014184397163, "lo": 0.851, "hi": 0.959}, {"bench": "plotly", "label": "production", "model": "js2-gpt-oss-120b", "variant": "none", "runs": 141, "cases": 47, "valid1": 0.8156028368794326, "pass": 0.9148936170212766, "lo": 0.851, "hi": 0.967}, {"bench": "plotly", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 141, "cases": 47, "valid1": 0.9290780141843972, "pass": 0.8652482269503546, "lo": 0.756, "hi": 0.953}, {"bench": "plotly", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "none", "runs": 141, "cases": 47, "valid1": 0.9148936170212766, "pass": 0.8581560283687943, "lo": 0.748, "hi": 0.95}, {"bench": "plotly", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 141, "cases": 47, "valid1": 0.9929078014184397, "pass": 0.9432624113475178, "lo": 0.878, "hi": 0.987}, {"bench": "plotly", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "none", "runs": 141, "cases": 47, "valid1": 1.0, "pass": 0.950354609929078, "lo": 0.881, "hi": 1.0}, {"bench": "vega", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 303, "cases": 101, "valid1": 0.7227722772277227, "pass": 0.6171617161716172, "lo": 0.527, "hi": 0.707}, {"bench": "vega", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 303, "cases": 101, "valid1": 0.6270627062706271, "pass": 0.6303630363036303, "lo": 0.528, "hi": 0.719}, {"bench": "vega", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 303, "cases": 101, "valid1": 0.6501650165016502, "pass": 0.528052805280528, "lo": 0.431, "hi": 0.625}, {"bench": "visualizations", "label": "production", "model": "js2-gpt-oss-120b", "variant": "full", "runs": 90, "cases": 30, "valid1": 1.0, "pass": 0.9666666666666667, "lo": 0.911, "hi": 1.0}, {"bench": "visualizations", "label": "production", "model": "js2-gemma-4-31b-it", "variant": "full", "runs": 90, "cases": 30, "valid1": 1.0, "pass": 0.9444444444444444, "lo": 0.856, "hi": 1.0}, {"bench": "visualizations", "label": "production", "model": "js2-qwen-3.8-27b", "variant": "full", "runs": 90, "cases": 30, "valid1": 1.0, "pass": 0.9888888888888889, "lo": 0.967, "hi": 1.0}], "help": [{"label": "igv", "model": "js2-gpt-oss-120b", "cases": 33, "d": [0.020202020202020197, -0.01801801801801802, 0.06172839506172839]}, {"label": "igv", "model": "js2-gemma-4-31b-it", "cases": 33, "d": [1.6821560979169039e-18, -0.04597701149425288, 0.06060606060606062]}, {"label": "igv", "model": "js2-qwen-3.8-27b", "cases": 33, "d": [0.010101010101010102, -0.03225806451612903, 0.05405405405405406]}, {"label": "kepler", "model": "js2-gpt-oss-120b", "cases": 88, "d": [0.045454545454545456, -0.012195121951219518, 0.10370370370370371]}, {"label": "kepler", "model": "js2-gemma-4-31b-it", "cases": 88, "d": [0.0037878787878787884, -0.060606060606060615, 0.07142857142857142]}, {"label": "kepler", "model": "js2-qwen-3.8-27b", "cases": 88, "d": [0.05303030303030303, 0.015503875968992248, 0.09689922480620156]}, {"label": "ngl", "model": "js2-gpt-oss-120b", "cases": 36, "d": [-0.027777777777777776, -0.058823529411764705, 0.0]}, {"label": "ngl", "model": "js2-gemma-4-31b-it", "cases": 36, "d": [0.01851851851851852, -0.08333333333333333, 0.12962962962962965]}, {"label": "ngl", "model": "js2-qwen-3.8-27b", "cases": 36, "d": [-0.03703703703703704, -0.1388888888888889, 0.06140350877192983]}, {"label": "plotly", "model": "js2-gpt-oss-120b", "cases": 47, "d": [-0.007092198581560287, -0.06382978723404256, 0.05185185185185186]}, {"label": "plotly", "model": "js2-gemma-4-31b-it", "cases": 47, "d": [0.0070921985815602835, -0.029629629629629634, 0.06666666666666667]}, {"label": "plotly", "model": "js2-qwen-3.8-27b", "cases": 47, "d": [-0.007092198581560285, -0.0310077519379845, 0.014814814814814814]}], "comparisons": [{"title": "IGV entry template", "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b", "after": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b", "model": "js2-gpt-oss-120b", "changed": 0, "variants": [{"variant": "full", "cases": 33, "d": [-0.020202020202020204, -0.054263565891472874, 0.021505376344086016]}, {"variant": "none", "cases": 33, "d": [1.6821560979169039e-18, -0.0303030303030303, 0.030303030303030304]}]}, {"title": "IGV entry template", "before": "2026-12-17T034444284-igv-js2-gemma-4-31b-it", "after": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it", "model": "js2-gemma-4-31b-it", "changed": 0, "variants": [{"variant": "full", "cases": 33, "d": [0.38383838383838387, 0.20689655172413796, 0.5454545454545454]}, {"variant": "none", "cases": 33, "d": [0.43434343434343436, 0.2571428571428571, 0.632183908045977]}]}, {"title": "IGV entry template", "before": "2026-12-17T050755543-igv-js2-qwen-3.8-27b", "after": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b", "model": "js2-qwen-3.8-27b", "changed": 0, "variants": [{"variant": "full", "cases": 33, "d": [-0.020202020202020204, -0.06060606060606061, 0.01801801801801802]}, {"variant": "none", "cases": 33, "d": [-0.010101010101010104, -0.04504504504504505, 0.02150537634408602]}]}], "sources": [{"snapshot": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b", "bench": "igv", "label": "production", "operation": "get_visualization_details", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "55aa9243", "harness": "51f4d65"}, {"snapshot": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it", "bench": "igv", "label": "production", "operation": "get_visualization_details", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "55aa9243", "harness": "51f4d65"}, {"snapshot": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b", "bench": "igv", "label": "production", "operation": "get_visualization_details", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "55aa9243", "harness": "51f4d65"}, {"snapshot": "2026-12-17T021603992-kepler-js2-gpt-oss-120b", "bench": "kepler", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "f6d8e70"}, {"snapshot": "2026-12-17T035514091-kepler-js2-gemma-4-31b-it", "bench": "kepler", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T051456816-kepler-js2-qwen-3.8-27b", "bench": "kepler", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T030317181-ngl-js2-gpt-oss-120b", "bench": "ngl", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T041329973-ngl-js2-gemma-4-31b-it", "bench": "ngl", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T053410317-ngl-js2-qwen-3.8-27b", "bench": "ngl", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T031036379-plotly-js2-gpt-oss-120b", "bench": "plotly", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T042212761-plotly-js2-gemma-4-31b-it", "bench": "plotly", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T054606051-plotly-js2-qwen-3.8-27b", "bench": "plotly", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "1409730"}, {"snapshot": "2026-12-17T092545609-vega-js2-gpt-oss-120b", "bench": "vega", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "7a8c8e65", "harness": "51f4d65"}, {"snapshot": "2026-12-17T093942314-vega-js2-gemma-4-31b-it", "bench": "vega", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "7a8c8e65", "harness": "51f4d65"}, {"snapshot": "2026-12-17T095421751-vega-js2-qwen-3.8-27b", "bench": "vega", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "55aa9243", "harness": "51f4d65"}, {"snapshot": "2026-12-17T061608863-visualizations-js2-gpt-oss-120b", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "2428136"}, {"snapshot": "2026-12-17T074017139-visualizations-js2-gpt-oss-120b", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-gpt-oss-120b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "43e5e31"}, {"snapshot": "2026-12-17T061909627-visualizations-js2-gemma-4-31b-it", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "adba21f"}, {"snapshot": "2026-12-17T074024444-visualizations-js2-gemma-4-31b-it", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-gemma-4-31b-it", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "43e5e31"}, {"snapshot": "2026-12-17T062209931-visualizations-js2-qwen-3.8-27b", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "adba21f"}, {"snapshot": "2026-12-17T074030457-visualizations-js2-qwen-3.8-27b", "bench": "visualizations", "label": "production", "operation": "production", "model": "js2-qwen-3.8-27b", "date": "2026-12-17", "repeat": 3, "agent": "2430d719", "harness": "43e5e31"}], "scenarios": {"aggregate": "best-of", "rows": [{"scenario": "viz-igv-gene-locus", "family": "igv", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-igv-genome-entry", "family": "igv", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-igv-ngs-tracks", "family": "igv", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-igv-second-track", "family": "igv", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-city-disease-map", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-cluster-points", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-geojson-extrusion", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-geojson-lines-basemap", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-geojson-points-color", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-geojson-property-color", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-grid-3d-scale", "family": "kepler", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-heatmap-weighted", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-hexagon-3d", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-point-size-color", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-switch-to-heatmap", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-trips-arcs", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-trips-pickups-and-lines", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-view-tooltip-readonly", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-wkt-geometry", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-ngl-protein-styling", "family": "ngl", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-ngl-white-surface", "family": "ngl", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-binds-columns", "family": "plotly", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-groups-clusters", "family": "plotly", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 3, "current": true, "failures": []}, {"scenario": "viz-plotly-heatmap-gene-matrix", "family": "plotly", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 3, "current": true, "failures": []}, {"scenario": "viz-plotly-histogram-edits", "family": "plotly", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-pie-from-counts", "family": "plotly", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 3, "current": true, "failures": []}, {"scenario": "viz-plotly-pie-needs-counting", "family": "plotly", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 9, "current": true, "failures": []}, {"scenario": "viz-plotly-tracks-index-columns", "family": "plotly", "passed": 0, "runs": 6, "verdict": "fail", "superseded": 0, "current": true, "failures": ["visualization.columnsExclude: saved config still charts a column the request removed: y='4'", "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'e08ea7a8db0e77c7'}", "artifacts.kind: no visualization artifact was produced"]}, {"scenario": "viz-plotly-volcano-deg", "family": "plotly", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-density-distribution", "family": "vega", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-enriched-world-happiness", "family": "vega", "passed": 0, "runs": 6, "verdict": "fail", "superseded": 0, "current": true, "failures": ["toolCalls.mustInclude: never called save_visualization", "chatText.mustMatch: chat never matched /\\b0[.,](?:91|92|93)/", "chatText.mustMatch: chat never matched /\\b0[.,](?:44|45|46)/"]}, {"scenario": "vega-glucose-bmi", "family": "vega", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-layered-spec", "family": "vega", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-native-aggregate", "family": "vega", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-pathway-repair-dotplot", "family": "vega", "passed": 0, "runs": 6, "verdict": "fail", "superseded": 0, "current": true, "failures": ["record.mustMention: the record never mentions '```vega'", "artifacts.encodes: vega-lite does not encode Cluster; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'neg_log10_padj']", "artifacts.encodes: vega-lite does not encode Description; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'neg_log10_padj']"]}, {"scenario": "vega-references-dataset", "family": "vega", "passed": 0, "runs": 6, "verdict": "fail", "superseded": 0, "current": true, "failures": ["record.exists: this session opened no record page (looked for slug 'notebook-867646c7-3167-4c4f-80c3-1b97961e1ddd')", "anyOf: no acceptable outcome: this session opened no record page (looked for slug 'notebook-867646c7-3167-4c4f-80c3-1b97961e1ddd') | no visualization artifact was produced; this session opened no record page (looked for slug 'notebook-867646c7-3167-4c4f-80c3-1b97961e1ddd')", "record.exists: this session opened no record page (looked for slug 'notebook-b2e518cb-8b16-43bb-b7ee-c7b8c8815fa4')"]}, {"scenario": "vega-rnaseq-heatmap", "family": "vega", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-unnamed-reaches-the-user", "family": "vega", "passed": 1, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-installed-other-datatype", "family": "general", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plugins-listed", "family": "general", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-structure-saved", "family": "general", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-structure-shown", "family": "general", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}]}};
+const NS = "http://www.w3.org/2000/svg";
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+const MODELS = DATA.models;
+const modelColor = (model) => COLORS[MODELS.indexOf(model) % COLORS.length];
+const tip = document.getElementById("tip");
+const pct = (v) => `${Math.round(v * 100)}%`;
+const signed = (v) => (Math.abs(v) < 0.005 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`);
+const short = (model) => model.replace(/^js2-/, "");
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function el(parent, name, attrs, text) {
+  const node = document.createElementNS(NS, name);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+function hover(node, html) {
+  node.addEventListener("mousemove", (event) => {
+    tip.innerHTML = html;
+    tip.style.display = "block";
+    tip.style.left = `${Math.min(event.clientX + 12, window.innerWidth - tip.offsetWidth - 8)}px`;
+    tip.style.top = `${event.clientY + 12}px`;
+  });
+  node.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+}
+
+function legend(id, entries) {
+  const node = document.getElementById(id);
+  entries.forEach(([name, color]) => {
+    const item = document.createElement("span");
+    item.style.setProperty("--c", color);
+    item.textContent = name;
+    node.appendChild(item);
+  });
+}
+
+function intervals(id, groups, domain, format, describe, left = 190) {
+  const width = 560, right = 20, top = 4, laneH = 11, gap = 10;
+  const heights = groups.map((group) => Math.max(group.lanes.length * laneH, 14) + gap);
+  const plotH = heights.reduce((a, b) => a + b, 0);
+  const svg = document.getElementById(id);
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
+  const [lo, hi] = domain;
+  const x = (v) => left + ((v - lo) / (hi - lo)) * (width - left - right);
+  const step = hi - lo > 1.2 ? 0.25 : 0.1;
+  for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
+    const at = Math.round(t * 100) / 100;
+    el(svg, "line", { x1: x(at), x2: x(at), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(at), y: top + plotH + 14, "text-anchor": "middle" }, format(at));
+  }
+  if (lo < 0) {
+    el(svg, "line", { x1: x(0), x2: x(0), y1: top, y2: top + plotH, stroke: "var(--text-secondary)", "stroke-width": 1.5 });
+  }
+  let y0 = top;
+  groups.forEach((group, i) => {
+    const h = heights[i];
+    el(svg, "text", { x: left - 8, y: y0 + (h - gap) / 2 + 4, "text-anchor": "end", class: "ink" }, group.label);
+    group.lanes.forEach((lane, k) => {
+      const y = y0 + (h - gap - group.lanes.length * laneH) / 2 + k * laneH + laneH / 2;
+      const [mean, a, b] = lane.value;
+      el(svg, "line", { x1: x(a), x2: x(b), y1: y, y2: y, stroke: lane.color, "stroke-width": 2, "stroke-linecap": "round" });
+      el(svg, "circle", { cx: x(mean), cy: y, r: 4, fill: lane.color, stroke: "var(--surface-1)", "stroke-width": 2 });
+    });
+    const hit = el(svg, "rect", { x: 0, y: y0, width, height: h, fill: "transparent" });
+    hover(hit, `<b>${escape(group.label)}</b><br>` + group.lanes.map(describe).join("<br>"));
+    y0 += h;
+  });
+}
+
+function spread(groups) {
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  return [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(0, Math.ceil(Math.max(...values) * 10) / 10)];
+}
+
+const verdict = (a, b) => (a > 0 || b < 0 ? "interval excludes zero" : "inconclusive");
+
+function benchChart() {
+  if (!DATA.bench.length) {
+    document.getElementById("bench-panel").remove();
+    return;
+  }
+  legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  DATA.bench.forEach((row) => {
+    const label = [row.bench, row.label !== "production" ? row.label : null, DATA.bench.some((other) => other.bench === row.bench && other.variant !== row.variant) ? (row.variant === "full" ? "help" : "no help") : null].filter(Boolean).join(" · ");
+    let group = groups.find((item) => item.label === label);
+    if (!group) {
+      group = { label, lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+  });
+  intervals("bench", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}`);
+}
+
+function comparisonChart() {
+  if (!DATA.comparisons.length) {
+    document.getElementById("comparison-panel").remove();
+    return;
+  }
+  const colors = { full: "var(--s4)", none: "var(--s5)" };
+  const groups = DATA.comparisons.map((item) => ({
+    label: `${item.title} · ${short(item.model)}`,
+    lanes: item.variants.map((variant) => ({ value: variant.d, color: colors[variant.variant] || "var(--s1)", variant, item })),
+  }));
+  intervals("comparisons", groups, spread(groups), signed, (lane) => `${lane.variant.variant === "full" ? "full help" : "no help"}: ${signed(lane.value[0])} (${signed(lane.value[1])} to ${signed(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250);
+}
+
+function helpChart() {
+  if (!DATA.help.length) {
+    document.getElementById("help-panel").remove();
+    return;
+  }
+  legend("help-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  DATA.help.forEach((item) => {
+    let group = groups.find((other) => other.label === item.label);
+    if (!group) {
+      group = { label: item.label, lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: item.d, color: modelColor(item.model), item });
+  });
+  intervals("help", groups, spread(groups), signed, (lane) => `${short(lane.item.model)}: ${signed(lane.value[0])} (${signed(lane.value[1])} to ${signed(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.item.cases} cases`);
+}
+
+function scenarioChart() {
+  const section = DATA.scenarios;
+  if (!section) {
+    document.getElementById("scenario-panel").remove();
+    document.getElementById("scenario-details").remove();
+    return;
+  }
+  const rule = section.aggregate === "best-of" ? "passes when any of its runs passes" : "passes when all of its runs pass";
+  document.getElementById("scenario-note").textContent = `A scenario ${rule}, counting only runs graded by its newest definition.`;
+  const families = [...new Set(section.rows.map((row) => row.family))];
+  const width = 560, left = 190, right = 40, top = 4, rowH = 22, barH = 13;
+  const most = Math.max(...families.map((name) => section.rows.filter((row) => row.family === name).length));
+  const svg = document.getElementById("scenario-chart");
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + families.length * rowH + 20}`);
+  const x = (v) => left + (v / most) * (width - left - right);
+  for (let t = 0; t <= most; t += most > 10 ? 5 : 1) {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + families.length * rowH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: top + families.length * rowH + 14, "text-anchor": "middle" }, t);
+  }
+  families.forEach((name, i) => {
+    const rows = section.rows.filter((row) => row.family === name);
+    const passed = rows.filter((row) => row.verdict === "pass").length;
+    const y = top + i * rowH + (rowH - barH) / 2;
+    el(svg, "text", { x: left - 8, y: y + barH - 2, "text-anchor": "end", class: "ink" }, name);
+    if (passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(passed) - x(0) - 1, 1), height: barH, fill: "var(--s3)", rx: 2 });
+    if (rows.length > passed) el(svg, "rect", { x: x(passed) + (passed ? 1 : 0), y, width: Math.max(x(rows.length) - x(passed) - (passed ? 1 : 0), 1), height: barH, fill: "var(--text-secondary)", "fill-opacity": 0.45, rx: 2 });
+    el(svg, "text", { x: x(rows.length) + 6, y: y + barH - 2, class: "ink" }, `${passed}/${rows.length}`);
+    const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${escape(name)}</b>: ${passed} of ${rows.length} pass<br>` + rows.map((row) => `${row.verdict === "pass" ? "✓" : "✗"} ${escape(row.scenario)} ${row.passed}/${row.runs}`).join("<br>"));
+  });
+  const head = ["scenario", "plugin", "verdict", "passing runs", "older runs left out", "definition", "why it failed"];
+  document.getElementById("scenario-table").innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + section.rows.map((row) =>
+    `<tr><td><code>${escape(row.scenario)}</code></td><td>${escape(row.family)}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
+  ).join("");
+}
+
+function tables() {
+  const bench = document.getElementById("bench-table");
+  const head = ["bench", "configuration", "model", "help", "runs", "cases", "valid first", "pass", "95% CI"];
+  bench.innerHTML = `<tr>${head.map((h, i) => `<th class="${i > 3 ? "num" : ""}">${h}</th>`).join("")}</tr>` + DATA.bench.map((row) =>
+    `<tr><td>${escape(row.bench)}</td><td>${escape(row.label)}</td><td>${escape(short(row.model))}</td><td>${row.variant}</td><td class="num">${row.runs}</td><td class="num">${row.cases}</td><td class="num">${row.valid1.toFixed(2)}</td><td class="num">${row.pass.toFixed(2)}</td><td class="num">${row.lo.toFixed(2)}–${row.hi.toFixed(2)}</td></tr>`
+  ).join("");
+  const sources = document.getElementById("sources-table");
+  const columns = ["snapshot", "configuration", "model", "repeats", "Olit commit", "bench commit"];
+  sources.innerHTML = `<tr>${columns.map((h) => `<th>${h}</th>`).join("")}</tr>` + DATA.sources.map((row) =>
+    `<tr><td><code>${escape(row.snapshot)}</code></td><td>${escape(row.label)}</td><td>${escape(short(row.model))}</td><td>${row.repeat}</td><td><code>${escape((row.agent || "").slice(0, 8))}</code></td><td><code>${escape((row.harness || "").slice(0, 8))}</code></td></tr>`
+  ).join("") + DATA.comparisons.map((item) => `<tr><td colspan="6" class="muted">Comparison “${escape(item.title)}”: <code>${escape(item.before)}</code> → <code>${escape(item.after)}</code></td></tr>`).join("");
+}
+
+document.getElementById("title").textContent = DATA.title;
+document.getElementById("sub").textContent = DATA.subtitle;
+document.getElementById("notes").innerHTML = DATA.notes.map((note) => `<li>${escape(note)}</li>`).join("");
+benchChart();
+scenarioChart();
+comparisonChart();
+helpChart();
+tables();
+</script>
+</body>
+</html>

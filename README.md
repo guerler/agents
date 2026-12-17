@@ -51,7 +51,7 @@ src/
     run.py           the scenario suite against a real model and Galaxy
     falsify.py       break the agent on purpose
     report.py        an HTML report of a suite run
-    ingest_run.py    a suite run into a committed snapshot
+    ingest_run.py    a suite run and its reruns into a committed snapshot
     chart.py         the baseline charts
     lib/             the harness: staging, grading, recording; settings.py (run budgets,
                      Galaxy waits, watched runs)
@@ -59,18 +59,21 @@ src/
     floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
   bench/           the offline config benchmark: the engine (run.py, report.py, grading.py), the bench's Galaxy
                    (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
+  report/          build.py: a report page from a definition in reports/, the bench and scenario snapshots it names
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
                    (driving an agent session, a scripted model, reading its entries)
 models.json        the models both evaluations run
+reports/           report definitions: the snapshots, comparisons and scenarios each report shows
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
   bench/           the config benchmark's cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
 artifacts/         what the scripts produce, committed
-  scenarios/       baseline snapshots and charts of the scenario suite
-  bench/           config benchmark snapshots, one per run
-tests/             scenarios/, bench/ and shared/, mirroring src/
+  scenarios/       snapshots/ and charts/ of the scenario suite
+  bench/           snapshots/, config benchmark snapshots, one per run, and charts/
+  reports/         the pages and tables src/report/build.py writes
+tests/             scenarios/, bench/, report/ and shared/, mirroring src/
 records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and bench/
 archives/          local only, never committed: outdated runs and cases kept for lookup
 ```

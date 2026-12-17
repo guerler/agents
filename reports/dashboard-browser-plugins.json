@@ -1,0 +1,77 @@
+{
+    "title": "Browser plugins: configuring Galaxy visualizations with Olit",
+    "subtitle": "Config bench and end-to-end scenarios for igv, kepler, ngl, plotly and Vega-Lite, and the choice of a visualization.",
+    "notes": [
+        "Local Galaxy and Jetstream2 models; config bench 3 runs per case with and without the plugin help texts, scenarios 3 runs each on gpt-oss-120b with up to 3 reruns.",
+        "IGV runs show the entry template of Olit 55aa9243; the comparison shows the change from the template before it.",
+        "Vega runs use Olit 7a8c8e65, which refuses a transform that is not a list."
+    ],
+    "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"],
+    "bench": {
+        "runs": [
+            {"snapshot": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b", "label": "production"},
+            {"snapshot": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it", "label": "production"},
+            {"snapshot": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b", "label": "production"},
+            {"snapshot": "2026-12-17T021603992-kepler-js2-gpt-oss-120b"},
+            {"snapshot": "2026-12-17T035514091-kepler-js2-gemma-4-31b-it"},
+            {"snapshot": "2026-12-17T051456816-kepler-js2-qwen-3.8-27b"},
+            {"snapshot": "2026-12-17T030317181-ngl-js2-gpt-oss-120b"},
+            {"snapshot": "2026-12-17T041329973-ngl-js2-gemma-4-31b-it"},
+            {"snapshot": "2026-12-17T053410317-ngl-js2-qwen-3.8-27b"},
+            {"snapshot": "2026-12-17T031036379-plotly-js2-gpt-oss-120b"},
+            {"snapshot": "2026-12-17T042212761-plotly-js2-gemma-4-31b-it"},
+            {"snapshot": "2026-12-17T054606051-plotly-js2-qwen-3.8-27b"},
+            {"snapshot": "2026-12-17T092545609-vega-js2-gpt-oss-120b"},
+            {"snapshot": "2026-12-17T093942314-vega-js2-gemma-4-31b-it"},
+            {"snapshot": "2026-12-17T095421751-vega-js2-qwen-3.8-27b"},
+            {
+                "snapshot": [
+                    "2026-12-17T061608863-visualizations-js2-gpt-oss-120b",
+                    "2026-12-17T074017139-visualizations-js2-gpt-oss-120b"
+                ]
+            },
+            {
+                "snapshot": [
+                    "2026-12-17T061909627-visualizations-js2-gemma-4-31b-it",
+                    "2026-12-17T074024444-visualizations-js2-gemma-4-31b-it"
+                ]
+            },
+            {
+                "snapshot": [
+                    "2026-12-17T062209931-visualizations-js2-qwen-3.8-27b",
+                    "2026-12-17T074030457-visualizations-js2-qwen-3.8-27b"
+                ]
+            }
+        ],
+        "comparisons": [
+            {
+                "title": "IGV entry template",
+                "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b",
+                "after": "2026-12-17T102713658-igv@get_visualization_details-js2-gpt-oss-120b"
+            },
+            {
+                "title": "IGV entry template",
+                "before": "2026-12-17T034444284-igv-js2-gemma-4-31b-it",
+                "after": "2026-12-17T101934354-igv@get_visualization_details-js2-gemma-4-31b-it"
+            },
+            {
+                "title": "IGV entry template",
+                "before": "2026-12-17T050755543-igv-js2-qwen-3.8-27b",
+                "after": "2026-12-17T103420402-igv@get_visualization_details-js2-qwen-3.8-27b"
+            }
+        ]
+    },
+    "scenarios": {
+        "snapshots": ["2026-12-17T024430309"],
+        "aggregate": "best-of",
+        "include": ["viz-*", "vega-*"],
+        "groups": {
+            "igv": ["viz-igv-*"],
+            "kepler": ["viz-kepler-*"],
+            "ngl": ["viz-ngl-*"],
+            "plotly": ["viz-plotly-*"],
+            "vega": ["vega-*"],
+            "general": ["viz-installed-*", "viz-plugins-*", "viz-structure-*"]
+        }
+    }
+}
