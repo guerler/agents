@@ -82,7 +82,11 @@ python3 src/bench/report.py artifacts/bench/snapshots/<snapshot>.jsonl.gz
 
 - **Acceptance:** `valid@1` and `valid@2`, the share of answers the operation accepts first and after one correction
   round, which has Olit's refusal as its message.
-- **pass:** a correct chart or a correct decline, with a 95% interval over underlying cases.
+- **pass:** a correct chart or a correct decline, with a 95% interval over underlying cases. The interval is a cluster
+  bootstrap: 2,000 times, as many underlying cases as the bench has are drawn with replacement, each with all its
+  phrasings and repeats, and the interval spans the middle 95% of their pass rates. It shows how much the rate could
+  move with another set of cases of the same kind. Paired differences, such as full help minus none, are bootstrapped
+  the same way over each case's differences.
 - **Outcomes** of the final answer: correct chart; correct decline; justified decline (an unsupported configuration
   declining for the case's reason); unsuccessful answer (a wrong chart, a refused config or no usable answer);
   unjustified decline. Runs record them as `correct`, `correct_decline`, `justified_decline`, `unsuccessful` and
