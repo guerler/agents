@@ -144,11 +144,13 @@ def help_effect(run, label):
     return effect
 
 
-def comparison(entry):
-    """After minus before per help variant, over the cases both ran with the same definition."""
+def comparison(entry, outside=()):
+    """After minus before per help variant, over the cases both ran with the same definition, leaving out the
+    underlying cases in `outside`."""
     before, after = snapshot(entry["before"]), snapshot(entry["after"])
     defined_before, defined_after = before.definitions(), after.definitions()
     shared = {r["case"] for r in before.records} & {r["case"] for r in after.records}
+    shared = {case for case in shared if stats.underlying(case) not in outside}
     same = sorted(case for case in shared if defined_before[case] == defined_after.get(case))
     rates_before, rates_after = report.pass_rates(before), report.pass_rates(after)
     variants = []
@@ -202,43 +204,86 @@ def failure(attempt):
     return kind
 
 
-def failures(run):
+def failures(run, outside=()):
     """How many final answers of a run passed, and how many failed by each kind."""
     counts = dict.fromkeys(("passed", *FAILURES), 0)
     for record in run.records:
-        if not record["environment"]:
+        if not record["environment"] and stats.underlying(record["case"]) not in outside:
             last = record["attempts"][-1]
             counts["passed" if last["passed"] else failure(last)] += 1
     return counts
+
+
+def data_blocks(value):
+    """The data blocks in a Vega-Lite spec, its views and layers included, that load a URL."""
+    found = []
+    if isinstance(value, dict):
+        data = value.get("data")
+        if isinstance(data, dict) and "url" in data:
+            found.append(data)
+        for key, item in value.items():
+            if key != "data":
+                found += data_blocks(item)
+    elif isinstance(value, list):
+        for item in value:
+            found += data_blocks(item)
+    return found
+
+
+def assisted(run):
+    """Whether a run's operation set fills in the data format the model left out."""
+    operation = report.setup(run.meta["run"])[1] or {}
+    return (operation.get("design") or {}).get("loading") == "assisted"
+
+
+def unformatted(run, outside=()):
+    """The share of final answers loading the dataset that leave a data format out, where assisted loading fills it
+    in, or None when no answer loads it."""
+    counted = []
+    for record in run.records:
+        if not record["environment"] and stats.underlying(record["case"]) not in outside:
+            answer = record["attempts"][-1].get("answer")
+            spec = answer.get("spec") if isinstance(answer, dict) else None
+            loaded = data_blocks(spec)
+            if loaded:
+                counted.append(any(not isinstance(data.get("format"), dict) for data in loaded))
+    return sum(counted) / len(counted) if counted else None
 
 
 def configurations(section):
     """Each configuration of a bench, such as an operation set in place of production, with its pass rate and, for
     all but a set's baseline, the paired difference from that baseline; and the runs shown."""
     rows, sources = [], []
+    supported = section.get("scope") == "supported"
     for group in section.get("sets", []):
         names = [group["baseline"], *group["runs"]]
+        outside = set()
+        if supported:
+            for name in names:
+                outside |= stats.unsupported(snapshot(name).meta["cases"])
         for name in names:
             run = snapshot(name)
             label = report.configuration(run)
             sources.append(provenance(run, label))
-            first = next(row for row in stats.summarize(run.records, bench.VARIANTS) if row["runs"])
-            paired = comparison({"title": label, "before": group["baseline"], "after": name})
+            first = next(row for row in stats.summarize(run.records, bench.VARIANTS, outside) if row["runs"])
+            scoped = first["scopes"]["supported" if supported else "all"]
+            paired = comparison({"title": label, "before": group["baseline"], "after": name}, outside)
             shared = next((item for item in paired["variants"] if item["variant"] == first["variant"]), None)
             rows.append(
                 {
                     "configuration": label,
                     "model": run.model,
                     "variant": first["variant"],
-                    "runs": first["runs"],
-                    "cases": first["cases"],
-                    "pass": first["pass"],
-                    "lo": first["pass_95ci"][0],
-                    "hi": first["pass_95ci"][1],
+                    "runs": scoped["runs"],
+                    "cases": scoped["cases"],
+                    "pass": scoped["pass"],
+                    "lo": scoped["pass_95ci"][0],
+                    "hi": scoped["pass_95ci"][1],
                     "d": shared["d"] if shared and name != group["baseline"] else None,
                     "paired": shared["cases"] if shared else 0,
                     "changed": paired["changed"],
-                    "failures": failures(run),
+                    "failures": failures(run, outside),
+                    "unformatted": unformatted(run, outside) if assisted(run) else None,
                 }
             )
     return {"title": section.get("title", ""), "note": section.get("note", ""), "rows": rows}, sources

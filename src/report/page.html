@@ -30,6 +30,9 @@ h2.section { font-size: 17px; font-weight: 700; margin: 28px 0 12px; color: var(
 h3 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
 .sub { color: var(--text-muted); margin: 0 0 12px; }
 .notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
+h3.group { font-size: 14.5px; margin: 0 0 10px; color: var(--text-secondary); }
+.grid + .grid { margin-top: 16px; }
+.grid + h3.group { margin-top: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
 .panel { background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; }
 .methods { max-width: 900px; color: var(--text-secondary); }
@@ -65,11 +68,18 @@ code { font-size: 12px; }
   </section>
   <section id="bench-section">
     <h2 class="section">Config bench</h2>
+    <h3 class="group">Production Design</h3>
     <div class="grid">
-      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try, with each chart's help texts shown as in Olit. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
       <div class="panel" id="solved-panel"><h3>Tests each model solved at least once</h3><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+    </div>
+    <h3 class="group">Vega-Lite Variants</h3>
+    <div class="grid">
       <div class="panel" id="variants-panel"><h3 id="variants-title"></h3><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
       <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by variant</h3><p class="note">Final answers per variant. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+    </div>
+    <h3 class="group">Help Texts and Descriptions</h3>
+    <div class="grid">
       <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
       <div class="panel" id="comparison-panel"><h3 id="comparison-title"></h3><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
     </div>
@@ -188,8 +198,8 @@ function benchChart() {
   }
   legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
   const groups = [];
-  DATA.bench.forEach((row) => {
-    const label = [named(row.bench), row.label !== "production" ? named(row.label) : null, DATA.bench.some((other) => other.bench === row.bench && other.variant !== row.variant) ? (row.variant === "full" ? "with help" : "without help") : null].filter(Boolean).join(" · ");
+  DATA.bench.filter((row) => row.variant === "full").forEach((row) => {
+    const label = [named(row.bench), row.label !== "production" ? named(row.label) : null].filter(Boolean).join(" · ");
     let group = groups.find((item) => item.label === label);
     if (!group) {
       group = { label, lanes: [] };
@@ -197,7 +207,8 @@ function benchChart() {
     }
     group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
   });
-  intervals("bench", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  intervals("bench", groups, [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
 }
 
 function comparisonChart() {
@@ -331,7 +342,7 @@ function variantsChart() {
   });
   intervals("variants", groups, spread(groups), points, (lane) => {
     const base = baselines[lane.row.model];
-    return `${short(lane.row.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.row.paired} cases<br>pass ${base ? pct(base.pass) : "–"} in production, ${pct(lane.row.pass)} here`;
+    return `${short(lane.row.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.row.paired} cases<br>pass ${base ? pct(base.pass) : "–"} in production, ${pct(lane.row.pass)} here` + (lane.row.unformatted !== null && lane.row.unformatted !== undefined ? `<br>the model left the data format out in ${pct(lane.row.unformatted)} of answers` : "");
   }, 190, (lane) => [gain(lane.value[0]), conclusive(lane.value)]);
 }
 
