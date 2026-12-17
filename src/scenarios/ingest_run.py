@@ -5,12 +5,17 @@
 
 The raw result carries every transcript and runs to megabytes; what is worth keeping over
 time is the per-scenario verdict and the totals. Snapshots land in `artifacts/scenarios/snapshots/` as
-`<started>.json`, named like bench snapshots by when the run started, one per suite run, and are
-what a later run is compared against.
+`<started>-<model>.json`, named like bench snapshots by when the run started and the model it ran, one
+per suite run and model, and are what a later run is compared against.
 
 Several results, oldest first, such as a suite run and its reruns, merge into one snapshot. Each
 result's manifest beside it gives its `sources` entry and, per run, `digests`: the digest of the
 scenario's definition the run was graded by, so a reader can leave out runs of an older definition.
+
+`details`, aligned with `runs`, keeps what a later analysis needs of each run without its transcript: the
+model, the run number, the `sources` entry it came from, its state (pass, fail, error, or environment for a
+quota limit or a Galaxy stall, neither a failure of the agent), the failed assertions, steps, wall seconds
+and token use.
 """
 
 import argparse
@@ -31,6 +36,43 @@ from shared import subject
 OUT_DIR = HERE.parents[1] / "artifacts" / "scenarios" / "snapshots"
 
 
+QUOTA_STATUS = 429
+
+
+def run_state(row):
+    """A run's state: environment when the provider's quota or Galaxy stopped it, else error, fail or pass."""
+    if row.get("statusCode") == QUOTA_STATUS or row.get("stalled"):
+        found = "environment"
+    elif row.get("error"):
+        found = "error"
+    elif row.get("failures"):
+        found = "fail"
+    else:
+        found = "pass"
+    return found
+
+
+def run_detail(row, source):
+    usage = row.get("usage") or {}
+    return {
+        "model": row.get("model"),
+        "run": row.get("run"),
+        "arm": row.get("arm"),
+        "source": source,
+        "state": run_state(row),
+        "failures": [
+            {"assertion": item.get("assertion"), "dimension": item.get("dimension")}
+            for item in row.get("failures") or []
+        ],
+        "error": (row.get("error") or "")[:160] or None,
+        "steps": row.get("steps"),
+        "seconds": row.get("wallSeconds"),
+        "exchanges": usage.get("exchanges"),
+        "prompt_tokens": usage.get("promptTokens"),
+        "completion_tokens": usage.get("completionTokens"),
+    }
+
+
 def verdict(runs):
     if any(r == "error" for r in runs) and not any(r == "fail" for r in runs):
         return "environment"
@@ -49,7 +91,7 @@ def main():
     ap.add_argument("--out", default=None, help=f"where the snapshot lands (default: {OUT_DIR})")
     args = ap.parse_args()
 
-    raw, digests, sources = [], [], []
+    raw, digests, sources, origins = [], [], [], []
     for result in args.result:
         loaded = json.loads(pathlib.Path(result).read_text())
         if isinstance(loaded, dict):
@@ -58,6 +100,7 @@ def main():
         manifest = json.loads(described.read_text()) if described.exists() else {}
         declared = manifest.get("scenarios") or {}
         raw += loaded
+        origins += [len(sources)] * len(loaded)
         digests += [(declared.get(r["scenario"]) or {}).get("digest") for r in loaded]
         sources.append(
             {
@@ -68,13 +111,16 @@ def main():
                 "runs": len(loaded),
             }
         )
+    models = sorted({r.get("model") for r in raw})
     if not raw:
         sys.exit("no results in those files")
+    elif len(models) > 1:
+        sys.exit(f"one snapshot holds one model's runs; these results have {', '.join(map(str, models))}")
 
     date = args.date or dt.date.fromtimestamp(pathlib.Path(args.result[-1]).stat().st_mtime).isoformat()
 
     by_scenario = collections.OrderedDict()
-    for r, digest in zip(raw, digests):
+    for r, digest, origin in zip(raw, digests, origins):
         name = r["scenario"]
         state = "error" if r.get("error") else ("fail" if r.get("failures") else "pass")
         entry = by_scenario.setdefault(
@@ -87,10 +133,12 @@ def main():
                 "steps": [],
                 "tools": [],
                 "failures": [],
+                "details": [],
             },
         )
         entry["runs"].append(state)
         entry["digests"].append(digest)
+        entry["details"].append(run_detail(r, origin))
         # What the agent actually called: the route it took is what a later run is compared on.
         entry["tools"].append(r.get("toolsCalled") or [])
         if r.get("steps"):
@@ -130,7 +178,7 @@ def main():
 
     out_dir = pathlib.Path(args.out).expanduser() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{stamp(sources[0]['started'], date)}.json"
+    out = out_dir / f"{stamp(sources[0]['started'], date)}-{snapshot['model']}.json"
     if out.exists():
         sys.exit(f"{out} exists")
     out.write_text(json.dumps(snapshot, indent=1) + "\n")

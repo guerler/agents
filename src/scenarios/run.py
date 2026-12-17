@@ -73,7 +73,9 @@ def parse_args():
     ap.add_argument("scenario", nargs="?", help="substring filter on scenario directory")
     ap.add_argument("--model", help="substring filter on model id; without it, the matrix's default models")
     ap.add_argument("--all-models", action="store_true", help="every available model, not only the defaults")
-    ap.add_argument("--json", dest="json_out", help="write raw results here")
+    ap.add_argument(
+        "--json", dest="json_out", help="write raw results here; by default results.json in the run's records folder"
+    )
     ap.add_argument(
         "--delay",
         type=float,
@@ -321,6 +323,7 @@ def main():
     if records:
         os.makedirs(records, exist_ok=True)
         print(f"  records: {records}")
+        args.json_out = args.json_out or os.path.join(records, "results.json")
 
     def capture(scenario, model, run_index, arm):
         if not records:
