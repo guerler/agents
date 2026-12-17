@@ -307,7 +307,8 @@ def main():
         return selected
     scenarios, models, galaxy = selected
 
-    started = time.strftime("%Y-%m-%dT%H-%M-%S")
+    now = time.time()
+    started = time.strftime("%Y-%m-%dT%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}"
     arms = (
         [{"name": "with", "withhold": []}, {"name": "without", "withhold": sorted(args.without)}]
         if args.without

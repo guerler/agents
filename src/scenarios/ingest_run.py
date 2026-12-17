@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Reduce a full eval-suite result to a durable snapshot.
 
-    python3 src/scenarios/ingest_run.py /tmp/suite.json [--date YYYY-MM-DD]
+    python3 src/scenarios/ingest_run.py /tmp/suite.json [/tmp/reruns.json ...] [--date YYYY-MM-DD]
 
 The raw result carries every transcript and runs to megabytes; what is worth keeping over
 time is the per-scenario verdict and the totals. Snapshots land in `artifacts/scenarios/snapshots/` as
-`run-<date>.json`, one per suite run, and are what a later run is compared against.
+`<started>.json`, named like bench snapshots by when the run started, one per suite run, and are
+what a later run is compared against.
+
+Several results, oldest first, such as a suite run and its reruns, merge into one snapshot. Each
+result's manifest beside it gives its `sources` entry and, per run, `digests`: the digest of the
+scenario's definition the run was graded by, so a reader can leave out runs of an older definition.
 """
 
 import argparse
@@ -13,11 +18,14 @@ import collections
 import datetime as dt
 import json
 import pathlib
+import random
+import re
 import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from scenarios.lib.manifest import manifest_path
 from shared import subject
 
 OUT_DIR = HERE.parents[1] / "artifacts" / "scenarios" / "snapshots"
@@ -33,7 +41,7 @@ def verdict(runs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("result", help="the suite's --json output")
+    ap.add_argument("result", nargs="+", help="the suite's --json outputs, oldest first")
     ap.add_argument("--date", help="override the run date (default: the file's mtime)")
     ap.add_argument("--commit", help="override the olit commit this ran against")
     ap.add_argument("--build", help="the olit branch this ran against, e.g. olit.022")
@@ -41,16 +49,32 @@ def main():
     ap.add_argument("--out", default=None, help=f"where the snapshot lands (default: {OUT_DIR})")
     args = ap.parse_args()
 
-    raw = json.loads(pathlib.Path(args.result).read_text())
-    if isinstance(raw, dict):
-        raw = raw.get("results") or []
+    raw, digests, sources = [], [], []
+    for result in args.result:
+        loaded = json.loads(pathlib.Path(result).read_text())
+        if isinstance(loaded, dict):
+            loaded = loaded.get("results") or []
+        described = pathlib.Path(manifest_path(result))
+        manifest = json.loads(described.read_text()) if described.exists() else {}
+        declared = manifest.get("scenarios") or {}
+        raw += loaded
+        digests += [(declared.get(r["scenario"]) or {}).get("digest") for r in loaded]
+        sources.append(
+            {
+                "result": pathlib.Path(result).name,
+                "started": manifest.get("started"),
+                "harness": (manifest.get("harness") or {}).get("commit"),
+                "agent": (manifest.get("agent") or {}).get("commit"),
+                "runs": len(loaded),
+            }
+        )
     if not raw:
-        sys.exit("no results in that file")
+        sys.exit("no results in those files")
 
-    date = args.date or dt.date.fromtimestamp(pathlib.Path(args.result).stat().st_mtime).isoformat()
+    date = args.date or dt.date.fromtimestamp(pathlib.Path(args.result[-1]).stat().st_mtime).isoformat()
 
     by_scenario = collections.OrderedDict()
-    for r in raw:
+    for r, digest in zip(raw, digests):
         name = r["scenario"]
         state = "error" if r.get("error") else ("fail" if r.get("failures") else "pass")
         entry = by_scenario.setdefault(
@@ -59,12 +83,14 @@ def main():
                 "scenario": name,
                 "source": r.get("source", "agents"),
                 "runs": [],
+                "digests": [],
                 "steps": [],
                 "tools": [],
                 "failures": [],
             },
         )
         entry["runs"].append(state)
+        entry["digests"].append(digest)
         # What the agent actually called: the route it took is what a later run is compared on.
         entry["tools"].append(r.get("toolsCalled") or [])
         if r.get("steps"):
@@ -93,29 +119,37 @@ def main():
     snapshot = {
         "date": date,
         "model": raw[0].get("model"),
-        "commit": args.commit or git_commit(),
+        "commit": args.commit or (sources[0]["agent"] or "")[:8] or git_commit(),
         **({"build": args.build} if args.build else {}),
         "note": args.note,
         "runs": len(raw),
+        "sources": sources,
         "totals": totals,
         "scenarios": sorted(scenarios, key=lambda s: s["scenario"]),
     }
 
     out_dir = pathlib.Path(args.out).expanduser() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"run-{date}.json"
+    out = out_dir / f"{stamp(sources[0]['started'], date)}.json"
     if out.exists():
-        stem = out.stem
-        n = 2
-        while (out_dir / f"{stem}-{n}.json").exists():
-            n += 1
-        out = out_dir / f"{stem}-{n}.json"
+        sys.exit(f"{out} exists")
     out.write_text(json.dumps(snapshot, indent=1) + "\n")
     print(out, f"({out.stat().st_size // 1024 or 1} KB)")
     print(
         f"  {totals['clean']}/{totals['scenarios']} clean, "
         f"{totals['failing']} failing, {totals['environment']} environment"
     )
+
+
+def stamp(started, date):
+    """The snapshot's name: when its first run started, to the millisecond, as the bench names its snapshots. A start
+    recorded to the second gets a random millisecond, and a run without one midnight of its date."""
+    found = re.fullmatch(r"(\d{4}-\d{2}-\d{2})T(\d{2})-?(\d{2})-?(\d{2})(\d{3})?", started or "")
+    if found:
+        day, hours, minutes, seconds, millis = found.groups()
+    else:
+        day, hours, minutes, seconds, millis = date, "00", "00", "00", None
+    return f"{day}T{hours}{minutes}{seconds}{millis or f'{random.randrange(1000):03d}'}"
 
 
 def git_commit():

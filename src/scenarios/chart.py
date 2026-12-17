@@ -16,20 +16,13 @@ SNAPSHOTS = pathlib.Path(__file__).resolve().parents[2] / "artifacts" / "scenari
 OUT = SNAPSHOTS.parent / "charts" / "evals.svg"
 
 
-def order(path):
-    parts = path.stem.split("-")
-    return "-".join(parts[1:4]), int(parts[4]) if len(parts) > 4 else 1
-
-
 def main():
-    paths = sorted(SNAPSHOTS.glob("run-*.json"), key=order)
+    paths = sorted(SNAPSHOTS.glob("*.json"))
     if not paths:
         raise SystemExit(f"no snapshots in {SNAPSHOTS}; ingest a baseline first")
     totals = [json.loads(p.read_text())["totals"] for p in paths]
-    labels = []
-    for path in paths:
-        day, nth = order(path)
-        labels.append(day[5:] + (f" ({nth})" if nth > 1 else ""))
+    days = [path.stem[5:10] for path in paths]
+    labels = [day + (f" ({days[:i].count(day) + 1})" if days.count(day) > 1 else "") for i, day in enumerate(days)]
 
     fig, ax = plt.subplots(figsize=(14.0, 6.0))
     x = range(len(totals))
