@@ -1,5 +1,5 @@
 """The Vega-Lite variants in operations/vega_dataset/design.ts: each implements exactly its data loading (unassisted,
-assisted or owned), specification (unvalidated or validated) and fields (unverified or verified), and the owned,
+shared, assisted or owned), specification (unvalidated or validated) and fields (unverified or verified), and the owned,
 validated and verified one answers as production's vega_dataset does."""
 
 import json
@@ -8,6 +8,7 @@ import pathlib
 
 import pytest
 
+from bench import datasets
 from bench import run as bench
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
@@ -68,7 +69,7 @@ def owned(name):
 
 
 def assisted(name):
-    return design(name)["loading"] != "unassisted"
+    return design(name)["loading"] in ("assisted", "owned")
 
 
 def validated(name):
@@ -89,6 +90,7 @@ def test_each_set_is_named_by_its_data_loading_specification_and_fields():
         "assisted-validated-verified",
         "owned-unvalidated-unverified",
         "owned-validated-unverified",
+        "shared-unvalidated-unverified",
         "unassisted-unvalidated-unverified",
     ]
 
@@ -121,6 +123,23 @@ def test_assisted_and_owned_loading_read_the_dataset_as_galaxy_does(opened, name
         assert saved["transform"] == reference["transform"]
     else:
         assert "format" not in saved["data"] and "transform" not in saved
+
+
+def test_shared_loading_shows_the_model_the_data_source_owned_loading_attaches(opened):
+    loaded = opened("shared-unvalidated-unverified")
+    spec = {
+        "mark": "point",
+        "encoding": {"x": {"field": "col:2", "type": "quantitative"}, "y": {"field": "col:5", "type": "quantitative"}},
+    }
+    attached = answer(opened("production"), "aminoacids", spec)["saved"]["spec"]
+    for key in ("aminoacids", "deg", "penguins"):
+        context = datasets.context(loaded, next(case for case in loaded.cases if case["dataset"] == key))
+        supplied = [call for call in context if call.get("supplied")]
+        assert [call["tool"] for call in supplied] == ["vega_data_source"]
+        given = json.loads(supplied[0]["content"])["data"]
+        reference = answer(opened("production"), key, {**spec, "encoding": {}})["saved"]["spec"]
+        assert given["data"] == reference["data"] and given.get("transform") == reference.get("transform"), key
+    assert attached["transform"]
 
 
 @pytest.mark.parametrize("name", sorted(DESIGNS))
@@ -178,6 +197,7 @@ def test_the_designs_share_production_description_but_for_who_writes_data(opened
         assert shown["description"].startswith(head) and leave not in shown["description"]
         assert shown["description"].endswith(tail.split("even where its first line looks like a header. ")[1])
         assert ("Where a `data` gives no `format`" in shown["description"]) == assisted(name)
+        assert ("vega_data_source has given" in shown["description"]) == (design(name)["loading"] == "shared")
 
 
 def test_owned_validated_verified_answers_as_production(opened):

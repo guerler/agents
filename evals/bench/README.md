@@ -58,9 +58,10 @@ Production is Olit's `vega_dataset` as built. `--operation <name>` runs an opera
 
 A variant is described along three dimensions:
 
-- data loading: `unassisted`, the model writes the data source and Vega-Lite reads the file as written; `assisted`, the
-  model writes the data source and the operation fills a table source's missing format, numeric parsing and Galaxy's
-  row filter; `owned`, the model leaves `data` out and the operation attaches it, as production does;
+- data loading: `unassisted`, the model writes the data source and Vega-Lite reads the file as written; `shared`, as
+  unassisted, with the data source production attaches supplied to the model as a `vega_data_source` answer; `assisted`,
+  the model writes the data source and the operation fills a table source's missing format, numeric parsing and
+  Galaxy's row filter; `owned`, the model leaves `data` out and the operation attaches it, as production does;
 - Vega-Lite specification: `unvalidated`, or `validated`, refused where Vega-Lite does not compile it or it uses
   `selection`;
 - dataset fields: `unverified`, or `verified`, refused where it reads a column the dataset does not hold, and warned
@@ -73,6 +74,7 @@ and shares production's description but for who writes `data`.
 |---|---|---|---|---|
 | production | owned | validated | verified | one dataset |
 | `unassisted-unvalidated-unverified` | unassisted | unvalidated | unverified | one dataset |
+| `shared-unvalidated-unverified` | shared | unvalidated | unverified | one dataset |
 | `assisted-unvalidated-unverified` | assisted | unvalidated | unverified | one dataset |
 | `owned-unvalidated-unverified` | owned | unvalidated | unverified | one dataset |
 | `owned-validated-unverified` | owned | validated | unverified | one dataset |
@@ -81,7 +83,7 @@ and shares production's description but for who writes `data`.
 | `native-plain` | unassisted | unvalidated | unverified | several datasets |
 | `native-validation` | unassisted | validated | unverified | several datasets |
 | `native-loading` | assisted | unvalidated | unverified | several datasets |
-| `native-plain+info` | unassisted, with `vega_data_source`, the data source Olit derives, supplied | unvalidated | unverified | several datasets |
+| `native-plain+info` | shared | unvalidated | unverified | several datasets |
 
 ### Running
 

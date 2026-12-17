@@ -21,6 +21,12 @@
     "files": ["vega_dataset/design.ts"],
     "design": {"loading": "unassisted", "specification": "unvalidated", "fields": "unverified"}
   },
+  "shared-unvalidated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "supplied": ["vega_data_source"],
+    "design": {"loading": "shared", "specification": "unvalidated", "fields": "unverified"}
+  },
   "assisted-unvalidated-unverified": {
     "plugin": "vega",
     "files": ["vega_dataset/design.ts"],

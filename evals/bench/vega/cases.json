@@ -4275,6 +4275,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -4363,6 +4364,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -4447,6 +4449,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -4540,6 +4543,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -4703,6 +4707,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -5231,6 +5236,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",
@@ -5282,6 +5288,7 @@
             "unsupported": [
                 "production",
                 "unassisted-unvalidated-unverified",
+                "shared-unvalidated-unverified",
                 "assisted-unvalidated-unverified",
                 "owned-unvalidated-unverified",
                 "owned-validated-unverified",

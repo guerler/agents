@@ -12,7 +12,7 @@ import { isObject, read, type Json } from "./common";
 import * as vega from "./vega";
 
 type Design = {
-  loading: "unassisted" | "assisted" | "owned";
+  loading: "unassisted" | "shared" | "assisted" | "owned";
   specification: "unvalidated" | "validated";
   fields: "unverified" | "verified";
 };
@@ -20,7 +20,7 @@ type Design = {
 declare const __DESIGN__: Design;
 
 const DIMENSIONS = {
-  loading: ["unassisted", "assisted", "owned"],
+  loading: ["unassisted", "shared", "assisted", "owned"],
   specification: ["unvalidated", "validated"],
   fields: ["unverified", "verified"],
 };
@@ -32,7 +32,8 @@ for (const [dimension, values] of Object.entries(DIMENSIONS)) {
 }
 
 const owned = __DESIGN__.loading === "owned";
-const assisted = __DESIGN__.loading !== "unassisted";
+const shared = __DESIGN__.loading === "shared";
+const assisted = __DESIGN__.loading === "assisted" || owned;
 const validated = __DESIGN__.specification === "validated";
 const verified = __DESIGN__.fields === "verified";
 
@@ -58,6 +59,10 @@ const LOADED =
   "like a header. ";
 const RAW =
   "Vega-Lite reads the file as it is, so give the `format` and `parse` that match its content. ";
+const SHARED =
+  "vega_data_source has given the `data` that reads the dataset as Galaxy reads it, and the " +
+  "`transform` that keeps only the rows Galaxy counts as data, to put first in the view that " +
+  "loads it. ";
 
 function summary(): string {
   if (!production.summary.includes(LEAVE + NAMES)) {
@@ -65,7 +70,7 @@ function summary(): string {
   }
   return production.summary.replace(
     LEAVE + NAMES,
-    owned ? LEAVE + NAMES : LOAD + (assisted ? LOADED : RAW),
+    owned ? LEAVE + NAMES : LOAD + (assisted ? LOADED : shared ? SHARED : RAW),
   );
 }
 
@@ -346,4 +351,37 @@ export const vegaDatasetOp: Operation<typeof vegaInput, unknown> = {
   input: vegaInput,
   run: (input, ctx) =>
     vegaDataset(ctx, { dataset_id: input.datasetId, spec: input.spec, title: input.title }),
+};
+
+export async function vegaDataSource(ctx: GalaxyContext, a: Json): Promise<Json> {
+  const datasetId = a.dataset_id;
+  const details: Json =
+    (await read(ctx, "/api/datasets/{dataset_id}", { path: { dataset_id: datasetId } })) || {};
+  if (!details.id) {
+    throw new GalaxyValidationError(`No dataset ${quote(datasetId)} is readable.`);
+  }
+  const root = rootPath(ctx);
+  const transform = tables.isTable(details) ? kept(details) : [];
+  return {
+    data: tables.isTable(details)
+      ? vega.dataBlock(datasetId, details, root)
+      : { url: `${root}api/datasets/${segment(datasetId)}/display` },
+    ...(transform.length ? { transform } : {}),
+  };
+}
+
+const sourceInput = {
+  datasetId: z.string(),
+};
+
+export const vegaDataSourceOp: Operation<typeof sourceInput, unknown> = {
+  name: "vega_data_source",
+  domain: "datasets",
+  summary:
+    "The Vega-Lite data source that loads one Galaxy dataset as Galaxy reads it: the URL Galaxy " +
+    "serves its content at and, for a table, the format and numeric parsing its datatype and " +
+    "column types give, and the transform that keeps only the rows Galaxy counts as data, to " +
+    "put first in the view that loads it.",
+  input: sourceInput,
+  run: (input, ctx) => vegaDataSource(ctx, { dataset_id: input.datasetId }),
 };
