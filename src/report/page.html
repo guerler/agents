@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>__TITLE__</title>
 <style>
 .viz-root {
@@ -18,34 +19,6 @@
   --s4: #f2a600;
   --s5: #ee7fac;
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
-    color-scheme: dark;
-    --surface-1: #191919;
-    --page: #0b0b0b;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --grid: #303030;
-    --s1: #338ced;
-    --s2: #e76624;
-    --s3: #00a888;
-    --s4: #d28e05;
-    --s5: #e24d8b;
-  }
-}
-:root[data-theme="dark"] .viz-root {
-  color-scheme: dark;
-  --surface-1: #191919;
-  --page: #0b0b0b;
-  --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
-  --grid: #303030;
-  --s1: #338ced;
-  --s2: #e76624;
-  --s3: #00a888;
-  --s4: #d28e05;
-  --s5: #e24d8b;
-}
 body { margin: 0; background: var(--page); }
 .viz-root { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text-primary); background: var(--page); padding: 20px; max-width: 1280px; margin: 0 auto; }
 h1 { font-size: 18px; margin: 0 0 4px; }
@@ -53,6 +26,7 @@ h2 { font-size: 14px; margin: 0 0 2px; }
 .sub { color: var(--text-secondary); margin: 0 0 12px; }
 .notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
 .panel { background: var(--surface-1); border-radius: 8px; padding: 14px; }
 .panel .note { color: var(--text-secondary); margin: 0 0 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
@@ -79,7 +53,10 @@ code { font-size: 12px; }
   <ul class="notes" id="notes"></ul>
   <div class="grid">
     <div class="panel" id="bench-panel"><h2>Config bench: pass rate</h2><p class="note">Share of answers that pass, after one correction, with the 95% interval over underlying cases. Benches have different cases; compare models within a bench.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
-    <div class="panel" id="scenario-panel"><h2>Scenarios: passing per plugin</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">passed</span><span style="--c:var(--text-secondary)">not passed</span></div><svg id="scenario-chart"></svg></div>
+    <div class="stack">
+      <div class="panel" id="scenario-panel"><h2>Scenarios: passing per plugin</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">passed</span><span style="--c:var(--text-secondary)">not passed</span></div><svg id="scenario-chart"></svg></div>
+      <div class="panel" id="solved-panel"><h2>Config bench: cases solved per plugin</h2><p class="note">A case is solved when any of its runs passes with the help texts shown, as scenarios count. Bars are shares of each bench's cases.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+    </div>
     <div class="panel" id="comparison-panel"><h2>Comparisons: after minus before</h2><p class="note">Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
     <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
   </div>
@@ -254,6 +231,41 @@ function scenarioChart() {
   ).join("");
 }
 
+function solvedChart() {
+  const rows = DATA.solved;
+  if (!rows.length) {
+    document.getElementById("solved-panel").remove();
+    return;
+  }
+  legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--text-secondary)"]]);
+  const benches = [...new Set(rows.map((row) => row.bench))];
+  const width = 560, left = 190, right = 52, top = 4, barH = 9, gap = 3, groupGap = 10;
+  const heights = benches.map((bench) => rows.filter((row) => row.bench === bench).length * (barH + gap) + groupGap);
+  const plotH = heights.reduce((a, b) => a + b, 0);
+  const svg = document.getElementById("solved-chart");
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
+  const x = (v) => left + v * (width - left - right);
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: top + plotH + 14, "text-anchor": "middle" }, pct(t));
+  });
+  let y0 = top;
+  benches.forEach((bench, i) => {
+    const mine = rows.filter((row) => row.bench === bench).sort((a, b) => MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
+    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, bench);
+    mine.forEach((row, k) => {
+      const y = y0 + k * (barH + gap);
+      const share = row.passed / row.cases;
+      if (row.passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(share) - x(0) - 1, 1), height: barH, fill: modelColor(row.model), rx: 2 });
+      if (row.cases > row.passed) el(svg, "rect", { x: x(share) + (row.passed ? 1 : 0), y, width: Math.max(x(1) - x(share) - (row.passed ? 1 : 0), 1), height: barH, fill: "var(--text-secondary)", "fill-opacity": 0.45, rx: 2 });
+      el(svg, "text", { x: x(1) + 6, y: y + barH - 1, class: "ink", "font-size": 10 }, `${row.passed}/${row.cases}`);
+    });
+    const hit = el(svg, "rect", { x: 0, y: y0, width, height: heights[i], fill: "transparent" });
+    hover(hit, `<b>${escape(bench)}</b>: cases solved with help shown<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
+    y0 += heights[i];
+  });
+}
+
 function tables() {
   const bench = document.getElementById("bench-table");
   const head = ["bench", "configuration", "model", "help", "runs", "cases", "valid first", "pass", "95% CI"];
@@ -272,6 +284,7 @@ document.getElementById("sub").textContent = DATA.subtitle;
 document.getElementById("notes").innerHTML = DATA.notes.map((note) => `<li>${escape(note)}</li>`).join("");
 benchChart();
 scenarioChart();
+solvedChart();
 comparisonChart();
 helpChart();
 tables();

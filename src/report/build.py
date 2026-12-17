@@ -72,6 +72,25 @@ def provenance(run, label):
     }
 
 
+def solved(run, label, variant="full"):
+    """How many of a run's cases at least one run passed, under one help variant, as scenarios count best-of; None for
+    a run without that variant."""
+    cases = {}
+    for record in run.records:
+        if record["variant"] == variant:
+            cases[record["case"]] = cases.get(record["case"], False) or record["attempts"][-1]["passed"]
+    found = None
+    if cases:
+        found = {
+            "bench": run.meta["run"]["plugin"],
+            "label": label,
+            "model": run.model,
+            "passed": sum(cases.values()),
+            "cases": len(cases),
+        }
+    return found
+
+
 def bench_rows(run, label):
     """A run's scores per help variant, as its snapshot recorded them."""
     return [
@@ -211,11 +230,14 @@ def build(definition_path, out=OUT):
     definition_path = pathlib.Path(definition_path)
     definition = json.loads(definition_path.read_text())
     section = definition.get("bench") or {}
-    rows, helped, sources = [], [], []
+    rows, helped, sources, cases = [], [], [], []
     for entry in section.get("runs", []):
         run, parts = merged(entry["snapshot"])
         label = entry.get("label") or report.configuration(run)
         rows += bench_rows(run, label)
+        count = solved(run, label)
+        if count:
+            cases.append(count)
         sources += [provenance(part, label) for part in parts]
         effect = help_effect(run, label) if section.get("help", True) else None
         if effect:
@@ -228,6 +250,7 @@ def build(definition_path, out=OUT):
         "notes": definition.get("notes", []),
         "models": definition.get("models") or sorted({row["model"] for row in rows}),
         "bench": rows,
+        "solved": cases,
         "help": helped,
         "comparisons": comparisons,
         "sources": sources,
