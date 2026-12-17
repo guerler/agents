@@ -340,7 +340,10 @@ def build(definition_path, out=OUT):
         )
         write_csv(
             tables / "failures.csv",
-            [{"configuration": row["configuration"], "model": row["model"], **row["failures"]} for row in variants["rows"]],
+            [
+                {"configuration": row["configuration"], "model": row["model"], **row["failures"]}
+                for row in variants["rows"]
+            ],
             ["configuration", "model", "passed", *FAILURES],
         )
     if scenarios:
