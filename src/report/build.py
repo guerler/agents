@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""A report page from a definition in reports/: config bench snapshots, the comparisons between them, and scenario
+"""A report page from a definition in evals/reports/: config bench snapshots, the comparisons between them, and scenario
 results, each named explicitly, so the page shows exactly what its definition lists.
 
-    python3 src/report/build.py reports/<name>.json
+    python3 src/report/build.py evals/reports/<name>.json
 
 Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv,
 failures.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a
@@ -346,6 +346,7 @@ def build(definition_path, out=OUT):
     data = {
         "title": definition["title"],
         "subtitle": definition.get("subtitle", ""),
+        "names": definition.get("names", {}),
         "notes": definition.get("notes", []),
         "models": definition.get("models") or sorted({row["model"] for row in rows}),
         "bench": rows,
@@ -393,7 +394,7 @@ def build(definition_path, out=OUT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("definition", help="a report definition, reports/<name>.json")
+    parser.add_argument("definition", help="a report definition, evals/reports/<name>.json")
     args = parser.parse_args()
     print(f"wrote {build(args.definition)}")
 

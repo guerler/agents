@@ -9,25 +9,29 @@
 .viz-root {
   color-scheme: light;
   --surface-1: #ffffff;
-  --page: #f9f9f9;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --grid: #e7e7e7;
-  --s1: #257de0;
-  --s2: #f47230;
-  --s3: #00b894;
-  --s4: #f2a600;
-  --s5: #ee7fac;
+  --page: #f8fafc;
+  --border: #cbd5e1;
+  --heading: #1e3a5f;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --grid: #e2e8f0;
+  --rest: #b4bcc8;
+  --s1: #2a6fb0;
+  --s2: #d9822b;
+  --s3: #2a9d8f;
+  --s4: #e6a817;
+  --s5: #d6729c;
 }
 body { margin: 0; background: var(--page); }
-.viz-root { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text-primary); background: var(--page); padding: 20px; max-width: 1280px; margin: 0 auto; }
-h1 { font-size: 18px; margin: 0 0 4px; }
-h2 { font-size: 14px; margin: 0 0 2px; }
-.sub { color: var(--text-secondary); margin: 0 0 12px; }
+.viz-root { font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text-primary); background: var(--page); padding: 24px 44px 30px; max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
+h2 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
+.sub { color: var(--text-muted); margin: 0 0 12px; }
 .notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
-.panel { background: var(--surface-1); border-radius: 8px; padding: 14px; }
+.panel { background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; }
 .methods { max-width: 900px; color: var(--text-secondary); }
 .methods p { margin: 6px 0; }
 .panel .note { color: var(--text-secondary); margin: 0 0 8px; }
@@ -36,9 +40,9 @@ h2 { font-size: 14px; margin: 0 0 2px; }
 svg { width: 100%; height: auto; display: block; }
 svg text { fill: var(--text-secondary); font-size: 11px; }
 svg text.ink { fill: var(--text-primary); }
-.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
-details { margin-top: 16px; background: var(--surface-1); border-radius: 8px; padding: 12px; }
-summary { cursor: pointer; font-weight: 600; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
+details { margin-top: 16px; background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-secondary); }
 table { border-collapse: collapse; margin-top: 8px; width: 100%; }
 th, td { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
 td.num, th.num { text-align: right; }
@@ -54,20 +58,20 @@ code { font-size: 12px; }
   <p class="sub" id="sub"></p>
   <ul class="notes" id="notes"></ul>
   <div class="grid">
-    <div class="panel" id="bench-panel"><h2>Config bench: pass rate</h2><p class="note">Share of answers that pass after one correction (pass@2), with its 95% interval over underlying cases. Benches have different cases; compare models within a bench.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+    <div class="panel" id="bench-panel"><h2>Config bench: how often each model sets up a chart correctly</h2><p class="note">Share of answers that are correct, including those fixed on the second try. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
     <div class="stack">
-      <div class="panel" id="scenario-panel"><h2>Scenarios: passing per plugin</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">passed</span><span style="--c:var(--text-secondary)">not passed</span></div><svg id="scenario-chart"></svg></div>
-      <div class="panel" id="solved-panel"><h2>Config bench: cases solved per plugin</h2><p class="note">A case is solved when any of its runs passes with the help texts shown, as scenarios count. Bars are shares of each bench's cases.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+      <div class="panel" id="scenario-panel"><h2>Scenarios: tasks solved, by chart type</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">solved</span><span style="--c:var(--rest)">not solved</span></div><svg id="scenario-chart"></svg></div>
+      <div class="panel" id="solved-panel"><h2>Config bench: tests each model solved at least once</h2><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
     </div>
-    <div class="panel" id="comparison-panel"><h2 id="comparison-title"></h2><p class="note"><span id="comparison-note"></span> Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
-    <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out, 95% interval over underlying cases. Beside each, the difference, in bold where its interval excludes zero.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
     <div class="panel" id="variants-panel"><h2 id="variants-title"></h2><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
-    <div class="panel" id="failures-panel"><h2>Vega-Lite: why answers fail</h2><p class="note">Final answers per design, passed and failed by kind, as shares of all runs. An empty chart renders without data or with an error; other data plots fields or rows other than asked; rejected is a config the tool refused; declined is a wrong refusal; other misses a check.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+    <div class="panel" id="failures-panel"><h2>Config bench: why Vega-Lite answers fail, by design</h2><p class="note">Final answers per design. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+    <div class="panel" id="help-panel"><h2>Config bench: effect of showing each chart's help texts</h2><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+    <div class="panel" id="comparison-panel"><h2 id="comparison-title"></h2><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
   </div>
-  <details open id="scenario-details"><summary>Scenarios</summary><table id="scenario-table"></table></details>
-  <details><summary>Config bench table</summary><table id="bench-table"></table></details>
-  <details><summary>Runs shown</summary><table id="sources-table"></table></details>
-  <details><summary>How the intervals are computed</summary><div class="methods">
+  <details open id="scenario-details"><summary>Scenarios: all tasks</summary><table id="scenario-table"></table></details>
+  <details><summary>Config bench: all results</summary><table id="bench-table"></table></details>
+  <details><summary>Data sources</summary><table id="sources-table"></table></details>
+  <details><summary>How to read the intervals</summary><div class="methods">
     <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each; these runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates.</p>
     <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out; a difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
   </div></details>
@@ -80,6 +84,7 @@ const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"]
 const MODELS = DATA.models;
 const modelColor = (model) => COLORS[MODELS.indexOf(model) % COLORS.length];
 const tip = document.getElementById("tip");
+const named = (key) => DATA.names[key] || key;
 const pct = (v) => `${Math.round(v * 100)}%`;
 const signed = (v) => (Math.abs(v) < 0.005 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`);
 const short = (model) => model.replace(/^js2-/, "");
@@ -167,7 +172,7 @@ function benchChart() {
   legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
   const groups = [];
   DATA.bench.forEach((row) => {
-    const label = [row.bench, row.label !== "production" ? row.label : null, DATA.bench.some((other) => other.bench === row.bench && other.variant !== row.variant) ? (row.variant === "full" ? "help" : "no help") : null].filter(Boolean).join(" · ");
+    const label = [named(row.bench), row.label !== "production" ? named(row.label) : null, DATA.bench.some((other) => other.bench === row.bench && other.variant !== row.variant) ? (row.variant === "full" ? "with help" : "without help") : null].filter(Boolean).join(" · ");
     let group = groups.find((item) => item.label === label);
     if (!group) {
       group = { label, lanes: [] };
@@ -191,7 +196,7 @@ function comparisonChart() {
     label: item.title ? `${item.title} · ${short(item.model)}` : short(item.model),
     lanes: item.variants.map((variant) => ({ value: variant.d, color: colors[variant.variant] || "var(--s1)", variant, item })),
   }));
-  intervals("comparisons", groups, spread(groups), points, (lane) => `${lane.variant.variant === "full" ? "full help" : "no help"}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + `<br>passing runs ${lane.variant.before} → ${lane.variant.after} of ${lane.variant.runs}` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
+  intervals("comparisons", groups, spread(groups), points, (lane) => `${lane.variant.variant === "full" ? "with help texts" : "without help texts"}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + `<br>passing runs ${lane.variant.before} → ${lane.variant.after} of ${lane.variant.runs}` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
 }
 
 function helpChart() {
@@ -202,9 +207,9 @@ function helpChart() {
   legend("help-legend", MODELS.map((model) => [short(model), modelColor(model)]));
   const groups = [];
   DATA.help.forEach((item) => {
-    let group = groups.find((other) => other.label === item.label);
+    let group = groups.find((other) => other.label === named(item.label));
     if (!group) {
-      group = { label: item.label, lanes: [] };
+      group = { label: named(item.label), lanes: [] };
       groups.push(group);
     }
     group.lanes.push({ value: item.d, color: modelColor(item.model), item });
@@ -220,7 +225,7 @@ function scenarioChart() {
     return;
   }
   const rule = section.aggregate === "best-of" ? "passes when any of its runs passes" : "passes when all of its runs pass";
-  document.getElementById("scenario-note").textContent = `A scenario ${rule}, counting only runs graded by its newest definition.`;
+  document.getElementById("scenario-note").textContent = `A task counts as solved when ${rule.replace("passes when ", "")}. Only runs of its current version count.`;
   const families = [...new Set(section.rows.map((row) => row.family))];
   const width = 560, left = 190, right = 40, top = 4, rowH = 22, barH = 13;
   const most = Math.max(...families.map((name) => section.rows.filter((row) => row.family === name).length));
@@ -235,16 +240,16 @@ function scenarioChart() {
     const rows = section.rows.filter((row) => row.family === name);
     const passed = rows.filter((row) => row.verdict === "pass").length;
     const y = top + i * rowH + (rowH - barH) / 2;
-    el(svg, "text", { x: left - 8, y: y + barH - 2, "text-anchor": "end", class: "ink" }, name);
+    el(svg, "text", { x: left - 8, y: y + barH - 2, "text-anchor": "end", class: "ink" }, named(name));
     if (passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(passed) - x(0) - 1, 1), height: barH, fill: "var(--s3)", rx: 2 });
-    if (rows.length > passed) el(svg, "rect", { x: x(passed) + (passed ? 1 : 0), y, width: Math.max(x(rows.length) - x(passed) - (passed ? 1 : 0), 1), height: barH, fill: "var(--text-secondary)", "fill-opacity": 0.45, rx: 2 });
+    if (rows.length > passed) el(svg, "rect", { x: x(passed) + (passed ? 1 : 0), y, width: Math.max(x(rows.length) - x(passed) - (passed ? 1 : 0), 1), height: barH, fill: "var(--rest)", rx: 2 });
     el(svg, "text", { x: x(rows.length) + 6, y: y + barH - 2, class: "ink" }, `${passed}/${rows.length}`);
     const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
-    hover(hit, `<b>${escape(name)}</b>: ${passed} of ${rows.length} pass<br>` + rows.map((row) => `${row.verdict === "pass" ? "✓" : "✗"} ${escape(row.scenario)} ${row.passed}/${row.runs}`).join("<br>"));
+    hover(hit, `<b>${escape(named(name))}</b>: ${passed} of ${rows.length} pass<br>` + rows.map((row) => `${row.verdict === "pass" ? "✓" : "✗"} ${escape(row.scenario)} ${row.passed}/${row.runs}`).join("<br>"));
   });
   const head = ["scenario", "plugin", "verdict", "passing runs", "older runs left out", "definition", "why it failed"];
   document.getElementById("scenario-table").innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + section.rows.map((row) =>
-    `<tr><td><code>${escape(row.scenario)}</code></td><td>${escape(row.family)}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
+    `<tr><td><code>${escape(row.scenario)}</code></td><td>${escape(named(row.family))}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
   ).join("");
 }
 
@@ -254,7 +259,7 @@ function solvedChart() {
     document.getElementById("solved-panel").remove();
     return;
   }
-  legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--text-secondary)"]]);
+  legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
   const benches = [...new Set(rows.map((row) => row.bench))];
   const width = 560, left = 190, right = 52, top = 4, barH = 9, gap = 3, groupGap = 10;
   const heights = benches.map((bench) => rows.filter((row) => row.bench === bench).length * (barH + gap) + groupGap);
@@ -269,16 +274,16 @@ function solvedChart() {
   let y0 = top;
   benches.forEach((bench, i) => {
     const mine = rows.filter((row) => row.bench === bench).sort((a, b) => MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
-    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, bench);
+    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, named(bench));
     mine.forEach((row, k) => {
       const y = y0 + k * (barH + gap);
       const share = row.passed / row.cases;
       if (row.passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(share) - x(0) - 1, 1), height: barH, fill: modelColor(row.model), rx: 2 });
-      if (row.cases > row.passed) el(svg, "rect", { x: x(share) + (row.passed ? 1 : 0), y, width: Math.max(x(1) - x(share) - (row.passed ? 1 : 0), 1), height: barH, fill: "var(--text-secondary)", "fill-opacity": 0.45, rx: 2 });
+      if (row.cases > row.passed) el(svg, "rect", { x: x(share) + (row.passed ? 1 : 0), y, width: Math.max(x(1) - x(share) - (row.passed ? 1 : 0), 1), height: barH, fill: "var(--rest)", rx: 2 });
       el(svg, "text", { x: x(1) + 6, y: y + barH - 1, class: "ink", "font-size": 10 }, `${row.passed}/${row.cases}`);
     });
     const hit = el(svg, "rect", { x: 0, y: y0, width, height: heights[i], fill: "transparent" });
-    hover(hit, `<b>${escape(bench)}</b>: cases solved with help shown<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
+    hover(hit, `<b>${escape(named(bench))}</b>: cases solved with help shown<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
     y0 += heights[i];
   });
 }
@@ -290,7 +295,7 @@ function variantsChart() {
     return;
   }
   document.getElementById("variants-title").textContent = section.title;
-  document.getElementById("variants-note").textContent = `${section.note} Paired difference in pass from production on the cases both runs share, 95% interval over underlying cases; beside each, the difference, in bold where its interval excludes zero.`;
+  document.getElementById("variants-note").textContent = `${section.note}`;
   const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
   legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
   const baselines = {};
@@ -300,9 +305,9 @@ function variantsChart() {
       baselines[row.model] = row;
       return;
     }
-    let group = groups.find((item) => item.label === row.configuration);
+    let group = groups.find((item) => item.label === named(row.configuration));
     if (!group) {
-      group = { label: row.configuration, lanes: [] };
+      group = { label: named(row.configuration), lanes: [] };
       groups.push(group);
     }
     group.lanes.push({ value: row.d, color: modelColor(row.model), row });
@@ -319,7 +324,7 @@ function failuresChart() {
     document.getElementById("failures-panel").remove();
     return;
   }
-  const kinds = [["passed", "var(--s3)"], ["empty", "var(--s5)"], ["other data", "var(--s4)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--text-secondary)"]];
+  const kinds = [["passed", "var(--s3)"], ["other data", "var(--s4)"], ["empty", "var(--s5)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--rest)"]];
   legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
   const order = [...new Set(section.rows.map((row) => row.configuration))];
   const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
@@ -336,18 +341,18 @@ function failuresChart() {
     const total = kinds.reduce((sum, [kind]) => sum + row.failures[kind], 0);
     const y = top + i * rowH + (rowH - barH) / 2;
     const first = !i || rows[i - 1].configuration !== row.configuration;
-    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: first ? "ink" : "" }, several ? (first ? `${row.configuration} · ${short(row.model)}` : short(row.model)) : row.configuration);
+    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: first ? "ink" : "" }, several ? (first ? `${named(row.configuration)} · ${short(row.model)}` : short(row.model)) : named(row.configuration));
     let start = 0;
     kinds.forEach(([kind, color]) => {
       const share = row.failures[kind] / total;
       if (share > 0) {
-        el(svg, "rect", { x: x(start) + (start ? 1 : 0), y, width: Math.max(x(start + share) - x(start) - (start ? 1 : 0), 1), height: barH, fill: color, "fill-opacity": kind === "other" ? 0.45 : 1 });
+        el(svg, "rect", { x: x(start) + (start ? 1 : 0), y, width: Math.max(x(start + share) - x(start) - (start ? 1 : 0), 1), height: barH, fill: color });
         if (share >= 0.07) el(svg, "text", { x: x(start + share / 2), y: y + barH - 4, "text-anchor": "middle", "font-size": 10, class: "ink" }, row.failures[kind]);
       }
       start += share;
     });
     const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
-    hover(hit, `<b>${escape(row.configuration)}</b> · ${short(row.model)}, ${total} answers<br>` + kinds.map(([kind]) => `${kind}: ${row.failures[kind]} (${pct(row.failures[kind] / total)})`).join("<br>"));
+    hover(hit, `<b>${escape(named(row.configuration))}</b> · ${short(row.model)}, ${total} answers<br>` + kinds.map(([kind]) => `${kind}: ${row.failures[kind]} (${pct(row.failures[kind] / total)})`).join("<br>"));
   });
 }
 
