@@ -83,13 +83,17 @@ def nested(case):
     return config
 
 
-def built(source, beside=None):
+def built(source, beside=None, design=None):
     """An operation file bundled with Olit's helpers and galaxy-ops, as if it sat among Olit's operations, or in
-    `beside`, a folder of the checkout, such as that of the operation it replaces."""
+    `beside`, a folder of the checkout, such as that of the operation it replaces. A `design` is given to the file as
+    the constant `__DESIGN__`."""
     source = pathlib.Path(source).resolve()
-    out = BUILT / f"{source.parent.name}-{source.stem}.mjs"
+    given = json.dumps(design, sort_keys=True) if design is not None else None
+    suffix = f"-{hashlib.sha256(given.encode()).hexdigest()[:8]}" if given else ""
+    out = BUILT / f"{source.parent.name}-{source.stem}{suffix}.mjs"
     placed = [str(subject.root() / beside)] if beside else []
-    subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out), *placed], check=True)
+    env = {**os.environ, **({"BENCH_DESIGN": given} if given else {})}
+    subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out), *placed], check=True, env=env)
     return out
 
 

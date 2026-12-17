@@ -56,18 +56,38 @@ configurations that cannot serve it, with the decline that is justified for them
 Production is Olit's `vega_dataset` as built. `--operation <name>` runs an operation set from
 `operations/operations.json` in its place; everything else stays the same.
 
-| name | operation |
-|---|---|
-| `native-plain` | takes the spec as written, loading its own data |
-| `native-validation` | native-plain, refusing a spec Vega-Lite does not compile |
-| `native-loading` | native-plain, filling a table source's missing format and Galaxy's row filter from Olit's helpers |
-| `native-plain+info` | native-plain, with `vega_data_source`, the data source Olit derives, supplied for each dataset |
+A variant is described along three dimensions:
+
+- data loading: `unassisted`, the model writes the data source and Vega-Lite reads the file as written; `assisted`, the
+  model writes the data source and the operation fills a table source's missing format, numeric parsing and Galaxy's
+  row filter; `owned`, the model leaves `data` out and the operation attaches it, as production does;
+- Vega-Lite specification: `unvalidated`, or `validated`, refused where Vega-Lite does not compile it or it uses
+  `selection`;
+- dataset fields: `unverified`, or `verified`, refused where it reads a column the dataset does not hold, and warned
+  where a quantitative encoding reads a column Galaxy types as text.
+
+The sets named by their three values are `vega_dataset/design.ts` with its `design`; each charts one readable dataset,
+and shares production's description but for who writes `data`.
+
+| name | data loading | specification | fields | scope |
+|---|---|---|---|---|
+| production | owned | validated | verified | one dataset |
+| `unassisted-unvalidated-unverified` | unassisted | unvalidated | unverified | one dataset |
+| `assisted-unvalidated-unverified` | assisted | unvalidated | unverified | one dataset |
+| `owned-unvalidated-unverified` | owned | unvalidated | unverified | one dataset |
+| `owned-validated-unverified` | owned | validated | unverified | one dataset |
+| `assisted-validated-unverified` | assisted | validated | unverified | one dataset |
+| `assisted-validated-verified` | assisted | validated | verified | one dataset |
+| `native-plain` | unassisted | unvalidated | unverified | several datasets |
+| `native-validation` | unassisted | validated | unverified | several datasets |
+| `native-loading` | assisted | unvalidated | unverified | several datasets |
+| `native-plain+info` | unassisted, with `vega_data_source`, the data source Olit derives, supplied | unvalidated | unverified | several datasets |
 
 ### Running
 
 ```bash
 python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3
-python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --operation native-plain
+python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --operation assisted-validated-verified
 ```
 
 One command per configuration, all on the same commits and provider. Each writes a snapshot,

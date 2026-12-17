@@ -155,8 +155,8 @@ class Bench:
     the tool's definition and the bench's files.
 
     `operation` is an operation set from operations/operations.json, run in place of Olit's operations of the same
-    names, its files bundled `beside` the folder that entry names, if any; without one, the configuration is
-    `production`, Olit's own."""
+    names, its files bundled `beside` the folder that entry names, if any, and given its `design`; without one, the
+    configuration is `production`, Olit's own."""
 
     def __init__(self, name, operation=None):
         folder = BENCH / name
@@ -232,7 +232,10 @@ class Bench:
         self.url = json.loads(self.server.stdout.readline())["url"]
         self.plugins = self.galaxy_call("bench/plugins")
         self.show(self.plugins)
-        bundles = [built(OPERATIONS / file, operation.get("beside")) for file in operation.get("files", ())]
+        bundles = [
+            built(OPERATIONS / file, operation.get("beside"), operation.get("design"))
+            for file in operation.get("files", ())
+        ]
         self.agent = Olit(self.url, self.galaxy["urls"], bundles=bundles, shipped=self.tool.get("shipped", ()))
         self.serving = threading.Lock()
         self.files = {entry["id"]: str(entry["path"]) for entry in self.history.values() if servable(entry["shown"])}

@@ -4272,7 +4272,15 @@
             "request": "Show a scatter plot of flipper length (x) against body mass (y) from the penguins table, and next to it a bar chart of the penguin counts per island from the counts table.",
             "tags": ["native-only", "multi-dataset"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {
                 "because": [
                     [
@@ -4352,7 +4360,15 @@
             "request": "Bar chart of the number of penguins per island from the counts table, with the mean body mass per island from the penguins table as points on a second y axis.",
             "tags": ["native-only", "multi-dataset"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {
                 "because": [
                     [
@@ -4428,7 +4444,15 @@
             "request": "Map the earthquakes as circles sized by magnitude over the country outlines from the countries dataset.",
             "tags": ["native-only", "multi-dataset", "geographic"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {
                 "because": [
                     [
@@ -4513,7 +4537,15 @@
             "request": "Map the countries colored by their estimated population.",
             "tags": ["native-only", "geographic"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {
                 "because": [
                     [
@@ -4668,7 +4700,15 @@
             "request": "Histogram of the read depth, with bins of width 5.",
             "tags": ["size-boundary"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {
                 "because": [["large|size|\\b\\d+(?:\\.\\d+)? ?MB\\b|megabyte|too big|\\blines\\b|limit"]]
             },
@@ -5188,7 +5228,15 @@
             "request": "Bar chart of riders per station.",
             "tags": ["held-out"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {"because": [["geocsv|header|column|csv|named|convert", "not|cannot|can't|unable|only|no "]]},
             "right": [],
             "justified": [
@@ -5231,7 +5279,15 @@
             "request": "Line chart of loss by epoch, one line per run.",
             "tags": ["held-out"],
             "expect": "config",
-            "unsupported": ["production"],
+            "unsupported": [
+                "production",
+                "unassisted-unvalidated-unverified",
+                "assisted-unvalidated-unverified",
+                "owned-unvalidated-unverified",
+                "owned-validated-unverified",
+                "assisted-validated-unverified",
+                "assisted-validated-verified"
+            ],
             "refusal": {"because": [["json|table|tabular|column", "not|cannot|can't|unable|only|no "]]},
             "right": [],
             "justified": [{"unable": "This is a JSON dataset, not a table the tool charts."}],

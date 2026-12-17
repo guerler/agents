@@ -15,5 +15,35 @@
     "plugin": "vega",
     "files": ["vega_dataset/native-plain.ts", "vega_data_source/data-source.ts"],
     "supplied": ["vega_data_source"]
+  },
+  "unassisted-unvalidated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "unassisted", "specification": "unvalidated", "fields": "unverified"}
+  },
+  "assisted-unvalidated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "assisted", "specification": "unvalidated", "fields": "unverified"}
+  },
+  "owned-unvalidated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "owned", "specification": "unvalidated", "fields": "unverified"}
+  },
+  "owned-validated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "owned", "specification": "validated", "fields": "unverified"}
+  },
+  "assisted-validated-unverified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "assisted", "specification": "validated", "fields": "unverified"}
+  },
+  "assisted-validated-verified": {
+    "plugin": "vega",
+    "files": ["vega_dataset/design.ts"],
+    "design": {"loading": "assisted", "specification": "validated", "fields": "verified"}
   }
 }
