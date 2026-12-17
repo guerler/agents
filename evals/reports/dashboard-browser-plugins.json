@@ -13,18 +13,18 @@
         "plotly": "Plotly",
         "vega": "Vega-Lite",
         "visualizations": "Choosing a plugin",
-        "native-plain": "Unassisted, unvalidated, unverified",
-        "native-validation": "Unassisted, validated, unverified",
-        "native-loading": "Assisted, unvalidated, unverified",
-        "native-plain+info": "Shared, unvalidated, unverified",
-        "unassisted-unvalidated-unverified": "Unassisted, unvalidated, unverified",
-        "shared-unvalidated-unverified": "Shared, unvalidated, unverified",
-        "assisted-unvalidated-unverified": "Assisted, unvalidated, unverified",
-        "owned-unvalidated-unverified": "Owned, unvalidated, unverified",
-        "owned-validated-unverified": "Owned, validated, unverified",
-        "assisted-validated-unverified": "Assisted, validated, unverified",
-        "assisted-validated-verified": "Assisted, validated, verified",
-        "production": "Owned, validated, verified (Production)"
+        "native-plain": "Unassisted, Unvalidated, Unverified",
+        "native-validation": "Unassisted, Validated, Unverified",
+        "native-loading": "Assisted, Unvalidated, Unverified",
+        "native-plain+info": "Shared, Unvalidated, Unverified",
+        "unassisted-unvalidated-unverified": "Unassisted, Unvalidated, Unverified",
+        "shared-unvalidated-unverified": "Shared, Unvalidated, Unverified",
+        "assisted-unvalidated-unverified": "Assisted, Unvalidated, Unverified",
+        "controlled-unvalidated-unverified": "Controlled, Unvalidated, Unverified",
+        "controlled-validated-unverified": "Controlled, Validated, Unverified",
+        "assisted-validated-unverified": "Assisted, Validated, Unverified",
+        "assisted-validated-verified": "Assisted, Validated, Verified",
+        "production": "Controlled, Validated, Verified (Production)"
     },
     "models": ["js2-gemma-4-31b-it", "js2-gpt-oss-120b", "js2-qwen-3.8-27b"],
     "bench": {
@@ -84,7 +84,7 @@
     },
     "variants": {
         "title": "Simpler ways to build Vega-Lite charts, compared with Production",
-        "note": "Share of answers that are correct, with 95% intervals; on the right, the change against Production at the top (owned data loading, validated specification, verified fields), paired by test. The other variants are sorted by their mean success rate over the three models, highest first. Data loading: unassisted, the model writes the data source and Vega-Lite reads the file as written; shared, the model is also shown the data source Olit would attach and writes it in itself; assisted, Olit fills in the format and keeps only data rows where the model left the format out; owned, Olit attaches the data source. Specification: validated rejects charts Vega-Lite can't compile. Fields: verified rejects columns the dataset doesn't hold. Every variant charts one dataset, so the tests that combine several datasets are left out: 94 of 101 tests, 3 runs each, all on the same Olit version.",
+        "note": "Share of answers that are correct, with 95% intervals; on the right, the change against Production at the top (Controlled data loading, Validated specification, Verified fields), paired by test. The other variants are sorted by their mean success rate over the three models, highest first. Data loading: Unassisted, the model writes the data source and Vega-Lite reads the file as written; Shared, the model is also shown the data source Olit would attach and writes it in itself; Assisted, Olit fills in the format and keeps only data rows where the model left the format out; Controlled, Olit attaches the data source. Specification: Validated rejects charts Vega-Lite can't compile. Fields: Verified rejects columns the dataset doesn't hold. Every variant charts one dataset, so the tests that combine several datasets are left out: 94 of 101 tests, 3 runs each, all on the same Olit version.",
         "scope": "supported",
         "sets": [
             {
@@ -93,8 +93,8 @@
                     "2026-12-17T145959255-vega@unassisted-unvalidated-unverified-js2-gpt-oss-120b",
                     "2026-12-17T151121431-vega@shared-unvalidated-unverified-js2-gpt-oss-120b",
                     "2026-12-17T152307554-vega@assisted-unvalidated-unverified-js2-gpt-oss-120b",
-                    "2026-12-17T153423786-vega@owned-unvalidated-unverified-js2-gpt-oss-120b",
-                    "2026-12-17T154539766-vega@owned-validated-unverified-js2-gpt-oss-120b",
+                    "2026-12-17T153423786-vega@controlled-unvalidated-unverified-js2-gpt-oss-120b",
+                    "2026-12-17T154539766-vega@controlled-validated-unverified-js2-gpt-oss-120b",
                     "2026-12-17T155807278-vega@assisted-validated-unverified-js2-gpt-oss-120b",
                     "2026-12-17T161051390-vega@assisted-validated-verified-js2-gpt-oss-120b"
                 ]
@@ -105,8 +105,8 @@
                     "2026-12-17T150104145-vega@unassisted-unvalidated-unverified-js2-gemma-4-31b-it",
                     "2026-12-17T151755815-vega@shared-unvalidated-unverified-js2-gemma-4-31b-it",
                     "2026-12-17T154627011-vega@assisted-unvalidated-unverified-js2-gemma-4-31b-it",
-                    "2026-12-17T160248948-vega@owned-unvalidated-unverified-js2-gemma-4-31b-it",
-                    "2026-12-17T161559601-vega@owned-validated-unverified-js2-gemma-4-31b-it",
+                    "2026-12-17T160248948-vega@controlled-unvalidated-unverified-js2-gemma-4-31b-it",
+                    "2026-12-17T161559601-vega@controlled-validated-unverified-js2-gemma-4-31b-it",
                     "2026-12-17T163120061-vega@assisted-validated-unverified-js2-gemma-4-31b-it",
                     "2026-12-17T164632720-vega@assisted-validated-verified-js2-gemma-4-31b-it"
                 ]
@@ -117,8 +117,8 @@
                     "2026-12-17T150434031-vega@unassisted-unvalidated-unverified-js2-qwen-3.8-27b",
                     "2026-12-17T152152722-vega@shared-unvalidated-unverified-js2-qwen-3.8-27b",
                     "2026-12-17T154057413-vega@assisted-unvalidated-unverified-js2-qwen-3.8-27b",
-                    "2026-12-17T155841175-vega@owned-unvalidated-unverified-js2-qwen-3.8-27b",
-                    "2026-12-17T161336267-vega@owned-validated-unverified-js2-qwen-3.8-27b",
+                    "2026-12-17T155841175-vega@controlled-unvalidated-unverified-js2-qwen-3.8-27b",
+                    "2026-12-17T161336267-vega@controlled-validated-unverified-js2-qwen-3.8-27b",
                     "2026-12-17T163233559-vega@assisted-validated-unverified-js2-qwen-3.8-27b",
                     "2026-12-17T165446544-vega@assisted-validated-verified-js2-qwen-3.8-27b"
                 ]

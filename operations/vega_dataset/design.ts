@@ -12,7 +12,7 @@ import { isObject, read, type Json } from "./common";
 import * as vega from "./vega";
 
 type Design = {
-  loading: "unassisted" | "shared" | "assisted" | "owned";
+  loading: "unassisted" | "shared" | "assisted" | "controlled";
   specification: "unvalidated" | "validated";
   fields: "unverified" | "verified";
 };
@@ -20,7 +20,7 @@ type Design = {
 declare const __DESIGN__: Design;
 
 const DIMENSIONS = {
-  loading: ["unassisted", "shared", "assisted", "owned"],
+  loading: ["unassisted", "shared", "assisted", "controlled"],
   specification: ["unvalidated", "validated"],
   fields: ["unverified", "verified"],
 };
@@ -31,9 +31,9 @@ for (const [dimension, values] of Object.entries(DIMENSIONS)) {
   }
 }
 
-const owned = __DESIGN__.loading === "owned";
+const controlled = __DESIGN__.loading === "controlled";
 const shared = __DESIGN__.loading === "shared";
-const assisted = __DESIGN__.loading === "assisted" || owned;
+const assisted = __DESIGN__.loading === "assisted" || controlled;
 const validated = __DESIGN__.specification === "validated";
 const verified = __DESIGN__.fields === "verified";
 
@@ -70,7 +70,7 @@ function summary(): string {
   }
   return production.summary.replace(
     LEAVE + NAMES,
-    owned ? LEAVE + NAMES : LOAD + (assisted ? LOADED : shared ? SHARED : RAW),
+    controlled ? LEAVE + NAMES : LOAD + (assisted ? LOADED : shared ? SHARED : RAW),
   );
 }
 
@@ -171,7 +171,7 @@ function checkReadable(details: Json): void {
   }
 }
 
-function ownedSpec(datasetId: string, given: Json, details: Json, root: string): Json {
+function controlledSpec(datasetId: string, given: Json, details: Json, root: string): Json {
   if ("transform" in given && !Array.isArray(given.transform)) {
     refuse("`transform` has to be a list of transform steps.");
   }
@@ -312,8 +312,8 @@ export async function vegaDataset(ctx: GalaxyContext, a: Json): Promise<Json> {
     refuse("`spec` has to be a Vega-Lite specification object.");
   }
   const root = rootPath(ctx);
-  const { spec, byColumnNames } = owned
-    ? { spec: ownedSpec(datasetId, a.spec, details, root), byColumnNames: true }
+  const { spec, byColumnNames } = controlled
+    ? { spec: controlledSpec(datasetId, a.spec, details, root), byColumnNames: true }
     : writtenSpec(datasetId, a.spec, details, root);
   if (validated) {
     const { problems } = vega.compiled(spec);

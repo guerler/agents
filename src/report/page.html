@@ -112,7 +112,6 @@ const rank = (bench) => (BENCH_ORDER.includes(bench) ? BENCH_ORDER.indexOf(bench
 const tip = document.getElementById("tip");
 const named = (key) => DATA.names[key] || key;
 const pct = (v) => `${Math.round(v * 100)}%`;
-const signed = (v) => (Math.abs(v) < 0.005 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`);
 const short = (model) => model.replace(/^js2-/, "");
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -187,6 +186,11 @@ function intervals(id, groups, domain, format, describe, left = 190, annotate = 
   });
 }
 
+function rates(groups) {
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  return [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)];
+}
+
 function spread(groups) {
   const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
   return [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(0, Math.ceil(Math.max(...values) * 10) / 10)];
@@ -214,8 +218,7 @@ function benchChart() {
     }
     group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
   });
-  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
-  intervals("bench", groups, [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
+  intervals("bench", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
 }
 
 function comparisonChart() {
@@ -338,19 +341,19 @@ function variantsChart() {
     label: named(configuration),
     lanes: section.rows.filter((row) => row.configuration === configuration).map((row) => ({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row })),
   }));
-  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
-  intervals("variants", groups, [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)], pct, (lane) => {
+  intervals("variants", groups, rates(groups), pct, (lane) => {
     const row = lane.row;
     return `${short(row.model)}: ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)}), ${row.runs} runs of ${row.cases} cases` + (row.d ? `<br>against Production: ${gain(row.d[0])} (${gain(row.d[1])} to ${gain(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "<br>Production") + (row.unformatted !== null && row.unformatted !== undefined ? `<br>the model left the data format out in ${pct(row.unformatted)} of answers` : "");
   }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
 }
 
+function meanPass(rows) {
+  return rows.reduce((sum, row) => sum + row.pass, 0) / rows.length;
+}
+
 function benchOrder() {
   const rows = DATA.bench.filter((row) => row.variant === "full");
-  const mean = (bench) => {
-    const mine = rows.filter((row) => row.bench === bench);
-    return mine.reduce((sum, row) => sum + row.pass, 0) / mine.length;
-  };
+  const mean = (bench) => meanPass(rows.filter((row) => row.bench === bench));
   const benches = [...new Set(rows.map((row) => row.bench))];
   return [...benches.filter((bench) => bench === "visualizations"), ...benches.filter((bench) => bench !== "visualizations").sort((a, b) => mean(b) - mean(a))];
 }
@@ -358,10 +361,7 @@ function benchOrder() {
 function variantOrder(rows) {
   const order = [...new Set(rows.map((row) => row.configuration))];
   const baselines = new Set(rows.filter((row) => !row.d).map((row) => row.configuration));
-  const mean = (configuration) => {
-    const mine = rows.filter((row) => row.configuration === configuration);
-    return mine.reduce((sum, row) => sum + row.pass, 0) / mine.length;
-  };
+  const mean = (configuration) => meanPass(rows.filter((row) => row.configuration === configuration));
   const variants = order.filter((configuration) => !baselines.has(configuration)).sort((a, b) => mean(b) - mean(a));
   return [...order.filter((configuration) => baselines.has(configuration)), ...variants];
 }

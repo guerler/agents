@@ -32,15 +32,15 @@
     "files": ["vega_dataset/design.ts"],
     "design": {"loading": "assisted", "specification": "unvalidated", "fields": "unverified"}
   },
-  "owned-unvalidated-unverified": {
+  "controlled-unvalidated-unverified": {
     "plugin": "vega",
     "files": ["vega_dataset/design.ts"],
-    "design": {"loading": "owned", "specification": "unvalidated", "fields": "unverified"}
+    "design": {"loading": "controlled", "specification": "unvalidated", "fields": "unverified"}
   },
-  "owned-validated-unverified": {
+  "controlled-validated-unverified": {
     "plugin": "vega",
     "files": ["vega_dataset/design.ts"],
-    "design": {"loading": "owned", "specification": "validated", "fields": "unverified"}
+    "design": {"loading": "controlled", "specification": "validated", "fields": "unverified"}
   },
   "assisted-validated-unverified": {
     "plugin": "vega",

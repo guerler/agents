@@ -144,10 +144,14 @@ def help_effect(run, label):
     return effect
 
 
-def comparison(entry, outside=()):
+def comparison(entry):
+    """After minus before per help variant for a pair of snapshots a definition names."""
+    return compared(snapshot(entry["before"]), snapshot(entry["after"]), entry.get("title", ""))
+
+
+def compared(before, after, title="", outside=()):
     """After minus before per help variant, over the cases both ran with the same definition, leaving out the
     underlying cases in `outside`."""
-    before, after = snapshot(entry["before"]), snapshot(entry["after"])
     defined_before, defined_after = before.definitions(), after.definitions()
     shared = {r["case"] for r in before.records} & {r["case"] for r in after.records}
     shared = {case for case in shared if stats.underlying(case) not in outside}
@@ -177,7 +181,7 @@ def comparison(entry, outside=()):
                 }
             )
     return {
-        "title": entry.get("title", ""),
+        "title": title,
         "before": before.name,
         "after": after.name,
         "model": after.model,
@@ -204,13 +208,21 @@ def failure(attempt):
     return kind
 
 
+def scored(run, outside=()):
+    """A run's records the bench scores, leaving out the underlying cases in `outside`."""
+    return [
+        record
+        for record in run.records
+        if not record["environment"] and stats.underlying(record["case"]) not in outside
+    ]
+
+
 def failures(run, outside=()):
     """How many final answers of a run passed, and how many failed by each kind."""
     counts = dict.fromkeys(("passed", *FAILURES), 0)
-    for record in run.records:
-        if not record["environment"] and stats.underlying(record["case"]) not in outside:
-            last = record["attempts"][-1]
-            counts["passed" if last["passed"] else failure(last)] += 1
+    for record in scored(run, outside):
+        last = record["attempts"][-1]
+        counts["passed" if last["passed"] else failure(last)] += 1
     return counts
 
 
@@ -240,13 +252,12 @@ def unformatted(run, outside=()):
     """The share of final answers loading the dataset that leave a data format out, where assisted loading fills it
     in, or None when no answer loads it."""
     counted = []
-    for record in run.records:
-        if not record["environment"] and stats.underlying(record["case"]) not in outside:
-            answer = record["attempts"][-1].get("answer")
-            spec = answer.get("spec") if isinstance(answer, dict) else None
-            loaded = data_blocks(spec)
-            if loaded:
-                counted.append(any(not isinstance(data.get("format"), dict) for data in loaded))
+    for record in scored(run, outside):
+        answer = record["attempts"][-1].get("answer")
+        spec = answer.get("spec") if isinstance(answer, dict) else None
+        loaded = data_blocks(spec)
+        if loaded:
+            counted.append(any(not isinstance(data.get("format"), dict) for data in loaded))
     return sum(counted) / len(counted) if counted else None
 
 
@@ -256,19 +267,21 @@ def configurations(section):
     rows, sources = [], []
     supported = section.get("scope") == "supported"
     for group in section.get("sets", []):
-        names = [group["baseline"], *group["runs"]]
+        baseline = snapshot(group["baseline"])
+        runs = [baseline, *(snapshot(name) for name in group["runs"])]
         outside = set()
         if supported:
-            for name in names:
-                outside |= stats.unsupported(snapshot(name).meta["cases"])
-        for name in names:
-            run = snapshot(name)
+            for run in runs:
+                outside |= stats.unsupported(run.meta["cases"])
+        for run in runs:
             label = report.configuration(run)
             sources.append(provenance(run, label))
             first = next(row for row in stats.summarize(run.records, bench.VARIANTS, outside) if row["runs"])
             scoped = first["scopes"]["supported" if supported else "all"]
-            paired = comparison({"title": label, "before": group["baseline"], "after": name}, outside)
-            shared = next((item for item in paired["variants"] if item["variant"] == first["variant"]), None)
+            paired = None if run is baseline else compared(baseline, run, label, outside)
+            shared = None
+            if paired:
+                shared = next((item for item in paired["variants"] if item["variant"] == first["variant"]), None)
             rows.append(
                 {
                     "configuration": label,
@@ -279,9 +292,9 @@ def configurations(section):
                     "pass": scoped["pass"],
                     "lo": scoped["pass_95ci"][0],
                     "hi": scoped["pass_95ci"][1],
-                    "d": shared["d"] if shared and name != group["baseline"] else None,
+                    "d": shared["d"] if shared else None,
                     "paired": shared["cases"] if shared else 0,
-                    "changed": paired["changed"],
+                    "changed": paired["changed"] if paired else 0,
                     "failures": failures(run, outside),
                     "unformatted": unformatted(run, outside) if assisted(run) else None,
                 }
@@ -417,8 +430,25 @@ def build(definition_path, out=OUT):
     if variants:
         write_csv(
             tables / "variants.csv",
-            variants["rows"],
-            ["configuration", "model", "variant", "runs", "cases", "pass", "lo", "hi", "paired"],
+            [
+                {**row, **dict(zip(("change", "change_lo", "change_hi"), row["d"] or (None, None, None)))}
+                for row in variants["rows"]
+            ],
+            [
+                "configuration",
+                "model",
+                "variant",
+                "runs",
+                "cases",
+                "pass",
+                "lo",
+                "hi",
+                "paired",
+                "change",
+                "change_lo",
+                "change_hi",
+                "unformatted",
+            ],
         )
         write_csv(
             tables / "failures.csv",
