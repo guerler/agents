@@ -1,11 +1,25 @@
 {
-    "title": "Browser plugins: configuring Galaxy visualizations with Olit",
-    "subtitle": "Config bench and end-to-end scenarios for igv, kepler, ngl, plotly and Vega-Lite, and the choice of a visualization.",
+    "title": "Configuring Galaxy visualizations with Olit",
+    "subtitle": "How reliably language models set up Galaxy visualizations (IGV, Kepler.gl, NGL, Plotly, Vega-Lite) through Olit.",
     "notes": [
-        "Local Galaxy and Jetstream2 models; config bench 3 runs per case with and without the plugin help texts, scenarios 3 runs each on gpt-oss-120b with up to 3 reruns.",
-        "IGV runs show the entry template of Olit 55aa9243; the comparison shows the change from the template before it.",
-        "Vega runs use Olit 7a8c8e65, which refuses a transform that is not a list."
+        "Config bench: each test asks a model for one chart and runs 3 times. Olit checks every answer, and a rejected one gets one more try.",
+        "Scenarios: complete, realistic tasks in a local Galaxy, 3 runs each on gpt-oss-120b. All models run on Jetstream2.",
+        "Changes are shown in percentage points with 95% intervals; bold where the interval excludes zero. The intervals are explained at the bottom."
     ],
+    "names": {
+        "igv": "IGV",
+        "kepler": "Kepler.gl",
+        "ngl": "NGL",
+        "plotly": "Plotly",
+        "vega": "Vega-Lite",
+        "visualizations": "Choosing a chart",
+        "general": "Choosing a chart",
+        "native-plain": "Plain",
+        "native-validation": "Validated",
+        "native-loading": "With loading",
+        "native-plain+info": "Plain with source info",
+        "production": "Olit's builder"
+    },
     "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"],
     "bench": {
         "runs": [
@@ -44,8 +58,8 @@
             }
         ],
         "comparisons": {
-            "title": "IGV entry template fix: after minus before",
-            "note": "Olit's config template showed a dataset input such as IGV's genome as a bare id placeholder, where Galaxy Charts expects an object; it now shows {id: \"<from get_visualization_options>\"} (Olit 55aa9243). Beside each, the difference, in bold where its interval excludes zero.",
+            "title": "Config bench: effect of fixing how IGV's data inputs are described",
+            "note": "Olit described data inputs such as IGV's genome as a plain id instead of {id: …}. Change in success rate after the fix; gemma had copied the old description literally.",
             "pairs": [
                 {
                     "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b",
@@ -63,8 +77,8 @@
         }
     },
     "variants": {
-        "title": "Vega-Lite: vega_dataset designs",
-        "note": "Olit's vega_dataset (production) against operation sets run in its place: native-plain takes the spec as written, native-validation also refuses a spec Vega-Lite does not compile, native-loading also fills in the data format, native-plain+info also supplies the data source Olit derives. All on gpt-oss-120b, Olit eb042108, bench 69abe42, 2026-12-13.",
+        "title": "Config bench: simpler ways to build Vega-Lite charts, compared with Olit's",
+        "note": "Change in success rate when Olit's chart builder is replaced by a simpler design. Plain uses the chart as written; validated also rejects charts that don't compile; with loading also fills in the data format; plain with source info also passes where the data comes from. gpt-oss ran on an earlier Olit version.",
         "sets": [
             {
                 "baseline": "2026-12-13T152836611-vega-js2-gpt-oss-120b",
