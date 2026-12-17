@@ -1,0 +1,6 @@
+configuration,model,variant,runs,cases,pass,lo,hi,paired
+production,js2-gpt-oss-120b,full,285,95,0.6,0.502,0.692,95
+native-plain,js2-gpt-oss-120b,full,285,95,0.4666666666666667,0.372,0.562,95
+native-validation,js2-gpt-oss-120b,full,285,95,0.4421052631578947,0.354,0.535,95
+native-loading,js2-gpt-oss-120b,full,285,95,0.5228070175438596,0.423,0.615,95
+native-plain+info,js2-gpt-oss-120b,full,285,95,0.5298245614035088,0.435,0.617,95

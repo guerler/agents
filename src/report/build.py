@@ -4,7 +4,8 @@ results, each named explicitly, so the page shows exactly what its definition li
 
     python3 src/report/build.py reports/<name>.json
 
-Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv and scenarios.csv. Bench
+Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv and
+scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a baseline. Bench
 scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs graded by its
 newest definition in the snapshots, and says when that differs from the scenario as it is now.
 """
@@ -154,6 +155,37 @@ def comparison(entry):
     }
 
 
+def configurations(section):
+    """Each configuration of a bench, such as an operation set in place of production, with its pass rate and, for
+    all but a set's baseline, the paired difference from that baseline; and the runs shown."""
+    rows, sources = [], []
+    for group in section.get("sets", []):
+        names = [group["baseline"], *group["runs"]]
+        for name in names:
+            run = snapshot(name)
+            label = report.configuration(run)
+            sources.append(provenance(run, label))
+            first = next(row for row in stats.summarize(run.records, bench.VARIANTS) if row["runs"])
+            paired = comparison({"title": label, "before": group["baseline"], "after": name})
+            shared = next((item for item in paired["variants"] if item["variant"] == first["variant"]), None)
+            rows.append(
+                {
+                    "configuration": label,
+                    "model": run.model,
+                    "variant": first["variant"],
+                    "runs": first["runs"],
+                    "cases": first["cases"],
+                    "pass": first["pass"],
+                    "lo": first["pass_95ci"][0],
+                    "hi": first["pass_95ci"][1],
+                    "d": shared["d"] if shared and name != group["baseline"] else None,
+                    "paired": shared["cases"] if shared else 0,
+                    "changed": paired["changed"],
+                }
+            )
+    return {"title": section.get("title", ""), "note": section.get("note", ""), "rows": rows}, sources
+
+
 def selected(name, include, exclude):
     included = not include or any(fnmatch.fnmatch(name, pattern) for pattern in include)
     return included and not any(fnmatch.fnmatch(name, pattern) for pattern in exclude)
@@ -243,6 +275,8 @@ def build(definition_path, out=OUT):
         if effect:
             helped.append(effect)
     comparisons = [comparison(entry) for entry in section.get("comparisons", [])]
+    variants, shown = configurations(definition["variants"]) if definition.get("variants") else (None, [])
+    sources += shown
     scenarios = scenario_rows(definition["scenarios"], current_digests()) if definition.get("scenarios") else None
     data = {
         "title": definition["title"],
@@ -253,6 +287,7 @@ def build(definition_path, out=OUT):
         "solved": cases,
         "help": helped,
         "comparisons": comparisons,
+        "variants": variants,
         "sources": sources,
         "scenarios": scenarios,
     }
@@ -268,6 +303,12 @@ def build(definition_path, out=OUT):
         rows,
         ["bench", "label", "model", "variant", "runs", "cases", "valid1", "pass", "lo", "hi"],
     )
+    if variants:
+        write_csv(
+            tables / "variants.csv",
+            variants["rows"],
+            ["configuration", "model", "variant", "runs", "cases", "pass", "lo", "hi", "paired"],
+        )
     if scenarios:
         write_csv(
             tables / "scenarios.csv",

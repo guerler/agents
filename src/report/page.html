@@ -59,6 +59,7 @@ code { font-size: 12px; }
     </div>
     <div class="panel" id="comparison-panel"><h2>Comparisons: after minus before</h2><p class="note">Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
     <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+    <div class="panel" id="variants-panel"><h2 id="variants-title"></h2><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
   </div>
   <details open id="scenario-details"><summary>Scenarios</summary><table id="scenario-table"></table></details>
   <details><summary>Config bench table</summary><table id="bench-table"></table></details>
@@ -105,8 +106,8 @@ function legend(id, entries) {
   });
 }
 
-function intervals(id, groups, domain, format, describe, left = 190) {
-  const width = 560, right = 20, top = 4, laneH = 11, gap = 10;
+function intervals(id, groups, domain, format, describe, left = 190, annotate = null) {
+  const width = 560, right = annotate ? 78 : 20, top = 4, laneH = 11, gap = 10;
   const heights = groups.map((group) => Math.max(group.lanes.length * laneH, 14) + gap);
   const plotH = heights.reduce((a, b) => a + b, 0);
   const svg = document.getElementById(id);
@@ -131,6 +132,8 @@ function intervals(id, groups, domain, format, describe, left = 190) {
       const [mean, a, b] = lane.value;
       el(svg, "line", { x1: x(a), x2: x(b), y1: y, y2: y, stroke: lane.color, "stroke-width": 2, "stroke-linecap": "round" });
       el(svg, "circle", { cx: x(mean), cy: y, r: 4, fill: lane.color, stroke: "var(--surface-1)", "stroke-width": 2 });
+      const note = annotate && annotate(lane);
+      if (note) el(svg, "text", { x: width - right + 8, y: y + 4, "font-size": 10, class: note[1] ? "ink" : "" }, note[0]);
     });
     const hit = el(svg, "rect", { x: 0, y: y0, width, height: h, fill: "transparent" });
     hover(hit, `<b>${escape(group.label)}</b><br>` + group.lanes.map(describe).join("<br>"));
@@ -266,6 +269,29 @@ function solvedChart() {
   });
 }
 
+function variantsChart() {
+  const section = DATA.variants;
+  if (!section) {
+    document.getElementById("variants-panel").remove();
+    return;
+  }
+  document.getElementById("variants-title").textContent = section.title;
+  document.getElementById("variants-note").textContent = `${section.note} Pass rate with its 95% interval; beside each, the paired difference from the baseline on the cases both share, in dark text where its interval excludes zero.`;
+  const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
+  legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  section.rows.forEach((row) => {
+    let group = groups.find((item) => item.label === row.configuration);
+    if (!group) {
+      group = { label: row.configuration, lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+  });
+  const difference = (row) => (row.d ? `${signed(row.d[0])} (${signed(row.d[1])} to ${signed(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "baseline");
+  intervals("variants", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases<br>against the baseline: ${difference(lane.row)}`, 190, (lane) => (lane.row.d ? [`Δ ${signed(lane.row.d[0])}`, lane.row.d[1] > 0 || lane.row.d[2] < 0] : ["baseline", false]));
+}
+
 function tables() {
   const bench = document.getElementById("bench-table");
   const head = ["bench", "configuration", "model", "help", "runs", "cases", "valid first", "pass", "95% CI"];
@@ -287,6 +313,7 @@ scenarioChart();
 solvedChart();
 comparisonChart();
 helpChart();
+variantsChart();
 tables();
 </script>
 </body>

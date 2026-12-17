@@ -61,6 +61,21 @@
             }
         ]
     },
+    "variants": {
+        "title": "Vega-Lite: vega_dataset designs",
+        "note": "Olit's vega_dataset (production) against operation sets run in its place: native-plain takes the spec as written, native-validation also refuses a spec Vega-Lite does not compile, native-loading also fills in the data format, native-plain+info also supplies the data source Olit derives. All on gpt-oss-120b, Olit eb042108, bench 69abe42, 2026-12-13.",
+        "sets": [
+            {
+                "baseline": "2026-12-13T152836611-vega-js2-gpt-oss-120b",
+                "runs": [
+                    "2026-12-13T154049655-vega@native-plain-js2-gpt-oss-120b",
+                    "2026-12-13T155029897-vega@native-validation-js2-gpt-oss-120b",
+                    "2026-12-13T160104920-vega@native-loading-js2-gpt-oss-120b",
+                    "2026-12-13T161043770-vega@native-plain+info-js2-gpt-oss-120b"
+                ]
+            }
+        ]
+    },
     "scenarios": {
         "snapshots": ["2026-12-17T024430309"],
         "aggregate": "best-of",
