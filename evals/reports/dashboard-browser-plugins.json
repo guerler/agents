@@ -2,8 +2,8 @@
     "title": "Configuring Galaxy visualizations with Olit",
     "subtitle": "How reliably language models set up Galaxy visualizations (IGV, Kepler.gl, NGL, Plotly, Vega-Lite) through Olit.",
     "notes": [
-        "Config bench: each test asks a model for one chart and runs 3 times. Olit checks every answer, and a rejected one gets one more try.",
         "Scenarios: complete, realistic tasks in a local Galaxy, 3 runs each on gpt-oss-120b. All models run on Jetstream2.",
+        "Config bench: each test asks a model for one chart and runs 3 times. Olit checks every answer, and a rejected one gets one more try.",
         "Changes are shown in percentage points with 95% intervals; bold where the interval excludes zero. The intervals are explained at the bottom."
     ],
     "names": {
@@ -58,7 +58,7 @@
             }
         ],
         "comparisons": {
-            "title": "Config bench: effect of fixing how IGV's data inputs are described",
+            "title": "Effect of fixing how IGV's data inputs are described",
             "note": "Olit described data inputs such as IGV's genome as a plain id instead of {id: …}. Change in success rate after the fix; gemma had copied the old description literally.",
             "pairs": [
                 {
@@ -77,8 +77,8 @@
         }
     },
     "variants": {
-        "title": "Config bench: simpler ways to build Vega-Lite charts, compared with Olit's",
-        "note": "Change in success rate when Olit's chart builder is replaced by a simpler design. Plain uses the chart as written; validated also rejects charts that don't compile; with loading also fills in the data format; plain with source info also passes where the data comes from. gpt-oss ran on an earlier Olit version.",
+        "title": "Simpler ways to build Vega-Lite charts, compared with Olit's",
+        "note": "Change in success rate when Olit's chart builder is replaced by a simpler design. Plain uses the chart as written; validated also rejects charts that don't compile; with loading also fills in the data format; plain with source info also passes where the data comes from. Each model is compared with its own run of Olit's builder; gpt-oss ran on an earlier Olit version than gemma and qwen.",
         "sets": [
             {
                 "baseline": "2026-12-13T152836611-vega-js2-gpt-oss-120b",
@@ -88,11 +88,29 @@
                     "2026-12-13T160104920-vega@native-loading-js2-gpt-oss-120b",
                     "2026-12-13T161043770-vega@native-plain+info-js2-gpt-oss-120b"
                 ]
+            },
+            {
+                "baseline": "2026-12-17T114435344-vega-js2-gemma-4-31b-it",
+                "runs": [
+                    "2026-12-17T120631600-vega@native-plain-js2-gemma-4-31b-it",
+                    "2026-12-17T121723567-vega@native-validation-js2-gemma-4-31b-it",
+                    "2026-12-17T123446680-vega@native-loading-js2-gemma-4-31b-it",
+                    "2026-12-17T124945875-vega@native-plain+info-js2-gemma-4-31b-it"
+                ]
+            },
+            {
+                "baseline": "2026-12-17T114435344-vega-js2-qwen-3.8-27b",
+                "runs": [
+                    "2026-12-17T120833948-vega@native-plain-js2-qwen-3.8-27b",
+                    "2026-12-17T123202994-vega@native-validation-js2-qwen-3.8-27b",
+                    "2026-12-17T125804525-vega@native-loading-js2-qwen-3.8-27b",
+                    "2026-12-17T132507417-vega@native-plain+info-js2-qwen-3.8-27b"
+                ]
             }
         ]
     },
     "scenarios": {
-        "snapshots": ["2026-12-17T024430309"],
+        "snapshots": ["2026-12-17T024430309-js2-gpt-oss-120b"],
         "aggregate": "best-of",
         "include": ["viz-*", "vega-*"],
         "groups": {

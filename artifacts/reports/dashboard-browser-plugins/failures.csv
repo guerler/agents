@@ -4,3 +4,13 @@ native-plain,js2-gpt-oss-120b,133,82,54,0,0,16
 native-validation,js2-gpt-oss-120b,126,67,71,5,0,16
 native-loading,js2-gpt-oss-120b,149,68,53,0,0,15
 native-plain+info,js2-gpt-oss-120b,151,68,55,0,0,11
+production,js2-gemma-4-31b-it,196,3,52,33,10,9
+native-plain,js2-gemma-4-31b-it,93,156,44,0,0,10
+native-validation,js2-gemma-4-31b-it,102,142,46,1,0,12
+native-loading,js2-gemma-4-31b-it,139,105,48,0,1,10
+native-plain+info,js2-gemma-4-31b-it,132,109,52,0,0,10
+production,js2-qwen-3.8-27b,149,15,72,42,17,8
+native-plain,js2-qwen-3.8-27b,78,165,51,0,0,9
+native-validation,js2-qwen-3.8-27b,97,109,51,38,1,7
+native-loading,js2-qwen-3.8-27b,123,127,40,0,1,12
+native-plain+info,js2-qwen-3.8-27b,137,96,63,0,0,7

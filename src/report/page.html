@@ -26,11 +26,11 @@
 body { margin: 0; background: var(--page); }
 .viz-root { font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text-primary); background: var(--page); padding: 24px 44px 30px; max-width: 1280px; margin: 0 auto; }
 h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
-h2 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
+h2.section { font-size: 17px; font-weight: 700; margin: 28px 0 12px; color: var(--heading); }
+h3 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
 .sub { color: var(--text-muted); margin: 0 0 12px; }
 .notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
-.stack { display: flex; flex-direction: column; gap: 16px; }
 .panel { background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; }
 .methods { max-width: 900px; color: var(--text-secondary); }
 .methods p { margin: 6px 0; }
@@ -41,7 +41,7 @@ svg { width: 100%; height: auto; display: block; }
 svg text { fill: var(--text-secondary); font-size: 11px; }
 svg text.ink { fill: var(--text-primary); }
 .tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
-details { margin-top: 16px; background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+details { margin-top: 12px; background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; }
 summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-secondary); }
 table { border-collapse: collapse; margin-top: 8px; width: 100%; }
 th, td { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
@@ -57,24 +57,33 @@ code { font-size: 12px; }
   <h1 id="title"></h1>
   <p class="sub" id="sub"></p>
   <ul class="notes" id="notes"></ul>
-  <div class="grid">
-    <div class="panel" id="bench-panel"><h2>Config bench: how often each model sets up a chart correctly</h2><p class="note">Share of answers that are correct, including those fixed on the second try. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
-    <div class="stack">
-      <div class="panel" id="scenario-panel"><h2>Scenarios: tasks solved, by chart type</h2><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">solved</span><span style="--c:var(--rest)">not solved</span></div><svg id="scenario-chart"></svg></div>
-      <div class="panel" id="solved-panel"><h2>Config bench: tests each model solved at least once</h2><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+  <section id="scenario-section">
+    <h2 class="section">Scenarios</h2>
+    <div class="grid">
+      <div class="panel" id="scenario-panel"><h3>Tasks solved, by chart type</h3><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">solved</span><span style="--c:var(--rest)">not solved</span></div><svg id="scenario-chart"></svg></div>
     </div>
-    <div class="panel" id="variants-panel"><h2 id="variants-title"></h2><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
-    <div class="panel" id="failures-panel"><h2>Config bench: why Vega-Lite answers fail, by design</h2><p class="note">Final answers per design. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
-    <div class="panel" id="help-panel"><h2>Config bench: effect of showing each chart's help texts</h2><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
-    <div class="panel" id="comparison-panel"><h2 id="comparison-title"></h2><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
-  </div>
-  <details open id="scenario-details"><summary>Scenarios: all tasks</summary><table id="scenario-table"></table></details>
-  <details><summary>Config bench: all results</summary><table id="bench-table"></table></details>
-  <details><summary>Data sources</summary><table id="sources-table"></table></details>
-  <details><summary>How to read the intervals</summary><div class="methods">
-    <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each; these runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates.</p>
-    <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out; a difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
-  </div></details>
+  </section>
+  <section id="bench-section">
+    <h2 class="section">Config bench</h2>
+    <div class="grid">
+      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+      <div class="panel" id="solved-panel"><h3>Tests each model solved at least once</h3><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+      <div class="panel" id="variants-panel"><h3 id="variants-title"></h3><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
+      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by design</h3><p class="note">Final answers per design. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+      <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+      <div class="panel" id="comparison-panel"><h3 id="comparison-title"></h3><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
+    </div>
+  </section>
+  <section id="tables-section">
+    <h2 class="section">Tables and methods</h2>
+    <details id="scenario-details"><summary>Scenarios: all tasks</summary><table id="scenario-table"></table></details>
+    <details><summary>Config bench: all results</summary><table id="bench-table"></table></details>
+    <details><summary>Data sources</summary><table id="sources-table"></table></details>
+    <details><summary>How to read the intervals</summary><div class="methods">
+      <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each; these runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates.</p>
+      <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out; a difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
+    </div></details>
+  </section>
   <div class="tip" id="tip"></div>
 </div>
 <script>
@@ -220,7 +229,7 @@ function helpChart() {
 function scenarioChart() {
   const section = DATA.scenarios;
   if (!section) {
-    document.getElementById("scenario-panel").remove();
+    document.getElementById("scenario-section").remove();
     document.getElementById("scenario-details").remove();
     return;
   }
@@ -329,19 +338,28 @@ function failuresChart() {
   const order = [...new Set(section.rows.map((row) => row.configuration))];
   const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
   const several = new Set(rows.map((row) => row.model)).size > 1;
-  const width = 560, left = 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16;
+  const width = 560, left = several ? 120 : 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16, headH = several ? 18 : 0;
   const svg = document.getElementById("failures");
-  svg.setAttribute("viewBox", `0 0 ${width} ${top + rows.length * rowH + 20}`);
+  const starts = [];
+  let bottom = top;
+  rows.forEach((row, i) => {
+    if (!i || rows[i - 1].configuration !== row.configuration) {
+      if (several) el(svg, "text", { x: 0, y: bottom + headH - 5, class: "ink", "font-weight": 600 }, named(row.configuration));
+      bottom += headH;
+    }
+    starts.push(bottom);
+    bottom += rowH;
+  });
+  svg.setAttribute("viewBox", `0 0 ${width} ${bottom + 20}`);
   const x = (v) => left + v * (width - left - right);
   [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
-    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + rows.length * rowH, stroke: "var(--grid)", "stroke-width": 1 });
-    el(svg, "text", { x: x(t), y: top + rows.length * rowH + 14, "text-anchor": "middle" }, pct(t));
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: bottom, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: bottom + 14, "text-anchor": "middle" }, pct(t));
   });
   rows.forEach((row, i) => {
     const total = kinds.reduce((sum, [kind]) => sum + row.failures[kind], 0);
-    const y = top + i * rowH + (rowH - barH) / 2;
-    const first = !i || rows[i - 1].configuration !== row.configuration;
-    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: first ? "ink" : "" }, several ? (first ? `${named(row.configuration)} · ${short(row.model)}` : short(row.model)) : named(row.configuration));
+    const y = starts[i] + (rowH - barH) / 2;
+    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: several ? "" : "ink" }, several ? short(row.model) : named(row.configuration));
     let start = 0;
     kinds.forEach(([kind, color]) => {
       const share = row.failures[kind] / total;
@@ -351,7 +369,7 @@ function failuresChart() {
       }
       start += share;
     });
-    const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
+    const hit = el(svg, "rect", { x: 0, y: starts[i], width, height: rowH, fill: "transparent" });
     hover(hit, `<b>${escape(named(row.configuration))}</b> · ${short(row.model)}, ${total} answers<br>` + kinds.map(([kind]) => `${kind}: ${row.failures[kind]} (${pct(row.failures[kind] / total)})`).join("<br>"));
   });
 }
