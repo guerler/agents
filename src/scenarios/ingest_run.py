@@ -37,12 +37,18 @@ OUT_DIR = HERE.parents[1] / "artifacts" / "scenarios" / "snapshots"
 
 
 QUOTA_STATUS = 429
+BUDGET = "the agent ran past its "
 
 
 def run_state(row):
-    """A run's state: environment when the provider's quota or Galaxy stopped it, else error, fail or pass."""
-    if row.get("statusCode") == QUOTA_STATUS or row.get("stalled"):
+    """A run's state: environment when the provider's quota, a provider server error or a Galaxy stall stopped it;
+    timeout when the agent ran past its budget, which Galaxy's waiting does not count against; else error, fail or
+    pass."""
+    status = row.get("statusCode") or 0
+    if status == QUOTA_STATUS or status >= 500 or row.get("stalled"):
         found = "environment"
+    elif (row.get("error") or "").startswith(BUDGET):
+        found = "timeout"
     elif row.get("error"):
         found = "error"
     elif row.get("failures"):

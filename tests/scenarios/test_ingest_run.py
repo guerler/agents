@@ -8,6 +8,8 @@ def row(**fields):
 def test_a_quota_limit_or_a_stall_is_the_environment_not_a_failure():
     assert ingest_run.run_state(row(statusCode=429, failures=[{"assertion": "a"}])) == "environment"
     assert ingest_run.run_state(row(stalled=True)) == "environment"
+    assert ingest_run.run_state(row(statusCode=502, error="APIStatusError: bad gateway")) == "environment"
+    assert ingest_run.run_state(row(error="the agent ran past its 600s budget")) == "timeout"
     assert ingest_run.run_state(row(error="boom")) == "error"
     assert ingest_run.run_state(row(failures=[{"assertion": "a"}])) == "fail"
     assert ingest_run.run_state(row()) == "pass"
