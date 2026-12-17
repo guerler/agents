@@ -69,7 +69,7 @@ code { font-size: 12px; }
       <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
       <div class="panel" id="solved-panel"><h3>Tests each model solved at least once</h3><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
       <div class="panel" id="variants-panel"><h3 id="variants-title"></h3><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
-      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by design</h3><p class="note">Final answers per design. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by variant</h3><p class="note">Final answers per variant. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
       <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
       <div class="panel" id="comparison-panel"><h3 id="comparison-title"></h3><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
     </div>
@@ -127,6 +127,12 @@ function legend(id, entries) {
   });
 }
 
+function wrapped(label, most = 30) {
+  const breaks = [...label.matchAll(/, /g)].map((match) => match.index);
+  const at = breaks.sort((a, b) => Math.abs(a - label.length / 2) - Math.abs(b - label.length / 2))[0];
+  return label.length > most && at !== undefined ? [label.slice(0, at + 1), label.slice(at + 2)] : [label];
+}
+
 function intervals(id, groups, domain, format, describe, left = 190, annotate = null) {
   const width = 560, right = annotate ? 78 : 20, top = 4, laneH = 11, gap = 10;
   const heights = groups.map((group) => Math.max(group.lanes.length * laneH, 14) + gap);
@@ -147,7 +153,9 @@ function intervals(id, groups, domain, format, describe, left = 190, annotate = 
   let y0 = top;
   groups.forEach((group, i) => {
     const h = heights[i];
-    el(svg, "text", { x: left - 8, y: y0 + (h - gap) / 2 + 4, "text-anchor": "end", class: "ink" }, group.label);
+    const lines = wrapped(group.label);
+    const label = el(svg, "text", { y: y0 + (h - gap) / 2 + 4 - (lines.length - 1) * 6.5, "text-anchor": "end", class: "ink" });
+    lines.forEach((line, index) => el(label, "tspan", { x: left - 8, dy: index ? 13 : 0 }, line));
     group.lanes.forEach((lane, k) => {
       const y = y0 + (h - gap - group.lanes.length * laneH) / 2 + k * laneH + laneH / 2;
       const [mean, a, b] = lane.value;
