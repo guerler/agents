@@ -2,10 +2,10 @@
 """Tables for config benchmark runs, read from their records or snapshots without calling a model.
 
 Usage:
-    python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz [...]
-    python3 src/bench/report.py --by dataset artifacts/bench/<run>.jsonl.gz
+    python3 src/bench/report.py artifacts/bench/snapshots/<run>.jsonl.gz [...]
+    python3 src/bench/report.py --by dataset artifacts/bench/snapshots/<run>.jsonl.gz
     python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
-    python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz
+    python3 src/bench/report.py --regrade artifacts/bench/snapshots/<run>.jsonl.gz
     python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
     python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.html <run>.jsonl.gz [...]
 """

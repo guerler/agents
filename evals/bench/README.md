@@ -71,13 +71,13 @@ python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --ope
 ```
 
 One command per configuration, all on the same commits and provider. Each writes a snapshot,
-`artifacts/bench/<time>-vega[@<operation>]-<model>.jsonl.gz`. Jetstream2 (`js2-*`) is the reference provider:
+`artifacts/bench/snapshots/<time>-vega[@<operation>]-<model>.jsonl.gz`. Jetstream2 (`js2-*`) is the reference provider:
 OpenRouter's gpt-oss-120b returns malformed tool calls at rates that differ between configurations.
 
 ### Metrics
 
 ```bash
-python3 src/bench/report.py artifacts/bench/<snapshot>.jsonl.gz
+python3 src/bench/report.py artifacts/bench/snapshots/<snapshot>.jsonl.gz
 ```
 
 - **Acceptance:** `valid@1` and `valid@2`, the share of answers the operation accepts first and after one correction
@@ -229,7 +229,7 @@ bundles it with Olit's build tooling (`src/bench/olit/bundle.mjs`) and runs it i
 same name. Check it against recorded answers first, without a model:
 
 ```bash
-python3 src/bench/replay.py artifacts/bench/<snapshot>.jsonl.gz --operation operations/vega_dataset/<file>.ts
+python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz --operation operations/vega_dataset/<file>.ts
 ```
 
 Then name it in `operations/operations.json`: `plugin`, `files` (relative to `operations/`), and optionally
@@ -278,10 +278,10 @@ reports, is the same for every tool.
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
 python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
-python3 src/bench/report.py artifacts/bench/<run>.jsonl.gz
-python3 src/bench/report.py --compare artifacts/bench/<a>.jsonl.gz artifacts/bench/<b>.jsonl.gz
-python3 src/bench/report.py --regrade artifacts/bench/<run>.jsonl.gz   # recorded answers, graded as the bench is now
-python3 src/bench/report.py --pair artifacts/bench/<plotly>.jsonl.gz artifacts/bench/<vega>.jsonl.gz
+python3 src/bench/report.py artifacts/bench/snapshots/<run>.jsonl.gz
+python3 src/bench/report.py --compare artifacts/bench/snapshots/<a>.jsonl.gz artifacts/bench/snapshots/<b>.jsonl.gz
+python3 src/bench/report.py --regrade artifacts/bench/snapshots/<run>.jsonl.gz   # recorded answers, graded as the bench is now
+python3 src/bench/report.py --pair artifacts/bench/snapshots/<plotly>.jsonl.gz artifacts/bench/snapshots/<vega>.jsonl.gz
 cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler   # also: plugins <name>, datatypes
 cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record kepler   # a running Galaxy
 ```
@@ -298,7 +298,7 @@ each pinned XML with its source commit. `--pair` sets two runs of different benc
 category, telling a pass with a config from one with a communicated adjustment and from a justified refusal; cases
 only one bench has (`vega-only`) are reported apart, never in the pairing. `--by tag` separates them in a single run.
 
-Each run writes a gzipped snapshot to `artifacts/bench/`: the inputs (visualization XMLs and their sources, the tool
+Each run writes a gzipped snapshot to `artifacts/bench/snapshots/`: the inputs (visualization XMLs and their sources, the tool
 calls of each context and the exact system messages, cases, dataset hashes, the hashes and Galaxy sources of what
 the bench's Galaxy serves, model settings, the agent's commit and build), one line per run with the conversation and
 grading, the requests the bench's Galaxy did not serve, and a summary.

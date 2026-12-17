@@ -10,7 +10,7 @@ import subprocess
 from bench.generated import sha256
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-SNAPSHOTS = REPO / "artifacts" / "bench"
+SNAPSHOTS = REPO / "artifacts" / "bench" / "snapshots"
 
 
 def uncommitted():

@@ -6,7 +6,7 @@ with --base), and with the one given with --operation in place of Olit's operati
 called.
 
 Usage:
-    OLIT_ROOT=~/orbit/browser python3 src/bench/replay.py artifacts/bench/<snapshot>.jsonl.gz \\
+    OLIT_ROOT=~/orbit/browser python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz \\
         --operation operations/vega_dataset/native-plain.ts
 """
 
