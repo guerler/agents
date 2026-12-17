@@ -40,6 +40,14 @@ PROBE = {
 }
 
 
+class OperationError(RuntimeError):
+    """An operation that threw instead of answering; `thrown` is its error as the model would read it."""
+
+    def __init__(self, operation, error):
+        super().__init__(f"{operation} failed: {error}")
+        self.thrown = error.splitlines()[0]
+
+
 def option_calls(schema, here="", case=None, held=""):
     """Each property marked gx_source, as get_visualization_options names it, with the config that selects its
     conditional case. `held` is the path in that config, where `[]` marks a list such as tracks."""
@@ -117,7 +125,7 @@ class Olit:
             self.runner.stdin.flush()
             reply = json.loads(self.runner.stdout.readline())
         if "error" in reply:
-            raise RuntimeError(f"{request['operation']} failed: {reply['error']}")
+            raise OperationError(request["operation"], reply["error"])
         return reply
 
     def call(self, tool, args, olit=False, unprojected=False):
@@ -156,8 +164,12 @@ class Olit:
 
     def check(self, tool, arguments, accepted, olit=False):
         """The tool's verdict on an answer: the `accepted` fields of the artifact it shows, such as the settings and
-        tracks save_visualization would store or the Vega-Lite spec, or Olit's refusal as the model reads it."""
-        answered = self.call(tool, arguments, olit)
+        tracks save_visualization would store or the Vega-Lite spec, or Olit's refusal as the model reads it. An
+        operation that throws refuses with its error, as the agent loop reports a thrown tool to the model."""
+        try:
+            answered = self.call(tool, arguments, olit)
+        except OperationError as error:
+            answered = {"envelope": {"success": False}, "text": error.thrown}
         envelope = answered["envelope"]
         artifact = (envelope.get("data") or {}).get("artifact") if envelope.get("success") is not False else None
         shown = {key: artifact[key] for key in accepted if key in artifact} if artifact else None

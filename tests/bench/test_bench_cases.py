@@ -513,3 +513,15 @@ def test_plotted_p_values_differ_by_a_millionth_but_not_by_float_noise(benches):
     assert 0 < smallest < 1e-6
     assert bench.grading.plotted(plotted(1 + 1e-13), [exact]) == 0
     assert bench.grading.plotted(plotted(1 + 1e-6), [exact]) is None
+
+
+def test_an_operation_that_throws_refuses_with_its_error(benches):
+    vega = opening(benches, "vega")
+    case = next(case for case in vega.cases if case["id"] == "deg-volcano")
+    spec = {
+        "transform": [{"window": {"op": "rank"}}],
+        "mark": "point",
+        "encoding": {"x": {"field": "col:4", "type": "quantitative"}},
+    }
+    checked = vega.check(case, {"spec": spec})
+    assert checked["saved"] is None and checked["refusal"].startswith("TypeError")
