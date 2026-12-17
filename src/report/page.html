@@ -60,6 +60,7 @@ code { font-size: 12px; }
     <div class="panel" id="comparison-panel"><h2>Comparisons: after minus before</h2><p class="note">Paired difference in pass on the cases both runs share, 95% interval over underlying cases. An interval across zero is inconclusive.</p><div class="legend"><span style="--c:var(--s4)">full help</span><span style="--c:var(--s5)">no help</span></div><svg id="comparisons"></svg></div>
     <div class="panel" id="help-panel"><h2>Help texts: full minus none</h2><p class="note">Paired difference in pass between the plugin help texts shown and left out.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
     <div class="panel" id="variants-panel"><h2 id="variants-title"></h2><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
+    <div class="panel" id="failures-panel"><h2>Vega-Lite: why answers fail</h2><p class="note">Final answers per design, passed and failed by kind, as shares of all runs. An empty chart renders without data or with an error; other data plots fields or rows other than asked; rejected is a config the tool refused; declined is a wrong refusal; other misses a check.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
   </div>
   <details open id="scenario-details"><summary>Scenarios</summary><table id="scenario-table"></table></details>
   <details><summary>Config bench table</summary><table id="bench-table"></table></details>
@@ -133,7 +134,7 @@ function intervals(id, groups, domain, format, describe, left = 190, annotate = 
       el(svg, "line", { x1: x(a), x2: x(b), y1: y, y2: y, stroke: lane.color, "stroke-width": 2, "stroke-linecap": "round" });
       el(svg, "circle", { cx: x(mean), cy: y, r: 4, fill: lane.color, stroke: "var(--surface-1)", "stroke-width": 2 });
       const note = annotate && annotate(lane);
-      if (note) el(svg, "text", { x: width - right + 8, y: y + 4, "font-size": 10, class: note[1] ? "ink" : "" }, note[0]);
+      if (note) el(svg, "text", { x: width - right + 8, y: y + 4, "font-size": 10, class: note[1] ? "ink" : "", "font-weight": note[1] ? 600 : 400 }, note[0]);
     });
     const hit = el(svg, "rect", { x: 0, y: y0, width, height: h, fill: "transparent" });
     hover(hit, `<b>${escape(group.label)}</b><br>` + group.lanes.map(describe).join("<br>"));
@@ -276,7 +277,7 @@ function variantsChart() {
     return;
   }
   document.getElementById("variants-title").textContent = section.title;
-  document.getElementById("variants-note").textContent = `${section.note} Pass rate with its 95% interval; beside each, the paired difference from the baseline on the cases both share, in dark text where its interval excludes zero.`;
+  document.getElementById("variants-note").textContent = `${section.note} Pass rate with its 95% interval; beside each, the paired difference from the baseline on the cases both share, in bold where its interval excludes zero.`;
   const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
   legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
   const groups = [];
@@ -290,6 +291,41 @@ function variantsChart() {
   });
   const difference = (row) => (row.d ? `${signed(row.d[0])} (${signed(row.d[1])} to ${signed(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "baseline");
   intervals("variants", groups, [0, 1], pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases<br>against the baseline: ${difference(lane.row)}`, 190, (lane) => (lane.row.d ? [`Δ ${signed(lane.row.d[0])}`, lane.row.d[1] > 0 || lane.row.d[2] < 0] : ["baseline", false]));
+}
+
+function failuresChart() {
+  const section = DATA.variants;
+  if (!section) {
+    document.getElementById("failures-panel").remove();
+    return;
+  }
+  const kinds = [["passed", "var(--s3)"], ["empty", "var(--s5)"], ["other data", "var(--s4)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--text-secondary)"]];
+  legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
+  const rows = section.rows;
+  const width = 560, left = 190, right = 20, top = 4, rowH = 30, barH = 16;
+  const svg = document.getElementById("failures");
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + rows.length * rowH + 20}`);
+  const x = (v) => left + v * (width - left - right);
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + rows.length * rowH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: top + rows.length * rowH + 14, "text-anchor": "middle" }, pct(t));
+  });
+  rows.forEach((row, i) => {
+    const total = kinds.reduce((sum, [kind]) => sum + row.failures[kind], 0);
+    const y = top + i * rowH + (rowH - barH) / 2;
+    el(svg, "text", { x: left - 8, y: y + barH - 4, "text-anchor": "end", class: "ink" }, row.configuration);
+    let start = 0;
+    kinds.forEach(([kind, color]) => {
+      const share = row.failures[kind] / total;
+      if (share > 0) {
+        el(svg, "rect", { x: x(start) + (start ? 1 : 0), y, width: Math.max(x(start + share) - x(start) - (start ? 1 : 0), 1), height: barH, fill: color, "fill-opacity": kind === "other" ? 0.45 : 1 });
+        if (share >= 0.07) el(svg, "text", { x: x(start + share / 2), y: y + barH - 4, "text-anchor": "middle", "font-size": 10, class: "ink" }, row.failures[kind]);
+      }
+      start += share;
+    });
+    const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${escape(row.configuration)}</b> · ${short(row.model)}, ${total} answers<br>` + kinds.map(([kind]) => `${kind}: ${row.failures[kind]} (${pct(row.failures[kind] / total)})`).join("<br>"));
+  });
 }
 
 function tables() {
@@ -314,6 +350,7 @@ solvedChart();
 comparisonChart();
 helpChart();
 variantsChart();
+failuresChart();
 tables();
 </script>
 </body>

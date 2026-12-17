@@ -4,8 +4,8 @@ results, each named explicitly, so the page shows exactly what its definition li
 
     python3 src/report/build.py reports/<name>.json
 
-Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv and
-scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a baseline. Bench
+Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv,
+failures.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a baseline. Bench
 scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs graded by its
 newest definition in the snapshots, and says when that differs from the scenario as it is now.
 """
@@ -155,6 +155,34 @@ def comparison(entry):
     }
 
 
+FAILURES = ("empty", "other data", "rejected", "declined", "other")
+
+
+def failure(attempt):
+    """What went wrong in a failed final answer: a chart with no data or an error, other data than asked, a config the
+    tool rejected, a wrong decline, or anything else such as missed checks."""
+    plotted = attempt.get("plotted") or {}
+    if attempt["answer_kind"] == "unable":
+        kind = "declined"
+    elif attempt["answer_kind"] == "invalid_json" or not attempt["valid"]:
+        kind = "rejected"
+    elif plotted and plotted.get("reference") is None:
+        kind = "empty" if plotted.get("error") or not plotted.get("items") else "other data"
+    else:
+        kind = "other"
+    return kind
+
+
+def failures(run):
+    """How many final answers of a run passed, and how many failed by each kind."""
+    counts = dict.fromkeys(("passed", *FAILURES), 0)
+    for record in run.records:
+        if not record["environment"]:
+            last = record["attempts"][-1]
+            counts["passed" if last["passed"] else failure(last)] += 1
+    return counts
+
+
 def configurations(section):
     """Each configuration of a bench, such as an operation set in place of production, with its pass rate and, for
     all but a set's baseline, the paired difference from that baseline; and the runs shown."""
@@ -181,6 +209,7 @@ def configurations(section):
                     "d": shared["d"] if shared and name != group["baseline"] else None,
                     "paired": shared["cases"] if shared else 0,
                     "changed": paired["changed"],
+                    "failures": failures(run),
                 }
             )
     return {"title": section.get("title", ""), "note": section.get("note", ""), "rows": rows}, sources
@@ -308,6 +337,11 @@ def build(definition_path, out=OUT):
             tables / "variants.csv",
             variants["rows"],
             ["configuration", "model", "variant", "runs", "cases", "pass", "lo", "hi", "paired"],
+        )
+        write_csv(
+            tables / "failures.csv",
+            [{"configuration": row["configuration"], "model": row["model"], **row["failures"]} for row in variants["rows"]],
+            ["configuration", "model", "passed", *FAILURES],
         )
     if scenarios:
         write_csv(

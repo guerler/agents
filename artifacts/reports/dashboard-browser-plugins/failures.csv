@@ -1,0 +1,6 @@
+configuration,model,passed,empty,other data,rejected,declined,other
+production,js2-gpt-oss-120b,171,9,45,31,21,8
+native-plain,js2-gpt-oss-120b,133,82,54,0,0,16
+native-validation,js2-gpt-oss-120b,126,67,71,5,0,16
+native-loading,js2-gpt-oss-120b,149,68,53,0,0,15
+native-plain+info,js2-gpt-oss-120b,151,68,55,0,0,11
