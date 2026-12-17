@@ -13,7 +13,6 @@
         "plotly": "Plotly",
         "vega": "Vega-Lite",
         "visualizations": "Choosing a plugin",
-        "general": "Choosing a plugin",
         "native-plain": "Unassisted, unvalidated, unverified",
         "native-validation": "Unassisted, validated, unverified",
         "native-loading": "Assisted, unvalidated, unverified",
@@ -25,7 +24,7 @@
         "owned-validated-unverified": "Owned, validated, unverified",
         "assisted-validated-unverified": "Assisted, validated, unverified",
         "assisted-validated-verified": "Assisted, validated, verified",
-        "production": "Owned, validated, verified (Olit)"
+        "production": "Owned, validated, verified (Production)"
     },
     "models": ["js2-gemma-4-31b-it", "js2-gpt-oss-120b", "js2-qwen-3.8-27b"],
     "bench": {
@@ -84,8 +83,8 @@
         }
     },
     "variants": {
-        "title": "Simpler ways to build Vega-Lite charts, compared with Olit's",
-        "note": "Change in success rate against Olit's own variant: owned data loading, validated specification, verified fields. Data loading: unassisted, the model writes the data source and Vega-Lite reads the file as written; shared, the model is also shown the data source Olit would attach and writes it in itself; assisted, Olit fills in the format and keeps only data rows where the model left the format out; owned, Olit attaches the data source. Specification: validated rejects charts Vega-Lite can't compile. Fields: verified rejects columns the dataset doesn't hold. Every variant charts one dataset, so the tests that combine several datasets are left out: 94 of 101 tests, 3 runs each, all on the same Olit version.",
+        "title": "Simpler ways to build Vega-Lite charts, compared with Production",
+        "note": "Share of answers that are correct, with 95% intervals; on the right, the change against Production at the top (owned data loading, validated specification, verified fields), paired by test. The other variants are sorted by their mean success rate over the three models, highest first. Data loading: unassisted, the model writes the data source and Vega-Lite reads the file as written; shared, the model is also shown the data source Olit would attach and writes it in itself; assisted, Olit fills in the format and keeps only data rows where the model left the format out; owned, Olit attaches the data source. Specification: validated rejects charts Vega-Lite can't compile. Fields: verified rejects columns the dataset doesn't hold. Every variant charts one dataset, so the tests that combine several datasets are left out: 94 of 101 tests, 3 runs each, all on the same Olit version.",
         "scope": "supported",
         "sets": [
             {
@@ -136,7 +135,7 @@
             "ngl": ["viz-ngl-*"],
             "plotly": ["viz-plotly-*"],
             "vega": ["vega-*"],
-            "general": ["viz-installed-*", "viz-plugins-*", "viz-structure-*"]
+            "visualizations": ["viz-installed-*", "viz-plugins-*", "viz-structure-*"]
         }
     }
 }

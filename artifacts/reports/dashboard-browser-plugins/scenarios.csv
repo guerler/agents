@@ -37,7 +37,7 @@ vega-pathway-repair-dotplot,vega,fail,0,6,0,True
 vega-references-dataset,vega,fail,0,6,0,True
 vega-rnaseq-heatmap,vega,pass,2,3,0,True
 vega-unnamed-reaches-the-user,vega,pass,1,3,0,True
-viz-installed-other-datatype,general,pass,3,3,0,True
-viz-plugins-listed,general,pass,3,3,0,True
-viz-structure-saved,general,pass,3,3,0,True
-viz-structure-shown,general,pass,3,3,0,True
+viz-installed-other-datatype,visualizations,pass,3,3,0,True
+viz-plugins-listed,visualizations,pass,3,3,0,True
+viz-structure-saved,visualizations,pass,3,3,0,True
+viz-structure-shown,visualizations,pass,3,3,0,True

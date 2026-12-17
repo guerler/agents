@@ -70,7 +70,7 @@ code { font-size: 12px; }
     <h2 class="section">Config bench</h2>
     <h3 class="group">Production Design</h3>
     <div class="grid">
-      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try, with each chart's help texts shown as in Olit. Each chart type has its own tests, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try, with each chart's help texts shown as in Olit. Each chart type has its own tests, so compare models within a row; chart types are sorted by their mean success rate, highest first.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
       <div class="panel" id="solved-panel"><h3>Tests each model solved at least once</h3><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
     </div>
     <h3 class="group">Vega-Lite Variants</h3>
@@ -107,6 +107,8 @@ DATA.bench.sort(byModel);
 DATA.help.sort(byModel);
 DATA.comparisons.pairs.sort(byModel);
 if (DATA.variants) DATA.variants.rows.sort(byModel);
+const BENCH_ORDER = benchOrder();
+const rank = (bench) => (BENCH_ORDER.includes(bench) ? BENCH_ORDER.indexOf(bench) : BENCH_ORDER.length);
 const tip = document.getElementById("tip");
 const named = (key) => DATA.names[key] || key;
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -203,7 +205,7 @@ function benchChart() {
   }
   legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
   const groups = [];
-  DATA.bench.filter((row) => row.variant === "full").forEach((row) => {
+  DATA.bench.filter((row) => row.variant === "full").sort((a, b) => rank(a.bench) - rank(b.bench)).forEach((row) => {
     const label = [named(row.bench), row.label !== "production" ? named(row.label) : null].filter(Boolean).join(" · ");
     let group = groups.find((item) => item.label === label);
     if (!group) {
@@ -242,11 +244,12 @@ function helpChart() {
   DATA.help.forEach((item) => {
     let group = groups.find((other) => other.label === named(item.label));
     if (!group) {
-      group = { label: named(item.label), lanes: [] };
+      group = { key: item.label, label: named(item.label), lanes: [] };
       groups.push(group);
     }
     group.lanes.push({ value: item.d, color: modelColor(item.model), item });
   });
+  groups.sort((a, b) => rank(a.key) - rank(b.key));
   intervals("help", groups, spread(groups), points, (lane) => `${short(lane.item.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.item.cases} cases`, 190, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
 }
 
@@ -259,7 +262,7 @@ function scenarioChart() {
   }
   const rule = section.aggregate === "best-of" ? "passes when any of its runs passes" : "passes when all of its runs pass";
   document.getElementById("scenario-note").textContent = `A task counts as solved when ${rule.replace("passes when ", "")}. Only runs of its current version count.`;
-  const families = [...new Set(section.rows.map((row) => row.family))];
+  const families = [...new Set(section.rows.map((row) => row.family))].sort((a, b) => rank(a) - rank(b));
   const width = 560, left = 190, right = 40, top = 4, rowH = 22, barH = 13;
   const most = Math.max(...families.map((name) => section.rows.filter((row) => row.family === name).length));
   const svg = document.getElementById("scenario-chart");
@@ -293,7 +296,7 @@ function solvedChart() {
     return;
   }
   legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
-  const benches = [...new Set(rows.map((row) => row.bench))];
+  const benches = [...new Set(rows.map((row) => row.bench))].sort((a, b) => rank(a) - rank(b));
   const width = 560, left = 190, right = 52, top = 4, barH = 9, gap = 3, groupGap = 10;
   const heights = benches.map((bench) => rows.filter((row) => row.bench === bench).length * (barH + gap) + groupGap);
   const plotH = heights.reduce((a, b) => a + b, 0);
@@ -331,24 +334,36 @@ function variantsChart() {
   document.getElementById("variants-note").textContent = `${section.note}`;
   const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
   legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
-  const baselines = {};
-  const groups = [];
-  section.rows.forEach((row) => {
-    if (!row.d) {
-      baselines[row.model] = row;
-      return;
-    }
-    let group = groups.find((item) => item.label === named(row.configuration));
-    if (!group) {
-      group = { label: named(row.configuration), lanes: [] };
-      groups.push(group);
-    }
-    group.lanes.push({ value: row.d, color: modelColor(row.model), row });
-  });
-  intervals("variants", groups, spread(groups), points, (lane) => {
-    const base = baselines[lane.row.model];
-    return `${short(lane.row.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.row.paired} cases<br>pass ${base ? pct(base.pass) : "–"} in production, ${pct(lane.row.pass)} here` + (lane.row.unformatted !== null && lane.row.unformatted !== undefined ? `<br>the model left the data format out in ${pct(lane.row.unformatted)} of answers` : "");
-  }, 190, (lane) => [gain(lane.value[0]), conclusive(lane.value)]);
+  const groups = variantOrder(section.rows).map((configuration) => ({
+    label: named(configuration),
+    lanes: section.rows.filter((row) => row.configuration === configuration).map((row) => ({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row })),
+  }));
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  intervals("variants", groups, [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)], pct, (lane) => {
+    const row = lane.row;
+    return `${short(row.model)}: ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)}), ${row.runs} runs of ${row.cases} cases` + (row.d ? `<br>against Production: ${gain(row.d[0])} (${gain(row.d[1])} to ${gain(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "<br>Production") + (row.unformatted !== null && row.unformatted !== undefined ? `<br>the model left the data format out in ${pct(row.unformatted)} of answers` : "");
+  }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
+}
+
+function benchOrder() {
+  const rows = DATA.bench.filter((row) => row.variant === "full");
+  const mean = (bench) => {
+    const mine = rows.filter((row) => row.bench === bench);
+    return mine.reduce((sum, row) => sum + row.pass, 0) / mine.length;
+  };
+  const benches = [...new Set(rows.map((row) => row.bench))];
+  return [...benches.filter((bench) => bench === "visualizations"), ...benches.filter((bench) => bench !== "visualizations").sort((a, b) => mean(b) - mean(a))];
+}
+
+function variantOrder(rows) {
+  const order = [...new Set(rows.map((row) => row.configuration))];
+  const baselines = new Set(rows.filter((row) => !row.d).map((row) => row.configuration));
+  const mean = (configuration) => {
+    const mine = rows.filter((row) => row.configuration === configuration);
+    return mine.reduce((sum, row) => sum + row.pass, 0) / mine.length;
+  };
+  const variants = order.filter((configuration) => !baselines.has(configuration)).sort((a, b) => mean(b) - mean(a));
+  return [...order.filter((configuration) => baselines.has(configuration)), ...variants];
 }
 
 function failuresChart() {
@@ -359,7 +374,7 @@ function failuresChart() {
   }
   const kinds = [["passed", "var(--s3)"], ["other data", "var(--s4)"], ["empty", "var(--s5)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--rest)"]];
   legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
-  const order = [...new Set(section.rows.map((row) => row.configuration))];
+  const order = variantOrder(section.rows);
   const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
   const several = new Set(rows.map((row) => row.model)).size > 1;
   const width = 560, left = several ? 120 : 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16, headH = several ? 18 : 0;
