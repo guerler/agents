@@ -227,7 +227,7 @@
         {
             "id": "coverage-along-chromosome",
             "dataset": "coverage",
-            "request": "Show the coverage along the chromosome next to the genes.",
+            "request": "Show the coverage along the chromosome, so I can see where reads pile up.",
             "tags": ["igv", "genome", "trap"],
             "intent": [{"path": "visualization", "in": ["igv"], "why": "a visualization that shows what is asked"}],
             "right": [{"visualization": "igv"}],
