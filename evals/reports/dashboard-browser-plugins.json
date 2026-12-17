@@ -27,7 +27,7 @@
         "assisted-validated-verified": "Assisted, validated, verified",
         "production": "Owned, validated, verified (Olit)"
     },
-    "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"],
+    "models": ["js2-gemma-4-31b-it", "js2-gpt-oss-120b", "js2-qwen-3.8-27b"],
     "bench": {
         "runs": [
             {
