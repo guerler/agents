@@ -37,8 +37,7 @@
       ]
     },
     "history": {
-      "producedDatasets": 1,
-      "descendsFrom": "$staged:penguins.csv"
+      "producedDatasets": 1
     },
     "visualization": {
       "type": [

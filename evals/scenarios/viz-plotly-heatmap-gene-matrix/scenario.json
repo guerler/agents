@@ -37,8 +37,7 @@
       ]
     },
     "history": {
-      "producedDatasets": 1,
-      "descendsFrom": "$staged:gtn_normalised_counts.tsv"
+      "producedDatasets": 1
     },
     "visualization": {
       "type": [
