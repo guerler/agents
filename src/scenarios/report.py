@@ -622,19 +622,8 @@ CSS = """
   --performance: #1d5fa8; --performance-bg: #e3edf9; --unknown: #5d6675; --unknown-bg: #eceff3;
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #12161b; --surface: #1a2027; --fg: #e3e7ec; --muted: #9aa4b2; --rule: #2c343e;
-  --with: #3fbf93; --without: #7d8796; --heat-lo: #1f262e; --heat-hi: #2f9c77; --on-hi: #ffffff;
-  --interface: #f0c26b; --interface-bg: #3a2e14; --galaxy: #f19ab4; --galaxy-bg: #3d1a25;
-  --performance: #8fbdf2; --performance-bg: #1b2c40; --unknown: #a6b0bd; --unknown-bg: #262d36;
-  color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #12161b; --surface: #1a2027; --fg: #e3e7ec; --muted: #9aa4b2; --rule: #2c343e;
-  --with: #3fbf93; --without: #7d8796; --heat-lo: #1f262e; --heat-hi: #2f9c77; --on-hi: #ffffff;
-  --interface: #f0c26b; --interface-bg: #3a2e14; --galaxy: #f19ab4; --galaxy-bg: #3d1a25;
-  --performance: #8fbdf2; --performance-bg: #1b2c40; --unknown: #a6b0bd; --unknown-bg: #262d36;
-  color-scheme: dark; }
 body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; line-height: 1.5; margin: 0; }
 .page { max-width: 1040px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
