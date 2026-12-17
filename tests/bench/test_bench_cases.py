@@ -8,6 +8,7 @@ import subprocess
 import pytest
 
 from bench import run as bench
+from bench.olit import adapter
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 VISUALIZATIONS = pathlib.Path(os.environ.get("GALAXY_VISUALIZATIONS_ROOT", "~/galaxy-visualizations")).expanduser()
@@ -515,13 +516,12 @@ def test_plotted_p_values_differ_by_a_millionth_but_not_by_float_noise(benches):
     assert bench.grading.plotted(plotted(1 + 1e-6), [exact]) is None
 
 
-def test_an_operation_that_throws_refuses_with_its_error(benches):
+def test_an_operation_that_throws_refuses_with_its_error(benches, monkeypatch):
     vega = opening(benches, "vega")
-    case = next(case for case in vega.cases if case["id"] == "deg-volcano")
-    spec = {
-        "transform": [{"window": {"op": "rank"}}],
-        "mark": "point",
-        "encoding": {"x": {"field": "col:4", "type": "quantitative"}},
-    }
-    checked = vega.check(case, {"spec": spec})
-    assert checked["saved"] is None and checked["refusal"].startswith("TypeError")
+
+    def thrown(*args, **kwargs):
+        raise adapter.OperationError("vega_dataset", "TypeError: object is not iterable\n    at build (vega.ts)")
+
+    monkeypatch.setattr(vega.agent, "call", thrown)
+    checked = vega.agent.check("vega_dataset", {}, ["spec"])
+    assert checked == {"saved": None, "refusal": "TypeError: object is not iterable"}
