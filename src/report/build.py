@@ -5,9 +5,9 @@ results, each named explicitly, so the page shows exactly what its definition li
     python3 src/report/build.py reports/<name>.json
 
 Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv,
-failures.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a baseline. Bench
-scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs graded by its
-newest definition in the snapshots, and says when that differs from the scenario as it is now.
+failures.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a
+baseline. Bench scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs
+graded by its newest definition in the snapshots, and says when that differs from the scenario as it is now.
 """
 
 import argparse
