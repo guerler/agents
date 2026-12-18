@@ -1,8 +1,11 @@
 """The agent under test in its own process, spoken to over JSON lines."""
 
 import asyncio
+import contextlib
 import json
+import os
 import re
+import signal
 
 from shared import subject
 
@@ -14,6 +17,9 @@ LINE_LIMIT = 1 << 30
 
 # What a failed session said last, kept for the error a run reports.
 STDERR_TAIL = 40
+
+# How long a session gets to exit on its own before its process group is killed.
+CLOSE_SECONDS = 10
 
 
 class TurnFailed(Exception):
@@ -47,6 +53,7 @@ class Session:
             stderr=asyncio.subprocess.PIPE,
             limit=LINE_LIMIT,
             env=self.env,
+            start_new_session=True,
         )
         self._drain = asyncio.create_task(self._keep_stderr())
         await self._request({"op": "create", "config": self.config})
@@ -104,9 +111,10 @@ class Session:
             process.stdin.write(b'{"op": "close"}\n')
             await process.stdin.drain()
             process.stdin.close()
-            await asyncio.wait_for(process.wait(), timeout=10)
+            await asyncio.wait_for(process.wait(), timeout=CLOSE_SECONDS)
         except (asyncio.TimeoutError, ConnectionError):
-            process.kill()
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
             await process.wait()
         finally:
             if self._drain:
