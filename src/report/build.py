@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A report page from a definition in evals/reports/: config bench snapshots, the comparisons between them, and scenario
+"""A report page from a definition in evals/reports/: Ops Bench snapshots, the comparisons between them, and scenario
 results, each named explicitly, so the page shows exactly what its definition lists.
 
     python3 src/report/build.py evals/reports/<name>.json
@@ -15,6 +15,7 @@ import csv
 import fnmatch
 import json
 import pathlib
+import statistics
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -31,6 +32,7 @@ SCENARIOS = ROOT / "evals" / "scenarios"
 OUT = ROOT / "artifacts" / "reports"
 TEMPLATE = pathlib.Path(__file__).resolve().parent / "page.html"
 AGGREGATES = ("best-of", "all")
+SCENARIO_DRAWS = 10_000
 
 
 def snapshot(name):
@@ -125,6 +127,59 @@ def bench_rows(run, label):
         for row in stats.summarize(run.records, bench.VARIANTS)
         if row["runs"]
     ]
+
+
+def overall(scored, variant="full"):
+    """Each model's scores over every bench together under one help variant, its cases kept apart per bench: a bench
+    row and a solved row named "all"."""
+    rows, cases = [], []
+    for model, records in scored.items():
+        mine = [
+            (bench_name, record)
+            for bench_name, record in records
+            if record["variant"] == variant and not record["environment"] and not record.get("error")
+        ]
+        if mine:
+            final = [(f"{name}/{record['case']}", record["attempts"][-1]["passed"]) for name, record in mine]
+            first = [record["attempts"][0] for _, record in mine]
+            differences = [
+                (
+                    f"{name}/{record['case']}",
+                    int(record["attempts"][-1]["passed"]) - int(record["attempts"][0]["passed"]),
+                )
+                for name, record in mine
+            ]
+            low, high = stats.cluster_interval(stats.clustered(final))
+            gain_low, gain_high = stats.cluster_interval(stats.clustered(differences))
+            solved_cases = {}
+            for case, passed in final:
+                solved_cases[case] = solved_cases.get(case, False) or passed
+            rows.append(
+                {
+                    "bench": "all",
+                    "label": "production",
+                    "model": model,
+                    "variant": variant,
+                    "runs": len(mine),
+                    "cases": len({case for case, _ in final}),
+                    "valid1": sum(attempt["valid"] for attempt in first) / len(first),
+                    "pass": sum(passed for _, passed in final) / len(final),
+                    "lo": low,
+                    "hi": high,
+                    "first": sum(attempt["passed"] for attempt in first) / len(first),
+                    "d": [sum(value for _, value in differences) / len(differences), gain_low, gain_high],
+                }
+            )
+            cases.append(
+                {
+                    "bench": "all",
+                    "label": "production",
+                    "model": model,
+                    "passed": sum(solved_cases.values()),
+                    "cases": len(solved_cases),
+                }
+            )
+    return rows, cases
 
 
 def help_effect(run, label):
@@ -324,45 +379,164 @@ def current_digests():
 
 
 def scenario_rows(section, current):
-    """Each selected scenario over the runs graded by its newest definition across the named snapshots."""
+    """Each selected scenario per model over the runs graded by its newest definition across the model's snapshots."""
     aggregate = section.get("aggregate", "best-of")
     if aggregate not in AGGREGATES:
         raise SystemExit(f"aggregate {aggregate!r} is not one of {', '.join(AGGREGATES)}")
+    rows = []
+    for model, names in (section.get("models") or {None: section.get("snapshots", [])}).items():
+        runs = {}
+        for name in names:
+            path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
+            if not path.exists():
+                raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
+            loaded = json.loads(path.read_text())
+            for entry in loaded["scenarios"]:
+                digests = entry.get("digests") or [None] * len(entry["runs"])
+                runs.setdefault(entry["scenario"], []).extend(
+                    {"state": state, "digest": digest, "failures": entry["failures"]}
+                    for state, digest in zip(entry["runs"], digests)
+                )
+        for name in sorted(runs):
+            if selected(name, section.get("include", []), section.get("exclude", [])):
+                newest = runs[name][-1]["digest"]
+                counted = [run for run in runs[name] if run["digest"] == newest and run["state"] != "environment"]
+                states = [run["state"] for run in counted]
+                passed = states.count("pass")
+                verdict = (passed > 0) if aggregate == "best-of" else (passed == len(states))
+                rows.append(
+                    {
+                        "scenario": name,
+                        "model": model,
+                        "family": family(name, section.get("groups")),
+                        "passed": passed,
+                        "runs": len(states),
+                        "verdict": "pass" if verdict else "fail",
+                        "superseded": sum(run["digest"] != newest for run in runs[name]),
+                        "current": None if newest is None else newest == current.get(name),
+                        "failures": counted[-1]["failures"][:3] if counted and not verdict else [],
+                    }
+                )
+    order = list(section.get("groups") or {}) + ["other"]
+    rows.sort(
+        key=lambda row: (
+            order.index(row["family"]) if row["family"] in order else len(order),
+            row["scenario"],
+            row["model"] or "",
+        )
+    )
+    return {"aggregate": aggregate, "rows": rows}
+
+
+SCENARIO_OUTCOMES = ("passed", "timed out", "no visualization", "wrong result", "error")
+UNSAVED = ("visualization.exists", "artifacts.kind")
+
+
+def scenario_outcome(state, assertions):
+    """A run's outcome: passed; timed out when the agent ran past its budget; no visualization when the run ended
+    without saving one; wrong result when a saved visualization, the reply or the history failed a check; else error."""
+    if state == "pass":
+        found = "passed"
+    elif state == "timeout":
+        found = "timed out"
+    elif state == "fail" and any(assertion in UNSAVED for assertion in assertions):
+        found = "no visualization"
+    elif state == "fail":
+        found = "wrong result"
+    else:
+        found = "error"
+    return found
+
+
+def scenario_runs(names):
+    """Each scenario's runs graded by its newest definition across the named snapshots, without the runs the
+    environment stopped, as their outcomes."""
     runs = {}
-    for name in section["snapshots"]:
+    for name in names:
         path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
         if not path.exists():
             raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
-        loaded = json.loads(path.read_text())
-        for entry in loaded["scenarios"]:
+        for entry in json.loads(path.read_text())["scenarios"]:
             digests = entry.get("digests") or [None] * len(entry["runs"])
-            runs.setdefault(entry["scenario"], []).extend(
-                {"state": state, "digest": digest, "failures": entry["failures"]}
-                for state, digest in zip(entry["runs"], digests)
-            )
+            details = entry.get("details") or [{"state": state} for state in entry["runs"]]
+            runs.setdefault(entry["scenario"], []).extend(zip(details, digests))
+    counted = {}
+    for name, found in runs.items():
+        newest = found[-1][1]
+        counted[name] = [
+            {
+                "outcome": scenario_outcome(
+                    detail["state"], [failure["assertion"] for failure in detail.get("failures") or []]
+                ),
+                "seconds": active(detail),
+                "exchanges": detail.get("exchanges"),
+                "tokens": tokens(detail),
+            }
+            for detail, digest in found
+            if digest == newest and detail["state"] != "environment"
+        ]
+    return counted
+
+
+def active(detail):
+    """A run's time without Galaxy's waiting, or None when either was not recorded."""
+    seconds, waited = detail.get("seconds"), detail.get("waited")
+    return None if seconds is None or waited is None else round(seconds - waited, 1)
+
+
+def tokens(detail):
+    prompt, completion = detail.get("prompt_tokens"), detail.get("completion_tokens")
+    return None if prompt is None or completion is None else prompt + completion
+
+
+def quartiles(values):
+    """The median and the middle half of `values`, or None for none."""
+    values = sorted(values)
+    found = None
+    if values:
+        found = (
+            [statistics.median(values), *statistics.quantiles(values, n=4)[::2]] if len(values) > 1 else [values[0]] * 3
+        )
+    return found
+
+
+def scenario_rates(section):
+    """Each model's share of passing runs per scenario group and over all scenarios, with its interval over
+    scenarios, how many scenarios passed at least once, and how its runs ended."""
     rows = []
-    for name in sorted(runs):
-        if selected(name, section.get("include", []), section.get("exclude", [])):
-            newest = runs[name][-1]["digest"]
-            counted = [run for run in runs[name] if run["digest"] == newest]
-            states = [run["state"] for run in counted]
-            passed = states.count("pass")
-            verdict = (passed > 0) if aggregate == "best-of" else (passed == len(states))
+    for model, names in (section.get("models") or {}).items():
+        runs = {
+            name: outcomes
+            for name, outcomes in scenario_runs(names).items()
+            if outcomes and selected(name, section.get("include", []), section.get("exclude", []))
+        }
+        groups = {"all": list(runs.values())}
+        for name, outcomes in runs.items():
+            groups.setdefault(family(name, section.get("groups")), []).append(outcomes)
+        for group, found in groups.items():
+            clusters = [[run["outcome"] == "passed" for run in outcomes] for outcomes in found]
+            low, high = stats.cluster_interval(clusters, draws=SCENARIO_DRAWS)
+            ended = [run["outcome"] for outcomes in found for run in outcomes]
+            passing = [run for outcomes in found for run in outcomes if run["outcome"] == "passed"]
+            timed = [run["seconds"] for run in passing if run["seconds"] is not None]
             rows.append(
                 {
-                    "scenario": name,
-                    "family": family(name, section.get("groups")),
-                    "passed": passed,
-                    "runs": len(states),
-                    "verdict": "pass" if verdict else "fail",
-                    "superseded": len(runs[name]) - len(counted),
-                    "current": None if newest is None else newest == current.get(name),
-                    "failures": [] if verdict else counted[-1]["failures"][:3],
+                    "model": model,
+                    "family": group,
+                    "pass": sum(map(sum, clusters)) / sum(map(len, clusters)),
+                    "lo": low,
+                    "hi": high,
+                    "runs": sum(map(len, clusters)),
+                    "scenarios": len(clusters),
+                    "solved": sum(map(any, clusters)),
+                    "outcomes": {outcome: ended.count(outcome) for outcome in SCENARIO_OUTCOMES},
+                    "seconds": quartiles(timed),
+                    "timed": len(timed),
+                    "exchanges": quartiles([run["exchanges"] for run in passing if run["exchanges"] is not None]),
+                    "tokens": quartiles([run["tokens"] for run in passing if run["tokens"] is not None]),
                 }
             )
-    order = list(section.get("groups") or {}) + ["other"]
-    rows.sort(key=lambda row: (order.index(row["family"]) if row["family"] in order else len(order), row["scenario"]))
-    return {"aggregate": aggregate, "rows": rows}
+    return rows
 
 
 def write_csv(path, rows, fields):
@@ -379,10 +553,12 @@ def build(definition_path, out=OUT):
     definition = json.loads(definition_path.read_text())
     section = definition.get("bench") or {}
     rows, helped, sources, cases = [], [], [], []
+    scored = {}
     for entry in section.get("runs", []):
         run, parts = merged(entry["snapshot"])
         label = entry.get("label") or report.configuration(run)
         rows += bench_rows(run, label)
+        scored.setdefault(run.model, []).extend((run.meta["run"]["plugin"], record) for record in run.records)
         count = solved(run, label)
         if count:
             cases.append(count)
@@ -390,6 +566,9 @@ def build(definition_path, out=OUT):
         effect = help_effect(run, label) if section.get("help", True) else None
         if effect:
             helped.append(effect)
+    total, total_solved = overall(scored)
+    rows = total + rows
+    cases = total_solved + cases
     compared = section.get("comparisons") or {}
     if isinstance(compared, list):
         compared = {"pairs": compared}
@@ -401,9 +580,13 @@ def build(definition_path, out=OUT):
     variants, shown = configurations(definition["variants"]) if definition.get("variants") else (None, [])
     sources += shown
     scenarios = scenario_rows(definition["scenarios"], current_digests()) if definition.get("scenarios") else None
+    if scenarios:
+        scenarios["rates"] = scenario_rates(definition["scenarios"])
     data = {
         "title": definition["title"],
         "subtitle": definition.get("subtitle", ""),
+        "description": definition.get("description", ""),
+        "sections": definition.get("sections", {}),
         "names": definition.get("names", {}),
         "notes": definition.get("notes", []),
         "models": definition.get("models") or sorted({row["model"] for row in rows}),
@@ -462,7 +645,37 @@ def build(definition_path, out=OUT):
         write_csv(
             tables / "scenarios.csv",
             scenarios["rows"],
-            ["scenario", "family", "verdict", "passed", "runs", "superseded", "current"],
+            ["scenario", "model", "family", "verdict", "passed", "runs", "superseded", "current"],
+        )
+        write_csv(
+            tables / "scenario-rates.csv",
+            [
+                {
+                    **row,
+                    **row["outcomes"],
+                    **dict(zip(("seconds_median", "seconds_q1", "seconds_q3"), row["seconds"] or (None, None, None))),
+                    "exchanges_median": (row["exchanges"] or [None])[0],
+                    "tokens_median": (row["tokens"] or [None])[0],
+                }
+                for row in scenarios["rates"]
+            ],
+            [
+                "family",
+                "model",
+                "runs",
+                "scenarios",
+                "solved",
+                "pass",
+                "lo",
+                "hi",
+                *SCENARIO_OUTCOMES,
+                "timed",
+                "seconds_median",
+                "seconds_q1",
+                "seconds_q3",
+                "exchanges_median",
+                "tokens_median",
+            ],
         )
     return page
 

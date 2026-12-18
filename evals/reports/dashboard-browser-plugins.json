@@ -1,11 +1,10 @@
 {
-    "title": "Configuring Galaxy visualizations with Olit",
-    "subtitle": "How reliably language models set up Galaxy visualizations (IGV, Kepler.gl, NGL, Plotly, Vega-Lite) through Olit.",
-    "notes": [
-        "Scenarios: complete, realistic tasks in a local Galaxy, 3 runs each on gpt-oss-120b. All models run on Jetstream2.",
-        "Config bench: each test asks a model for one chart and runs 3 times. Olit checks every answer, and a rejected one gets one more try.",
-        "Changes are shown in percentage points with 95% intervals; bold where the interval excludes zero. The intervals are explained at the bottom."
-    ],
+    "title": "Configuring Galaxy Visualizations with Orbit Lite (Olit)",
+    "description": "Olit is the browser-native Galaxy assistant running the Orbit agent inside the web browser. This dashboard measures how reliably language models set up Galaxy visualizations through it (IGV, Kepler.gl, NGL, Plotly, Vega-Lite), with three open models on Jetstream2 (gemma-4-31b-it, gpt-oss-120b, qwen-3.8-27b) against a local Galaxy. Scenario Evals test complete tasks end to end. The Ops Bench isolates the step where the model writes a visualization's configuration, at a scale that supports statistical comparisons. Rates come with 95% intervals over scenarios or cases. Differences are paired by case, in percentage points, and bold when their interval excludes zero. Otherwise they are inconclusive. Methods are at the bottom.",
+    "sections": {
+        "scenarios": "A scenario is a task as a user would ask it in a Galaxy history, for example \"show the protein with a white background and a transparent surface\". Olit runs its full agent loop against Galaxy: it inspects the history, chooses a plugin, reads its options and saves the visualization. Checks grade the outcome: plugin, dataset, saved settings, reply and changes to the history. Each scenario runs 3 times.",
+        "bench": "Each case is one request about a real dataset, answered with one configuration in one turn. The model sees what Olit would have gathered by then, the dataset record and the plugin's options. Olit validates the answer, and a rejected one gets one retry with Olit's error. Grading checks the configuration and, where possible, compares the rendered chart's data with a reference. Each model answers 335 cases, 3 runs each."
+    },
     "names": {
         "igv": "IGV",
         "kepler": "Kepler.gl",
@@ -65,7 +64,7 @@
         ],
         "comparisons": {
             "title": "Effect of fixing how IGV's data inputs are described",
-            "note": "Olit described data inputs such as IGV's genome as a plain id instead of {id: …}. Change in success rate after the fix; gemma had copied the old description literally.",
+            "note": "Olit described entry inputs such as IGV's genome as a plain id instead of {id: …}. Change after the fix. Gemma had copied the old form literally.",
             "pairs": [
                 {
                     "before": "2026-12-17T025626053-igv-js2-gpt-oss-120b",
@@ -84,7 +83,7 @@
     },
     "variants": {
         "title": "Simpler ways to build Vega-Lite charts, compared with Production",
-        "note": "Share of answers that are correct, with 95% intervals; on the right, the change against Production at the top (Controlled data loading, Validated specification, Verified fields), paired by test. The other variants are sorted by their mean success rate over the three models, highest first. Data loading: Unassisted, the model writes the data source and Vega-Lite reads the file as written; Shared, the model is also shown the data source Olit would attach and writes it in itself; Assisted, Olit fills in the format and keeps only data rows where the model left the format out; Controlled, Olit attaches the data source. Specification: Validated rejects charts Vega-Lite can't compile. Fields: Verified rejects columns the dataset doesn't hold. Every variant charts one dataset, so the tests that combine several datasets are left out: 94 of 101 tests, 3 runs each, all on the same Olit version.",
+        "note": "Correct answers with 95% intervals. On the right, the paired change against Production at the top. Unassisted: the model writes the data source. Shared: it is also shown the data source Olit would attach. Assisted: Olit fills in a missing format and keeps only data rows. Controlled: Olit attaches the data source. Validated: specs Vega-Lite can't compile are rejected. Verified: columns the dataset doesn't hold are rejected. 94 single-dataset cases, 3 runs each, one Olit version.",
         "scope": "supported",
         "sets": [
             {
@@ -126,7 +125,17 @@
         ]
     },
     "scenarios": {
-        "snapshots": ["2026-12-17T024430309-js2-gpt-oss-120b"],
+        "models": {
+            "js2-gemma-4-31b-it": [
+                "2026-12-17T183623791-js2-gemma-4-31b-it"
+            ],
+            "js2-gpt-oss-120b": [
+                "2026-12-17T183623791-js2-gpt-oss-120b"
+            ],
+            "js2-qwen-3.8-27b": [
+                "2026-12-17T183623791-js2-qwen-3.8-27b"
+            ]
+        },
         "aggregate": "best-of",
         "include": ["viz-*", "vega-*"],
         "groups": {

@@ -29,6 +29,8 @@ h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: var(--text-prima
 h2.section { font-size: 17px; font-weight: 700; margin: 28px 0 12px; color: var(--heading); }
 h3 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
 .sub { color: var(--text-muted); margin: 0 0 12px; }
+.lead { color: var(--text-secondary); max-width: 900px; margin: 0 0 14px; }
+.lead:empty, .sub:empty, .notes:empty { display: none; }
 .notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
 h3.group { font-size: 14.5px; margin: 0 0 10px; color: var(--text-secondary); }
 .grid + .grid { margin-top: 16px; }
@@ -59,40 +61,55 @@ code { font-size: 12px; }
 <div class="viz-root">
   <h1 id="title"></h1>
   <p class="sub" id="sub"></p>
+  <p class="lead" id="description"></p>
   <ul class="notes" id="notes"></ul>
   <section id="scenario-section">
-    <h2 class="section">Scenarios</h2>
+    <h2 class="section">Scenario Evals</h2>
+    <p class="lead" id="scenario-description"></p>
     <div class="grid">
-      <div class="panel" id="scenario-panel"><h3>Tasks solved, by chart type</h3><p class="note" id="scenario-note"></p><div class="legend"><span style="--c:var(--s3)">solved</span><span style="--c:var(--rest)">not solved</span></div><svg id="scenario-chart"></svg></div>
+      <div class="panel" id="scenario-rates-panel"><h3>Scenario success rate, by model</h3><p class="note">Passing runs with 95% intervals over scenarios. Runs the provider or Galaxy stopped don't count. Scenarios differ per chart type, so compare models within a row.</p><div class="legend" id="scenario-rates-legend"></div><svg id="scenario-rates"></svg></div>
+      <div class="panel" id="scenario-panel"><h3>Scenarios each model solved at least once</h3><p class="note">Scenarios with at least one passing run out of 3.</p><div class="legend" id="scenario-legend"></div><svg id="scenario-chart"></svg></div>
+      <div class="panel" id="scenario-times-panel"><h3>How many model requests a passing scenario run takes</h3><p class="note">Median requests to the model per passing run, with the middle half of runs as a range. Unlike time, this does not depend on the provider's load. Failed runs are not shown.</p><div class="legend" id="scenario-times-legend"></div><svg id="scenario-times"></svg></div>
+      <div class="panel" id="scenario-failures-panel"><h3>Why scenario runs fail</h3><p class="note">Every scenario run, by how it ended. Timed out: the agent ran past its time budget. No visualization: the run ended without saving one. Wrong result: the visualization, reply or history failed a check.</p><div class="legend" id="scenario-failures-legend"></div><svg id="scenario-failures"></svg></div>
     </div>
   </section>
   <section id="bench-section">
-    <h2 class="section">Config bench</h2>
+    <h2 class="section">Ops Bench</h2>
+    <p class="lead" id="bench-description"></p>
     <h3 class="group">Production Design</h3>
     <div class="grid">
-      <div class="panel" id="bench-panel"><h3>How often each model sets up a chart correctly</h3><p class="note">Share of answers that are correct, including those fixed on the second try, with each chart's help texts shown as in Olit. Each chart type has its own tests, so compare models within a row; chart types are sorted by their mean success rate, highest first.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
-      <div class="panel" id="solved-panel"><h3>Tests each model solved at least once</h3><p class="note">A test counts as solved when at least one of its 3 runs is correct, with help texts shown.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+      <div class="panel" id="bench-panel"><h3>Case success rate, by model</h3><p class="note">Correct answers, including those fixed on the retry, with help texts shown as in Olit. Cases differ per chart type, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+      <div class="panel" id="solved-panel"><h3>Cases each model solved at least once</h3><p class="note">Cases with at least one correct run out of 3.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
     </div>
     <h3 class="group">Vega-Lite Variants</h3>
     <div class="grid">
       <div class="panel" id="variants-panel"><h3 id="variants-title"></h3><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
-      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by variant</h3><p class="note">Final answers per variant. Other data: wrong fields or rows. Empty: the chart shows no data. Rejected: Olit refused the chart. Declined: the model refused wrongly.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by variant</h3><p class="note">Final answers. Other data: wrong fields or rows. Empty: no data plotted. Rejected: refused by Olit. Declined: wrongly refused by the model.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
     </div>
     <h3 class="group">Help Texts and Descriptions</h3>
     <div class="grid">
-      <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the help texts written for each chart type.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+      <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the plugin's help texts.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
       <div class="panel" id="comparison-panel"><h3 id="comparison-title"></h3><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
     </div>
   </section>
   <section id="tables-section">
-    <h2 class="section">Tables and methods</h2>
-    <details id="scenario-details"><summary>Scenarios: all tasks</summary><table id="scenario-table"></table></details>
-    <details><summary>Config bench: all results</summary><table id="bench-table"></table></details>
+    <h2 class="section">Tables and Methods</h2>
+    <details id="scenario-details"><summary>Scenario Evals: all results</summary><table id="scenario-table"></table></details>
+    <details><summary>Ops Bench: all results</summary><table id="bench-table"></table></details>
     <details><summary>Data sources</summary><table id="sources-table"></table></details>
     <details><summary>How to read the intervals</summary><div class="methods">
-      <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each; these runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates.</p>
-      <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out; a difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
+      <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each. These runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 2,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates. Scenario Evals intervals work the same way over scenarios, keeping each scenario's 3 runs together, with 10,000 draws.</p>
+      <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out. A difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
     </div></details>
+    <details><summary>Terminology</summary><table>
+      <tr><th></th><th>Scenario Evals</th><th>Ops Bench</th></tr>
+      <tr><td>Evaluation unit</td><td>Scenario</td><td>Case</td></tr>
+      <tr><td>Individual execution</td><td>Scenario run</td><td>Case run</td></tr>
+      <tr><td>Scope</td><td>End-to-end agent evaluation</td><td>Operation-level evaluation</td></tr>
+      <tr><td>Evaluates</td><td>Complete task execution</td><td>Individual operation execution</td></tr>
+      <tr><td>Agent loop</td><td>Included</td><td>Excluded</td></tr>
+      <tr><td>Primary metric</td><td>Scenario success rate</td><td>Case success rate</td></tr>
+    </table></details>
   </section>
   <div class="tip" id="tip"></div>
 </div>
@@ -108,7 +125,7 @@ DATA.help.sort(byModel);
 DATA.comparisons.pairs.sort(byModel);
 if (DATA.variants) DATA.variants.rows.sort(byModel);
 const BENCH_ORDER = benchOrder();
-const rank = (bench) => (BENCH_ORDER.includes(bench) ? BENCH_ORDER.indexOf(bench) : BENCH_ORDER.length);
+const rank = (bench) => (bench === "all" ? -1 : BENCH_ORDER.includes(bench) ? BENCH_ORDER.indexOf(bench) : BENCH_ORDER.length);
 const tip = document.getElementById("tip");
 const named = (key) => DATA.names[key] || key;
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -157,7 +174,7 @@ function intervals(id, groups, domain, format, describe, left = 190, annotate = 
   svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
   const [lo, hi] = domain;
   const x = (v) => left + ((v - lo) / (hi - lo)) * (width - left - right);
-  const step = [0.05, 0.1, 0.2, 0.25, 0.5].find((size) => ((width - left - right) / (hi - lo)) * size >= 50) || 1;
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 30, 60, 120, 300, 600].find((size) => ((width - left - right) / (hi - lo)) * size >= 50) || 1;
   for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
     const at = Math.round(t * 100) / 100;
     el(svg, "line", { x1: x(at), x2: x(at), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
@@ -210,7 +227,7 @@ function benchChart() {
   legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
   const groups = [];
   DATA.bench.filter((row) => row.variant === "full").sort((a, b) => rank(a.bench) - rank(b.bench)).forEach((row) => {
-    const label = [named(row.bench), row.label !== "production" ? named(row.label) : null].filter(Boolean).join(" · ");
+    const label = [row.bench === "all" ? "All cases" : named(row.bench), row.label !== "production" ? named(row.label) : null].filter(Boolean).join(" · ");
     let group = groups.find((item) => item.label === label);
     if (!group) {
       group = { label, lanes: [] };
@@ -218,7 +235,7 @@ function benchChart() {
     }
     group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
   });
-  intervals("bench", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}; the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
+  intervals("bench", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}, and the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
 }
 
 function comparisonChart() {
@@ -263,47 +280,54 @@ function scenarioChart() {
     document.getElementById("scenario-details").remove();
     return;
   }
-  const rule = section.aggregate === "best-of" ? "passes when any of its runs passes" : "passes when all of its runs pass";
-  document.getElementById("scenario-note").textContent = `A task counts as solved when ${rule.replace("passes when ", "")}. Only runs of its current version count.`;
-  const families = [...new Set(section.rows.map((row) => row.family))].sort((a, b) => rank(a) - rank(b));
-  const width = 560, left = 190, right = 40, top = 4, rowH = 22, barH = 13;
-  const most = Math.max(...families.map((name) => section.rows.filter((row) => row.family === name).length));
-  const svg = document.getElementById("scenario-chart");
-  svg.setAttribute("viewBox", `0 0 ${width} ${top + families.length * rowH + 20}`);
-  const x = (v) => left + (v / most) * (width - left - right);
-  for (let t = 0; t <= most; t += most > 10 ? 5 : 1) {
-    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + families.length * rowH, stroke: "var(--grid)", "stroke-width": 1 });
-    el(svg, "text", { x: x(t), y: top + families.length * rowH + 14, "text-anchor": "middle" }, t);
+  const rates = section.rates || [];
+  if (rates.length) {
+    legend("scenario-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
+    solvedBars("scenario-chart", rates.map((row) => ({ key: row.family, model: row.model, passed: row.solved, cases: row.scenarios })), "scenarios solved", "All scenarios");
+  } else {
+    document.getElementById("scenario-panel").remove();
   }
-  families.forEach((name, i) => {
-    const rows = section.rows.filter((row) => row.family === name);
-    const passed = rows.filter((row) => row.verdict === "pass").length;
-    const y = top + i * rowH + (rowH - barH) / 2;
-    el(svg, "text", { x: left - 8, y: y + barH - 2, "text-anchor": "end", class: "ink" }, named(name));
-    if (passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(passed) - x(0) - 1, 1), height: barH, fill: "var(--s3)", rx: 2 });
-    if (rows.length > passed) el(svg, "rect", { x: x(passed) + (passed ? 1 : 0), y, width: Math.max(x(rows.length) - x(passed) - (passed ? 1 : 0), 1), height: barH, fill: "var(--rest)", rx: 2 });
-    el(svg, "text", { x: x(rows.length) + 6, y: y + barH - 2, class: "ink" }, `${passed}/${rows.length}`);
-    const hit = el(svg, "rect", { x: 0, y: top + i * rowH, width, height: rowH, fill: "transparent" });
-    hover(hit, `<b>${escape(named(name))}</b>: ${passed} of ${rows.length} pass<br>` + rows.map((row) => `${row.verdict === "pass" ? "✓" : "✗"} ${escape(row.scenario)} ${row.passed}/${row.runs}`).join("<br>"));
-  });
-  const head = ["scenario", "plugin", "verdict", "passing runs", "older runs left out", "definition", "why it failed"];
+  const head = ["scenario", "model", "plugin", "verdict", "passing runs", "older runs left out", "definition", "why it failed"];
   document.getElementById("scenario-table").innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + section.rows.map((row) =>
-    `<tr><td><code>${escape(row.scenario)}</code></td><td>${escape(named(row.family))}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
+    `<tr><td><code>${escape(row.scenario)}</code></td><td class="nowrap">${row.model ? escape(short(row.model)) : ""}</td><td>${escape(named(row.family))}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
   ).join("");
 }
 
-function solvedChart() {
-  const rows = DATA.solved;
+function scenarioRatesChart() {
+  const rows = DATA.scenarios ? DATA.scenarios.rates || [] : [];
   if (!rows.length) {
+    document.getElementById("scenario-rates-panel")?.remove();
+    return;
+  }
+  legend("scenario-rates-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b)).forEach((row) => {
+    let group = groups.find((item) => item.key === row.family);
+    if (!group) {
+      group = { key: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+  });
+  intervals("scenario-rates", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.scenarios} scenarios`);
+}
+
+function solvedChart() {
+  if (!DATA.solved.length) {
     document.getElementById("solved-panel").remove();
     return;
   }
   legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
-  const benches = [...new Set(rows.map((row) => row.bench))].sort((a, b) => rank(a) - rank(b));
+  solvedBars("solved-chart", DATA.solved.map((row) => ({ ...row, key: row.bench })), "cases solved with help shown", "All cases");
+}
+
+function solvedBars(id, rows, caption, all) {
+  const keys = [...new Set(rows.map((row) => row.key))].sort((a, b) => rank(a) - rank(b));
+  const label = (key) => (key === "all" ? all : named(key));
   const width = 560, left = 190, right = 52, top = 4, barH = 9, gap = 3, groupGap = 10;
-  const heights = benches.map((bench) => rows.filter((row) => row.bench === bench).length * (barH + gap) + groupGap);
+  const heights = keys.map((key) => rows.filter((row) => row.key === key).length * (barH + gap) + groupGap);
   const plotH = heights.reduce((a, b) => a + b, 0);
-  const svg = document.getElementById("solved-chart");
+  const svg = document.getElementById(id);
   svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
   const x = (v) => left + v * (width - left - right);
   [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
@@ -311,9 +335,9 @@ function solvedChart() {
     el(svg, "text", { x: x(t), y: top + plotH + 14, "text-anchor": "middle" }, pct(t));
   });
   let y0 = top;
-  benches.forEach((bench, i) => {
-    const mine = rows.filter((row) => row.bench === bench).sort((a, b) => MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
-    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, named(bench));
+  keys.forEach((key, i) => {
+    const mine = rows.filter((row) => row.key === key).sort(byModel);
+    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, label(key));
     mine.forEach((row, k) => {
       const y = y0 + k * (barH + gap);
       const share = row.passed / row.cases;
@@ -322,7 +346,7 @@ function solvedChart() {
       el(svg, "text", { x: x(1) + 6, y: y + barH - 1, class: "ink", "font-size": 10 }, `${row.passed}/${row.cases}`);
     });
     const hit = el(svg, "rect", { x: 0, y: y0, width, height: heights[i], fill: "transparent" });
-    hover(hit, `<b>${escape(named(bench))}</b>: cases solved with help shown<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
+    hover(hit, `<b>${escape(label(key))}</b>: ${caption}<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
     y0 += heights[i];
   });
 }
@@ -352,7 +376,7 @@ function meanPass(rows) {
 }
 
 function benchOrder() {
-  const rows = DATA.bench.filter((row) => row.variant === "full");
+  const rows = DATA.bench.filter((row) => row.variant === "full" && row.bench !== "all");
   const mean = (bench) => meanPass(rows.filter((row) => row.bench === bench));
   const benches = [...new Set(rows.map((row) => row.bench))];
   return [...benches.filter((bench) => bench === "visualizations"), ...benches.filter((bench) => bench !== "visualizations").sort((a, b) => mean(b) - mean(a))];
@@ -375,15 +399,54 @@ function failuresChart() {
   const kinds = [["passed", "var(--s3)"], ["other data", "var(--s4)"], ["empty", "var(--s5)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--rest)"]];
   legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
   const order = variantOrder(section.rows);
-  const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || MODELS.indexOf(a.model) - MODELS.indexOf(b.model));
+  const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || byModel(a, b));
+  stacked("failures", rows.map((row) => ({ group: row.configuration, label: named(row.configuration), model: row.model, counts: row.failures })), kinds, "answers");
+}
+
+function scenarioTimesChart() {
+  const rows = (DATA.scenarios ? DATA.scenarios.rates || [] : []).filter((row) => row.exchanges);
+  if (!rows.length) {
+    document.getElementById("scenario-times-panel")?.remove();
+    return;
+  }
+  legend("scenario-times-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b)).forEach((row) => {
+    let group = groups.find((item) => item.key === row.family);
+    if (!group) {
+      group = { key: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.exchanges[0], row.exchanges[1], row.exchanges[2]], color: modelColor(row.model), row });
+  });
+  const most = Math.max(...rows.map((row) => row.exchanges[2]));
+  const seconds = (v) => `${Math.round(v)} s`;
+  const thousands = (v) => `${Math.round(v / 1000)}k`;
+  const requests = (v) => `${Math.round(v * 10) / 10}`;
+  intervals("scenario-times", groups, [0, Math.ceil(most / 5) * 5], requests, (lane) => `${short(lane.row.model)}: median ${requests(lane.row.exchanges[0])} model requests, middle half ${requests(lane.row.exchanges[1])}–${requests(lane.row.exchanges[2])}<br>median ${thousands(lane.row.tokens[0])} tokens` + (lane.row.seconds ? `, ${seconds(lane.row.seconds[0])}` : ""));
+}
+
+function scenarioFailuresChart() {
+  const rows = DATA.scenarios ? DATA.scenarios.rates || [] : [];
+  if (!rows.length) {
+    document.getElementById("scenario-failures-panel")?.remove();
+    return;
+  }
+  const kinds = [["passed", "var(--s3)"], ["timed out", "var(--s5)"], ["no visualization", "var(--s4)"], ["wrong result", "var(--s1)"], ["error", "var(--rest)"]];
+  legend("scenario-failures-legend", kinds.map(([kind, color]) => [kind, color]));
+  const sorted = [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b));
+  stacked("scenario-failures", sorted.map((row) => ({ group: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), model: row.model, counts: row.outcomes })), kinds, "runs");
+}
+
+function stacked(id, rows, kinds, unit) {
   const several = new Set(rows.map((row) => row.model)).size > 1;
   const width = 560, left = several ? 120 : 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16, headH = several ? 18 : 0;
-  const svg = document.getElementById("failures");
+  const svg = document.getElementById(id);
   const starts = [];
   let bottom = top;
   rows.forEach((row, i) => {
-    if (!i || rows[i - 1].configuration !== row.configuration) {
-      if (several) el(svg, "text", { x: 0, y: bottom + headH - 5, class: "ink", "font-weight": 600 }, named(row.configuration));
+    if (!i || rows[i - 1].group !== row.group) {
+      if (several) el(svg, "text", { x: 0, y: bottom + headH - 5, class: "ink", "font-weight": 600 }, row.label);
       bottom += headH;
     }
     starts.push(bottom);
@@ -396,20 +459,20 @@ function failuresChart() {
     el(svg, "text", { x: x(t), y: bottom + 14, "text-anchor": "middle" }, pct(t));
   });
   rows.forEach((row, i) => {
-    const total = kinds.reduce((sum, [kind]) => sum + row.failures[kind], 0);
+    const total = kinds.reduce((sum, [kind]) => sum + row.counts[kind], 0);
     const y = starts[i] + (rowH - barH) / 2;
-    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: several ? "" : "ink" }, several ? short(row.model) : named(row.configuration));
+    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: several ? "" : "ink" }, several ? short(row.model) : row.label);
     let start = 0;
     kinds.forEach(([kind, color]) => {
-      const share = row.failures[kind] / total;
+      const share = row.counts[kind] / total;
       if (share > 0) {
         el(svg, "rect", { x: x(start) + (start ? 1 : 0), y, width: Math.max(x(start + share) - x(start) - (start ? 1 : 0), 1), height: barH, fill: color });
-        if (share >= 0.07) el(svg, "text", { x: x(start + share / 2), y: y + barH - 4, "text-anchor": "middle", "font-size": 10, class: "ink" }, row.failures[kind]);
+        if (share >= 0.07) el(svg, "text", { x: x(start + share / 2), y: y + barH - 4, "text-anchor": "middle", "font-size": 10, class: "ink" }, row.counts[kind]);
       }
       start += share;
     });
     const hit = el(svg, "rect", { x: 0, y: starts[i], width, height: rowH, fill: "transparent" });
-    hover(hit, `<b>${escape(named(row.configuration))}</b> · ${short(row.model)}, ${total} answers<br>` + kinds.map(([kind]) => `${kind}: ${row.failures[kind]} (${pct(row.failures[kind] / total)})`).join("<br>"));
+    hover(hit, `<b>${escape(row.label)}</b> · ${short(row.model)}, ${total} ${unit}<br>` + kinds.map(([kind]) => `${kind}: ${row.counts[kind]} (${pct(row.counts[kind] / total)})`).join("<br>"));
   });
 }
 
@@ -428,9 +491,15 @@ function tables() {
 
 document.getElementById("title").textContent = DATA.title;
 document.getElementById("sub").textContent = DATA.subtitle;
+document.getElementById("description").textContent = DATA.description;
+document.getElementById("scenario-description").textContent = DATA.sections.scenarios || "";
+document.getElementById("bench-description").textContent = DATA.sections.bench || "";
 document.getElementById("notes").innerHTML = DATA.notes.map((note) => `<li>${escape(note)}</li>`).join("");
 benchChart();
 scenarioChart();
+scenarioRatesChart();
+scenarioFailuresChart();
+scenarioTimesChart();
 solvedChart();
 comparisonChart();
 helpChart();
