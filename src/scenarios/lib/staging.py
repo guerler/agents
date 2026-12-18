@@ -136,12 +136,17 @@ def stage_workflows(config, spec, timeout):
 
 
 def _fixture_path(name):
-    path = pathlib.Path(__file__).resolve().parents[3] / "evals" / "fixtures" / name
+    """A fixture in evals/fixtures, or the file its generator there makes into records/scenarios/fixtures."""
+    root = pathlib.Path(__file__).resolve().parents[3]
+    path = root / "evals" / "fixtures" / name
     if not path.exists():
         gen = path.with_suffix(path.suffix + ".gen.py")
         if not gen.exists():
             gen = path.parent / (path.stem + ".gen.py")
-        path.write_text(runpy.run_path(str(gen))["build"]())
+        path = root / "records" / "scenarios" / "fixtures" / name
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(runpy.run_path(str(gen))["build"]())
     return path
 
 
