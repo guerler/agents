@@ -1,4 +1,4 @@
-"""What the config benchmark takes from Galaxy, regenerated with Galaxy's own code.
+"""What the Ops Bench takes from Galaxy, regenerated with Galaxy's own code.
 
 Run with a Galaxy checkout's Python from its root; outputs record the Galaxy commit that last changed the code used.
 It runs with PYTHONHASHSEED=0, since some metadata (PDB chain ids) is built from sets.

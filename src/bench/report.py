@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tables for config benchmark runs, read from their records or snapshots without calling a model.
+"""Tables for Ops Bench runs, read from their records or snapshots without calling a model.
 
 Usage:
     python3 src/bench/report.py artifacts/bench/snapshots/<run>.jsonl.gz [...]

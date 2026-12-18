@@ -1,6 +1,6 @@
 {
   "name": "visualizations: a plotly grouped scatter from a question about clusters",
-  "description": "One turn: whether the penguin species form separate clusters by bill length and depth. The request names plotly, since choosing between plugins is graded by the visualizations config bench; plotly_groups fits, with bill length and depth on the axes (either way round) and the species as the group.",
+  "description": "One turn: whether the penguin species form separate clusters by bill length and depth. The request names plotly, since choosing between plugins is graded by the visualizations Ops Bench; plotly_groups fits, with bill length and depth on the axes (either way round) and the species as the group.",
   "dataset": {
     "file": "penguins.csv",
     "history": "plotly groups $run",

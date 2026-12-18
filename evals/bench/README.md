@@ -1,4 +1,4 @@
-# Config benchmark
+# Ops Bench
 
 Can a model fill a visualization's inputs from its declaration alone, or write a Vega-Lite chart for the same
 request? Offline and cheap; it measures the visualization XML and the galaxy-charts input contract, or the agent's
@@ -232,7 +232,7 @@ a case's repeats count as one unit.
 
 Refusals and adjustments are graded by regular expressions on the model's text. They are deterministic but not
 semantic: a correct reason worded outside the patterns counts as unexplained, and a wrong reason that names the
-right terms counts as justified. Patterns grow from reasons models gave; `tests/bench/test_config_grading.py` holds them.
+right terms counts as justified. Patterns grow from reasons models gave; `tests/bench/test_grading.py` holds them.
 
 Not evaluated: whether the plugin draws a valid config as configured and whether a declared value exists in the
 plugin's library (plugin tests), and what the visualization looks like (end-to-end agent scenarios). Whether a

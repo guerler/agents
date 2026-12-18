@@ -37,7 +37,7 @@ def resolve_model(model_id, temperature, reasoning_effort=None):
     entry = entries[model_id]
     base = config.upstream(entry)
     if not base or entry.get("provider") == "galaxy":
-        raise SystemExit(f"{model_id} has no OpenAI-compatible endpoint the benchmark can call directly")
+        raise SystemExit(f"{model_id} has no OpenAI-compatible endpoint the bench can call directly")
     provider = config._providers().get(entry.get("provider")) or {}
     key = config._api_key(entry)
     if not key:

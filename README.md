@@ -57,7 +57,7 @@ src/
                      Galaxy waits, watched runs)
     claims/          scripts that check a grading assertion detects its condition, by hand on a live Galaxy
     floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
-  bench/           the offline config benchmark: the engine (run.py, report.py, grading.py), the bench's Galaxy
+  bench/           the offline Ops Bench: the engine (run.py, report.py, grading.py), the bench's Galaxy
                    (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
   report/          build.py: a report page from a definition in evals/reports/, the bench and scenario snapshots it names;
                    figures.py: one SVG per chart of that page
@@ -68,11 +68,11 @@ models.json        the models both evaluations run
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
-  bench/           the config benchmark's cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
+  bench/           the Ops Bench's cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
   reports/         report definitions: the snapshots, comparisons and scenarios each report shows
 artifacts/         what the scripts produce, committed
   scenarios/       snapshots/ and charts/ of the scenario suite
-  bench/           snapshots/, config benchmark snapshots, one per run, and charts/
+  bench/           snapshots/, Ops Bench snapshots, one per run, and charts/
   reports/         the pages, tables and figures src/report/ writes
 tests/             scenarios/, bench/, report/ and shared/, mirroring src/
 records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and bench/
