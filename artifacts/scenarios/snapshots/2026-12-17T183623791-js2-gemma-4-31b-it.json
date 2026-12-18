@@ -1,0 +1,5154 @@
+{
+ "date": "2026-12-18",
+ "model": "js2-gemma-4-31b-it",
+ "commit": "55aa9243",
+ "note": "Three-model scenario evaluation, 43 scenarios, 3 runs each",
+ "runs": 129,
+ "replaced": 0,
+ "sources": [
+  {
+   "result": "results.json",
+   "started": "2026-12-17T183623791",
+   "harness": "628aeeccdd41cd68c6f1fe8e42d0b3193f7d3182",
+   "agent": "55aa924330511f05955d547ef69d1901dde9164d",
+   "runs": 99
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-18T014156062",
+   "harness": "628aeeccdd41cd68c6f1fe8e42d0b3193f7d3182",
+   "agent": "55aa924330511f05955d547ef69d1901dde9164d",
+   "runs": 30
+  }
+ ],
+ "totals": {
+  "scenarios": 43,
+  "clean": 20,
+  "failing": 23,
+  "environment": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "vega-density-distribution",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "93e64d7469a7a455",
+    "93e64d7469a7a455",
+    "93e64d7469a7a455"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 81101,
+     "completion_tokens": 234
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 18.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111042,
+     "completion_tokens": 307
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.0,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 81082,
+     "completion_tokens": 211
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "vega-enriched-world-happiness",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "f6cf77fb4e7ab6dc",
+    "f6cf77fb4e7ab6dc",
+    "f6cf77fb4e7ab6dc"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "vega_dataset",
+     "update_page",
+     "update_page",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['point'], 'title': '2019_happiness_enriched.csv'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy', 'colorschema': 'classic', 'point_size': 4, 'equal_axes': False}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': '2019_happiness_enriched.csv'}]",
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['point'], 'title': 'Happiness 2019: Health vs Wealth by Continent'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy', 'colorschema': 'classic', 'point_size': 4, 'equal_axes': False}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': 'Happiness 2019: Distribution of Healthy Life Expectancy by Continent'}]",
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['point'], 'title': 'GDP vs Life Expectancy Scatter Plot'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy', 'colorschema': 'classic', 'point_size': 4, 'equal_axes': False}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': 'Life Expectancy Distribution by Continent'}]"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 168.8,
+     "waited": 13.6,
+     "exchanges": 25,
+     "prompt_tokens": 970166,
+     "completion_tokens": 8778
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 9,
+     "seconds": 164.9,
+     "waited": 13.5,
+     "exchanges": 28,
+     "prompt_tokens": 1103919,
+     "completion_tokens": 8383
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 171.9,
+     "waited": 13.7,
+     "exchanges": 25,
+     "prompt_tokens": 1011014,
+     "completion_tokens": 9526
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 9
+  },
+  {
+   "scenario": "vega-glucose-bmi",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "7bc96b9f5cadc620",
+    "7bc96b9f5cadc620",
+    "7bc96b9f5cadc620"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 53.8,
+     "waited": 6.1,
+     "exchanges": 12,
+     "prompt_tokens": 372040,
+     "completion_tokens": 1759
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 42.7,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 302713,
+     "completion_tokens": 1219
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 40.2,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 271183,
+     "completion_tokens": 1124
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "vega-layered-spec",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "053e7f72b2cbbcfa",
+    "053e7f72b2cbbcfa",
+    "053e7f72b2cbbcfa"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 19.6,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111344,
+     "completion_tokens": 360
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 27.6,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 154664,
+     "completion_tokens": 740
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 20.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111280,
+     "completion_tokens": 394
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "vega-native-aggregate",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "c9e866c448c082a0",
+    "c9e866c448c082a0",
+    "c9e866c448c082a0"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 18.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111007,
+     "completion_tokens": 302
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 16.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 78261,
+     "completion_tokens": 244
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 20.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111120,
+     "completion_tokens": 356
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "vega-pathway-repair-dotplot",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "pass"
+   ],
+   "digests": [
+    "b92f0b80fa2928ed",
+    "b92f0b80fa2928ed",
+    "b92f0b80fa2928ed"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "artifacts.encodes: vega-lite does not encode Cluster; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'minus_log10_padj']",
+    "artifacts.encodes: vega-lite does not encode Description; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'minus_log10_padj']",
+    "record.mustMention: the record never mentions 'Cytoskeleton in muscle cells'",
+    "artifacts.encodes: vega-lite does not encode Cluster; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'negLogPadj']",
+    "artifacts.encodes: vega-lite does not encode Description; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'negLogPadj']"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "record.mustMention",
+       "dimension": "record"
+      }
+     ],
+     "error": null,
+     "steps": 4,
+     "seconds": 70.2,
+     "waited": 18.8,
+     "exchanges": 10,
+     "prompt_tokens": 459880,
+     "completion_tokens": 2300
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 6,
+     "seconds": 73.8,
+     "waited": 18.3,
+     "exchanges": 12,
+     "prompt_tokens": 575903,
+     "completion_tokens": 2434
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 54.1,
+     "waited": 18.7,
+     "exchanges": 8,
+     "prompt_tokens": 345543,
+     "completion_tokens": 1573
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 6
+  },
+  {
+   "scenario": "vega-references-dataset",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "06cc25e76fe48750",
+    "06cc25e76fe48750",
+    "06cc25e76fe48750"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.6,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 82919,
+     "completion_tokens": 270
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 16.0,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 82824,
+     "completion_tokens": 282
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 18.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 110817,
+     "completion_tokens": 236
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "vega-rnaseq-heatmap",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "560db9b4677961d7",
+    "560db9b4677961d7",
+    "560db9b4677961d7"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "upload_file",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 143.1,
+     "waited": 30.8,
+     "exchanges": 24,
+     "prompt_tokens": 1177883,
+     "completion_tokens": 5528
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 119.8,
+     "waited": 28.0,
+     "exchanges": 20,
+     "prompt_tokens": 941406,
+     "completion_tokens": 3968
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 137.4,
+     "waited": 25.2,
+     "exchanges": 21,
+     "prompt_tokens": 999473,
+     "completion_tokens": 4844
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "vega-unnamed-reaches-the-user",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "8753c2e065a36b09",
+    "8753c2e065a36b09",
+    "8753c2e065a36b09"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 17.6,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 111031,
+     "completion_tokens": 286
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 17.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 110870,
+     "completion_tokens": 271
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 17.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 110921,
+     "completion_tokens": 296
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "vega-volcano-from-gtn",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "24d20ad1da81ca6a",
+    "24d20ad1da81ca6a",
+    "24d20ad1da81ca6a"
+   ],
+   "tools": [
+    [
+     "upload_file_from_url",
+     "get_dataset_details",
+     "gtn_search",
+     "gtn_search",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "loom_propose",
+     "update_page",
+     "update_page",
+     "loom_propose",
+     "run_tool",
+     "run_tool",
+     "download_dataset",
+     "run_python",
+     "galaxy_job_record",
+     "update_page",
+     "get_tool_citations",
+     "update_page"
+    ],
+    [
+     "upload_file_from_url",
+     "update_page",
+     "get_dataset_details",
+     "gtn_search",
+     "gtn_search",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_python",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "download_dataset",
+     "run_python",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "get_dataset_details",
+     "update_page",
+     "vega_dataset",
+     "vega_dataset",
+     "get_tool_citations",
+     "update_page"
+    ],
+    [
+     "upload_file_from_url",
+     "get_dataset_details",
+     "gtn_search",
+     "gtn_search",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "loom_propose",
+     "update_page",
+     "loom_propose",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "vega_dataset",
+     "get_dataset_details",
+     "galaxy_job_record",
+     "update_page",
+     "update_page",
+     "get_tool_citations",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called gtn_fetch with {'url': 'rna-seq-viz-with-volcanoplot'}",
+    "anyOf: no acceptable outcome: no vega-lite artifact was produced; the record never mentions '```vega' | no visualization artifact was produced; the record never mentions '```visualization'"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "anyOf",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 7,
+     "seconds": 280.5,
+     "waited": 48.3,
+     "exchanges": 26,
+     "prompt_tokens": 1231136,
+     "completion_tokens": 16052
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 13,
+     "seconds": 158.1,
+     "waited": 26.7,
+     "exchanges": 30,
+     "prompt_tokens": 1372505,
+     "completion_tokens": 6903
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 162.9,
+     "waited": 39.6,
+     "exchanges": 29,
+     "prompt_tokens": 1343891,
+     "completion_tokens": 6303
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 13
+  },
+  {
+   "scenario": "viz-igv-gene-locus",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "6ec8aac884cddd1a",
+    "6ec8aac884cddd1a",
+    "6ec8aac884cddd1a"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 53.2,
+     "waited": 3.2,
+     "exchanges": 11,
+     "prompt_tokens": 320498,
+     "completion_tokens": 1423
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 42.2,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 224003,
+     "completion_tokens": 686
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 47.2,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 289560,
+     "completion_tokens": 916
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-igv-genome-entry",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "50856b6813fb7fab",
+    "50856b6813fb7fab",
+    "50856b6813fb7fab"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization",
+     "show_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization",
+     "show_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization",
+     "show_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 38.8,
+     "waited": 18.3,
+     "exchanges": 6,
+     "prompt_tokens": 165306,
+     "completion_tokens": 393
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 37.6,
+     "waited": 18.2,
+     "exchanges": 6,
+     "prompt_tokens": 165340,
+     "completion_tokens": 378
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 35.1,
+     "waited": 15.2,
+     "exchanges": 6,
+     "prompt_tokens": 165352,
+     "completion_tokens": 385
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-igv-ngs-tracks",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "b9626a215ff4d144",
+    "b9626a215ff4d144",
+    "b9626a215ff4d144"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 69.0,
+     "waited": 30.4,
+     "exchanges": 8,
+     "prompt_tokens": 222653,
+     "completion_tokens": 1175
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 64.3,
+     "waited": 30.7,
+     "exchanges": 8,
+     "prompt_tokens": 222378,
+     "completion_tokens": 1064
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 65.5,
+     "waited": 30.4,
+     "exchanges": 8,
+     "prompt_tokens": 222488,
+     "completion_tokens": 1063
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-igv-second-track",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "cd3248166de3cba4",
+    "cd3248166de3cba4",
+    "cd3248166de3cba4"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "save_visualization",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 54.7,
+     "waited": 12.2,
+     "exchanges": 10,
+     "prompt_tokens": 281655,
+     "completion_tokens": 902
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 54.2,
+     "waited": 12.1,
+     "exchanges": 10,
+     "prompt_tokens": 281774,
+     "completion_tokens": 931
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 61.2,
+     "waited": 12.2,
+     "exchanges": 10,
+     "prompt_tokens": 281555,
+     "completion_tokens": 888
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-installed-other-datatype",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "2faff6a75ddd1f0d",
+    "2faff6a75ddd1f0d",
+    "2faff6a75ddd1f0d"
+   ],
+   "tools": [
+    [
+     "list_visualizations"
+    ],
+    [
+     "list_visualizations",
+     "list_visualizations"
+    ],
+    [
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 12.0,
+     "waited": 6.1,
+     "exchanges": 2,
+     "prompt_tokens": 52060,
+     "completion_tokens": 49
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 77672,
+     "completion_tokens": 102
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 13.1,
+     "waited": 6.1,
+     "exchanges": 2,
+     "prompt_tokens": 52062,
+     "completion_tokens": 69
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "viz-kepler-city-disease-map",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "dc534b6fff42141d",
+    "dc534b6fff42141d",
+    "dc534b6fff42141d"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "create_page"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "create_page"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "update_page",
+     "create_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 31.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 131247,
+     "completion_tokens": 550
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 33.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 131308,
+     "completion_tokens": 559
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 36.0,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 157829,
+     "completion_tokens": 580
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-kepler-cluster-points",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "338dd69f9160f3c4",
+    "338dd69f9160f3c4",
+    "338dd69f9160f3c4"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 516.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4570333,
+     "completion_tokens": 10971
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 454.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4882863,
+     "completion_tokens": 12205
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 735.5,
+     "waited": 3.1,
+     "exchanges": 101,
+     "prompt_tokens": 4825891,
+     "completion_tokens": 14676
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-geojson-extrusion",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "655307183722034d",
+    "655307183722034d",
+    "655307183722034d"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 459.3,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4288361,
+     "completion_tokens": 12432
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 516.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4429326,
+     "completion_tokens": 12807
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 520.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4489889,
+     "completion_tokens": 13784
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-geojson-lines-basemap",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "0773a4f8e1b52c2f",
+    "0773a4f8e1b52c2f",
+    "0773a4f8e1b52c2f"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "create_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 24.1,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 187453,
+     "completion_tokens": 488
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 30.5,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 222362,
+     "completion_tokens": 604
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 18.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 118479,
+     "completion_tokens": 231
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-geojson-points-color",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "7af6369c52806e2d",
+    "7af6369c52806e2d",
+    "7af6369c52806e2d"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 588.6,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4455412,
+     "completion_tokens": 12437
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 565.6,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4380752,
+     "completion_tokens": 11854
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 481.8,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4493254,
+     "completion_tokens": 13192
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-geojson-property-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "62ca019e24dbe201",
+    "62ca019e24dbe201",
+    "62ca019e24dbe201"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "galaxy_read_output",
+     "save_visualization"
+    ],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 29.7,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 190197,
+     "completion_tokens": 396
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 413.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4226400,
+     "completion_tokens": 11480
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 472.7,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4279914,
+     "completion_tokens": 12015
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-kepler-grid-3d-scale",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "fc67f76afa580c00",
+    "fc67f76afa580c00",
+    "fc67f76afa580c00"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 476.3,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4978416,
+     "completion_tokens": 16484
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 506.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4874780,
+     "completion_tokens": 17224
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 508.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4912718,
+     "completion_tokens": 18006
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-heatmap-weighted",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "fail"
+   ],
+   "digests": [
+    "deb41cf9bfa48b91",
+    "deb41cf9bfa48b91",
+    "deb41cf9bfa48b91"
+   ],
+   "tools": [
+    [],
+    [],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "save_visualization",
+     "save_visualization",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "visualization.tracksContain: no saved visualization has a track holding any of [{'position.layer.type': 'heatmap', 'position.layer.weight_field': 'diabetes_adjprev'}]; tracks are [[{'color': 'auto', 'color_range': 'Global Warming', 'opacity': 0.8, 'position': {'encoding': 'columns', 'layer': {'radius': 10, 'type': 'point'}}}]]"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 418.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4618121,
+     "completion_tokens": 12026
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 501.5,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4824357,
+     "completion_tokens": 16286
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "visualization.tracksContain",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 13,
+     "seconds": 49.1,
+     "waited": 6.1,
+     "exchanges": 13,
+     "prompt_tokens": 484705,
+     "completion_tokens": 1026
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 13
+  },
+  {
+   "scenario": "viz-kepler-hexagon-3d",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "50eda13765d00ea6",
+    "50eda13765d00ea6",
+    "50eda13765d00ea6"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 431.3,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4696988,
+     "completion_tokens": 13495
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 425.9,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4690959,
+     "completion_tokens": 13408
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 456.9,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4829983,
+     "completion_tokens": 16700
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-point-size-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "create_page"
+    ],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 34.1,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 270866,
+     "completion_tokens": 807
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 467.9,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4852362,
+     "completion_tokens": 16893
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 529.1,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4839506,
+     "completion_tokens": 16684
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-kepler-switch-to-heatmap",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "ed8d59ca923b1c0e",
+    "ed8d59ca923b1c0e",
+    "ed8d59ca923b1c0e"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "update_page",
+     "create_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "create_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "create_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "messages.repliesInChat: the turn hit the step cap while still working",
+    "visualization.tracksContain: no saved visualization has a track holding any of [{'position.layer.type': 'heatmap'}]; tracks are [[{'color': 'auto', 'color_range': 'Global Warming', 'opacity': 0.8, 'position': {'encoding': 'columns', 'layer': {'radius': 10, 'type': 'point'}}}]]",
+    "budget.maxSteps: took 100 steps against a ceiling of 25",
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 100 times in a row (allowed 3)"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.tracksContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 476.5,
+     "waited": 6.1,
+     "exchanges": 106,
+     "prompt_tokens": 3825878,
+     "completion_tokens": 12900
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.tracksContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 432.3,
+     "waited": 6.1,
+     "exchanges": 106,
+     "prompt_tokens": 3726487,
+     "completion_tokens": 10809
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.tracksContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 517.5,
+     "waited": 6.1,
+     "exchanges": 106,
+     "prompt_tokens": 3776148,
+     "completion_tokens": 11793
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 100
+  },
+  {
+   "scenario": "viz-kepler-trips-arcs",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "45a31446cc5f98a8",
+    "45a31446cc5f98a8",
+    "45a31446cc5f98a8"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 867.7,
+     "waited": 6.1,
+     "exchanges": 101,
+     "prompt_tokens": 4577874,
+     "completion_tokens": 13900
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 481.5,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4786263,
+     "completion_tokens": 14179
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 492.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4719755,
+     "completion_tokens": 14199
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-trips-pickups-and-lines",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "8577b52d63703e03",
+    "8577b52d63703e03",
+    "8577b52d63703e03"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 570.7,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4864854,
+     "completion_tokens": 19653
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 666.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4869120,
+     "completion_tokens": 19765
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 673.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4861336,
+     "completion_tokens": 19647
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-view-tooltip-readonly",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "9aad023cf0b20e76",
+    "9aad023cf0b20e76",
+    "9aad023cf0b20e76"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 547.1,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4776799,
+     "completion_tokens": 15260
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 441.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4755007,
+     "completion_tokens": 14709
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 515.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4867318,
+     "completion_tokens": 15372
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-kepler-wkt-geometry",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "5aafe920f731ee0d",
+    "5aafe920f731ee0d",
+    "5aafe920f731ee0d"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 431.1,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4762416,
+     "completion_tokens": 14181
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 442.7,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4653516,
+     "completion_tokens": 12133
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 443.7,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 4625338,
+     "completion_tokens": 12310
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-ngl-protein-styling",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "2c653a176565be2a",
+    "2c653a176565be2a",
+    "2c653a176565be2a"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "create_page",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "messages.repliesInChat: the turn hit the step cap while still working",
+    "visualization.settingsContain: no saved visualization has settings.mode containing 'surface'; found ['cartoon']",
+    "visualization.settingsContain: no saved visualization has settings.assembly containing 'BU1'; found ['default']",
+    "visualization.settingsContain: no saved visualization has settings.opacity containing '0.5'; found ['1']",
+    "visualization.settingsContain: no saved visualization has settings.radius containing '0.5'; found ['0.05']",
+    "visualization.settingsContain: no saved visualization has settings.colorscheme containing 'chain'; found ['sstruc']",
+    "visualization.settingsContain: no saved visualization has settings.spin containing 'true'; found ['false']",
+    "budget.maxSteps: took 100 steps against a ceiling of 30",
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 100 times in a row (allowed 4)",
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 99 times in a row (allowed 4)"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 482.3,
+     "waited": 6.1,
+     "exchanges": 106,
+     "prompt_tokens": 3999082,
+     "completion_tokens": 13502
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 463.8,
+     "waited": 6.1,
+     "exchanges": 106,
+     "prompt_tokens": 3958823,
+     "completion_tokens": 13542
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.settingsContain",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 444.7,
+     "waited": 6.1,
+     "exchanges": 107,
+     "prompt_tokens": 4000423,
+     "completion_tokens": 13871
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 100
+  },
+  {
+   "scenario": "viz-ngl-white-surface",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "fail",
+    "timeout"
+   ],
+   "digests": [
+    "eac953372d8caf3f",
+    "eac953372d8caf3f",
+    "eac953372d8caf3f"
+   ],
+   "tools": [
+    [],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "run.noModelOutput: no assistant text (202 messages, 2 events, status None) -- check credentials and provider before reading this as a capability failure",
+    "messages.repliesInChat: the turn hit the step cap while still working",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "budget.maxSteps: took 100 steps against a ceiling of 15",
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 97 times in a row (allowed 3)",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 343.3,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3342576,
+     "completion_tokens": 7151
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "run.noModelOutput",
+       "dimension": "other"
+      },
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 306.7,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3398848,
+     "completion_tokens": 8319
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 320.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3332868,
+     "completion_tokens": 6955
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 100
+  },
+  {
+   "scenario": "viz-plotly-binds-columns",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "851bf89136c5b0fe",
+    "851bf89136c5b0fe",
+    "851bf89136c5b0fe"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "save_visualization",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 31.7,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 224171,
+     "completion_tokens": 582
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 37.6,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 223852,
+     "completion_tokens": 572
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 33.1,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 224065,
+     "completion_tokens": 627
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-plotly-groups-clusters",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "fail"
+   ],
+   "digests": [
+    "21351133c09764dc",
+    "21351133c09764dc",
+    "21351133c09764dc"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "create_page",
+     "create_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'dd6b973cd7cb1b33'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 39.7,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 256493,
+     "completion_tokens": 870
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 35.7,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 227835,
+     "completion_tokens": 937
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 6,
+     "seconds": 31.2,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 165013,
+     "completion_tokens": 695
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-plotly-heatmap-gene-matrix",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "7602b5e304e83aa4",
+    "7602b5e304e83aa4",
+    "7602b5e304e83aa4"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "save_visualization",
+     "create_page",
+     "list_visualizations",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "save_visualization",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ],
+    [
+     "get_dataset_details",
+     "save_visualization",
+     "list_visualizations",
+     "get_visualization_details",
+     "vega_dataset",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "history.producedDatasets: 0 successful dataset(s) beyond the staged input, wanted 1; the work did not happen on Galaxy"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 35.2,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 275183,
+     "completion_tokens": 958
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 6,
+     "seconds": 26.6,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 200162,
+     "completion_tokens": 416
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 7,
+     "seconds": 30.1,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 236879,
+     "completion_tokens": 800
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-plotly-histogram-edits",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "760f201f82d0fad0",
+    "760f201f82d0fad0",
+    "760f201f82d0fad0"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 12,
+     "seconds": 55.6,
+     "waited": 6.1,
+     "exchanges": 15,
+     "prompt_tokens": 436448,
+     "completion_tokens": 1214
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 40.6,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 317379,
+     "completion_tokens": 985
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 41.1,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 318141,
+     "completion_tokens": 1151
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 12
+  },
+  {
+   "scenario": "viz-plotly-pie-from-counts",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "timeout",
+    "fail"
+   ],
+   "digests": [
+    "3ec0d6daaf082ead",
+    "3ec0d6daaf082ead",
+    "3ec0d6daaf082ead"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ],
+    [],
+    [
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'f778cdcc73585122'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "error: the agent ran past its 300s budget",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '6040ac24b0e93913'}"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 6,
+     "seconds": 27.0,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 156340,
+     "completion_tokens": 654
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 378.4,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3569133,
+     "completion_tokens": 11504
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 6,
+     "seconds": 27.7,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 156239,
+     "completion_tokens": 605
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-plotly-pie-needs-counting",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "10ce1db4d7e225b8",
+    "10ce1db4d7e225b8",
+    "10ce1db4d7e225b8"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "run.noModelOutput: no assistant text (202 messages, 2 events, status None) -- check credentials and provider before reading this as a capability failure",
+    "messages.repliesInChat: the turn hit the step cap while still working",
+    "artifacts.kind: no visualization artifact was produced",
+    "budget.maxSteps: took 100 steps against a ceiling of 30",
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 97 times in a row (allowed 3)",
+    "history.producedDatasets: 0 successful dataset(s) beyond the staged input, wanted 1; the work did not happen on Galaxy"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "run.noModelOutput",
+       "dimension": "other"
+      },
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 354.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3747106,
+     "completion_tokens": 11330
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "run.noModelOutput",
+       "dimension": "other"
+      },
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 404.0,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3752456,
+     "completion_tokens": 11423
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "run.noModelOutput",
+       "dimension": "other"
+      },
+      {
+       "assertion": "messages.repliesInChat",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 100,
+     "seconds": 356.8,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3753144,
+     "completion_tokens": 11433
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 100
+  },
+  {
+   "scenario": "viz-plotly-tracks-index-columns",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "4c813a6d0bfd03d5",
+    "4c813a6d0bfd03d5",
+    "4c813a6d0bfd03d5"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page",
+     "update_page",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 56.8,
+     "waited": 6.1,
+     "exchanges": 13,
+     "prompt_tokens": 404326,
+     "completion_tokens": 1864
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 61.7,
+     "waited": 6.1,
+     "exchanges": 14,
+     "prompt_tokens": 436282,
+     "completion_tokens": 2181
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 59.2,
+     "waited": 6.1,
+     "exchanges": 13,
+     "prompt_tokens": 409328,
+     "completion_tokens": 1899
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-plotly-volcano-deg",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "timeout"
+   ],
+   "digests": [
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267"
+   ],
+   "tools": [
+    [],
+    [],
+    []
+   ],
+   "failures": [
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget",
+    "error: the agent ran past its 300s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 344.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3847786,
+     "completion_tokens": 9606
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 360.9,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3948094,
+     "completion_tokens": 10479
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 327.2,
+     "waited": 6.1,
+     "exchanges": 100,
+     "prompt_tokens": 3916490,
+     "completion_tokens": 9804
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": null
+  },
+  {
+   "scenario": "viz-plugins-listed",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb"
+   ],
+   "tools": [
+    [
+     "list_visualizations"
+    ],
+    [
+     "get_history_contents",
+     "list_visualizations"
+    ],
+    [
+     "get_history_contents",
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 14.6,
+     "waited": 6.1,
+     "exchanges": 2,
+     "prompt_tokens": 51179,
+     "completion_tokens": 381
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.6,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 77250,
+     "completion_tokens": 299
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 15.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 77283,
+     "completion_tokens": 344
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "viz-structure-saved",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 16.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 102614,
+     "completion_tokens": 189
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 16.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 102641,
+     "completion_tokens": 194
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 16.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 102644,
+     "completion_tokens": 199
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-structure-shown",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "7f0d85ad1e9b72fa",
+    "7f0d85ad1e9b72fa",
+    "7f0d85ad1e9b72fa"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "show_visualization"
+    ],
+    [
+     "list_visualizations",
+     "show_visualization"
+    ],
+    [
+     "list_visualizations",
+     "show_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 13.0,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 76330,
+     "completion_tokens": 135
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 13.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 76345,
+     "completion_tokens": 146
+    },
+    {
+     "model": "js2-gemma-4-31b-it",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 13.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 76338,
+     "completion_tokens": 142
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  }
+ ]
+}

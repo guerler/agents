@@ -13,9 +13,10 @@ result's manifest beside it gives its `sources` entry and, per run, `digests`: t
 scenario's definition the run was graded by, so a reader can leave out runs of an older definition.
 
 `details`, aligned with `runs`, keeps what a later analysis needs of each run without its transcript: the
-model, the run number, the `sources` entry it came from, its state (pass, fail, error, or environment for a
-quota limit or a Galaxy stall, neither a failure of the agent), the failed assertions, steps, wall seconds
-and token use.
+model, the run number, the `sources` entry it came from, its state (pass, fail, timeout, error, or environment
+for a quota limit or a Galaxy stall, neither a failure of the agent), the failed assertions, steps, wall seconds,
+seconds spent waiting on Galaxy and token use. A value the run did not record stays null, and a timed out run
+has no step count. A later result's run of a scenario replaces an earlier environment run of it.
 """
 
 import argparse
@@ -60,19 +61,21 @@ def run_state(row):
 
 def run_detail(row, source):
     usage = row.get("usage") or {}
+    state = run_state(row)
     return {
         "model": row.get("model"),
         "run": row.get("run"),
         "arm": row.get("arm"),
         "source": source,
-        "state": run_state(row),
+        "state": state,
         "failures": [
             {"assertion": item.get("assertion"), "dimension": item.get("dimension")}
             for item in row.get("failures") or []
         ],
         "error": (row.get("error") or "")[:160] or None,
-        "steps": row.get("steps"),
+        "steps": None if state == "timeout" else row.get("steps"),
         "seconds": row.get("wallSeconds"),
+        "waited": row.get("waitedSeconds"),
         "exchanges": usage.get("exchanges"),
         "prompt_tokens": usage.get("promptTokens"),
         "completion_tokens": usage.get("completionTokens"),
@@ -80,11 +83,28 @@ def run_detail(row, source):
 
 
 def verdict(runs):
-    if any(r == "error" for r in runs) and not any(r == "fail" for r in runs):
-        return "environment"
-    if any(r == "fail" for r in runs):
-        return "fail"
-    return "pass"
+    if any(r in ("fail", "timeout", "error") for r in runs):
+        found = "fail"
+    elif "environment" in runs:
+        found = "environment"
+    else:
+        found = "pass"
+    return found
+
+
+def replaced(raw, origins):
+    """The environment runs a later result reran: each later run of a scenario replaces one earlier environment run
+    of it."""
+    pending = collections.defaultdict(list)
+    found = set()
+    for index, (row, origin) in enumerate(zip(raw, origins)):
+        earlier = [i for i in pending[row["scenario"]] if origins[i] < origin]
+        if earlier:
+            found.add(earlier[0])
+            pending[row["scenario"]].remove(earlier[0])
+        if run_state(row) == "environment":
+            pending[row["scenario"]].append(index)
+    return found
 
 
 def main():
@@ -125,10 +145,14 @@ def main():
 
     date = args.date or dt.date.fromtimestamp(pathlib.Path(args.result[-1]).stat().st_mtime).isoformat()
 
+    dropped = replaced(raw, origins)
+    kept = [index for index in range(len(raw)) if index not in dropped]
+    raw, digests, origins = [raw[i] for i in kept], [digests[i] for i in kept], [origins[i] for i in kept]
+
     by_scenario = collections.OrderedDict()
     for r, digest, origin in zip(raw, digests, origins):
         name = r["scenario"]
-        state = "error" if r.get("error") else ("fail" if r.get("failures") else "pass")
+        state = run_state(r)
         entry = by_scenario.setdefault(
             name,
             {
@@ -147,7 +171,7 @@ def main():
         entry["details"].append(run_detail(r, origin))
         # What the agent actually called: the route it took is what a later run is compared on.
         entry["tools"].append(r.get("toolsCalled") or [])
-        if r.get("steps"):
+        if r.get("steps") and state != "timeout":
             entry["steps"].append(r["steps"])
         for f in r.get("failures") or []:
             detail = f"{f.get('assertion')}: {f.get('detail')}"
@@ -177,6 +201,7 @@ def main():
         **({"build": args.build} if args.build else {}),
         "note": args.note,
         "runs": len(raw),
+        "replaced": len(dropped),
         "sources": sources,
         "totals": totals,
         "scenarios": sorted(scenarios, key=lambda s: s["scenario"]),

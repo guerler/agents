@@ -21,6 +21,7 @@ def test_a_detail_keeps_what_an_analysis_needs_without_the_transcript():
             failures=[{"assertion": "toolOutput.produced", "detail": "long text", "dimension": "toolOutput"}],
             steps=4,
             wallSeconds=12.5,
+            waitedSeconds=2.5,
             usage={"exchanges": 3, "promptTokens": 100, "completionTokens": 20},
             chatText="a transcript",
         ),
@@ -36,7 +37,33 @@ def test_a_detail_keeps_what_an_analysis_needs_without_the_transcript():
         "error": None,
         "steps": 4,
         "seconds": 12.5,
+        "waited": 2.5,
         "exchanges": 3,
         "prompt_tokens": 100,
         "completion_tokens": 20,
     }
+
+
+def test_a_timed_out_run_keeps_its_requests_but_no_step_count():
+    detail = ingest_run.run_detail(
+        row(error="the agent ran past its 300s budget", steps=0, usage={"exchanges": 100}), source=0
+    )
+    assert (detail["state"], detail["steps"], detail["exchanges"], detail["waited"]) == ("timeout", None, 100, None)
+
+
+def test_any_failing_run_fails_the_scenario_and_only_environment_runs_leave_it_open():
+    assert ingest_run.verdict(["pass", "timeout"]) == "fail"
+    assert ingest_run.verdict(["pass", "error", "environment"]) == "fail"
+    assert ingest_run.verdict(["pass", "environment"]) == "environment"
+    assert ingest_run.verdict(["pass", "pass"]) == "pass"
+
+
+def test_a_later_run_replaces_one_earlier_environment_run_of_its_scenario():
+    raw = [
+        row(scenario="a", stalled=True),
+        row(scenario="a", stalled=True),
+        row(scenario="b"),
+        row(scenario="a"),
+        row(scenario="b"),
+    ]
+    assert ingest_run.replaced(raw, [0, 0, 0, 1, 1]) == {0}

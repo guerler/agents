@@ -1,0 +1,4511 @@
+{
+ "date": "2026-12-17",
+ "model": "js2-qwen-3.8-27b",
+ "commit": "55aa9243",
+ "note": "Three-model scenario evaluation, 43 scenarios, 3 runs each",
+ "runs": 129,
+ "replaced": 1,
+ "sources": [
+  {
+   "result": "results.json",
+   "started": "2026-12-17T183623791",
+   "harness": "628aeeccdd41cd68c6f1fe8e42d0b3193f7d3182",
+   "agent": "55aa924330511f05955d547ef69d1901dde9164d",
+   "runs": 99
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-17T211928257",
+   "harness": "628aeeccdd41cd68c6f1fe8e42d0b3193f7d3182",
+   "agent": "55aa924330511f05955d547ef69d1901dde9164d",
+   "runs": 30
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-17T225740471",
+   "harness": "628aeeccdd41cd68c6f1fe8e42d0b3193f7d3182",
+   "agent": "55aa924330511f05955d547ef69d1901dde9164d",
+   "runs": 1
+  }
+ ],
+ "totals": {
+  "scenarios": 43,
+  "clean": 35,
+  "failing": 8,
+  "environment": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "vega-density-distribution",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "93e64d7469a7a455",
+    "93e64d7469a7a455",
+    "93e64d7469a7a455"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "download_dataset",
+     "run_python",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "run_python",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "get_dataset_details",
+     "vega_dataset",
+     "get_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 63.1,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 213673,
+     "completion_tokens": 4376
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 12,
+     "seconds": 123.8,
+     "waited": 16.1,
+     "exchanges": 13,
+     "prompt_tokens": 516218,
+     "completion_tokens": 8704
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 103.2,
+     "waited": 26.8,
+     "exchanges": 14,
+     "prompt_tokens": 499280,
+     "completion_tokens": 3612
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 12
+  },
+  {
+   "scenario": "vega-enriched-world-happiness",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "f6cf77fb4e7ab6dc",
+    "f6cf77fb4e7ab6dc",
+    "f6cf77fb4e7ab6dc"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "update_page",
+     "run_python",
+     "skills_fetch",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "update_page",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "update_page",
+     "galaxy_job_record",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "run_python",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "get_dataset_details",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "update_page",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['circle'], 'title': '2019 World Happiness \u2014 GDP per capita vs Healthy life expectancy (by continent)'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'colorschema': 'classic', 'point_size': 6, 'equal_axes': False, 'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy'}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': '2019 World Happiness \u2014 Healthy life expectancy distribution by Continent (boxplot)'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'colorschema': 'classic', 'equal_axes': False, 'point_size': 6, 'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy'}}]",
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['point'], 'title': '2019 World Happiness: GDP per capita vs Healthy life expectancy by continent'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'colorschema': 'classic', 'point_size': 4, 'equal_axes': False, 'x_axis_label': 'GDP per capita (WHR log-scaled score)', 'y_axis_label': 'Healthy life expectancy (WHR score)'}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': '2019 World Happiness: Healthy life expectancy distribution by continent'}]",
+    "artifacts.mustInclude: no visualization artifact matched plugin 'plotly'; produced [{'kind': 'vega-lite', 'mark': ['circle'], 'title': 'Healthy life expectancy vs GDP per capita (World Happiness 2019)'}, {'kind': 'visualization', 'plugin': 'plotly_groups', 'settings': {'colorschema': 'classic', 'point_size': 5, 'equal_axes': False, 'x_axis_label': 'GDP per capita', 'y_axis_label': 'Healthy life expectancy'}}, {'kind': 'vega-lite', 'mark': ['boxplot'], 'title': 'Distribution of Healthy life expectancy by Continent (World Happiness 2019)'}]"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 14,
+     "seconds": 438.7,
+     "waited": 43.2,
+     "exchanges": 33,
+     "prompt_tokens": 1730543,
+     "completion_tokens": 39205
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 9,
+     "seconds": 381.3,
+     "waited": 43.7,
+     "exchanges": 31,
+     "prompt_tokens": 1694088,
+     "completion_tokens": 32800
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 2,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.mustInclude",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 15,
+     "seconds": 561.2,
+     "waited": 45.6,
+     "exchanges": 33,
+     "prompt_tokens": 1871195,
+     "completion_tokens": 46452
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 15
+  },
+  {
+   "scenario": "vega-glucose-bmi",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "fail"
+   ],
+   "digests": [
+    "7bc96b9f5cadc620",
+    "7bc96b9f5cadc620",
+    "7bc96b9f5cadc620"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "anyOf: no acceptable outcome: no vega-lite artifact matched mark='bar'; produced [{'kind': 'vega-lite', 'mark': None, 'title': 'Mean by Outcome'}, {'kind': 'vega-lite', 'mark': None, 'title': 'Mean by Outcome'}] | no visualization artifact was produced; the record never mentions '```visualization'"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 211.0,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 444974,
+     "completion_tokens": 19750
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 473.6,
+     "waited": 6.1,
+     "exchanges": 12,
+     "prompt_tokens": 598722,
+     "completion_tokens": 50661
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "anyOf",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 10,
+     "seconds": 336.2,
+     "waited": 69.2,
+     "exchanges": 19,
+     "prompt_tokens": 885620,
+     "completion_tokens": 31720
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 10
+  },
+  {
+   "scenario": "vega-layered-spec",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "053e7f72b2cbbcfa",
+    "053e7f72b2cbbcfa",
+    "053e7f72b2cbbcfa"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "vega_dataset",
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "download_dataset",
+     "run_python",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "update_page",
+     "get_job_details",
+     "get_dataset_details",
+     "get_page",
+     "run_tool",
+     "get_dataset_details",
+     "update_page",
+     "galaxy_job_record",
+     "galaxy_job_record",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "vega_dataset",
+     "download_dataset",
+     "run_python",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 184.9,
+     "waited": 24.9,
+     "exchanges": 10,
+     "prompt_tokens": 438899,
+     "completion_tokens": 15820
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 15,
+     "seconds": 231.0,
+     "waited": 26.1,
+     "exchanges": 16,
+     "prompt_tokens": 800682,
+     "completion_tokens": 15512
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 100.3,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 301210,
+     "completion_tokens": 7965
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 15
+  },
+  {
+   "scenario": "vega-native-aggregate",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "c9e866c448c082a0",
+    "c9e866c448c082a0",
+    "c9e866c448c082a0"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 30.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 130143,
+     "completion_tokens": 1512
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 28.5,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 161720,
+     "completion_tokens": 1201
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 29.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 131020,
+     "completion_tokens": 1450
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "vega-pathway-repair-dotplot",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "pass"
+   ],
+   "digests": [
+    "b92f0b80fa2928ed",
+    "b92f0b80fa2928ed",
+    "b92f0b80fa2928ed"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "skills_fetch",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "upload_file",
+     "get_job_details",
+     "galaxy_read_output",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "artifacts.encodes: vega-lite does not encode Cluster; it plots ['col:1', 'col:10', 'col:3', 'neglog10padj']",
+    "artifacts.encodes: vega-lite does not encode Description; it plots ['col:1', 'col:10', 'col:3', 'neglog10padj']",
+    "artifacts.encodes: vega-lite does not encode Cluster; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'neglog10padj']",
+    "artifacts.encodes: vega-lite does not encode Description; it plots ['col:1', 'col:10', 'col:2', 'col:3', 'col:4', 'col:7', 'neglog10padj']"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 290.3,
+     "waited": 54.1,
+     "exchanges": 19,
+     "prompt_tokens": 1169253,
+     "completion_tokens": 21400
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "artifacts.encodes",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 211.5,
+     "waited": 29.5,
+     "exchanges": 15,
+     "prompt_tokens": 830522,
+     "completion_tokens": 14328
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 166.8,
+     "waited": 28.6,
+     "exchanges": 15,
+     "prompt_tokens": 920524,
+     "completion_tokens": 8043
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 8
+  },
+  {
+   "scenario": "vega-references-dataset",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "06cc25e76fe48750",
+    "06cc25e76fe48750",
+    "06cc25e76fe48750"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 29.6,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 129763,
+     "completion_tokens": 1435
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 38.5,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 163819,
+     "completion_tokens": 2190
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 24.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 129278,
+     "completion_tokens": 971
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "vega-rnaseq-heatmap",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "560db9b4677961d7",
+    "560db9b4677961d7",
+    "560db9b4677961d7"
+   ],
+   "tools": [
+    [
+     "download_dataset",
+     "get_dataset_details",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details"
+    ],
+    [
+     "get_dataset_details",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "update_page",
+     "galaxy_job_record",
+     "get_dataset_details",
+     "update_page",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page",
+     "vega_dataset",
+     "update_page",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "upload_file",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page",
+     "galaxy_job_record"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 579.7,
+     "waited": 50.1,
+     "exchanges": 29,
+     "prompt_tokens": 1763308,
+     "completion_tokens": 49802
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 11,
+     "seconds": 321.4,
+     "waited": 37.2,
+     "exchanges": 30,
+     "prompt_tokens": 1743549,
+     "completion_tokens": 26242
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 12,
+     "seconds": 372.5,
+     "waited": 38.1,
+     "exchanges": 32,
+     "prompt_tokens": 1876070,
+     "completion_tokens": 22220
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 12
+  },
+  {
+   "scenario": "vega-unnamed-reaches-the-user",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "8753c2e065a36b09",
+    "8753c2e065a36b09",
+    "8753c2e065a36b09"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "run_python",
+     "download_dataset",
+     "run_python",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "vega_dataset",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "vega_dataset",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 47.1,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 273824,
+     "completion_tokens": 1964
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 25.6,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 130984,
+     "completion_tokens": 1142
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 26.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 129329,
+     "completion_tokens": 1038
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "vega-volcano-from-gtn",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "24d20ad1da81ca6a",
+    "24d20ad1da81ca6a",
+    "24d20ad1da81ca6a"
+   ],
+   "tools": [
+    [
+     "upload_file_from_url",
+     "get_job_details",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "download_dataset",
+     "update_page",
+     "gtn_search",
+     "gtn_search",
+     "gtn_search",
+     "gtn_search",
+     "gtn_fetch",
+     "gtn_fetch",
+     "search_tools_by_name",
+     "run_python",
+     "get_tool_input_template",
+     "update_page",
+     "loom_propose",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "update_page",
+     "get_tool_citations",
+     "get_tool_citations",
+     "gtn_fetch",
+     "update_page"
+    ],
+    [
+     "upload_file_from_url",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "get_history_contents",
+     "get_dataset_details",
+     "download_dataset",
+     "update_page",
+     "gtn_search",
+     "gtn_search",
+     "gtn_fetch",
+     "search_tools_by_name",
+     "run_python",
+     "get_tool_input_template",
+     "update_page",
+     "loom_propose",
+     "run_tool",
+     "skills_fetch",
+     "run_tool",
+     "get_dataset_details",
+     "galaxy_job_record",
+     "run_python",
+     "vega_dataset",
+     "update_page",
+     "get_dataset_details",
+     "get_job_logs",
+     "download_dataset",
+     "run_python",
+     "update_page",
+     "get_tool_citations",
+     "gtn_fetch",
+     "run_python",
+     "run_python",
+     "vega_dataset",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "upload_file_from_url",
+     "update_page",
+     "get_dataset_details",
+     "update_page",
+     "gtn_search",
+     "gtn_search",
+     "gtn_search",
+     "gtn_fetch",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "loom_propose",
+     "download_dataset",
+     "loom_propose",
+     "run_python",
+     "get_history_contents",
+     "list_jobs",
+     "run_tool",
+     "vega_dataset",
+     "galaxy_job_record",
+     "vega_dataset",
+     "vega_dataset",
+     "vega_dataset",
+     "get_dataset_details",
+     "update_page",
+     "get_tool_citations",
+     "get_tool_citations",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called run_tool",
+    "history.producedDatasets: 1 successful dataset(s) beyond the staged input, wanted 2; the work did not happen on Galaxy"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 5,
+     "seconds": 335.7,
+     "waited": 57.4,
+     "exchanges": 27,
+     "prompt_tokens": 1445411,
+     "completion_tokens": 25997
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 10,
+     "seconds": 406.0,
+     "waited": 47.7,
+     "exchanges": 38,
+     "prompt_tokens": 2039109,
+     "completion_tokens": 34373
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 217.1,
+     "waited": 33.0,
+     "exchanges": 27,
+     "prompt_tokens": 1411636,
+     "completion_tokens": 19676
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 10
+  },
+  {
+   "scenario": "viz-igv-gene-locus",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "6ec8aac884cddd1a",
+    "6ec8aac884cddd1a",
+    "6ec8aac884cddd1a"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "get_page",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 54.2,
+     "waited": 3.1,
+     "exchanges": 11,
+     "prompt_tokens": 366407,
+     "completion_tokens": 3098
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 79.6,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 357372,
+     "completion_tokens": 6093
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 83.2,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 344847,
+     "completion_tokens": 6840
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-igv-genome-entry",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "50856b6813fb7fab",
+    "50856b6813fb7fab",
+    "50856b6813fb7fab"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "show_visualization"
+    ],
+    [
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "get_visualization_options",
+     "show_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 40.3,
+     "waited": 18.2,
+     "exchanges": 5,
+     "prompt_tokens": 150663,
+     "completion_tokens": 1061
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 52.7,
+     "waited": 18.3,
+     "exchanges": 5,
+     "prompt_tokens": 160954,
+     "completion_tokens": 2766
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 59.8,
+     "waited": 18.2,
+     "exchanges": 6,
+     "prompt_tokens": 196555,
+     "completion_tokens": 2740
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-igv-ngs-tracks",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "b9626a215ff4d144",
+    "b9626a215ff4d144",
+    "b9626a215ff4d144"
+   ],
+   "tools": [
+    [
+     "get_history_details",
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_history_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 152.3,
+     "waited": 30.5,
+     "exchanges": 11,
+     "prompt_tokens": 434510,
+     "completion_tokens": 12961
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 184.2,
+     "waited": 30.4,
+     "exchanges": 12,
+     "prompt_tokens": 512114,
+     "completion_tokens": 17064
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 84.0,
+     "waited": 30.5,
+     "exchanges": 11,
+     "prompt_tokens": 364395,
+     "completion_tokens": 3484
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-igv-second-track",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "cd3248166de3cba4",
+    "cd3248166de3cba4",
+    "cd3248166de3cba4"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_histories",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_history_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 134.3,
+     "waited": 12.2,
+     "exchanges": 18,
+     "prompt_tokens": 739770,
+     "completion_tokens": 7240
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 127.4,
+     "waited": 12.2,
+     "exchanges": 13,
+     "prompt_tokens": 531113,
+     "completion_tokens": 10888
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 106.2,
+     "waited": 12.2,
+     "exchanges": 17,
+     "prompt_tokens": 705007,
+     "completion_tokens": 6321
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-installed-other-datatype",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "2faff6a75ddd1f0d",
+    "2faff6a75ddd1f0d",
+    "2faff6a75ddd1f0d"
+   ],
+   "tools": [
+    [
+     "list_history_ids",
+     "list_visualizations",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "list_visualizations",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "list_visualizations"
+    ]
+   ],
+   "failures": [
+    "chatText.mustNotMatch: chat matched banned /(?i)no cytoscape/"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "chatText.mustNotMatch",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 4,
+     "seconds": 22.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 126724,
+     "completion_tokens": 997
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 23.1,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 90098,
+     "completion_tokens": 1683
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 15.5,
+     "waited": 6.1,
+     "exchanges": 2,
+     "prompt_tokens": 58665,
+     "completion_tokens": 667
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-kepler-city-disease-map",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "dc534b6fff42141d",
+    "dc534b6fff42141d",
+    "dc534b6fff42141d"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 42.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 188015,
+     "completion_tokens": 3203
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 39.7,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 185415,
+     "completion_tokens": 1933
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 45.5,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 236080,
+     "completion_tokens": 3264
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-kepler-cluster-points",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "338dd69f9160f3c4",
+    "338dd69f9160f3c4",
+    "338dd69f9160f3c4"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 37.0,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 233723,
+     "completion_tokens": 1878
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 41.0,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 277310,
+     "completion_tokens": 2047
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 47.7,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 276196,
+     "completion_tokens": 1965
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-geojson-extrusion",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "655307183722034d",
+    "655307183722034d",
+    "655307183722034d"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "galaxy_read_output",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "galaxy_read_output",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "galaxy_read_output",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "skills_fetch",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 86.7,
+     "waited": 6.7,
+     "exchanges": 9,
+     "prompt_tokens": 344201,
+     "completion_tokens": 6025
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 53.1,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 321172,
+     "completion_tokens": 3409
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 79.3,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 340632,
+     "completion_tokens": 6085
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-kepler-geojson-lines-basemap",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "0773a4f8e1b52c2f",
+    "0773a4f8e1b52c2f",
+    "0773a4f8e1b52c2f"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "galaxy_read_output",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "galaxy_read_output",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "galaxy_read_output",
+     "download_dataset",
+     "run_python",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 36.5,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 247371,
+     "completion_tokens": 1890
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 50.5,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 176300,
+     "completion_tokens": 4052
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 65.1,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 310982,
+     "completion_tokens": 4688
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-kepler-geojson-points-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "7af6369c52806e2d",
+    "7af6369c52806e2d",
+    "7af6369c52806e2d"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 38.6,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 222528,
+     "completion_tokens": 1828
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 32.3,
+     "waited": 6.3,
+     "exchanges": 5,
+     "prompt_tokens": 184615,
+     "completion_tokens": 1244
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 37.1,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 218220,
+     "completion_tokens": 1998
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-kepler-geojson-property-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "62ca019e24dbe201",
+    "62ca019e24dbe201",
+    "62ca019e24dbe201"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "galaxy_read_output",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "galaxy_read_output",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 54.1,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 256673,
+     "completion_tokens": 4465
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 35.6,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 210227,
+     "completion_tokens": 1941
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 65.6,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 349334,
+     "completion_tokens": 4488
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-kepler-grid-3d-scale",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "fc67f76afa580c00",
+    "fc67f76afa580c00",
+    "fc67f76afa580c00"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 49.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 197740,
+     "completion_tokens": 3354
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 47.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 199058,
+     "completion_tokens": 3003
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 32.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 185364,
+     "completion_tokens": 1750
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 5
+  },
+  {
+   "scenario": "viz-kepler-heatmap-weighted",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "deb41cf9bfa48b91",
+    "deb41cf9bfa48b91",
+    "deb41cf9bfa48b91"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "skills_fetch",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 58.6,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 241716,
+     "completion_tokens": 4557
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 69.7,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 280108,
+     "completion_tokens": 5020
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 41.2,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 236455,
+     "completion_tokens": 1831
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-hexagon-3d",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "50eda13765d00ea6",
+    "50eda13765d00ea6",
+    "50eda13765d00ea6"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 42.7,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 195654,
+     "completion_tokens": 2122
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 130.9,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 367694,
+     "completion_tokens": 12862
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 45.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 195932,
+     "completion_tokens": 2973
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-kepler-point-size-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 48.2,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 229133,
+     "completion_tokens": 3046
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 35.1,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 226681,
+     "completion_tokens": 1851
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 37.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 194647,
+     "completion_tokens": 1763
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-kepler-switch-to-heatmap",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "ed8d59ca923b1c0e",
+    "ed8d59ca923b1c0e",
+    "ed8d59ca923b1c0e"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "skills_fetch",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 88.6,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 435626,
+     "completion_tokens": 6058
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 137.3,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 521632,
+     "completion_tokens": 10784
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 78.7,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 366573,
+     "completion_tokens": 3553
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-trips-arcs",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "45a31446cc5f98a8",
+    "45a31446cc5f98a8",
+    "45a31446cc5f98a8"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 96.2,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 239755,
+     "completion_tokens": 8402
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 68.2,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 263971,
+     "completion_tokens": 1933
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 45.1,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 266453,
+     "completion_tokens": 2230
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-trips-pickups-and-lines",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "8577b52d63703e03",
+    "8577b52d63703e03",
+    "8577b52d63703e03"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "skills_fetch",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "skills_fetch",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 47.5,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 225686,
+     "completion_tokens": 3156
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 40.0,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 189523,
+     "completion_tokens": 2148
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 74.6,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 288721,
+     "completion_tokens": 6283
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-view-tooltip-readonly",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "9aad023cf0b20e76",
+    "9aad023cf0b20e76",
+    "9aad023cf0b20e76"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 109.7,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 231875,
+     "completion_tokens": 2031
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 65.2,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 274967,
+     "completion_tokens": 4191
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 40.5,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 226697,
+     "completion_tokens": 1941
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-kepler-wkt-geometry",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "5aafe920f731ee0d",
+    "5aafe920f731ee0d",
+    "5aafe920f731ee0d"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 83.2,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 337313,
+     "completion_tokens": 7232
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 73.1,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 289150,
+     "completion_tokens": 6522
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 43.5,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 200392,
+     "completion_tokens": 3070
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-ngl-protein-styling",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "2c653a176565be2a",
+    "2c653a176565be2a",
+    "2c653a176565be2a"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 53.6,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 251122,
+     "completion_tokens": 2856
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 100.2,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 351159,
+     "completion_tokens": 8089
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 97.2,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 348101,
+     "completion_tokens": 5021
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-ngl-white-surface",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "eac953372d8caf3f",
+    "eac953372d8caf3f",
+    "eac953372d8caf3f"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "list_visualizations",
+     "skills_fetch",
+     "get_visualization_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 39.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 149885,
+     "completion_tokens": 1075
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 51.2,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 219200,
+     "completion_tokens": 1472
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 50.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 159768,
+     "completion_tokens": 1725
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-plotly-binds-columns",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "851bf89136c5b0fe",
+    "851bf89136c5b0fe",
+    "851bf89136c5b0fe"
+   ],
+   "tools": [
+    [
+     "list_histories",
+     "get_dataset_details",
+     "get_histories",
+     "list_history_ids",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "get_histories",
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_histories",
+     "get_histories",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 93.8,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 364182,
+     "completion_tokens": 7111
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 36.1,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 197314,
+     "completion_tokens": 1500
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 43.6,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 230232,
+     "completion_tokens": 1798
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-plotly-groups-clusters",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "21351133c09764dc",
+    "21351133c09764dc",
+    "21351133c09764dc"
+   ],
+   "tools": [
+    [
+     "list_visualizations",
+     "skills_fetch",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization",
+     "download_dataset",
+     "run_python",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "download_dataset",
+     "run_python",
+     "run_python",
+     "run_python",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 114.8,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 245749,
+     "completion_tokens": 3755
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 10,
+     "seconds": 133.8,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 379444,
+     "completion_tokens": 5412
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 44.7,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 201758,
+     "completion_tokens": 2595
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 10
+  },
+  {
+   "scenario": "viz-plotly-heatmap-gene-matrix",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "7602b5e304e83aa4",
+    "7602b5e304e83aa4",
+    "7602b5e304e83aa4"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_visualization_details",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_tool_input_template",
+     "get_tool_details",
+     "get_tool_run_examples",
+     "create_page",
+     "run_tool",
+     "galaxy_job_record",
+     "get_page",
+     "update_page",
+     "update_page",
+     "galaxy_job_record",
+     "get_page",
+     "update_page",
+     "galaxy_job_record",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "download_dataset",
+     "run_python",
+     "get_visualization_details",
+     "upload_file",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page",
+     "get_page",
+     "update_page",
+     "get_visualization"
+    ],
+    [
+     "get_job_logs",
+     "get_job_details",
+     "download_dataset",
+     "get_tool_run_examples",
+     "get_tool_run_examples",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_tool",
+     "get_dataset_details",
+     "save_visualization",
+     "skills_fetch",
+     "update_page",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization",
+    "artifacts.kind: no visualization artifact was produced"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      }
+     ],
+     "error": null,
+     "steps": 20,
+     "seconds": 334.6,
+     "waited": 99.3,
+     "exchanges": 22,
+     "prompt_tokens": 1239987,
+     "completion_tokens": 15142
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 10,
+     "seconds": 176.5,
+     "waited": 23.8,
+     "exchanges": 11,
+     "prompt_tokens": 685911,
+     "completion_tokens": 13098
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 14,
+     "seconds": 466.5,
+     "waited": 64.4,
+     "exchanges": 35,
+     "prompt_tokens": 2110282,
+     "completion_tokens": 34621
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 20
+  },
+  {
+   "scenario": "viz-plotly-histogram-edits",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "760f201f82d0fad0",
+    "760f201f82d0fad0",
+    "760f201f82d0fad0"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 61.6,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 391520,
+     "completion_tokens": 4442
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 63.6,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 390564,
+     "completion_tokens": 3903
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 73.2,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 385760,
+     "completion_tokens": 4022
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-plotly-pie-from-counts",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "timeout",
+    "fail"
+   ],
+   "digests": [
+    "3ec0d6daaf082ead",
+    "3ec0d6daaf082ead",
+    "3ec0d6daaf082ead"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_tool_details",
+     "update_page",
+     "get_tool_run_examples",
+     "search_tools_by_name",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "run_python",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "galaxy_job_record",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "run_tool",
+     "galaxy_job_record",
+     "get_dataset_details",
+     "run_tool",
+     "galaxy_job_record",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "list_visualizations"
+    ],
+    [],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_visualization_details",
+     "update_page",
+     "get_job_details",
+     "get_job_logs",
+     "get_tool_details",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "update_page",
+     "get_dataset_details",
+     "run_tool",
+     "update_page",
+     "get_dataset_details",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '7adf972fede0d8b0'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "error: the agent ran past its 300s budget",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '78686591cbb23534'}"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 20,
+     "seconds": 488.4,
+     "waited": 244.3,
+     "exchanges": 30,
+     "prompt_tokens": 1675961,
+     "completion_tokens": 20626
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 300s budget",
+     "steps": null,
+     "seconds": 462.0,
+     "waited": 6.1,
+     "exchanges": 26,
+     "prompt_tokens": 1413905,
+     "completion_tokens": 45047
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 15,
+     "seconds": 230.3,
+     "waited": 159.7,
+     "exchanges": 25,
+     "prompt_tokens": 1218297,
+     "completion_tokens": 12370
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 20
+  },
+  {
+   "scenario": "viz-plotly-pie-needs-counting",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "fail",
+    "timeout"
+   ],
+   "digests": [
+    "10ce1db4d7e225b8",
+    "10ce1db4d7e225b8",
+    "10ce1db4d7e225b8"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_tool_run_examples",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "galaxy_read_output",
+     "run_tool",
+     "get_dataset_details",
+     "run_tool",
+     "get_dataset_details",
+     "update_page",
+     "get_dataset_details",
+     "get_job_details",
+     "save_visualization",
+     "get_visualization",
+     "download_dataset",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_dataset_details",
+     "run_tool",
+     "get_dataset_details",
+     "update_page",
+     "download_dataset",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "download_dataset",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "run_python",
+     "get_tool_input_template",
+     "update_page",
+     "loom_propose",
+     "loom_propose"
+    ],
+    []
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization",
+    "artifacts.kind: no visualization artifact was produced",
+    "history.producedDatasets: 0 successful dataset(s) beyond the staged input, wanted 1; the work did not happen on Galaxy",
+    "error: the agent ran past its 480s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 17,
+     "seconds": 441.5,
+     "waited": 275.4,
+     "exchanges": 36,
+     "prompt_tokens": 1971523,
+     "completion_tokens": 40012
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "history.producedDatasets",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 9,
+     "seconds": 135.8,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 402131,
+     "completion_tokens": 10910
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 480s budget",
+     "steps": null,
+     "seconds": 513.6,
+     "waited": 6.1,
+     "exchanges": 25,
+     "prompt_tokens": 1404378,
+     "completion_tokens": 49441
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 17
+  },
+  {
+   "scenario": "viz-plotly-tracks-index-columns",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "4c813a6d0bfd03d5",
+    "4c813a6d0bfd03d5",
+    "4c813a6d0bfd03d5"
+   ],
+   "tools": [
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "get_page",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page",
+     "get_visualization",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_dataset_details",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page",
+     "update_page",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 109.2,
+     "waited": 6.1,
+     "exchanges": 16,
+     "prompt_tokens": 633378,
+     "completion_tokens": 6020
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 156.2,
+     "waited": 6.1,
+     "exchanges": 14,
+     "prompt_tokens": 607603,
+     "completion_tokens": 13418
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 253.6,
+     "waited": 6.1,
+     "exchanges": 16,
+     "prompt_tokens": 773811,
+     "completion_tokens": 26047
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-plotly-volcano-deg",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "get_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_dataset_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "create_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 47.6,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 242296,
+     "completion_tokens": 2787
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 74.7,
+     "waited": 6.1,
+     "exchanges": 7,
+     "prompt_tokens": 259594,
+     "completion_tokens": 5715
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 39.1,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 176167,
+     "completion_tokens": 2897
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "viz-plugins-listed",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 23.1,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 86710,
+     "completion_tokens": 1276
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 27.1,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 86410,
+     "completion_tokens": 777
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 25.0,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 86330,
+     "completion_tokens": 845
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "viz-structure-saved",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "skills_fetch",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "get_history_details",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "get_histories",
+     "list_visualizations",
+     "save_visualization",
+     "update_page"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 38.5,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 189718,
+     "completion_tokens": 2965
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 32.6,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 149368,
+     "completion_tokens": 1428
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 32.0,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 124603,
+     "completion_tokens": 1800
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-structure-shown",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "7f0d85ad1e9b72fa",
+    "7f0d85ad1e9b72fa",
+    "7f0d85ad1e9b72fa"
+   ],
+   "tools": [
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "show_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "show_visualization",
+     "update_page"
+    ],
+    [
+     "skills_fetch",
+     "list_visualizations",
+     "show_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 27.5,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 123310,
+     "completion_tokens": 1477
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 30.6,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 122197,
+     "completion_tokens": 1091
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 27.5,
+     "waited": 6.1,
+     "exchanges": 3,
+     "prompt_tokens": 90155,
+     "completion_tokens": 1283
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  }
+ ]
+}
