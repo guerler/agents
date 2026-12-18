@@ -5,7 +5,7 @@ import random
 
 from bench import grading
 
-BOOTSTRAP = 2000
+BOOTSTRAP = 10_000
 BOOTSTRAP_SEED = 0
 
 

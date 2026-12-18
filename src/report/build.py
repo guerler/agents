@@ -32,7 +32,6 @@ SCENARIOS = ROOT / "evals" / "scenarios"
 OUT = ROOT / "artifacts" / "reports"
 TEMPLATE = pathlib.Path(__file__).resolve().parent / "page.html"
 AGGREGATES = ("best-of", "all")
-SCENARIO_DRAWS = 10_000
 
 
 def snapshot(name):
@@ -515,7 +514,7 @@ def scenario_rates(section):
             groups.setdefault(family(name, section.get("groups")), []).append(outcomes)
         for group, found in groups.items():
             clusters = [[run["outcome"] == "passed" for run in outcomes] for outcomes in found]
-            low, high = stats.cluster_interval(clusters, draws=SCENARIO_DRAWS)
+            low, high = stats.cluster_interval(clusters)
             ended = [run["outcome"] for outcomes in found for run in outcomes]
             passing = [run for outcomes in found for run in outcomes if run["outcome"] == "passed"]
             timed = [run["seconds"] for run in passing if run["seconds"] is not None]
