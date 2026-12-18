@@ -118,10 +118,10 @@ def help_variant(plugin, variant, seed=HELP_SEED):
     return result
 
 
-def galaxy_fixture(file):
+def galaxy_fixture(path):
     """What src/bench/galaxy.py took from Galaxy for a dataset file: `dataset`, the metadata, misc_blurb and peek
     Galaxy's code computes for it, and `record`, the whole record a running Galaxy showed for it."""
-    return json.loads(pathlib.Path(f"{file}.galaxy.json").read_text())
+    return json.loads(pathlib.Path(path).read_text())
 
 
 def operation_entry(name):
@@ -183,9 +183,8 @@ class Bench:
         self.history = {}
         for hid, (key, value) in enumerate(self.definition["datasets"].items(), 1):
             entry = value if isinstance(value, dict) else {"file": value}
-            path = BENCH / entry.get("bench", name) / "datasets" / entry["file"]
-            if "generate" in entry:
-                generated.ensure(path, entry["generate"], entry.get("sha256"))
+            path = generated.location(entry.get("bench", name), entry)
+            fixture = generated.fixture(entry.get("bench", name), entry)
             self.history[key] = {
                 "id": hashlib.sha256(f"{name}/{key}".encode()).hexdigest()[:16],
                 "hid": hid,
@@ -193,8 +192,9 @@ class Bench:
                 "extension": pathlib.Path(entry["file"]).suffix.lstrip("."),
                 "dbkey": entry.get("dbkey", "?"),
                 "path": path,
-                "galaxy": galaxy_fixture(path)["dataset"],
-                "record": galaxy_fixture(path)["record"],
+                "fixture": fixture,
+                "galaxy": galaxy_fixture(fixture)["dataset"],
+                "record": galaxy_fixture(fixture)["record"],
                 "shown": entry.get("shown", {}),
             }
         self.histories = build_collection.histories(name, self.definition.get("histories", {}))
@@ -209,7 +209,10 @@ class Bench:
         recorded = json.loads((folder / served["listings"]).read_text()) if "listings" in served else {}
         self.galaxy = {
             "history": [
-                {**{key: value for key, value in entry.items() if key != "path"}, "file": str(entry["path"])}
+                {
+                    **{key: value for key, value in entry.items() if key not in ("path", "fixture")},
+                    "file": str(entry["path"]),
+                }
                 for entry in self.history.values()
             ],
             "histories": {entry["id"]: entry["rows"] for entry in self.histories.values()},
@@ -650,8 +653,8 @@ def main():
             },
             "galaxy_fields": {
                 key: {
-                    "dataset": galaxy_fixture(entry["path"])["source"],
-                    "record": galaxy_fixture(entry["path"])["record_source"],
+                    "dataset": galaxy_fixture(entry["fixture"])["source"],
+                    "record": galaxy_fixture(entry["fixture"])["record_source"],
                 }
                 for key, entry in bench.history.items()
             },

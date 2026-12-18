@@ -19,6 +19,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+from bench import generated
 from bench.provenance import REPO
 
 BENCH = REPO / "evals" / "bench"
@@ -80,7 +81,7 @@ def main():
     plugins, datasets, datatypes = {}, {}, {}
     for key, value in definition["datasets"].items():
         entry = value if isinstance(value, dict) else {"file": value}
-        path = BENCH / entry.get("bench", name) / "datasets" / entry["file"]
+        path = generated.location(entry.get("bench", name), entry)
         extension = path.suffix.lstrip(".")
         dataset_id = upload(history_id, path, extension)
         listed = api(f"plugins?dataset_id={dataset_id}")

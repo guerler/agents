@@ -38,6 +38,11 @@ sys.path[:] = ["lib", "test/unit/data/datatypes"] + [
 ]
 
 BENCH = pathlib.Path(__file__).resolve().parents[2] / "evals" / "bench"
+GENERATED = importlib.util.spec_from_file_location(
+    "generated", pathlib.Path(__file__).resolve().parent / "generated.py"
+)
+generated = importlib.util.module_from_spec(GENERATED)
+GENERATED.loader.exec_module(generated)
 DATATYPES_CODE = ["lib/galaxy/datatypes", "lib/galaxy/config/sample/datatypes_conf.xml.sample"]
 PLUGINS_CODE = ["lib/galaxy/visualization/plugins"]
 HASH_WAIT = 60
@@ -116,10 +121,10 @@ def merged(path, **parts):
 
 def dataset_files(name):
     definition = json.loads((BENCH / name / "cases.json").read_text())
+    entries = [value if isinstance(value, dict) else {"file": value} for value in definition["datasets"].values()]
     return [
-        (value if isinstance(value, dict) else {"file": value})
-        | {"path": BENCH / name / "datasets" / (value if isinstance(value, str) else value["file"])}
-        for value in definition["datasets"].values()
+        entry | {"path": generated.location(name, entry), "fixture": generated.fixture(name, entry)}
+        for entry in entries
     ]
 
 
@@ -130,14 +135,13 @@ def metadata(name, *options):
     from util import MockDataset
 
     datatypes = registry(config)
-    definition = json.loads((BENCH / name / "cases.json").read_text())
-    files = [
-        BENCH / name / "datasets" / (value if isinstance(value, str) else value["file"])
-        for value in definition["datasets"].values()
-        if isinstance(value, str) or "bench" not in value
+    files = [(entry["path"], entry["fixture"]) for entry in dataset_files(name) if "bench" not in entry]
+    wanted = [
+        (file, fixture)
+        for file, fixture in files
+        if settings.get("--extension", file.suffix.lstrip(".")) == file.suffix.lstrip(".")
     ]
-    wanted = [file for file in files if settings.get("--extension", file.suffix.lstrip(".")) == file.suffix.lstrip(".")]
-    for file in wanted:
+    for file, fixture in wanted:
         datatype = datatypes.get_datatype_by_extension(file.suffix.lstrip("."))
         dataset = MockDataset(1)
         dataset.set_file_name(str(file))
@@ -155,8 +159,7 @@ def metadata(name, *options):
         fields = {f"metadata_{key}": getattr(dataset.metadata, key) for key in shown}
         fields["misc_blurb"] = dataset.blurb
         fields["peek"] = datatype.display_peek(dataset) if dataset.peek and dataset.peek != "no peek" else None
-        path = pathlib.Path(f"{file}.galaxy.json")
-        write(path, merged(path, source=origin, dataset=fields))
+        write(fixture, merged(fixture, source=origin, dataset=fields))
 
 
 class Galaxy:
@@ -238,8 +241,8 @@ def record(name, *options):
         }
         body = {"history_id": history, "targets": json.dumps([target]), "auto_decompress": "false"}
         made = galaxy.call("POST", "tools/fetch", body, {"files_0|file_data": (path.name, path.read_bytes())})
-        uploaded.append((path, made["outputs"][0]["id"]))
-    for path, dataset in uploaded:
+        uploaded.append((path, entry["fixture"], made["outputs"][0]["id"]))
+    for path, fixture, dataset in uploaded:
         shown = galaxy.call("GET", f"datasets/{dataset}")
         while shown["state"] not in ("ok", "error", "failed_metadata"):
             time.sleep(1)
@@ -251,7 +254,6 @@ def record(name, *options):
             time.sleep(1)
             waited += 1
             shown = galaxy.call("GET", f"datasets/{dataset}")
-        fixture = pathlib.Path(f"{path}.galaxy.json")
         write(fixture, merged(fixture, record_source=origin, record=placeholders(shown)))
 
 
