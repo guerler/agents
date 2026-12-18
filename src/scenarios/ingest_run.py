@@ -15,13 +15,15 @@ scenario's definition the run was graded by, so a reader can leave out runs of a
 `details`, aligned with `runs`, keeps what a later analysis needs of each run without its transcript: the
 model, the run number, the `sources` entry it came from, its state (pass, fail, timeout, error, or environment
 for a quota limit or a Galaxy stall, neither a failure of the agent), the failed assertions, steps, wall seconds,
-seconds spent waiting on Galaxy and token use. A value the run did not record stays null, and a timed out run
-has no step count. A later result's run of a scenario replaces an earlier environment run of it.
+seconds spent waiting on Galaxy, token use and `refused`, the refusal a run kept getting and how many times, from
+its completions file. That refusal also leads the scenario's `failures`. A value the run did not record stays null,
+and a timed out run has no step count. A later result's run of a scenario replaces an earlier environment run of it.
 """
 
 import argparse
 import collections
 import datetime as dt
+import gzip
 import json
 import pathlib
 import random
@@ -92,6 +94,44 @@ def verdict(runs):
     return found
 
 
+REPEATED = 3
+
+
+def refused(folder, row):
+    """The refusal a run that did not pass kept getting and how many times, read from the last request in its
+    completions file beside the result, when one tool reply came back at least REPEATED times; else None."""
+    found = None
+    traffic = sorted(pathlib.Path(folder).glob(f"{row['scenario']}--{row.get('model')}*--run{row.get('run')}.jsonl.gz"))
+    if run_state(row) != "pass" and len(traffic) == 1:
+        last = None
+        with gzip.open(traffic[0], "rt", encoding="utf-8") as lines:
+            for last in lines:
+                pass
+        messages = ((json.loads(last).get("request") or {}).get("messages") or []) if last else []
+        replies = collections.Counter(refusal(m.get("content")) for m in messages if m.get("role") == "tool")
+        replies.pop(None, None)
+        if replies:
+            message, count = replies.most_common(1)[0]
+            if count >= REPEATED:
+                found = {"message": message[:160], "times": count}
+    return found
+
+
+def refusal(content):
+    """A tool reply's refusal message, or None when the reply is no refusal."""
+    text = content if isinstance(content, str) else json.dumps(content)
+    first = text.split("\n", 1)[0]
+    try:
+        stated = json.loads(first)
+    except ValueError:
+        stated = None
+    if isinstance(stated, dict):
+        message = stated.get("message") if stated.get("success") is False else None
+    else:
+        message = first if first.startswith("Refused: ") else None
+    return re.sub(r"^Refused: ", "", message) if message else None
+
+
 def replaced(raw, origins):
     """The environment runs a later result reran: each later run of a scenario replaces one earlier environment run
     of it."""
@@ -117,7 +157,7 @@ def main():
     ap.add_argument("--out", default=None, help=f"where the snapshot lands (default: {OUT_DIR})")
     args = ap.parse_args()
 
-    raw, digests, sources, origins = [], [], [], []
+    raw, digests, sources, origins, folders = [], [], [], [], []
     for result in args.result:
         loaded = json.loads(pathlib.Path(result).read_text())
         if isinstance(loaded, dict):
@@ -127,6 +167,7 @@ def main():
         declared = manifest.get("scenarios") or {}
         raw += loaded
         origins += [len(sources)] * len(loaded)
+        folders += [pathlib.Path(result).parent] * len(loaded)
         digests += [(declared.get(r["scenario"]) or {}).get("digest") for r in loaded]
         sources.append(
             {
@@ -148,9 +189,10 @@ def main():
     dropped = replaced(raw, origins)
     kept = [index for index in range(len(raw)) if index not in dropped]
     raw, digests, origins = [raw[i] for i in kept], [digests[i] for i in kept], [origins[i] for i in kept]
+    folders = [folders[i] for i in kept]
 
     by_scenario = collections.OrderedDict()
-    for r, digest, origin in zip(raw, digests, origins):
+    for r, digest, origin, folder in zip(raw, digests, origins, folders):
         name = r["scenario"]
         state = run_state(r)
         entry = by_scenario.setdefault(
@@ -168,17 +210,23 @@ def main():
         )
         entry["runs"].append(state)
         entry["digests"].append(digest)
-        entry["details"].append(run_detail(r, origin))
+        detail = run_detail(r, origin)
+        detail["refused"] = refused(folder, r)
+        entry["details"].append(detail)
+        kept = f"kept resending a refused call: {detail['refused']['message']}" if detail["refused"] else None
+        if kept and kept not in entry["failures"]:
+            entry["failures"].insert(sum(f.startswith("kept resending") for f in entry["failures"]), kept)
         # What the agent actually called: the route it took is what a later run is compared on.
         entry["tools"].append(r.get("toolsCalled") or [])
         if r.get("steps") and state != "timeout":
             entry["steps"].append(r["steps"])
         for f in r.get("failures") or []:
-            detail = f"{f.get('assertion')}: {f.get('detail')}"
-            if detail not in entry["failures"]:
-                entry["failures"].append(detail)
-        if r.get("error") and r["error"] not in entry["failures"]:
-            entry["failures"].append(f"error: {r['error'][:160]}")
+            failed = f"{f.get('assertion')}: {f.get('detail')}"
+            if failed not in entry["failures"]:
+                entry["failures"].append(failed)
+        stated = f"error: {r['error'][:160]}" if r.get("error") else None
+        if stated and stated not in entry["failures"]:
+            entry["failures"].append(stated)
 
     scenarios = []
     for entry in by_scenario.values():

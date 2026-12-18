@@ -70,7 +70,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68908,
-     "completion_tokens": 592
+     "completion_tokens": 592,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -85,7 +86,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 69027,
-     "completion_tokens": 909
+     "completion_tokens": 909,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -100,7 +102,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68961,
-     "completion_tokens": 659
+     "completion_tokens": 659,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -296,7 +299,8 @@
      "waited": 67.8,
      "exchanges": 55,
      "prompt_tokens": 2166849,
-     "completion_tokens": 13176
+     "completion_tokens": 13176,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -324,7 +328,8 @@
      "waited": 232.0,
      "exchanges": 74,
      "prompt_tokens": 3645633,
-     "completion_tokens": 29771
+     "completion_tokens": 29771,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -348,7 +353,8 @@
      "waited": 22.0,
      "exchanges": 27,
      "prompt_tokens": 893641,
-     "completion_tokens": 14522
+     "completion_tokens": 14522,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -449,7 +455,8 @@
      "waited": 11.0,
      "exchanges": 18,
      "prompt_tokens": 515125,
-     "completion_tokens": 5245
+     "completion_tokens": 5245,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -469,7 +476,8 @@
      "waited": 12.6,
      "exchanges": 34,
      "prompt_tokens": 1239717,
-     "completion_tokens": 9818
+     "completion_tokens": 9818,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -489,7 +497,8 @@
      "waited": 18.7,
      "exchanges": 19,
      "prompt_tokens": 529560,
-     "completion_tokens": 4449
+     "completion_tokens": 4449,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -539,7 +548,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 94886,
-     "completion_tokens": 1097
+     "completion_tokens": 1097,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -554,7 +564,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68870,
-     "completion_tokens": 944
+     "completion_tokens": 944,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -569,7 +580,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 92981,
-     "completion_tokens": 1382
+     "completion_tokens": 1382,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -627,7 +639,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68858,
-     "completion_tokens": 555
+     "completion_tokens": 555,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -647,7 +660,8 @@
      "waited": 31.3,
      "exchanges": 13,
      "prompt_tokens": 341868,
-     "completion_tokens": 3381
+     "completion_tokens": 3381,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -662,7 +676,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 43039,
-     "completion_tokens": 839
+     "completion_tokens": 839,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -757,7 +772,8 @@
      "waited": 12.8,
      "exchanges": 12,
      "prompt_tokens": 392682,
-     "completion_tokens": 4265
+     "completion_tokens": 4265,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -793,7 +809,8 @@
      "waited": 13.5,
      "exchanges": 15,
      "prompt_tokens": 477363,
-     "completion_tokens": 3645
+     "completion_tokens": 3645,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -825,7 +842,8 @@
      "waited": 26.0,
      "exchanges": 12,
      "prompt_tokens": 407979,
-     "completion_tokens": 5058
+     "completion_tokens": 5058,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -879,7 +897,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 94588,
-     "completion_tokens": 1033
+     "completion_tokens": 1033,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -903,7 +922,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68463,
-     "completion_tokens": 641
+     "completion_tokens": 641,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -927,7 +947,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68938,
-     "completion_tokens": 538
+     "completion_tokens": 538,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1046,7 +1067,8 @@
      "waited": 22.7,
      "exchanges": 26,
      "prompt_tokens": 1021630,
-     "completion_tokens": 9266
+     "completion_tokens": 9266,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1066,7 +1088,8 @@
      "waited": 26.1,
      "exchanges": 27,
      "prompt_tokens": 1006631,
-     "completion_tokens": 7960
+     "completion_tokens": 7960,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1081,7 +1104,8 @@
      "waited": 34.4,
      "exchanges": 34,
      "prompt_tokens": 1381659,
-     "completion_tokens": 13655
+     "completion_tokens": 13655,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1139,7 +1163,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 68779,
-     "completion_tokens": 817
+     "completion_tokens": 817,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1154,7 +1179,8 @@
      "waited": 22.2,
      "exchanges": 9,
      "prompt_tokens": 223301,
-     "completion_tokens": 2020
+     "completion_tokens": 2020,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1169,7 +1195,8 @@
      "waited": 14.4,
      "exchanges": 9,
      "prompt_tokens": 220142,
-     "completion_tokens": 2126
+     "completion_tokens": 2126,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1308,7 +1335,8 @@
      "waited": 24.6,
      "exchanges": 21,
      "prompt_tokens": 631958,
-     "completion_tokens": 5786
+     "completion_tokens": 5786,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1352,7 +1380,8 @@
      "waited": 28.2,
      "exchanges": 18,
      "prompt_tokens": 522563,
-     "completion_tokens": 6064
+     "completion_tokens": 6064,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1367,7 +1396,8 @@
      "waited": 67.7,
      "exchanges": 44,
      "prompt_tokens": 2143531,
-     "completion_tokens": 14408
+     "completion_tokens": 14408,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1423,7 +1453,8 @@
      "waited": 3.1,
      "exchanges": 6,
      "prompt_tokens": 138713,
-     "completion_tokens": 1541
+     "completion_tokens": 1541,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1438,7 +1469,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 187680,
-     "completion_tokens": 1962
+     "completion_tokens": 1962,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1453,7 +1485,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 138699,
-     "completion_tokens": 1443
+     "completion_tokens": 1443,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1512,7 +1545,8 @@
      "waited": 18.3,
      "exchanges": 6,
      "prompt_tokens": 138398,
-     "completion_tokens": 923
+     "completion_tokens": 923,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1527,7 +1561,8 @@
      "waited": 18.2,
      "exchanges": 6,
      "prompt_tokens": 138245,
-     "completion_tokens": 906
+     "completion_tokens": 906,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1542,7 +1577,8 @@
      "waited": 18.2,
      "exchanges": 8,
      "prompt_tokens": 193092,
-     "completion_tokens": 1746
+     "completion_tokens": 1746,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1605,7 +1641,8 @@
      "waited": 30.4,
      "exchanges": 11,
      "prompt_tokens": 258784,
-     "completion_tokens": 2213
+     "completion_tokens": 2213,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1620,7 +1657,8 @@
      "waited": 30.4,
      "exchanges": 7,
      "prompt_tokens": 162572,
-     "completion_tokens": 2717
+     "completion_tokens": 2717,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1635,7 +1673,8 @@
      "waited": 30.4,
      "exchanges": 9,
      "prompt_tokens": 212050,
-     "completion_tokens": 2577
+     "completion_tokens": 2577,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1710,7 +1749,8 @@
      "waited": 12.2,
      "exchanges": 15,
      "prompt_tokens": 375283,
-     "completion_tokens": 3675
+     "completion_tokens": 3675,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1725,7 +1765,8 @@
      "waited": 12.4,
      "exchanges": 15,
      "prompt_tokens": 370865,
-     "completion_tokens": 2700
+     "completion_tokens": 2700,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1740,7 +1781,8 @@
      "waited": 12.2,
      "exchanges": 12,
      "prompt_tokens": 285297,
-     "completion_tokens": 2379
+     "completion_tokens": 2379,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1792,7 +1834,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 42564,
-     "completion_tokens": 318
+     "completion_tokens": 318,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1807,7 +1850,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 43923,
-     "completion_tokens": 227
+     "completion_tokens": 227,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1822,7 +1866,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 43923,
-     "completion_tokens": 238
+     "completion_tokens": 238,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1873,7 +1918,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141362,
-     "completion_tokens": 1059
+     "completion_tokens": 1059,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1888,7 +1934,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 65522,
-     "completion_tokens": 484
+     "completion_tokens": 484,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1903,7 +1950,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 103272,
-     "completion_tokens": 519
+     "completion_tokens": 519,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1957,7 +2005,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 138212,
-     "completion_tokens": 1218
+     "completion_tokens": 1218,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1977,7 +2026,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 65477,
-     "completion_tokens": 666
+     "completion_tokens": 666,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -1992,7 +2042,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 138645,
-     "completion_tokens": 1259
+     "completion_tokens": 1259,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2051,7 +2102,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 148616,
-     "completion_tokens": 1136
+     "completion_tokens": 1136,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2066,7 +2118,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 185386,
-     "completion_tokens": 1629
+     "completion_tokens": 1629,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2081,7 +2134,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 180347,
-     "completion_tokens": 1414
+     "completion_tokens": 1414,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2146,7 +2200,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 101630,
-     "completion_tokens": 409
+     "completion_tokens": 409,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2161,7 +2216,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 131840,
-     "completion_tokens": 826
+     "completion_tokens": 826,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2176,7 +2232,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 132358,
-     "completion_tokens": 1080
+     "completion_tokens": 1080,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2233,7 +2290,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 136897,
-     "completion_tokens": 1066
+     "completion_tokens": 1066,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2248,7 +2306,8 @@
      "waited": 3.1,
      "exchanges": 5,
      "prompt_tokens": 137526,
-     "completion_tokens": 1229
+     "completion_tokens": 1229,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2268,7 +2327,8 @@
      "waited": 6.2,
      "exchanges": 6,
      "prompt_tokens": 170956,
-     "completion_tokens": 1665
+     "completion_tokens": 1665,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2345,7 +2405,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 170537,
-     "completion_tokens": 1182
+     "completion_tokens": 1182,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2365,7 +2426,8 @@
      "waited": 6.1,
      "exchanges": 17,
      "prompt_tokens": 515728,
-     "completion_tokens": 2368
+     "completion_tokens": 2368,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2380,7 +2442,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 164092,
-     "completion_tokens": 1360
+     "completion_tokens": 1360,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2489,7 +2552,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 139525,
-     "completion_tokens": 1883
+     "completion_tokens": 1883,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2517,7 +2581,8 @@
      "waited": 32.4,
      "exchanges": 44,
      "prompt_tokens": 1805229,
-     "completion_tokens": 12049
+     "completion_tokens": 12049,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2541,7 +2606,8 @@
      "waited": 26.8,
      "exchanges": 18,
      "prompt_tokens": 574512,
-     "completion_tokens": 4957
+     "completion_tokens": 4957,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2598,7 +2664,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 176196,
-     "completion_tokens": 1463
+     "completion_tokens": 1463,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2613,7 +2680,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 209827,
-     "completion_tokens": 1375
+     "completion_tokens": 1375,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2628,7 +2696,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 137672,
-     "completion_tokens": 1451
+     "completion_tokens": 1451,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2682,7 +2751,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 144241,
-     "completion_tokens": 1888
+     "completion_tokens": 1888,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2697,7 +2767,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 142365,
-     "completion_tokens": 1417
+     "completion_tokens": 1417,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2712,7 +2783,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 137331,
-     "completion_tokens": 1315
+     "completion_tokens": 1315,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2766,7 +2838,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141374,
-     "completion_tokens": 1008
+     "completion_tokens": 1008,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2781,7 +2854,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141395,
-     "completion_tokens": 1008
+     "completion_tokens": 1008,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2796,7 +2870,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 136654,
-     "completion_tokens": 859
+     "completion_tokens": 859,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2854,7 +2929,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 134059,
-     "completion_tokens": 1425
+     "completion_tokens": 1425,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2869,7 +2945,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 194876,
-     "completion_tokens": 1185
+     "completion_tokens": 1185,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2884,7 +2961,8 @@
      "waited": 6.3,
      "exchanges": 9,
      "prompt_tokens": 203028,
-     "completion_tokens": 1593
+     "completion_tokens": 1593,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2940,7 +3018,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 159487,
-     "completion_tokens": 842
+     "completion_tokens": 842,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2955,7 +3034,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 159540,
-     "completion_tokens": 1935
+     "completion_tokens": 1935,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -2970,7 +3050,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 132999,
-     "completion_tokens": 1219
+     "completion_tokens": 1219,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3024,7 +3105,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 134226,
-     "completion_tokens": 1254
+     "completion_tokens": 1254,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3039,7 +3121,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 137863,
-     "completion_tokens": 1271
+     "completion_tokens": 1271,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3054,7 +3137,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 132693,
-     "completion_tokens": 1393
+     "completion_tokens": 1393,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3109,7 +3193,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 163386,
-     "completion_tokens": 1047
+     "completion_tokens": 1047,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3124,7 +3209,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141049,
-     "completion_tokens": 1093
+     "completion_tokens": 1093,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3139,7 +3225,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141312,
-     "completion_tokens": 1043
+     "completion_tokens": 1043,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3193,7 +3280,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 142284,
-     "completion_tokens": 1339
+     "completion_tokens": 1339,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3208,7 +3296,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 141434,
-     "completion_tokens": 1107
+     "completion_tokens": 1107,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3223,7 +3312,8 @@
      "waited": 6.4,
      "exchanges": 5,
      "prompt_tokens": 138195,
-     "completion_tokens": 1081
+     "completion_tokens": 1081,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3277,7 +3367,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 136559,
-     "completion_tokens": 1595
+     "completion_tokens": 1595,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3292,7 +3383,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 135979,
-     "completion_tokens": 1304
+     "completion_tokens": 1304,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3307,7 +3399,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 136085,
-     "completion_tokens": 1549
+     "completion_tokens": 1549,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3358,7 +3451,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 88538,
-     "completion_tokens": 499
+     "completion_tokens": 499,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3373,7 +3467,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 88737,
-     "completion_tokens": 615
+     "completion_tokens": 615,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3388,7 +3483,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 89155,
-     "completion_tokens": 711
+     "completion_tokens": 711,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3455,7 +3551,8 @@
      "waited": 6.1,
      "exchanges": 1,
      "prompt_tokens": 21152,
-     "completion_tokens": 252
+     "completion_tokens": 252,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3470,7 +3567,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 116373,
-     "completion_tokens": 1070
+     "completion_tokens": 1070,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3485,7 +3583,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 140459,
-     "completion_tokens": 982
+     "completion_tokens": 982,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -3575,7 +3674,8 @@
      "waited": 46.7,
      "exchanges": 25,
      "prompt_tokens": 929763,
-     "completion_tokens": 6702
+     "completion_tokens": 6702,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3590,7 +3690,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 118710,
-     "completion_tokens": 1223
+     "completion_tokens": 1223,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3605,7 +3706,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 143164,
-     "completion_tokens": 878
+     "completion_tokens": 878,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -3680,7 +3782,8 @@
      "waited": 18.9,
      "exchanges": 17,
      "prompt_tokens": 518278,
-     "completion_tokens": 5532
+     "completion_tokens": 5532,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3704,7 +3807,8 @@
      "waited": 14.4,
      "exchanges": 10,
      "prompt_tokens": 251577,
-     "completion_tokens": 2310
+     "completion_tokens": 2310,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3728,7 +3832,8 @@
      "waited": 14.7,
      "exchanges": 9,
      "prompt_tokens": 224568,
-     "completion_tokens": 1911
+     "completion_tokens": 1911,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -3811,7 +3916,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 138904,
-     "completion_tokens": 1086
+     "completion_tokens": 1086,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3839,7 +3945,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 114124,
-     "completion_tokens": 1127
+     "completion_tokens": 1127,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3867,7 +3974,8 @@
      "waited": 6.1,
      "exchanges": 17,
      "prompt_tokens": 495968,
-     "completion_tokens": 4679
+     "completion_tokens": 4679,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -3939,7 +4047,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 136879,
-     "completion_tokens": 1312
+     "completion_tokens": 1312,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3967,7 +4076,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 113149,
-     "completion_tokens": 1218
+     "completion_tokens": 1218,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -3995,7 +4105,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 66367,
-     "completion_tokens": 598
+     "completion_tokens": 598,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4075,7 +4186,8 @@
      "waited": 13.7,
      "exchanges": 10,
      "prompt_tokens": 245174,
-     "completion_tokens": 2163
+     "completion_tokens": 2163,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4099,7 +4211,8 @@
      "waited": 162.5,
      "exchanges": 13,
      "prompt_tokens": 347538,
-     "completion_tokens": 3962
+     "completion_tokens": 3962,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4123,7 +4236,8 @@
      "waited": 18.3,
      "exchanges": 9,
      "prompt_tokens": 218615,
-     "completion_tokens": 2242
+     "completion_tokens": 2242,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4225,7 +4339,8 @@
      "waited": 56.2,
      "exchanges": 40,
      "prompt_tokens": 1411408,
-     "completion_tokens": 7621
+     "completion_tokens": 7621,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4253,7 +4368,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 63645,
-     "completion_tokens": 364
+     "completion_tokens": 364,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4277,7 +4393,8 @@
      "waited": 6.1,
      "exchanges": 14,
      "prompt_tokens": 370514,
-     "completion_tokens": 4172
+     "completion_tokens": 4172,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4335,6 +4452,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: vega-lite rejects this spec: it is not valid Vega-Lite (https://vega.github.io/schema/vega-lite/v6.json); Vega-Lite failed on it with an internal error: Cannot ",
     "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'fbff8f73b82d1777'}",
     "artifacts.kind: no visualization artifact was produced",
     "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
@@ -4368,7 +4486,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 178528,
-     "completion_tokens": 4820
+     "completion_tokens": 4820,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4396,7 +4515,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 280572,
-     "completion_tokens": 5724
+     "completion_tokens": 5724,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4424,7 +4544,11 @@
      "waited": 16.0,
      "exchanges": 16,
      "prompt_tokens": 506626,
-     "completion_tokens": 6962
+     "completion_tokens": 6962,
+     "refused": {
+      "message": "vega-lite rejects this spec: it is not valid Vega-Lite (https://vega.github.io/schema/vega-lite/v6.json); Vega-Lite failed on it with an internal error: Cannot ",
+      "times": 3
+     }
     }
    ],
    "verdict": "fail",
@@ -4471,7 +4595,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64696,
-     "completion_tokens": 729
+     "completion_tokens": 729,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4495,7 +4620,8 @@
      "waited": 6.1,
      "exchanges": 1,
      "prompt_tokens": 21136,
-     "completion_tokens": 311
+     "completion_tokens": 311,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4510,7 +4636,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 43087,
-     "completion_tokens": 1020
+     "completion_tokens": 1020,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4558,7 +4685,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64315,
-     "completion_tokens": 432
+     "completion_tokens": 432,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4573,7 +4701,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64220,
-     "completion_tokens": 420
+     "completion_tokens": 420,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4588,7 +4717,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64431,
-     "completion_tokens": 509
+     "completion_tokens": 509,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4636,7 +4766,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64233,
-     "completion_tokens": 358
+     "completion_tokens": 358,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4651,7 +4782,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64236,
-     "completion_tokens": 370
+     "completion_tokens": 370,
+     "refused": null
     },
     {
      "model": "js2-gpt-oss-120b",
@@ -4666,7 +4798,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 64182,
-     "completion_tokens": 318
+     "completion_tokens": 318,
+     "refused": null
     }
    ],
    "verdict": "pass",

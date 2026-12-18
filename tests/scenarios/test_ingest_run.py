@@ -67,3 +67,31 @@ def test_a_later_run_replaces_one_earlier_environment_run_of_its_scenario():
         row(scenario="b"),
     ]
     assert ingest_run.replaced(raw, [0, 0, 0, 1, 1]) == {0}
+
+
+def test_a_refusal_is_the_message_of_a_failed_tool_reply():
+    stated = '{"success":false,"message":"Refused: \\"radius\\" does not take \\"3\\""}\n[orbit repeated failure] ...'
+    assert ingest_run.refusal(stated) == '"radius" does not take "3"'
+    assert (
+        ingest_run.refusal("Refused: 'save_visualization' was already called")
+        == "'save_visualization' was already called"
+    )
+    assert ingest_run.refusal('{"success":true}') is None
+    assert ingest_run.refusal("a table") is None
+
+
+def test_the_refusal_a_run_kept_getting_is_read_from_its_last_request(tmp_path):
+    import gzip
+    import json
+
+    refusal = {
+        "role": "tool",
+        "content": '{"success":false,"message":"Refused: \\"opacity\\" does not take \\"0.8\\""}',
+    }
+    exchange = {"request": {"messages": [{"role": "user", "content": "show it"}, *[refusal] * 3]}}
+    with gzip.open(tmp_path / "viz-a--m--run2.jsonl.gz", "wt") as out:
+        out.write(json.dumps(exchange) + "\n")
+    failed = row(scenario="viz-a", failures=[{"assertion": "a"}])
+    assert ingest_run.refused(tmp_path, failed) == {"message": '"opacity" does not take "0.8"', "times": 3}
+    assert ingest_run.refused(tmp_path, row(scenario="viz-a")) is None
+    assert ingest_run.refused(tmp_path, row(scenario="viz-b", failures=[{"assertion": "a"}])) is None

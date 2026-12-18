@@ -102,7 +102,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 213673,
-     "completion_tokens": 4376
+     "completion_tokens": 4376,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -117,7 +118,8 @@
      "waited": 16.1,
      "exchanges": 13,
      "prompt_tokens": 516218,
-     "completion_tokens": 8704
+     "completion_tokens": 8704,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -132,7 +134,8 @@
      "waited": 26.8,
      "exchanges": 14,
      "prompt_tokens": 499280,
-     "completion_tokens": 3612
+     "completion_tokens": 3612,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -267,7 +270,8 @@
      "waited": 43.2,
      "exchanges": 33,
      "prompt_tokens": 1730543,
-     "completion_tokens": 39205
+     "completion_tokens": 39205,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -287,7 +291,8 @@
      "waited": 43.7,
      "exchanges": 31,
      "prompt_tokens": 1694088,
-     "completion_tokens": 32800
+     "completion_tokens": 32800,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -307,7 +312,8 @@
      "waited": 45.6,
      "exchanges": 33,
      "prompt_tokens": 1871195,
-     "completion_tokens": 46452
+     "completion_tokens": 46452,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -379,7 +385,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 444974,
-     "completion_tokens": 19750
+     "completion_tokens": 19750,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -394,7 +401,8 @@
      "waited": 6.1,
      "exchanges": 12,
      "prompt_tokens": 598722,
-     "completion_tokens": 50661
+     "completion_tokens": 50661,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -414,7 +422,8 @@
      "waited": 69.2,
      "exchanges": 19,
      "prompt_tokens": 885620,
-     "completion_tokens": 31720
+     "completion_tokens": 31720,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -494,7 +503,8 @@
      "waited": 24.9,
      "exchanges": 10,
      "prompt_tokens": 438899,
-     "completion_tokens": 15820
+     "completion_tokens": 15820,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -509,7 +519,8 @@
      "waited": 26.1,
      "exchanges": 16,
      "prompt_tokens": 800682,
-     "completion_tokens": 15512
+     "completion_tokens": 15512,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -524,7 +535,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 301210,
-     "completion_tokens": 7965
+     "completion_tokens": 7965,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -578,7 +590,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 130143,
-     "completion_tokens": 1512
+     "completion_tokens": 1512,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -593,7 +606,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 161720,
-     "completion_tokens": 1201
+     "completion_tokens": 1201,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -608,7 +622,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 131020,
-     "completion_tokens": 1450
+     "completion_tokens": 1450,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -705,7 +720,8 @@
      "waited": 54.1,
      "exchanges": 19,
      "prompt_tokens": 1169253,
-     "completion_tokens": 21400
+     "completion_tokens": 21400,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -729,7 +745,8 @@
      "waited": 29.5,
      "exchanges": 15,
      "prompt_tokens": 830522,
-     "completion_tokens": 14328
+     "completion_tokens": 14328,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -744,7 +761,8 @@
      "waited": 28.6,
      "exchanges": 15,
      "prompt_tokens": 920524,
-     "completion_tokens": 8043
+     "completion_tokens": 8043,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -798,7 +816,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 129763,
-     "completion_tokens": 1435
+     "completion_tokens": 1435,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -813,7 +832,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 163819,
-     "completion_tokens": 2190
+     "completion_tokens": 2190,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -828,7 +848,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 129278,
-     "completion_tokens": 971
+     "completion_tokens": 971,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -937,7 +958,8 @@
      "waited": 50.1,
      "exchanges": 29,
      "prompt_tokens": 1763308,
-     "completion_tokens": 49802
+     "completion_tokens": 49802,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -952,7 +974,8 @@
      "waited": 37.2,
      "exchanges": 30,
      "prompt_tokens": 1743549,
-     "completion_tokens": 26242
+     "completion_tokens": 26242,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -967,7 +990,8 @@
      "waited": 38.1,
      "exchanges": 32,
      "prompt_tokens": 1876070,
-     "completion_tokens": 22220
+     "completion_tokens": 22220,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1024,7 +1048,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 273824,
-     "completion_tokens": 1964
+     "completion_tokens": 1964,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1039,7 +1064,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 130984,
-     "completion_tokens": 1142
+     "completion_tokens": 1142,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1054,7 +1080,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 129329,
-     "completion_tokens": 1038
+     "completion_tokens": 1038,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1197,7 +1224,8 @@
      "waited": 57.4,
      "exchanges": 27,
      "prompt_tokens": 1445411,
-     "completion_tokens": 25997
+     "completion_tokens": 25997,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1212,7 +1240,8 @@
      "waited": 47.7,
      "exchanges": 38,
      "prompt_tokens": 2039109,
-     "completion_tokens": 34373
+     "completion_tokens": 34373,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1227,7 +1256,8 @@
      "waited": 33.0,
      "exchanges": 27,
      "prompt_tokens": 1411636,
-     "completion_tokens": 19676
+     "completion_tokens": 19676,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1295,7 +1325,8 @@
      "waited": 3.1,
      "exchanges": 11,
      "prompt_tokens": 366407,
-     "completion_tokens": 3098
+     "completion_tokens": 3098,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1310,7 +1341,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 357372,
-     "completion_tokens": 6093
+     "completion_tokens": 6093,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1325,7 +1357,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 344847,
-     "completion_tokens": 6840
+     "completion_tokens": 6840,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1383,7 +1416,8 @@
      "waited": 18.2,
      "exchanges": 5,
      "prompt_tokens": 150663,
-     "completion_tokens": 1061
+     "completion_tokens": 1061,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1398,7 +1432,8 @@
      "waited": 18.3,
      "exchanges": 5,
      "prompt_tokens": 160954,
-     "completion_tokens": 2766
+     "completion_tokens": 2766,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1413,7 +1448,8 @@
      "waited": 18.2,
      "exchanges": 6,
      "prompt_tokens": 196555,
-     "completion_tokens": 2740
+     "completion_tokens": 2740,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1488,7 +1524,8 @@
      "waited": 30.5,
      "exchanges": 11,
      "prompt_tokens": 434510,
-     "completion_tokens": 12961
+     "completion_tokens": 12961,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1503,7 +1540,8 @@
      "waited": 30.4,
      "exchanges": 12,
      "prompt_tokens": 512114,
-     "completion_tokens": 17064
+     "completion_tokens": 17064,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1518,7 +1556,8 @@
      "waited": 30.5,
      "exchanges": 11,
      "prompt_tokens": 364395,
-     "completion_tokens": 3484
+     "completion_tokens": 3484,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1604,7 +1643,8 @@
      "waited": 12.2,
      "exchanges": 18,
      "prompt_tokens": 739770,
-     "completion_tokens": 7240
+     "completion_tokens": 7240,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1619,7 +1659,8 @@
      "waited": 12.2,
      "exchanges": 13,
      "prompt_tokens": 531113,
-     "completion_tokens": 10888
+     "completion_tokens": 10888,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1634,7 +1675,8 @@
      "waited": 12.2,
      "exchanges": 17,
      "prompt_tokens": 705007,
-     "completion_tokens": 6321
+     "completion_tokens": 6321,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1691,7 +1733,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 126724,
-     "completion_tokens": 997
+     "completion_tokens": 997,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1706,7 +1749,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 90098,
-     "completion_tokens": 1683
+     "completion_tokens": 1683,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1721,7 +1765,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 58665,
-     "completion_tokens": 667
+     "completion_tokens": 667,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1780,7 +1825,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 188015,
-     "completion_tokens": 3203
+     "completion_tokens": 3203,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1795,7 +1841,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 185415,
-     "completion_tokens": 1933
+     "completion_tokens": 1933,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1810,7 +1857,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 236080,
-     "completion_tokens": 3264
+     "completion_tokens": 3264,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1874,7 +1922,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 233723,
-     "completion_tokens": 1878
+     "completion_tokens": 1878,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1889,7 +1938,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 277310,
-     "completion_tokens": 2047
+     "completion_tokens": 2047,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1904,7 +1954,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 276196,
-     "completion_tokens": 1965
+     "completion_tokens": 1965,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1975,7 +2026,8 @@
      "waited": 6.7,
      "exchanges": 9,
      "prompt_tokens": 344201,
-     "completion_tokens": 6025
+     "completion_tokens": 6025,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -1990,7 +2042,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 321172,
-     "completion_tokens": 3409
+     "completion_tokens": 3409,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2005,7 +2058,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 340632,
-     "completion_tokens": 6085
+     "completion_tokens": 6085,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2068,7 +2122,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 247371,
-     "completion_tokens": 1890
+     "completion_tokens": 1890,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2083,7 +2138,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 176300,
-     "completion_tokens": 4052
+     "completion_tokens": 4052,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2098,7 +2154,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 310982,
-     "completion_tokens": 4688
+     "completion_tokens": 4688,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2159,7 +2216,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 222528,
-     "completion_tokens": 1828
+     "completion_tokens": 1828,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2174,7 +2232,8 @@
      "waited": 6.3,
      "exchanges": 5,
      "prompt_tokens": 184615,
-     "completion_tokens": 1244
+     "completion_tokens": 1244,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2189,7 +2248,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 218220,
-     "completion_tokens": 1998
+     "completion_tokens": 1998,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2254,7 +2314,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 256673,
-     "completion_tokens": 4465
+     "completion_tokens": 4465,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2269,7 +2330,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 210227,
-     "completion_tokens": 1941
+     "completion_tokens": 1941,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2284,7 +2346,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 349334,
-     "completion_tokens": 4488
+     "completion_tokens": 4488,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2344,7 +2407,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 197740,
-     "completion_tokens": 3354
+     "completion_tokens": 3354,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2359,7 +2423,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 199058,
-     "completion_tokens": 3003
+     "completion_tokens": 3003,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2374,7 +2439,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 185364,
-     "completion_tokens": 1750
+     "completion_tokens": 1750,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2437,7 +2503,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 241716,
-     "completion_tokens": 4557
+     "completion_tokens": 4557,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2452,7 +2519,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 280108,
-     "completion_tokens": 5020
+     "completion_tokens": 5020,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2467,7 +2535,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 236455,
-     "completion_tokens": 1831
+     "completion_tokens": 1831,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2530,7 +2599,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 195654,
-     "completion_tokens": 2122
+     "completion_tokens": 2122,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2545,7 +2615,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 367694,
-     "completion_tokens": 12862
+     "completion_tokens": 12862,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2560,7 +2631,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 195932,
-     "completion_tokens": 2973
+     "completion_tokens": 2973,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2620,7 +2692,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 229133,
-     "completion_tokens": 3046
+     "completion_tokens": 3046,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2635,7 +2708,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 226681,
-     "completion_tokens": 1851
+     "completion_tokens": 1851,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2650,7 +2724,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 194647,
-     "completion_tokens": 1763
+     "completion_tokens": 1763,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2720,7 +2795,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 435626,
-     "completion_tokens": 6058
+     "completion_tokens": 6058,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2735,7 +2811,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 521632,
-     "completion_tokens": 10784
+     "completion_tokens": 10784,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2750,7 +2827,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 366573,
-     "completion_tokens": 3553
+     "completion_tokens": 3553,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2812,7 +2890,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 239755,
-     "completion_tokens": 8402
+     "completion_tokens": 8402,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2827,7 +2906,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 263971,
-     "completion_tokens": 1933
+     "completion_tokens": 1933,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2842,7 +2922,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 266453,
-     "completion_tokens": 2230
+     "completion_tokens": 2230,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2904,7 +2985,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 225686,
-     "completion_tokens": 3156
+     "completion_tokens": 3156,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2919,7 +3001,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 189523,
-     "completion_tokens": 2148
+     "completion_tokens": 2148,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -2934,7 +3017,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 288721,
-     "completion_tokens": 6283
+     "completion_tokens": 6283,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -2995,7 +3079,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 231875,
-     "completion_tokens": 2031
+     "completion_tokens": 2031,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3010,7 +3095,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 274967,
-     "completion_tokens": 4191
+     "completion_tokens": 4191,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3025,7 +3111,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 226697,
-     "completion_tokens": 1941
+     "completion_tokens": 1941,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3088,7 +3175,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 337313,
-     "completion_tokens": 7232
+     "completion_tokens": 7232,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3103,7 +3191,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 289150,
-     "completion_tokens": 6522
+     "completion_tokens": 6522,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3118,7 +3207,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 200392,
-     "completion_tokens": 3070
+     "completion_tokens": 3070,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3184,7 +3274,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 251122,
-     "completion_tokens": 2856
+     "completion_tokens": 2856,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3199,7 +3290,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 351159,
-     "completion_tokens": 8089
+     "completion_tokens": 8089,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3214,7 +3306,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 348101,
-     "completion_tokens": 5021
+     "completion_tokens": 5021,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3272,7 +3365,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 149885,
-     "completion_tokens": 1075
+     "completion_tokens": 1075,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3287,7 +3381,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 219200,
-     "completion_tokens": 1472
+     "completion_tokens": 1472,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3302,7 +3397,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 159768,
-     "completion_tokens": 1725
+     "completion_tokens": 1725,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3371,7 +3467,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 364182,
-     "completion_tokens": 7111
+     "completion_tokens": 7111,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3386,7 +3483,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 197314,
-     "completion_tokens": 1500
+     "completion_tokens": 1500,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3401,7 +3499,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 230232,
-     "completion_tokens": 1798
+     "completion_tokens": 1798,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3468,7 +3567,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 245749,
-     "completion_tokens": 3755
+     "completion_tokens": 3755,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3483,7 +3583,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 379444,
-     "completion_tokens": 5412
+     "completion_tokens": 5412,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3498,7 +3599,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 201758,
-     "completion_tokens": 2595
+     "completion_tokens": 2595,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3606,7 +3708,8 @@
      "waited": 99.3,
      "exchanges": 22,
      "prompt_tokens": 1239987,
-     "completion_tokens": 15142
+     "completion_tokens": 15142,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3621,7 +3724,8 @@
      "waited": 23.8,
      "exchanges": 11,
      "prompt_tokens": 685911,
-     "completion_tokens": 13098
+     "completion_tokens": 13098,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3636,7 +3740,8 @@
      "waited": 64.4,
      "exchanges": 35,
      "prompt_tokens": 2110282,
-     "completion_tokens": 34621
+     "completion_tokens": 34621,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -3709,7 +3814,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 391520,
-     "completion_tokens": 4442
+     "completion_tokens": 4442,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3724,7 +3830,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 390564,
-     "completion_tokens": 3903
+     "completion_tokens": 3903,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3739,7 +3846,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 385760,
-     "completion_tokens": 4022
+     "completion_tokens": 4022,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3862,7 +3970,8 @@
      "waited": 244.3,
      "exchanges": 30,
      "prompt_tokens": 1675961,
-     "completion_tokens": 20626
+     "completion_tokens": 20626,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3877,7 +3986,8 @@
      "waited": 6.1,
      "exchanges": 26,
      "prompt_tokens": 1413905,
-     "completion_tokens": 45047
+     "completion_tokens": 45047,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -3901,7 +4011,8 @@
      "waited": 159.7,
      "exchanges": 25,
      "prompt_tokens": 1218297,
-     "completion_tokens": 12370
+     "completion_tokens": 12370,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4001,7 +4112,8 @@
      "waited": 275.4,
      "exchanges": 36,
      "prompt_tokens": 1971523,
-     "completion_tokens": 40012
+     "completion_tokens": 40012,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4029,7 +4141,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 402131,
-     "completion_tokens": 10910
+     "completion_tokens": 10910,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4044,7 +4157,8 @@
      "waited": 6.1,
      "exchanges": 25,
      "prompt_tokens": 1404378,
-     "completion_tokens": 49441
+     "completion_tokens": 49441,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4130,7 +4244,8 @@
      "waited": 6.1,
      "exchanges": 16,
      "prompt_tokens": 633378,
-     "completion_tokens": 6020
+     "completion_tokens": 6020,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4145,7 +4260,8 @@
      "waited": 6.1,
      "exchanges": 14,
      "prompt_tokens": 607603,
-     "completion_tokens": 13418
+     "completion_tokens": 13418,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4160,7 +4276,8 @@
      "waited": 6.1,
      "exchanges": 16,
      "prompt_tokens": 773811,
-     "completion_tokens": 26047
+     "completion_tokens": 26047,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4222,7 +4339,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 242296,
-     "completion_tokens": 2787
+     "completion_tokens": 2787,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4237,7 +4355,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 259594,
-     "completion_tokens": 5715
+     "completion_tokens": 5715,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4252,7 +4371,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 176167,
-     "completion_tokens": 2897
+     "completion_tokens": 2897,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4300,7 +4420,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 86710,
-     "completion_tokens": 1276
+     "completion_tokens": 1276,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4315,7 +4436,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 86410,
-     "completion_tokens": 777
+     "completion_tokens": 777,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4330,7 +4452,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 86330,
-     "completion_tokens": 845
+     "completion_tokens": 845,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4388,7 +4511,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 189718,
-     "completion_tokens": 2965
+     "completion_tokens": 2965,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4403,7 +4527,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 149368,
-     "completion_tokens": 1428
+     "completion_tokens": 1428,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4418,7 +4543,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 124603,
-     "completion_tokens": 1800
+     "completion_tokens": 1800,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4471,7 +4597,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 123310,
-     "completion_tokens": 1477
+     "completion_tokens": 1477,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4486,7 +4613,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 122197,
-     "completion_tokens": 1091
+     "completion_tokens": 1091,
+     "refused": null
     },
     {
      "model": "js2-qwen-3.8-27b",
@@ -4501,7 +4629,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 90155,
-     "completion_tokens": 1283
+     "completion_tokens": 1283,
+     "refused": null
     }
    ],
    "verdict": "pass",

@@ -71,7 +71,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 81101,
-     "completion_tokens": 234
+     "completion_tokens": 234,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -86,7 +87,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111042,
-     "completion_tokens": 307
+     "completion_tokens": 307,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -101,7 +103,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 81082,
-     "completion_tokens": 211
+     "completion_tokens": 211,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -215,7 +218,8 @@
      "waited": 13.6,
      "exchanges": 25,
      "prompt_tokens": 970166,
-     "completion_tokens": 8778
+     "completion_tokens": 8778,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -235,7 +239,8 @@
      "waited": 13.5,
      "exchanges": 28,
      "prompt_tokens": 1103919,
-     "completion_tokens": 8383
+     "completion_tokens": 8383,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -255,7 +260,8 @@
      "waited": 13.7,
      "exchanges": 25,
      "prompt_tokens": 1011014,
-     "completion_tokens": 9526
+     "completion_tokens": 9526,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -316,7 +322,8 @@
      "waited": 6.1,
      "exchanges": 12,
      "prompt_tokens": 372040,
-     "completion_tokens": 1759
+     "completion_tokens": 1759,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -331,7 +338,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 302713,
-     "completion_tokens": 1219
+     "completion_tokens": 1219,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -346,7 +354,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 271183,
-     "completion_tokens": 1124
+     "completion_tokens": 1124,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -399,7 +408,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111344,
-     "completion_tokens": 360
+     "completion_tokens": 360,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -414,7 +424,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 154664,
-     "completion_tokens": 740
+     "completion_tokens": 740,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -429,7 +440,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111280,
-     "completion_tokens": 394
+     "completion_tokens": 394,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -479,7 +491,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111007,
-     "completion_tokens": 302
+     "completion_tokens": 302,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -494,7 +507,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 78261,
-     "completion_tokens": 244
+     "completion_tokens": 244,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -509,7 +523,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111120,
-     "completion_tokens": 356
+     "completion_tokens": 356,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -595,7 +610,8 @@
      "waited": 18.8,
      "exchanges": 10,
      "prompt_tokens": 459880,
-     "completion_tokens": 2300
+     "completion_tokens": 2300,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -619,7 +635,8 @@
      "waited": 18.3,
      "exchanges": 12,
      "prompt_tokens": 575903,
-     "completion_tokens": 2434
+     "completion_tokens": 2434,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -634,7 +651,8 @@
      "waited": 18.7,
      "exchanges": 8,
      "prompt_tokens": 345543,
-     "completion_tokens": 1573
+     "completion_tokens": 1573,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -685,7 +703,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 82919,
-     "completion_tokens": 270
+     "completion_tokens": 270,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -700,7 +719,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 82824,
-     "completion_tokens": 282
+     "completion_tokens": 282,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -715,7 +735,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 110817,
-     "completion_tokens": 236
+     "completion_tokens": 236,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -809,7 +830,8 @@
      "waited": 30.8,
      "exchanges": 24,
      "prompt_tokens": 1177883,
-     "completion_tokens": 5528
+     "completion_tokens": 5528,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -824,7 +846,8 @@
      "waited": 28.0,
      "exchanges": 20,
      "prompt_tokens": 941406,
-     "completion_tokens": 3968
+     "completion_tokens": 3968,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -839,7 +862,8 @@
      "waited": 25.2,
      "exchanges": 21,
      "prompt_tokens": 999473,
-     "completion_tokens": 4844
+     "completion_tokens": 4844,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -890,7 +914,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 111031,
-     "completion_tokens": 286
+     "completion_tokens": 286,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -905,7 +930,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 110870,
-     "completion_tokens": 271
+     "completion_tokens": 271,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -920,7 +946,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 110921,
-     "completion_tokens": 296
+     "completion_tokens": 296,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1011,6 +1038,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.3+galaxy0 has no input at \"\\\"input\\\"\", \"\\\"labels|label_select\\\"\", \"\\\"labels|top_num\\\"\", \"\\\"lfc_thre",
     "toolCalls.mustInclude: never called gtn_fetch with {'url': 'rna-seq-viz-with-volcanoplot'}",
     "anyOf: no acceptable outcome: no vega-lite artifact was produced; the record never mentions '```vega' | no visualization artifact was produced; the record never mentions '```visualization'"
    ],
@@ -1037,7 +1065,8 @@
      "waited": 48.3,
      "exchanges": 26,
      "prompt_tokens": 1231136,
-     "completion_tokens": 16052
+     "completion_tokens": 16052,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1057,7 +1086,11 @@
      "waited": 26.7,
      "exchanges": 30,
      "prompt_tokens": 1372505,
-     "completion_tokens": 6903
+     "completion_tokens": 6903,
+     "refused": {
+      "message": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.3+galaxy0 has no input at \"\\\"input\\\"\", \"\\\"labels|label_select\\\"\", \"\\\"labels|top_num\\\"\", \"\\\"lfc_thre",
+      "times": 4
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1077,7 +1110,8 @@
      "waited": 39.6,
      "exchanges": 29,
      "prompt_tokens": 1343891,
-     "completion_tokens": 6303
+     "completion_tokens": 6303,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -1142,7 +1176,8 @@
      "waited": 3.2,
      "exchanges": 11,
      "prompt_tokens": 320498,
-     "completion_tokens": 1423
+     "completion_tokens": 1423,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1157,7 +1192,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 224003,
-     "completion_tokens": 686
+     "completion_tokens": 686,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1172,7 +1208,8 @@
      "waited": 6.1,
      "exchanges": 10,
      "prompt_tokens": 289560,
-     "completion_tokens": 916
+     "completion_tokens": 916,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1229,7 +1266,8 @@
      "waited": 18.3,
      "exchanges": 6,
      "prompt_tokens": 165306,
-     "completion_tokens": 393
+     "completion_tokens": 393,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1244,7 +1282,8 @@
      "waited": 18.2,
      "exchanges": 6,
      "prompt_tokens": 165340,
-     "completion_tokens": 378
+     "completion_tokens": 378,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1259,7 +1298,8 @@
      "waited": 15.2,
      "exchanges": 6,
      "prompt_tokens": 165352,
-     "completion_tokens": 385
+     "completion_tokens": 385,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1319,7 +1359,8 @@
      "waited": 30.4,
      "exchanges": 8,
      "prompt_tokens": 222653,
-     "completion_tokens": 1175
+     "completion_tokens": 1175,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1334,7 +1375,8 @@
      "waited": 30.7,
      "exchanges": 8,
      "prompt_tokens": 222378,
-     "completion_tokens": 1064
+     "completion_tokens": 1064,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1349,7 +1391,8 @@
      "waited": 30.4,
      "exchanges": 8,
      "prompt_tokens": 222488,
-     "completion_tokens": 1063
+     "completion_tokens": 1063,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1412,7 +1455,8 @@
      "waited": 12.2,
      "exchanges": 10,
      "prompt_tokens": 281655,
-     "completion_tokens": 902
+     "completion_tokens": 902,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1427,7 +1471,8 @@
      "waited": 12.1,
      "exchanges": 10,
      "prompt_tokens": 281774,
-     "completion_tokens": 931
+     "completion_tokens": 931,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1442,7 +1487,8 @@
      "waited": 12.2,
      "exchanges": 10,
      "prompt_tokens": 281555,
-     "completion_tokens": 888
+     "completion_tokens": 888,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1488,7 +1534,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 52060,
-     "completion_tokens": 49
+     "completion_tokens": 49,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1503,7 +1550,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 77672,
-     "completion_tokens": 102
+     "completion_tokens": 102,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1518,7 +1566,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 52062,
-     "completion_tokens": 69
+     "completion_tokens": 69,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1573,7 +1622,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 131247,
-     "completion_tokens": 550
+     "completion_tokens": 550,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1588,7 +1638,8 @@
      "waited": 6.1,
      "exchanges": 5,
      "prompt_tokens": 131308,
-     "completion_tokens": 559
+     "completion_tokens": 559,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1603,7 +1654,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 157829,
-     "completion_tokens": 580
+     "completion_tokens": 580,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1628,8 +1680,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -1646,7 +1697,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4570333,
-     "completion_tokens": 10971
+     "completion_tokens": 10971,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1661,7 +1716,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4882863,
-     "completion_tokens": 12205
+     "completion_tokens": 12205,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 31
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1676,7 +1735,11 @@
      "waited": 3.1,
      "exchanges": 101,
      "prompt_tokens": 4825891,
-     "completion_tokens": 14676
+     "completion_tokens": 14676,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 47
+     }
     }
    ],
    "verdict": "fail",
@@ -1701,8 +1764,8 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+    "kept resending a refused call: \"enable_3d\" does not take \"true\": Invalid input: expected boolean, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -1719,7 +1782,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4288361,
-     "completion_tokens": 12432
+     "completion_tokens": 12432,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 69
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1734,7 +1801,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4429326,
-     "completion_tokens": 12807
+     "completion_tokens": 12807,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1749,7 +1820,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4489889,
-     "completion_tokens": 13784
+     "completion_tokens": 13784,
+     "refused": {
+      "message": "\"enable_3d\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 70
+     }
     }
    ],
    "verdict": "fail",
@@ -1805,7 +1880,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 187453,
-     "completion_tokens": 488
+     "completion_tokens": 488,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1820,7 +1896,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 222362,
-     "completion_tokens": 604
+     "completion_tokens": 604,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1835,7 +1912,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 118479,
-     "completion_tokens": 231
+     "completion_tokens": 231,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -1860,8 +1938,8 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+    "kept resending a refused call: \"read_only\" does not take \"false\": Invalid input: expected boolean, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -1878,7 +1956,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4455412,
-     "completion_tokens": 12437
+     "completion_tokens": 12437,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1893,7 +1975,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4380752,
-     "completion_tokens": 11854
+     "completion_tokens": 11854,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1908,7 +1994,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4493254,
-     "completion_tokens": 13192
+     "completion_tokens": 13192,
+     "refused": {
+      "message": "\"read_only\" does not take \"false\": Invalid input: expected boolean, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -1939,7 +2029,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -1956,7 +2046,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 190197,
-     "completion_tokens": 396
+     "completion_tokens": 396,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1971,7 +2062,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4226400,
-     "completion_tokens": 11480
+     "completion_tokens": 11480,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 36
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -1986,7 +2081,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4279914,
-     "completion_tokens": 12015
+     "completion_tokens": 12015,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 69
+     }
     }
    ],
    "verdict": "fail",
@@ -2011,8 +2110,8 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"zoom\" does not take \"4\": Invalid input: expected number, received string",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2029,7 +2128,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4978416,
-     "completion_tokens": 16484
+     "completion_tokens": 16484,
+     "refused": {
+      "message": "\"zoom\" does not take \"4\": Invalid input: expected number, received string",
+      "times": 46
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2044,7 +2147,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4874780,
-     "completion_tokens": 17224
+     "completion_tokens": 17224,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2059,7 +2166,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4912718,
-     "completion_tokens": 18006
+     "completion_tokens": 18006,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -2097,7 +2208,8 @@
     ]
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+    "kept resending a refused call: \"read_only\" does not take \"false\": Invalid input: expected boolean, received string",
     "error: the agent ran past its 300s budget",
     "visualization.tracksContain: no saved visualization has a track holding any of [{'position.layer.type': 'heatmap', 'position.layer.weight_field': 'diabetes_adjprev'}]; tracks are [[{'color': 'auto', 'color_range': 'Global Warming', 'opacity': 0.8, 'position': {'encoding': 'columns', 'layer': {'radius': 10, 'type': 'point'}}}]]"
    ],
@@ -2115,7 +2227,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4618121,
-     "completion_tokens": 12026
+     "completion_tokens": 12026,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2130,7 +2246,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4824357,
-     "completion_tokens": 16286
+     "completion_tokens": 16286,
+     "refused": {
+      "message": "\"read_only\" does not take \"false\": Invalid input: expected boolean, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2150,7 +2270,8 @@
      "waited": 6.1,
      "exchanges": 13,
      "prompt_tokens": 484705,
-     "completion_tokens": 1026
+     "completion_tokens": 1026,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -2175,8 +2296,8 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"enable_3d\" does not take \"true\": Invalid input: expected boolean, received string",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2193,7 +2314,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4696988,
-     "completion_tokens": 13495
+     "completion_tokens": 13495,
+     "refused": {
+      "message": "\"enable_3d\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2208,7 +2333,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4690959,
-     "completion_tokens": 13408
+     "completion_tokens": 13408,
+     "refused": {
+      "message": "\"enable_3d\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 73
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2223,7 +2352,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4829983,
-     "completion_tokens": 16700
+     "completion_tokens": 16700,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 73
+     }
     }
    ],
    "verdict": "fail",
@@ -2256,7 +2389,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2273,7 +2406,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 270866,
-     "completion_tokens": 807
+     "completion_tokens": 807,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2288,7 +2422,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4852362,
-     "completion_tokens": 16893
+     "completion_tokens": 16893,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2303,7 +2441,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4839506,
-     "completion_tokens": 16684
+     "completion_tokens": 16684,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -2646,6 +2788,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "messages.repliesInChat: the turn hit the step cap while still working",
     "visualization.tracksContain: no saved visualization has a track holding any of [{'position.layer.type': 'heatmap'}]; tracks are [[{'color': 'auto', 'color_range': 'Global Warming', 'opacity': 0.8, 'position': {'encoding': 'columns', 'layer': {'radius': 10, 'type': 'point'}}}]]",
     "budget.maxSteps: took 100 steps against a ceiling of 25",
@@ -2682,7 +2825,11 @@
      "waited": 6.1,
      "exchanges": 106,
      "prompt_tokens": 3825878,
-     "completion_tokens": 12900
+     "completion_tokens": 12900,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 75
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2714,7 +2861,11 @@
      "waited": 6.1,
      "exchanges": 106,
      "prompt_tokens": 3726487,
-     "completion_tokens": 10809
+     "completion_tokens": 10809,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 75
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2746,7 +2897,11 @@
      "waited": 6.1,
      "exchanges": 106,
      "prompt_tokens": 3776148,
-     "completion_tokens": 11793
+     "completion_tokens": 11793,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 75
+     }
     }
    ],
    "verdict": "fail",
@@ -2771,8 +2926,8 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.6\": Invalid input: expected number, received string",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2789,7 +2944,11 @@
      "waited": 6.1,
      "exchanges": 101,
      "prompt_tokens": 4577874,
-     "completion_tokens": 13900
+     "completion_tokens": 13900,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.6\": Invalid input: expected number, received string",
+      "times": 73
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2804,7 +2963,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4786263,
-     "completion_tokens": 14179
+     "completion_tokens": 14179,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 39
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2819,7 +2982,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4719755,
-     "completion_tokens": 14199
+     "completion_tokens": 14199,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 43
+     }
     }
    ],
    "verdict": "fail",
@@ -2844,8 +3011,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2862,7 +3028,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4864854,
-     "completion_tokens": 19653
+     "completion_tokens": 19653,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2877,7 +3047,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4869120,
-     "completion_tokens": 19765
+     "completion_tokens": 19765,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2892,7 +3066,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4861336,
-     "completion_tokens": 19647
+     "completion_tokens": 19647,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -2917,8 +3095,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"read_only\" does not take \"true\": Invalid input: expected boolean, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -2935,7 +3112,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4776799,
-     "completion_tokens": 15260
+     "completion_tokens": 15260,
+     "refused": {
+      "message": "\"read_only\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 73
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2950,7 +3131,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4755007,
-     "completion_tokens": 14709
+     "completion_tokens": 14709,
+     "refused": {
+      "message": "\"read_only\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -2965,7 +3150,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4867318,
-     "completion_tokens": 15372
+     "completion_tokens": 15372,
+     "refused": {
+      "message": "\"read_only\" does not take \"true\": Invalid input: expected boolean, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -2990,8 +3179,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -3008,7 +3196,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4762416,
-     "completion_tokens": 14181
+     "completion_tokens": 14181,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3023,7 +3215,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4653516,
-     "completion_tokens": 12133
+     "completion_tokens": 12133,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3038,7 +3234,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 4625338,
-     "completion_tokens": 12310
+     "completion_tokens": 12310,
+     "refused": {
+      "message": "\"opacity\" does not take \"0.8\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -3382,6 +3582,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: \"radius\" does not take \"0.5\": Invalid input: expected number, received string",
     "messages.repliesInChat: the turn hit the step cap while still working",
     "visualization.settingsContain: no saved visualization has settings.mode containing 'surface'; found ['cartoon']",
     "visualization.settingsContain: no saved visualization has settings.assembly containing 'BU1'; found ['default']",
@@ -3444,7 +3645,11 @@
      "waited": 6.1,
      "exchanges": 106,
      "prompt_tokens": 3999082,
-     "completion_tokens": 13502
+     "completion_tokens": 13502,
+     "refused": {
+      "message": "\"radius\" does not take \"0.5\": Invalid input: expected number, received string",
+      "times": 75
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3496,7 +3701,11 @@
      "waited": 6.1,
      "exchanges": 106,
      "prompt_tokens": 3958823,
-     "completion_tokens": 13542
+     "completion_tokens": 13542,
+     "refused": {
+      "message": "\"radius\" does not take \"0.5\": Invalid input: expected number, received string",
+      "times": 74
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3548,7 +3757,11 @@
      "waited": 6.1,
      "exchanges": 107,
      "prompt_tokens": 4000423,
-     "completion_tokens": 13871
+     "completion_tokens": 13871,
+     "refused": {
+      "message": "\"radius\" does not take \"0.5\": Invalid input: expected number, received string",
+      "times": 75
+     }
     }
    ],
    "verdict": "fail",
@@ -3674,14 +3887,14 @@
     []
    ],
    "failures": [
+    "kept resending a refused call: \"radius\" does not take \"3\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget",
     "run.noModelOutput: no assistant text (202 messages, 2 events, status None) -- check credentials and provider before reading this as a capability failure",
     "messages.repliesInChat: the turn hit the step cap while still working",
     "artifacts.kind: no visualization artifact was produced",
     "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
     "budget.maxSteps: took 100 steps against a ceiling of 15",
-    "budget.maxRepeatedCall: called save_visualization with the same arguments 97 times in a row (allowed 3)",
-    "error: the agent ran past its 300s budget"
+    "budget.maxRepeatedCall: called save_visualization with the same arguments 97 times in a row (allowed 3)"
    ],
    "details": [
     {
@@ -3697,7 +3910,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3342576,
-     "completion_tokens": 7151
+     "completion_tokens": 7151,
+     "refused": {
+      "message": "\"radius\" does not take \"3\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3737,7 +3954,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3398848,
-     "completion_tokens": 8319
+     "completion_tokens": 8319,
+     "refused": {
+      "message": "\"radius\" does not take \"3\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3752,7 +3973,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3332868,
-     "completion_tokens": 6955
+     "completion_tokens": 6955,
+     "refused": {
+      "message": "\"radius\" does not take \"3\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -3815,7 +4040,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 224171,
-     "completion_tokens": 582
+     "completion_tokens": 582,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3830,7 +4056,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 223852,
-     "completion_tokens": 572
+     "completion_tokens": 572,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3845,7 +4072,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 224065,
-     "completion_tokens": 627
+     "completion_tokens": 627,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -3911,7 +4139,8 @@
      "waited": 6.1,
      "exchanges": 9,
      "prompt_tokens": 256493,
-     "completion_tokens": 870
+     "completion_tokens": 870,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3926,7 +4155,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 227835,
-     "completion_tokens": 937
+     "completion_tokens": 937,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -3954,7 +4184,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 165013,
-     "completion_tokens": 695
+     "completion_tokens": 695,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4022,7 +4253,8 @@
      "waited": 6.1,
      "exchanges": 8,
      "prompt_tokens": 275183,
-     "completion_tokens": 958
+     "completion_tokens": 958,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4042,7 +4274,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 200162,
-     "completion_tokens": 416
+     "completion_tokens": 416,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4062,7 +4295,8 @@
      "waited": 6.1,
      "exchanges": 7,
      "prompt_tokens": 236879,
-     "completion_tokens": 800
+     "completion_tokens": 800,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4135,7 +4369,8 @@
      "waited": 6.1,
      "exchanges": 15,
      "prompt_tokens": 436448,
-     "completion_tokens": 1214
+     "completion_tokens": 1214,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4150,7 +4385,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 317379,
-     "completion_tokens": 985
+     "completion_tokens": 985,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4165,7 +4401,8 @@
      "waited": 6.1,
      "exchanges": 11,
      "prompt_tokens": 318141,
-     "completion_tokens": 1151
+     "completion_tokens": 1151,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4202,6 +4439,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: \"hole\" does not take \"0\": Invalid input: expected number, received string",
     "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'f778cdcc73585122'}",
     "artifacts.kind: no visualization artifact was produced",
     "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
@@ -4235,7 +4473,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 156340,
-     "completion_tokens": 654
+     "completion_tokens": 654,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4250,7 +4489,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3569133,
-     "completion_tokens": 11504
+     "completion_tokens": 11504,
+     "refused": {
+      "message": "\"hole\" does not take \"0\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4278,7 +4521,8 @@
      "waited": 6.1,
      "exchanges": 6,
      "prompt_tokens": 156239,
-     "completion_tokens": 605
+     "completion_tokens": 605,
+     "refused": null
     }
    ],
    "verdict": "fail",
@@ -4606,6 +4850,7 @@
     ]
    ],
    "failures": [
+    "kept resending a refused call: \"hole\" does not take \"0\": Invalid input: expected number, received string",
     "run.noModelOutput: no assistant text (202 messages, 2 events, status None) -- check credentials and provider before reading this as a capability failure",
     "messages.repliesInChat: the turn hit the step cap while still working",
     "artifacts.kind: no visualization artifact was produced",
@@ -4652,7 +4897,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3747106,
-     "completion_tokens": 11330
+     "completion_tokens": 11330,
+     "refused": {
+      "message": "\"hole\" does not take \"0\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4692,7 +4941,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3752456,
-     "completion_tokens": 11423
+     "completion_tokens": 11423,
+     "refused": {
+      "message": "\"hole\" does not take \"0\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4732,7 +4985,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3753144,
-     "completion_tokens": 11433
+     "completion_tokens": 11433,
+     "refused": {
+      "message": "\"hole\" does not take \"0\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -4805,7 +5062,8 @@
      "waited": 6.1,
      "exchanges": 13,
      "prompt_tokens": 404326,
-     "completion_tokens": 1864
+     "completion_tokens": 1864,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4820,7 +5078,8 @@
      "waited": 6.1,
      "exchanges": 14,
      "prompt_tokens": 436282,
-     "completion_tokens": 2181
+     "completion_tokens": 2181,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4835,7 +5094,8 @@
      "waited": 6.1,
      "exchanges": 13,
      "prompt_tokens": 409328,
-     "completion_tokens": 1899
+     "completion_tokens": 1899,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -4860,8 +5120,7 @@
     []
    ],
    "failures": [
-    "error: the agent ran past its 300s budget",
-    "error: the agent ran past its 300s budget",
+    "kept resending a refused call: \"p_threshold\" does not take \"0.01\": Invalid input: expected number, received string",
     "error: the agent ran past its 300s budget"
    ],
    "details": [
@@ -4878,7 +5137,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3847786,
-     "completion_tokens": 9606
+     "completion_tokens": 9606,
+     "refused": {
+      "message": "\"p_threshold\" does not take \"0.01\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4893,7 +5156,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3948094,
-     "completion_tokens": 10479
+     "completion_tokens": 10479,
+     "refused": {
+      "message": "\"p_threshold\" does not take \"0.01\": Invalid input: expected number, received string",
+      "times": 72
+     }
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4908,7 +5175,11 @@
      "waited": 6.1,
      "exchanges": 100,
      "prompt_tokens": 3916490,
-     "completion_tokens": 9804
+     "completion_tokens": 9804,
+     "refused": {
+      "message": "\"p_threshold\" does not take \"0.01\": Invalid input: expected number, received string",
+      "times": 72
+     }
     }
    ],
    "verdict": "fail",
@@ -4955,7 +5226,8 @@
      "waited": 6.1,
      "exchanges": 2,
      "prompt_tokens": 51179,
-     "completion_tokens": 381
+     "completion_tokens": 381,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4970,7 +5242,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 77250,
-     "completion_tokens": 299
+     "completion_tokens": 299,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -4985,7 +5258,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 77283,
-     "completion_tokens": 344
+     "completion_tokens": 344,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -5036,7 +5310,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 102614,
-     "completion_tokens": 189
+     "completion_tokens": 189,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -5051,7 +5326,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 102641,
-     "completion_tokens": 194
+     "completion_tokens": 194,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -5066,7 +5342,8 @@
      "waited": 6.1,
      "exchanges": 4,
      "prompt_tokens": 102644,
-     "completion_tokens": 199
+     "completion_tokens": 199,
+     "refused": null
     }
    ],
    "verdict": "pass",
@@ -5114,7 +5391,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 76330,
-     "completion_tokens": 135
+     "completion_tokens": 135,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -5129,7 +5407,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 76345,
-     "completion_tokens": 146
+     "completion_tokens": 146,
+     "refused": null
     },
     {
      "model": "js2-gemma-4-31b-it",
@@ -5144,7 +5423,8 @@
      "waited": 6.1,
      "exchanges": 3,
      "prompt_tokens": 76338,
-     "completion_tokens": 142
+     "completion_tokens": 142,
+     "refused": null
     }
    ],
    "verdict": "pass",
