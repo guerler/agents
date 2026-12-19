@@ -129,6 +129,9 @@ def _visualization(spec, run, failures, exercised):
 
     matching = []
     for entry in saved:
+        # A watched run's own conversation is saved as a visualization opened on the dataset.
+        if entry.get("id") == staged.get("visualization_id"):
+            continue
         try:
             detail = galaxy.call(f"api/visualizations/{entry.get('id')}") or {}
         except urllib.error.HTTPError as exc:
