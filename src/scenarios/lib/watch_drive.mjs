@@ -346,10 +346,11 @@ try {
     emit({ event: "turn_start", input: input.slice(0, 80) });
     await quiet(clock);
     emit({ event: "turn_end", at: (Date.now() - recorded) / 1000 });
-    const approve = app.getByRole("button", { name: /^Approve prop-/ }).last();
-    if (args.approveAfter.includes(index + 1) && (await approve.count())) {
-      await approve.click();
-      await app.locator("#ext-accept").click();
+    const proposal = (await text()).match(/prop-[0-9a-z]{6}\b/gi)?.pop();
+    if (args.approveAfter.includes(index + 1) && proposal) {
+      await app.fill("#input", `/approve ${proposal}`);
+      await app.click("#send-btn");
+      await app.locator("#ext-accept").click({ timeout: 60_000 });
       emit({ event: "proposal_approved" });
       await quiet(clock);
       emit({ event: "turn_end", at: (Date.now() - recorded) / 1000 });
