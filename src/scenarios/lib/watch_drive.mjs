@@ -117,6 +117,11 @@ async function quiet(clock) {
     if (clock.agent <= 0) throw new Error("the run did not go quiet before its budget");
     if (clock.galaxy <= 0) throw new Error("Galaxy did not finish the run's jobs within its wait");
     waitingOnGalaxy = false;
+    if (await app.locator("#ext-overlay:not(.hidden)").count()) {
+      const title = await app.locator("#ext-title").textContent();
+      await app.click("#ext-deny");
+      emit({ event: "confirm_declined", title });
+    }
     const now = await busy();
     if (now) {
       // Busy again after going idle: the page started a follow-up run on settled work.

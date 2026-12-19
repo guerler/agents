@@ -224,8 +224,8 @@ def run_watched(scenario, model, video=None, slow_mo=0, hold=0, target="dev"):
                 holds.append(message["at"])
         elif message.get("event") == "console":
             print(f"          console: {message.get('text', '')}", flush=True)
-        if message.get("event") in ("ready", "turn_start", "auto_follow_up", "work_settled"):
-            print(f"          {message['event']}: {message.get('input', '')}", flush=True)
+        if message.get("event") in ("ready", "turn_start", "auto_follow_up", "work_settled", "confirm_declined"):
+            print(f"          {message['event']}: {message.get('input') or message.get('title') or ''}", flush=True)
     if driver.wait() and not error:
         stderr.seek(0)
         error = f"the driver exited with {driver.returncode}: {stderr.read()[-1000:].strip()}"
