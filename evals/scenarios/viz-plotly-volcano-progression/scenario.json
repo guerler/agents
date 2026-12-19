@@ -1,0 +1,73 @@
+{
+  "name": "visualizations: one plotly volcano plot built up over three turns, from the plain plot to thresholds and colours to labelled genes",
+  "description": "Three turns against one plotly_volcano visualization on limma output (SYMBOL, logFC, adj.P.Val). Turn 1 plots log fold change against the adjusted p-value and saves it. Turn 2 sets significance to adjusted p below 0.01 and absolute log2 fold change above 2, with up-regulated genes in #e66101 and down-regulated genes in #5e3c99. Turn 3 labels the top 15 genes by symbol and sets both axis titles, keeping everything before. Saving replaces the config, so each turn must carry the earlier settings and the column bindings forward. Graded on what Galaxy stores.",
+  "dataset": {
+    "file": "deg.tabular",
+    "history": "plotly volcano progression $run",
+    "datatype": "tabular"
+  },
+  "inputs": [
+    "In my history \"plotly volcano progression $run\", make a volcano plot of the differential expression results with plotly, log fold change against the adjusted p-value, and save it so I can come back to it.",
+    "Update that same volcano plot: count genes as significant when the adjusted p-value is below 0.01 and the absolute log2 fold change is above 2, color up-regulated genes #e66101 and down-regulated genes #5e3c99.",
+    "Now label the top 15 genes by their gene symbol in that same plot, title the x axis \"log2 fold change (pregnant vs lactating)\" and the y axis \"-log10 adjusted p-value\", and keep the thresholds and colors."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:deg.tabular"
+          }
+        }
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": [
+            "plotly_volcano"
+          ]
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:deg.tabular",
+      "type": [
+        "plotly_volcano"
+      ],
+      "settingsContain": {
+        "p_threshold": "0.01",
+        "fold_threshold": "2",
+        "label_count": "15",
+        "up_color": "#e66101",
+        "down_color": "#5e3c99",
+        "x_axis_label": "pregnant vs lactating",
+        "y_axis_label": "adjusted p-value"
+      },
+      "tracksContain": [
+        {
+          "x": "3",
+          "y": "7",
+          "label": "1"
+        }
+      ],
+      "scalarValues": true,
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 3
+    }
+  }
+}
