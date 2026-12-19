@@ -1,0 +1,81 @@
+{
+  "name": "visualizations: multi-turn Kepler.gl progression from obesity points to tilted 3D diabetes hexagons",
+  "description": "Three-turn Kepler.gl scenario on the 195-city CDC PLACES 2025 extract, updating one saved visualization (count: 1). Turn 1 maps the cities as points colored by obesity prevalence with the YlOrRd palette. Turn 2 switches the same visualization to 3D hexagon bins with height and color by diabetes prevalence and a 50 degree tilt over the whole country. Turn 3 zooms the tilted view onto California while keeping the hexagons, colors and tilt.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler disease progression $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In my history \"kepler disease progression $run\", map the cities of the city disease dataset with Kepler.gl as points colored by obesity prevalence, using the yellow, orange and red palette, and save it so I can come back to it.",
+    "Update that same Kepler.gl visualization to show diabetes prevalence instead: bin the cities into hexagons in 3D, with both the height and the color showing diabetes prevalence, and tilt the view to 50 degrees while still showing the whole country.",
+    "Update that same visualization to zoom in on California, keeping the 3D diabetes hexagons, their colors and the 50 degree tilt."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": [
+        {
+          "position.layer.type": "hexagon",
+          "position.layer.enable_3d": true,
+          "position.layer.size_field": "diabetes_adjprev",
+          "color_field": "diabetes_adjprev"
+        },
+        {
+          "position.layer.type": "hexagon",
+          "position.layer.enable_3d": "true",
+          "position.layer.size_field": "diabetes_adjprev",
+          "color_field": "diabetes_adjprev"
+        }
+      ],
+      "settingsContain": [
+        {
+          "view.mode": "custom",
+          "view.pitch": 50
+        },
+        {
+          "view.mode": "custom",
+          "view.pitch": "50"
+        }
+      ],
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 3
+    }
+  }
+}
