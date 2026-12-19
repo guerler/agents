@@ -150,13 +150,11 @@ def run_watched(scenario, model, video=None, slow_mo=0, hold=0, target="dev"):
         return harness.RunResult([], [], [], error=f"watch mode does not drive {', '.join(unsupported)}")
     if target == "dev" and not scenario.get("dataset"):
         return harness.RunResult([], [], [], error="the dev server launches on a staged dataset, and this has none")
-    if not (scenario.get("dataset") or scenario.get("emptyHistory")):
-        return harness.RunResult([], [], [], error="watch mode launches on a staged history; this scenario has none")
 
     config = configuration.build_config(model, scenario.get("capabilities"))
     waited = time.time()
     try:
-        staged = staging._stage(scenario, config)
+        staged = staging._stage(scenario, config) or staging.stage_empty(config, f"olit eval: {scenario['id']}")
     except Exception as e:
         return harness.RunResult([], [], [], error=f"{type(e).__name__}: {e}", stalled=True)
     waited = time.time() - waited
