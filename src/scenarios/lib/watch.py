@@ -54,6 +54,18 @@ def _server_env(model):
     return env
 
 
+def _credentials_env(model, target):
+    """The provider, model and key Olit inside Galaxy is to use, for a model other than Galaxy AI."""
+    env = {}
+    if target == "galaxy" and model.get("provider") != "galaxy":
+        credentials = {"provider": model["provider"], "model": model["model"]}
+        key = configuration._api_key(model)
+        if key:
+            credentials["apiKey"] = key
+        env["OLIT_WATCH_CREDENTIALS"] = json.dumps(credentials)
+    return env
+
+
 def start_server(model):
     """Olit's dev server for this model, started once and stopped when the run exits."""
     global _server
@@ -138,10 +150,8 @@ def run_watched(scenario, model, video=None, slow_mo=0, hold=0, target="dev"):
     """One scenario, typed into the page in a visible browser, graded off what the page saved.
 
     `target` is the page: Olit's dev server, or Olit as Galaxy serves it, inside Galaxy's own UI.
-    A plugin build reaches no model but Galaxy's, so that one runs only on Galaxy AI.
+    Inside Galaxy, a model other than Galaxy AI is picked in the tab, as a user picks it.
     """
-    if target == "galaxy" and model.get("provider") != "galaxy":
-        return harness.RunResult([], [], [], error="watching inside Galaxy runs only on Galaxy AI")
     if target == "galaxy" and not (os.environ.get("GALAXY_USER") and os.environ.get("GALAXY_PASSWORD")):
         return harness.RunResult([], [], [], error="watching inside Galaxy needs GALAXY_USER and GALAXY_PASSWORD")
     name = f"{time.strftime('%Y-%m-%dT%H-%M-%S')}-{scenario['id']}"
@@ -195,7 +205,7 @@ def run_watched(scenario, model, video=None, slow_mo=0, hold=0, target="dev"):
     stderr = tempfile.TemporaryFile(mode="w+")
     driver = subprocess.Popen(
         ["node", str(HERE / "watch_drive.mjs"), json.dumps(request)],
-        env={**os.environ, "OLIT_ROOT": str(harness.subject.root())},
+        env={**os.environ, "OLIT_ROOT": str(harness.subject.root()), **_credentials_env(model, target)},
         stdout=subprocess.PIPE,
         stderr=stderr,
         text=True,

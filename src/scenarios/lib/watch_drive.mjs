@@ -43,6 +43,12 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   ...(args.video ? { recordVideo: { dir: args.video, size: { width: 1440, height: 900 } } } : {}),
 });
+// A model other than Galaxy AI is picked the way a user picks it, in the tab's session storage.
+if (process.env.OLIT_WATCH_CREDENTIALS) {
+  await context.addInitScript((credentials) => {
+    sessionStorage.setItem("olit.credentials", credentials);
+  }, process.env.OLIT_WATCH_CREDENTIALS);
+}
 const page = await context.newPage();
 /** The recording starts with the page; turn ends are reported on its clock, for the video's holds. */
 const recorded = Date.now();
