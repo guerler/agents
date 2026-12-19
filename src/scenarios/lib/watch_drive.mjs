@@ -88,7 +88,7 @@ const outputsOf = new Map();
  * datasets the job made settled, which is how Olit reports an upload.
  */
 async function accountedFor(job, shown) {
-  if (shown.includes(job.id)) return true;
+  if (new RegExp(`Galaxy job ${job.id} (finished|has|is |was)`).test(shown)) return true;
   if (!outputsOf.has(job.id)) {
     const detail = await page.evaluate(
       async ({ root, id }) => {
