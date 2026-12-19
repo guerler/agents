@@ -1,7 +1,7 @@
 // Drive Olit's real page through one scenario in a visible browser, for watch mode.
 //
 // Reads {url, root, login, inputs, historyId, skipJobs, timeoutMs, galaxyWaitMs, settleMs, chart,
-// video, slowMo, holdMs} as JSON on argv[2] and prints one JSON line per event; the last is
+// video, slowMo, holdMs, approveAfter} as JSON on argv[2] and prints one JSON line per event; the last is
 // {"done": ...} or {"error": ...}. With `login`, the page is Galaxy's own: it signs in through
 // Galaxy's login form, makes the run's history current, closes the tool panel, and finds Olit in
 // the frame Galaxy mounts it in.
@@ -144,7 +144,21 @@ async function quiet(clock) {
       }
     }
     wasBusy = now;
+    if (args.login) await collapseHistory();
     await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
+/** Whether Galaxy's history panel was closed for the chart. */
+let historyCollapsed = false;
+
+/** Close Galaxy's history panel once the artifact pane shows a chart, so the chart gets the width. */
+async function collapseHistory() {
+  const shown = await app.locator("#artifact-content > *").count().catch(() => 0);
+  if (!historyCollapsed && shown) {
+    historyCollapsed = true;
+    const toggle = page.locator('nav[aria-label="current history management"] button', { hasText: "History" });
+    await toggle.first().click({ timeout: 5_000 }).catch(() => emit({ event: "console", text: "the history panel stayed open" }));
   }
 }
 
@@ -162,13 +176,18 @@ async function chartChecks(wanted) {
   if (await app.evaluate(() => document.body.classList.contains("artifact-collapsed"))) {
     await app.click("#artifact-btn");
   }
+  let plotly = null;
   try {
     await until(
-      async () => (await marks.count()) > 0 || /Could not render chart/.test(await pane.innerText()),
+      async () =>
+        (await marks.count()) > 0 ||
+        (plotly = await plotlyFrame()) !== null ||
+        /Could not render chart/.test(await pane.innerText()),
       30_000,
       "the chart",
     );
   } catch {}
+  if (plotly) return plotlyChecks(plotly, wanted);
   const drawn = await marks.count();
   const failed = (await pane.innerText()).match(/Could not render chart[^\n]*/)?.[0];
   result.renders = outcome(drawn > 0 && !failed, failed || `${drawn} marks drawn`);
@@ -205,6 +224,63 @@ async function chartChecks(wanted) {
     }
     await page.keyboard.press("Escape");
   }
+  return result;
+}
+
+/**
+ * A Plotly chart's points, counted from its data since a large scatter draws them with WebGL, and
+ * where one of them sits in the plot area.
+ */
+const plotlyPoints = (frame) =>
+  frame.evaluate(() => {
+    const plot = document.querySelector(".js-plotly-plot");
+    const traces = (plot?._fullData || []).filter((t) => t.x?.length && t.visible !== false);
+    const drawn = traces.reduce((n, t) => n + t.x.length, 0);
+    const trace = traces[0];
+    const i = Math.floor((trace?.x.length || 0) / 2);
+    const { xaxis, yaxis } = plot?._fullLayout || {};
+    return trace
+      ? { drawn, x: xaxis.l2p(xaxis.d2l(trace.x[i])), y: yaxis.l2p(yaxis.d2l(trace.y[i])) }
+      : { drawn };
+  });
+
+/** The frame of a Galaxy visualization the pane shows with Plotly, once it drew points, or null. */
+async function plotlyFrame() {
+  for (const frame of page.frames()) {
+    const points = frame === app ? undefined : await plotlyPoints(frame).catch(() => undefined);
+    if (points?.drawn) return frame;
+  }
+  return null;
+}
+
+/** The same checks on a Plotly chart: points drawn, a hover label, and the modebar's PNG download. */
+async function plotlyChecks(frame, wanted) {
+  const result = {};
+  const points = await plotlyPoints(frame);
+  result.renders = outcome(points.drawn > 0, `${points.drawn} points drawn`);
+  if (wanted.includes("hover")) {
+    const area = await frame.locator(".nsewdrag").first().boundingBox();
+    if (area) await page.mouse.move(area.x + points.x, area.y + points.y);
+    const shown = await frame
+      .locator(".hoverlayer .hovertext")
+      .first()
+      .textContent({ timeout: 3000 })
+      .catch(() => "");
+    result.hover = outcome(!!shown.trim(), shown.trim().slice(0, 200) || "no hover label on a point");
+  }
+  if (wanted.includes("export")) {
+    try {
+      const download = page.waitForEvent("download", { timeout: 15_000 });
+      await frame.locator('.modebar-btn[data-title="Download plot as a PNG"]').click({ force: true });
+      const file = await download;
+      const bytes = statSync(await file.path()).size;
+      const name = file.suggestedFilename();
+      result.export = outcome(/\.png$/i.test(name) && bytes > 0, `${name}, ${bytes} bytes`);
+    } catch (e) {
+      result.export = outcome(false, String(e?.message ?? e).split("\n")[0]);
+    }
+  }
+  await page.mouse.move(0, 0);
   return result;
 }
 
@@ -264,12 +340,20 @@ try {
     "console",
     (m) => m.type() === "error" && emit({ event: "console", text: m.text().slice(0, 300) }),
   );
-  for (const input of args.inputs) {
+  for (const [index, input] of args.inputs.entries()) {
     await app.fill("#input", input);
     await app.click("#send-btn");
     emit({ event: "turn_start", input: input.slice(0, 80) });
     await quiet(clock);
     emit({ event: "turn_end", at: (Date.now() - recorded) / 1000 });
+    const approve = app.getByRole("button", { name: /^Approve prop-/ }).last();
+    if (args.approveAfter.includes(index + 1) && (await approve.count())) {
+      await approve.click();
+      await app.locator("#ext-accept").click();
+      emit({ event: "proposal_approved" });
+      await quiet(clock);
+      emit({ event: "turn_end", at: (Date.now() - recorded) / 1000 });
+    }
   }
   if (args.chart?.length) emit({ event: "page", chart: await chartChecks(args.chart) });
 
