@@ -251,7 +251,7 @@ try {
   // enabled before Olit boots and a restored conversation can say "ready" in its chat.
   await until(
     async () =>
-      / ready\b/i.test(await text()) &&
+      /\bready\b/i.test(await text()) &&
       (await app.evaluate(() => document.querySelector("#input")?.disabled === false)),
     240_000,
     "the agent to be ready",
