@@ -74,7 +74,7 @@ code { font-size: 12px; }
     </div>
   </section>
   <section id="bench-section">
-    <h2 class="section">Ops Bench</h2>
+    <h2 class="section">BenchOps</h2>
     <p class="lead" id="bench-description"></p>
     <h3 class="group">Production Design</h3>
     <div class="grid">
@@ -95,7 +95,7 @@ code { font-size: 12px; }
   <section id="tables-section">
     <h2 class="section">Tables and Methods</h2>
     <details id="scenario-details"><summary>Scenario Evals: all results</summary><table id="scenario-table"></table></details>
-    <details><summary>Ops Bench: all results</summary><table id="bench-table"></table></details>
+    <details><summary>BenchOps: all results</summary><table id="bench-table"></table></details>
     <details><summary>Data sources</summary><table id="sources-table"></table></details>
     <details><summary>How to read the intervals</summary><div class="methods">
       <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each. These runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 10,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates. Scenario Evals intervals work the same way over scenarios, keeping each scenario's 3 runs together.</p>
@@ -105,7 +105,7 @@ code { font-size: 12px; }
       <p>The Scenario Evals run 43 scenarios, 3 times per model: 33 for the visualization plugins and 10 for Vega-Lite. One Vega-Lite scenario, <code>vega-volcano-from-gtn</code>, is a full research session instead of a single chart request. It imports a differential expression table from Zenodo, finds the matching Galaxy Training Network tutorial, runs Galaxy's Volcano Plot tool, draws an interactive chart and writes a record page. Its runs take 18 to 44 model requests. Without it, the median requests per passing Vega-Lite run drop from 10 to 8 for qwen and from 4 to 3.5 for gpt-oss, and stay at 4 for gemma.</p>
     </div></details>
     <details><summary>Terminology</summary><table>
-      <tr><th></th><th>Scenario Evals</th><th>Ops Bench</th></tr>
+      <tr><th></th><th>Scenario Evals</th><th>BenchOps</th></tr>
       <tr><td>Evaluation unit</td><td>Scenario</td><td>Case</td></tr>
       <tr><td>Individual execution</td><td>Scenario run</td><td>Case run</td></tr>
       <tr><td>Scope</td><td>End-to-end agent evaluation</td><td>Operation-level evaluation</td></tr>

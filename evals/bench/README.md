@@ -1,4 +1,4 @@
-# Ops Bench
+# BenchOps
 
 Can a model fill a visualization's inputs from its declaration alone, or write a Vega-Lite chart for the same
 request? Offline and cheap; it measures the visualization XML and the galaxy-charts input contract, or the agent's

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A report page from a definition in evals/reports/: Ops Bench snapshots, the comparisons between them, and scenario
+"""A report page from a definition in evals/reports/: BenchOps snapshots, the comparisons between them, and scenario
 results, each named explicitly, so the page shows exactly what its definition lists.
 
     python3 src/report/build.py evals/reports/<name>.json

@@ -1,4 +1,4 @@
-"""The Ops Bench's grading: the check language, guards, refusals and adjustments."""
+"""The BenchOps grading: the check language, guards, refusals and adjustments."""
 
 import json
 import pathlib

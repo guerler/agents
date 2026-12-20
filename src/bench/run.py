@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline Ops Bench: can a model answer a request with one tool call, from what the agent's tools show it?
+"""Offline BenchOps: can a model answer a request with one tool call, from what the agent's tools show it?
 
 The agent under test, through its adapter, makes the tool calls that gather what a model needs to answer, such as a
 visualization's inputs, a Vega-Lite chart or a collection's arguments, against the bench's Galaxy; the model sees those
