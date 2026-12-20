@@ -1,5 +1,6 @@
 """Checks on the charts and diagrams a run showed, and on the page that showed them."""
 
+from . import plotting
 from .base import Failure, _resolve_staged
 
 
@@ -149,6 +150,10 @@ def _artifacts(spec, run, failures, exercised):
                     failures.append(
                         Failure("artifacts.datasetId", f"{kind} references {data['url']}, not {wanted_id}", "artifacts")
                     )
+        staged = getattr(run, "staged", None)
+        if matches[0].get("kind") == "vega-lite" and staged:
+            for problem in plotting.unplotted(matches[0].get("spec") or {}, staged["galaxy"]):
+                failures.append(Failure("artifacts.plots", f"{kind} {problem}", "artifacts"))
         encoded = _encoded_fields(matches[0].get("spec") or {})
         for field in want.get("encodes") or []:
             if field not in encoded:
