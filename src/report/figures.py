@@ -8,6 +8,7 @@ Reads artifacts/reports/<name>.html, as src/report/build.py writes it, and write
 its colours and fonts written onto the elements so it stands alone. Renders with the Playwright of the Olit checkout in
 OLIT_ROOT.
 """
+
 import argparse
 import json
 import os
