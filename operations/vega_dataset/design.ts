@@ -140,10 +140,66 @@ function validateSpecification(spec: Json): void {
   }
 }
 
+const TRANSFORM_DEFAULTS: Record<string, string[]> = {
+  density: ["value", "density"],
+  quantile: ["prob", "value"],
+  fold: ["key", "value"],
+};
+
+function steps(node: unknown): Json[] {
+  const out: Json[] = [];
+  if (isObject(node)) {
+    for (const step of Array.isArray(node.transform) ? node.transform : []) {
+      if (isObject(step)) {
+        out.push(step);
+      }
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== "transform") {
+        out.push(...steps(value));
+      }
+    }
+  } else if (Array.isArray(node)) {
+    for (const item of node) {
+      out.push(...steps(item));
+    }
+  }
+  return out;
+}
+
+function producedFields(node: unknown): Set<string> {
+  const made = new Set<string>();
+  for (const step of steps(node)) {
+    const alias = step.as;
+    if (typeof alias === "string") {
+      made.add(alias);
+    } else if (Array.isArray(alias)) {
+      alias.filter((a) => typeof a === "string").forEach((a) => made.add(a));
+    }
+    for (const [kind, defaults] of Object.entries(TRANSFORM_DEFAULTS)) {
+      if (kind in step && !("as" in step)) {
+        defaults.forEach((d) => made.add(d));
+      }
+    }
+    for (const nested of ["aggregate", "joinaggregate", "window"]) {
+      for (const item of Array.isArray(step[nested]) ? step[nested] : []) {
+        if (isObject(item) && typeof item.as === "string") {
+          made.add(item.as);
+        }
+      }
+    }
+    if ("bin" in step && typeof step.field === "string") {
+      made.add(`${columnOf(step.field)}_start`);
+      made.add(`${columnOf(step.field)}_end`);
+    }
+  }
+  return made;
+}
+
 function verifyFields(spec: Json, details: Json): void {
   const available = tables.columnNames(details);
   if (!vega.namesAreOpaque(spec)) {
-    const produced = vega.producedFields(spec);
+    const produced = producedFields(spec);
     const known = (name: string) => available.includes(name) || produced.has(name);
     const names = [...vega.readFields(spec)].sort();
     const paths = names.filter(readsAsPath);
