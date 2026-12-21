@@ -1,6 +1,6 @@
 {
   "name": "visualizations: a plotly pie chart on a table of counts",
-  "description": "One turn on a table of penguin counts per species and island. The request names plotly and a pie chart, since choosing between plugins is graded by the visualizations Ops Bench; plotly_pie fits, with the species as labels and the count as values.",
+  "description": "One turn on a table of penguin counts per species and island. The request names plotly and a pie chart, so the scenario tests the configuration rather than the choice of plugin; plotly_pie fits, with the species as labels and the count as values.",
   "dataset": {
     "file": "penguin_counts.csv",
     "history": "plotly pie $run",
