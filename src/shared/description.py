@@ -13,8 +13,8 @@ import subprocess
 DESCRIBE = {"olit": ["node", "dist/session.mjs", "--describe"]}
 
 
-def load(source=None, agent="olit"):
-    """A description, from a JSON file or from a checkout that can produce one."""
+def load(source=None, agent="olit", command=None):
+    """A description, from a JSON file or from a checkout that can produce one, by its own session or by `command`."""
     source = source or os.environ.get("AGENT_DESCRIPTION") or os.environ.get("OLIT_ROOT")
     if source is None:
         raise SystemExit("no agent description: set AGENT_DESCRIPTION to a file or a checkout")
@@ -22,7 +22,7 @@ def load(source=None, agent="olit"):
     if path.is_file():
         return json.loads(path.read_text())
     out = subprocess.run(
-        [*DESCRIBE[agent], "--root", str(path)],
+        [*(command or DESCRIBE[agent]), "--root", str(path)],
         cwd=path,
         capture_output=True,
         text=True,

@@ -12,7 +12,7 @@ import time
 EVALUATION_KEYS = ("targets", "control", "reachableWithout")
 
 # The environment variables that change what a session is configured with.
-KNOBS = ("OLIT_EVAL_CAPABILITIES", "OLIT_EVAL_MAX_STEPS", "OLIT_EVAL_MAX_TOKENS")
+KNOBS = ("OLIT_EVAL_AGENT", "OLIT_EVAL_CAPABILITIES", "OLIT_EVAL_MAX_STEPS", "OLIT_EVAL_MAX_TOKENS")
 
 
 def manifest_path(results_path):

@@ -6,7 +6,8 @@
 The raw result carries every transcript and runs to megabytes; what is worth keeping over
 time is the per-scenario verdict and the totals. Snapshots land in `artifacts/scenarios/snapshots/` as
 `<started>-<model>.json`, named like bench snapshots by when the run started and the model it ran, one
-per suite run and model, and are what a later run is compared against.
+per suite run and model, and are what a later run is compared against. A run of an agent from `agents/`
+is `<started>-<agent>-<model>.json`, with the agent's name in the snapshot as `agent`.
 
 Several results, oldest first, such as a suite run and its reruns, merge into one snapshot. Each
 result's manifest beside it gives its `sources` entry and, per run, `digests`: the digest of the
@@ -175,14 +176,19 @@ def main():
                 "started": manifest.get("started"),
                 "harness": (manifest.get("harness") or {}).get("commit"),
                 "agent": (manifest.get("agent") or {}).get("commit"),
+                "name": (manifest.get("agent") or {}).get("name"),
                 "runs": len(loaded),
             }
         )
     models = sorted({r.get("model") for r in raw})
+    agents = sorted({str(s["name"]) for s in sources if s["name"]})
     if not raw:
         sys.exit("no results in those files")
     elif len(models) > 1:
         sys.exit(f"one snapshot holds one model's runs; these results have {', '.join(map(str, models))}")
+    elif len(agents) > 1:
+        sys.exit(f"one snapshot holds one agent's runs; these results have {', '.join(agents)}")
+    agent = next((name for name in agents if name != "olit"), None)
 
     date = args.date or dt.date.fromtimestamp(pathlib.Path(args.result[-1]).stat().st_mtime).isoformat()
 
@@ -245,6 +251,7 @@ def main():
     snapshot = {
         "date": date,
         "model": raw[0].get("model"),
+        **({"agent": agent} if agent else {}),
         "commit": args.commit or (sources[0]["agent"] or "")[:8] or git_commit(),
         **({"build": args.build} if args.build else {}),
         "note": args.note,
@@ -257,7 +264,8 @@ def main():
 
     out_dir = pathlib.Path(args.out).expanduser() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{stamp(sources[0]['started'], date)}-{snapshot['model']}.json"
+    named = f"{agent}-{snapshot['model']}" if agent else snapshot["model"]
+    out = out_dir / f"{stamp(sources[0]['started'], date)}-{named}.json"
     if out.exists():
         sys.exit(f"{out} exists")
     out.write_text(json.dumps(snapshot, indent=1) + "\n")

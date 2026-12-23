@@ -1,16 +1,23 @@
 """The agent under test: where its checkout is, and how its code is reached.
 
 An evaluation runs against a specific commit of an agent. The checkout is named once, here,
-so nothing else in this repo has to know where it lives or how it is built.
+so nothing else in this repo has to know where it lives or how it is built. An agent from
+`agents/`, named by `OLIT_EVAL_AGENT`, runs in place of the checkout's own session, built
+against the same checkout.
 """
 
 import functools
 import os
 import pathlib
+import subprocess
 
 from . import description
 
 ENV = "OLIT_ROOT"
+AGENT_ENV = "OLIT_EVAL_AGENT"
+AGENTS = pathlib.Path(__file__).resolve().parents[2] / "agents"
+BUILT = AGENTS.parent / "build" / "agents"
+BUNDLER = pathlib.Path(__file__).resolve().parent / "bundle.mjs"
 # Where Orbit keeps the scenarios this repo also runs.
 ORBIT_SCENARIOS = "~/orbit/evals/scenarios"
 
@@ -48,15 +55,38 @@ def source(module, agent="olit"):
     raise SystemExit(f"{module} is not in {root(agent)}")
 
 
+def replacing():
+    """The agent from `agents/` that runs in place of the checkout's own session, or None."""
+    return os.environ.get(AGENT_ENV) or None
+
+
+@functools.lru_cache(maxsize=None)
+def built(name, agent="olit"):
+    """An agent from `agents/`, bundled against the checkout as if it sat beside the checkout's own loop."""
+    source = AGENTS / name / "session.ts"
+    if not source.is_file():
+        raise SystemExit(f"{name} is not an agent in {AGENTS}")
+    out = BUILT / f"{name}.mjs"
+    beside = root(agent) / SOURCE[agent][0]
+    subprocess.run(["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(beside)], check=True)
+    return out
+
+
 def session(agent="olit"):
     """The command that runs one session of the agent, for a harness that drives it."""
-    path = root(agent) / SESSION[agent]
-    if not path.is_file():
-        raise SystemExit(f"{path} is not built; run `{BUILD[agent]}` in {root(agent)}")
+    name = replacing()
+    if name:
+        path = built(name, agent)
+    else:
+        path = root(agent) / SESSION[agent]
+        if not path.is_file():
+            raise SystemExit(f"{path} is not built; run `{BUILD[agent]}` in {root(agent)}")
     return ["node", str(path)]
 
 
 @functools.lru_cache(maxsize=None)
 def describe(agent="olit"):
     """What the agent publishes about itself."""
-    return description.load(str(root(agent)), agent=agent)
+    name = replacing()
+    command = ["node", str(built(name, agent)), "--describe"] if name else None
+    return description.load(str(root(agent)), agent=agent, command=command)

@@ -224,6 +224,10 @@ def select(args):
             print("\n--without drives the headless session; it cannot be combined with --watch.")
             return 2
 
+    if args.watch and subject.replacing():
+        print(f"\n{subject.AGENT_ENV} names an agent without a page; it cannot be combined with --watch.")
+        return 2
+
     problems = validate_scenarios(scenarios)
     if problems:
         print("\nScenarios this grader cannot read:")

@@ -1,3 +1,6 @@
+import json
+import sys
+
 from scenarios import ingest_run
 
 
@@ -95,3 +98,16 @@ def test_the_refusal_a_run_kept_getting_is_read_from_its_last_request(tmp_path):
     assert ingest_run.refused(tmp_path, failed) == {"message": '"opacity" does not take "0.8"', "times": 3}
     assert ingest_run.refused(tmp_path, row(scenario="viz-a")) is None
     assert ingest_run.refused(tmp_path, row(scenario="viz-b", failures=[{"assertion": "a"}])) is None
+
+
+def test_a_run_of_an_agent_from_agents_is_named_and_marked_by_it(tmp_path, monkeypatch):
+    result = tmp_path / "suite.json"
+    result.write_text(json.dumps([row(scenario="s", run=1)]))
+    manifest = {"started": "2026-12-24T01:02:03", "agent": {"name": "minimal", "commit": "abcdef1234"}}
+    (tmp_path / "suite.manifest.json").write_text(json.dumps(manifest))
+    out = tmp_path / "snapshots"
+    monkeypatch.setattr(sys, "argv", ["ingest_run.py", str(result), "--out", str(out), "--date", "2026-12-24"])
+    ingest_run.main()
+    written = list(out.glob("*.json"))
+    assert [path.name.split("-", 3)[-1] for path in written] == ["minimal-m.json"]
+    assert json.loads(written[0].read_text())["agent"] == "minimal"
