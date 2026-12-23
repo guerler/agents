@@ -140,15 +140,16 @@ def blob(raw):
     return hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
 
 
-def load(root, only=None):
-    """Every loom scenario under `root`: (the ones graded here, {skipped id: why})."""
+def load(root, only=()):
+    """Every loom scenario under `root`, or with `only` those whose directory contains any of its substrings: (the
+    ones graded here, {skipped id: why})."""
     if not os.path.isdir(root):
         return [], {}
     tools = subject.describe()["tools"]
     loaded, skipped = [], {}
     for entry in sorted(os.listdir(root)):
         path = os.path.join(root, entry, "scenario.json")
-        if not os.path.isfile(path) or (only and only not in entry):
+        if not os.path.isfile(path) or (only and not any(term in entry for term in only)):
             continue
         if os.path.isdir(os.path.join(root, entry, "cwd")):
             skipped[entry] = "needs loom's project directory (cwd/)"

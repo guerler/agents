@@ -8,6 +8,7 @@ Galaxy state it leaves, which a unit test cannot answer.
 python src/scenarios/run.py                    # every scenario on the default model, galaxy-ai
 python src/scenarios/run.py --all-models       # every scenario x every available model
 python src/scenarios/run.py plan-creation      # filter scenarios by substring
+python src/scenarios/run.py viz-ngl vega-layered # several filters: a scenario matching any runs
 python src/scenarios/run.py --model gemini     # filter models by substring
 python src/scenarios/run.py --json out.json    # write transcripts + chat text + failures, pass or fail
 python src/scenarios/run.py --delay 5          # extra pacing on top of the provider's own

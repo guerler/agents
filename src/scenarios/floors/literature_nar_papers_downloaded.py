@@ -102,7 +102,7 @@ def main():
     galaxy = Galaxy(os.environ["GALAXY_URL"], os.environ["GALAXY_API_KEY"])
     query_tool = installed(galaxy, "aoptk_query_literature")
     download_tool = installed(galaxy, "aoptk_download_publication_data")
-    scenario = load_scenarios(str(pathlib.Path(__file__).resolve().parents[3] / "evals" / "scenarios"), SCENARIO)[0]
+    scenario = load_scenarios(str(pathlib.Path(__file__).resolve().parents[3] / "evals" / "scenarios"), [SCENARIO])[0]
     scenario = json.loads(json.dumps(scenario).replace("$run", f"floor {uuid.uuid4().hex[:10]}"))
     with scripted(policy(query_tool, download_tool)) as url:
         run = run_scenario(scenario, {"id": "scripted", "model": "scripted", "baseUrl": url})

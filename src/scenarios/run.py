@@ -70,7 +70,7 @@ def _resolve_run_tokens(scenario):
 
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("scenario", nargs="?", help="substring filter on scenario directory")
+    ap.add_argument("scenario", nargs="*", help="substring filters on scenario directory; a scenario matching any runs")
     ap.add_argument("--model", help="substring filter on model id; without it, the matrix's default models")
     ap.add_argument("--all-models", action="store_true", help="every available model, not only the defaults")
     ap.add_argument(

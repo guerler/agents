@@ -300,13 +300,14 @@ async def _settle(session, events, timeout, waited, absorb):
         events.append("turn_end")
 
 
-def load_scenarios(root, only=None):
+def load_scenarios(root, only=()):
+    """The scenarios under `root`; with `only`, those whose directory contains any of its substrings."""
     out = []
     for entry in sorted(os.listdir(root)):
         path = os.path.join(root, entry, "scenario.json")
         if not os.path.isfile(path):
             continue
-        if only and only not in entry:
+        if only and not any(term in entry for term in only):
             continue
         with open(path) as f:
             data = json.load(f)
