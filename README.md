@@ -63,7 +63,8 @@ src/
                    figures.py: one SVG per chart of that page
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
-                   (driving an agent session, a scripted model, reading its entries)
+                   (driving an agent session, a scripted model, reading its entries), bundle.mjs (code built
+                   against the checkout)
 models.json        the models both evaluations run
 evals/
   scenarios/       the scenario corpus and its README

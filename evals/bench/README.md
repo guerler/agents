@@ -251,7 +251,7 @@ answers, given as `any` alternatives).
 An operation file in `operations/<tool>/` is a galaxy-ops Operation written as if it sat in Olit's
 `olit/src/agent/operations/`, with the same imports (`./common`, `./vega`, `@galaxyproject/galaxy-ops/browser`,
 `@galaxyproject/orbit-browser/agent`, `zod`): adopting it in Olit is copying the file and registering it. The bench
-bundles it with Olit's build tooling (`src/bench/olit/bundle.mjs`) and runs it in place of Olit's operation of the
+bundles it with Olit's build tooling (`src/shared/bundle.mjs`) and runs it in place of Olit's operation of the
 same name. Check it against recorded answers first, without a model:
 
 ```bash
