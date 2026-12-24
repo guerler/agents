@@ -1,11 +1,19 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [root, source, out, beside] = process.argv.slice(2).map((path) => resolve(path));
+const [root, source, out, beside, overlay] = process.argv.slice(2).map((path) => resolve(path));
 const olit = join(root, "olit");
 const placed = join(beside ?? join(olit, "src", "agent", "operations"), "__placed__.ts");
+const overlaid = new Map(
+    overlay
+        ? readdirSync(overlay, { recursive: true })
+              .filter((path) => /\.(ts|js|mjs)$/.test(path))
+              .map((path) => [join(dirname(placed), path), join(overlay, path)])
+        : [],
+);
+const EXTENSIONS = ["", ".ts", ".js", "/index.ts"];
 const SHARED = /^(@galaxyproject\/galaxy-ops(\/.*)?|vega|vega-lite|pyodide(\/.*)?)$/;
 
 const manifest = findPackageJSON("vite", pathToFileURL(join(olit, "package.json")).href);
@@ -17,8 +25,12 @@ const copied = {
     enforce: "pre",
     async resolveId(id, importer, options) {
         let found = null;
+        const relative = id.startsWith(".") && importer ? resolve(dirname(importer), id) : null;
+        const over = relative && EXTENSIONS.map((ext) => relative + ext).find((path) => overlaid.has(path));
         if (id === placed) {
             found = placed;
+        } else if (over) {
+            found = over;
         } else if (SHARED.test(id)) {
             const resolved = await this.resolve(id, importer, { ...options, skipSelf: true });
             found = resolved && { id: resolved.id, external: "absolute" };
@@ -26,7 +38,8 @@ const copied = {
         return found;
     },
     load(id) {
-        return id === placed ? readFileSync(source, "utf8") : null;
+        const file = id === placed ? source : overlaid.get(id);
+        return file ? readFileSync(file, "utf8") : null;
     },
 };
 

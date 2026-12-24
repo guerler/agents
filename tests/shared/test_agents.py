@@ -93,3 +93,15 @@ def test_an_agent_named_in_agents_json_runs_its_session_with_its_design(monkeypa
 def test_an_agent_agents_json_lacks_is_refused(monkeypatch):
     with pytest.raises(SystemExit, match="tiny is not an agent"):
         subject.built("tiny")
+
+
+def test_an_agent_with_an_overlay_builds_with_its_own_modules(monkeypatch):
+    monkeypatch.setenv(subject.AGENT_ENV, "olit-0.0.20")
+    subject.describe.cache_clear()
+    try:
+        described = subject.describe()
+    finally:
+        subject.describe.cache_clear()
+    assert described["record"]["resume_tool"] == "notebook_resume"
+    assert "notebook_resume" in described["tools"]
+    assert "save_visualization" in described["tools"]

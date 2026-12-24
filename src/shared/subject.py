@@ -69,7 +69,8 @@ def agents():
 @functools.lru_cache(maxsize=None)
 def built(name, agent="olit"):
     """An agent from `variants/agents/agents.json`, bundled against the checkout as if it sat beside the checkout's own
-    loop, and given its name and design as the constant `__DESIGN__`."""
+    loop, and given its name and design as the constant `__DESIGN__`. An entry's `overlay` folder is laid over the
+    folder it sits beside: its files take the place of the checkout's files of the same name."""
     table = agents()
     if name not in table:
         raise SystemExit(f"{name} is not an agent in {AGENTS / 'agents.json'}; one of {', '.join(sorted(table))}")
@@ -79,8 +80,9 @@ def built(name, agent="olit"):
     if beside not in SOURCE[agent]:
         raise SystemExit(f"{name} sits beside {beside}; one of {', '.join(SOURCE[agent])}")
     design = json.dumps({"name": name, **(table[name].get("design") or {})}, sort_keys=True)
+    overlay = [str(AGENTS / table[name]["overlay"])] if "overlay" in table[name] else []
     subprocess.run(
-        ["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(root(agent) / beside)],
+        ["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(root(agent) / beside), *overlay],
         check=True,
         env={**os.environ, "BUNDLE_DESIGN": design},
     )

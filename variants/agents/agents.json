@@ -20,5 +20,9 @@
     "session": "olit/session.ts",
     "beside": "olit/src/agent",
     "design": {"without": ["terms", "catalog-hint"]}
+  },
+  "olit-0.0.20": {
+    "session": "olit-0.0.20/session.ts",
+    "overlay": "olit-0.0.20/core"
   }
 }
