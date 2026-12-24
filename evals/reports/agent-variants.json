@@ -1,0 +1,65 @@
+{
+  "title": "A minimal agent in place of Olit's",
+  "description": "Ten visualization scenarios, each run 3 times per model by Olit and by a minimal agent on the same Galaxy operations, Olit checkout 121c364f, local Galaxy.",
+  "sections": {
+    "scenarios": "The minimal agent is pi-agent-core's loop with the 53 Galaxy operations of Olit's build and a short prompt, without Orbit's guards, record, skills or follow-ups."
+  },
+  "names": {
+    "olit": "Olit",
+    "minimal": "Minimal agent"
+  },
+  "models": [
+    "js2-gemma-4-31b-it",
+    "js2-gpt-oss-120b"
+  ],
+  "agents": {
+    "title": "Scenario success rate, by agent",
+    "note": "Passing runs with 95% intervals over scenarios. On the right, the paired change against Olit.",
+    "sets": [
+      {
+        "baseline": "2026-12-24T012005543-js2-gpt-oss-120b",
+        "runs": [
+          "2026-12-24T013956103-minimal-js2-gpt-oss-120b"
+        ]
+      },
+      {
+        "baseline": "2026-12-24T020251785-js2-gemma-4-31b-it",
+        "runs": [
+          "2026-12-24T034721301-minimal-js2-gemma-4-31b-it"
+        ]
+      }
+    ]
+  },
+  "scenarios": {
+    "models": {
+      "js2-gemma-4-31b-it": [
+        "2026-12-24T020251785-js2-gemma-4-31b-it"
+      ],
+      "js2-gpt-oss-120b": [
+        "2026-12-24T012005543-js2-gpt-oss-120b"
+      ]
+    },
+    "aggregate": "best-of",
+    "groups": {
+      "igv": [
+        "viz-igv-*"
+      ],
+      "kepler": [
+        "viz-kepler-*"
+      ],
+      "ngl": [
+        "viz-ngl-*"
+      ],
+      "plotly": [
+        "viz-plotly-*"
+      ],
+      "vega": [
+        "vega-*"
+      ],
+      "visualizations": [
+        "viz-plugins-*",
+        "viz-structure-*"
+      ]
+    }
+  }
+}

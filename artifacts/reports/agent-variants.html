@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>A minimal agent in place of Olit's</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f8fafc;
+  --border: #cbd5e1;
+  --heading: #1e3a5f;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --grid: #e2e8f0;
+  --rest: #b4bcc8;
+  --s1: #2a6fb0;
+  --s2: #d9822b;
+  --s3: #2a9d8f;
+  --s4: #e6a817;
+  --s5: #d6729c;
+}
+body { margin: 0; background: var(--page); }
+.viz-root { font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text-primary); background: var(--page); padding: 24px 44px 30px; max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: var(--text-primary); }
+h2.section { font-size: 17px; font-weight: 700; margin: 28px 0 12px; color: var(--heading); }
+h3 { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; color: var(--heading); }
+.sub { color: var(--text-muted); margin: 0 0 12px; }
+.lead { color: var(--text-secondary); max-width: 900px; margin: 0 0 14px; }
+.lead:empty, .sub:empty, .notes:empty { display: none; }
+.notes { color: var(--text-secondary); margin: 0 0 16px; padding-left: 18px; }
+h3.group { font-size: 14.5px; margin: 0 0 10px; color: var(--text-secondary); }
+.grid + .grid { margin-top: 16px; }
+.grid + h3.group { margin-top: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
+.panel { background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; }
+.methods { max-width: 900px; color: var(--text-secondary); }
+.methods p { margin: 6px 0; }
+.panel .note { color: var(--text-secondary); margin: 0 0 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+svg { width: 100%; height: auto; display: block; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg text.ink { fill: var(--text-primary); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
+details { margin-top: 12px; background: var(--surface-1); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-secondary); }
+table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+th, td { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
+td.num, th.num { text-align: right; }
+td.nowrap { white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; }
+.muted { color: var(--text-secondary); }
+code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <p class="lead" id="description"></p>
+  <ul class="notes" id="notes"></ul>
+  <section id="scenario-section">
+    <h2 class="section">Scenario Evals</h2>
+    <p class="lead" id="scenario-description"></p>
+    <div class="grid">
+      <div class="panel" id="scenario-rates-panel"><h3>Scenario success rate, by model</h3><p class="note">Passing runs with 95% intervals over scenarios. Runs the provider or Galaxy stopped don't count. Scenarios differ per chart type, so compare models within a row.</p><div class="legend" id="scenario-rates-legend"></div><svg id="scenario-rates"></svg></div>
+      <div class="panel" id="scenario-panel"><h3>Scenarios each model solved at least once</h3><p class="note">Scenarios with at least one passing run out of 3.</p><div class="legend" id="scenario-legend"></div><svg id="scenario-chart"></svg></div>
+      <div class="panel" id="scenario-times-panel"><h3>How many model requests a passing scenario run takes</h3><p class="note">Median requests to the model per passing run, with the middle half of runs as a range. Unlike time, this does not depend on the provider's load. Failed runs are not shown.</p><div class="legend" id="scenario-times-legend"></div><svg id="scenario-times"></svg></div>
+      <div class="panel" id="scenario-failures-panel"><h3>Why scenario runs fail</h3><p class="note">Every scenario run, by how it ended. Timed out: the agent ran past its time budget. No visualization: the run ended without saving one. Wrong result: the visualization, reply or history failed a check.</p><div class="legend" id="scenario-failures-legend"></div><svg id="scenario-failures"></svg></div>
+    </div>
+    <div id="agents-group">
+      <h3 class="group">Agent Variants</h3>
+      <div class="grid">
+        <div class="panel" id="agents-panel"><h3 id="agents-title"></h3><p class="note" id="agents-note"></p><div class="legend" id="agents-legend"></div><svg id="agents"></svg></div>
+        <div class="panel" id="agents-failures-panel"><h3>Why scenario runs fail, by agent</h3><p class="note">Every scenario run of the compared scenarios, by how it ended.</p><div class="legend" id="agents-failures-legend"></div><svg id="agents-failures"></svg></div>
+      </div>
+    </div>
+  </section>
+  <section id="bench-section">
+    <h2 class="section">BenchOps</h2>
+    <p class="lead" id="bench-description"></p>
+    <h3 class="group">Production Design</h3>
+    <div class="grid">
+      <div class="panel" id="bench-panel"><h3>Case success rate, by model</h3><p class="note">Correct answers, including those fixed on the retry, with help texts shown as in Olit. Cases differ per chart type, so compare models within a row.</p><div class="legend" id="model-legend"></div><svg id="bench"></svg></div>
+      <div class="panel" id="solved-panel"><h3>Cases each model solved at least once</h3><p class="note">Cases with at least one correct run out of 3.</p><div class="legend" id="solved-legend"></div><svg id="solved-chart"></svg></div>
+    </div>
+    <h3 class="group">Vega-Lite Variants</h3>
+    <div class="grid">
+      <div class="panel" id="variants-panel"><h3 id="variants-title"></h3><p class="note" id="variants-note"></p><div class="legend" id="variants-legend"></div><svg id="variants"></svg></div>
+      <div class="panel" id="failures-panel"><h3>Why Vega-Lite answers fail, by variant</h3><p class="note">Final answers. Other data: wrong fields or rows. Empty: no data plotted. Rejected: refused by Olit. Declined: wrongly refused by the model.</p><div class="legend" id="failures-legend"></div><svg id="failures"></svg></div>
+    </div>
+    <h3 class="group">Help Texts and Descriptions</h3>
+    <div class="grid">
+      <div class="panel" id="help-panel"><h3>Effect of showing each chart's help texts</h3><p class="note">Change in success rate when the model also sees the plugin's help texts.</p><div class="legend" id="help-legend"></div><svg id="help"></svg></div>
+      <div class="panel" id="comparison-panel"><h3 id="comparison-title"></h3><p class="note"><span id="comparison-note"></span></p><div class="legend"><span style="--c:var(--s4)">with help texts</span><span style="--c:var(--s5)">without</span></div><svg id="comparisons"></svg></div>
+    </div>
+  </section>
+  <section id="tables-section">
+    <h2 class="section">Tables and Methods</h2>
+    <details id="scenario-details"><summary>Scenario Evals: all results</summary><table id="scenario-table"></table></details>
+    <details><summary>BenchOps: all results</summary><table id="bench-table"></table></details>
+    <details><summary>Data sources</summary><table id="sources-table"></table></details>
+    <details><summary>How to read the intervals</summary><div class="methods">
+      <p>Every 95% interval on this page is a cluster bootstrap over underlying cases. A bench case comes in several phrasings and is run 3 times each. These runs are not independent, since a model that cannot do a case tends to fail all of them. So the runs are grouped by underlying case, and 10,000 times a new set of cases of the same size is drawn from them at random, with replacement, keeping each case's runs together. The rate is computed for each drawn set, and the interval spans the middle 95% of these rates. Scenario Evals intervals work the same way over scenarios, keeping each scenario's 3 runs together.</p>
+      <p>The interval shows how much a rate could move with another set of cases of the same kind. It does not cover changes in the cases' kind, the models' versions or the provider. Differences between two runs, after minus before, full help minus none, after correction minus first answer, are bootstrapped the same way over each case's paired differences, so a case's difficulty cancels out. A difference whose interval excludes zero is shown in bold, and one whose interval includes zero is inconclusive, not evidence of no effect.</p>
+    </div></details>
+    <details><summary>Scenario set</summary><div class="methods">
+      <p>The Scenario Evals run 43 scenarios, 3 times per model: 33 for the visualization plugins and 10 for Vega-Lite. One Vega-Lite scenario, <code>vega-volcano-from-gtn</code>, is a full research session instead of a single chart request. It imports a differential expression table from Zenodo, finds the matching Galaxy Training Network tutorial, runs Galaxy's Volcano Plot tool, draws an interactive chart and writes a record page. Its runs take 18 to 44 model requests. Without it, the median requests per passing Vega-Lite run drop from 10 to 8 for qwen and from 4 to 3.5 for gpt-oss, and stay at 4 for gemma.</p>
+    </div></details>
+    <details><summary>Terminology</summary><table>
+      <tr><th></th><th>Scenario Evals</th><th>BenchOps</th></tr>
+      <tr><td>Evaluation unit</td><td>Scenario</td><td>Case</td></tr>
+      <tr><td>Individual execution</td><td>Scenario run</td><td>Case run</td></tr>
+      <tr><td>Scope</td><td>End-to-end agent evaluation</td><td>Operation-level evaluation</td></tr>
+      <tr><td>Evaluates</td><td>Complete task execution</td><td>Individual operation execution</td></tr>
+      <tr><td>Agent loop</td><td>Included</td><td>Excluded</td></tr>
+      <tr><td>Primary metric</td><td>Scenario success rate</td><td>Case success rate</td></tr>
+    </table></details>
+  </section>
+  <div class="tip" id="tip"></div>
+</div>
+<script>
+const DATA = {"title": "A minimal agent in place of Olit's", "subtitle": "", "description": "Ten visualization scenarios, each run 3 times per model by Olit and by a minimal agent on the same Galaxy operations, Olit checkout 121c364f, local Galaxy.", "sections": {"scenarios": "The minimal agent is pi-agent-core's loop with the 53 Galaxy operations of Olit's build and a short prompt, without Orbit's guards, record, skills or follow-ups."}, "names": {"olit": "Olit", "minimal": "Minimal agent"}, "notes": [], "models": ["js2-gemma-4-31b-it", "js2-gpt-oss-120b"], "bench": [], "solved": [], "help": [], "comparisons": {"title": "Comparisons: after minus before", "note": "", "pairs": []}, "variants": null, "sources": [], "scenarios": {"aggregate": "best-of", "rows": [{"scenario": "viz-igv-ngs-tracks", "model": "js2-gemma-4-31b-it", "family": "igv", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-igv-ngs-tracks", "model": "js2-gpt-oss-120b", "family": "igv", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-grid-3d-scale", "model": "js2-gemma-4-31b-it", "family": "kepler", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 300s budget"]}, {"scenario": "viz-kepler-grid-3d-scale", "model": "js2-gpt-oss-120b", "family": "kepler", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-kepler-point-size-color", "model": "js2-gemma-4-31b-it", "family": "kepler", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 300s budget"]}, {"scenario": "viz-kepler-point-size-color", "model": "js2-gpt-oss-120b", "family": "kepler", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-ngl-protein-styling", "model": "js2-gemma-4-31b-it", "family": "ngl", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 480s budget"]}, {"scenario": "viz-ngl-protein-styling", "model": "js2-gpt-oss-120b", "family": "ngl", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-histogram-edits", "model": "js2-gemma-4-31b-it", "family": "plotly", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-histogram-edits", "model": "js2-gpt-oss-120b", "family": "plotly", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plotly-pie-from-counts", "model": "js2-gemma-4-31b-it", "family": "plotly", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 300s budget", "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'f29b25b2abcdb977'}", "artifacts.kind: no visualization artifact was produced"]}, {"scenario": "viz-plotly-pie-from-counts", "model": "js2-gpt-oss-120b", "family": "plotly", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'c8a1d1385ed48f8d'}", "artifacts.kind: no visualization artifact was produced", "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy"]}, {"scenario": "viz-plotly-volcano-deg", "model": "js2-gemma-4-31b-it", "family": "plotly", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 300s budget"]}, {"scenario": "viz-plotly-volcano-deg", "model": "js2-gpt-oss-120b", "family": "plotly", "passed": 2, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-native-aggregate", "model": "js2-gemma-4-31b-it", "family": "vega", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "vega-native-aggregate", "model": "js2-gpt-oss-120b", "family": "vega", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plugins-listed", "model": "js2-gemma-4-31b-it", "family": "visualizations", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-plugins-listed", "model": "js2-gpt-oss-120b", "family": "visualizations", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}, {"scenario": "viz-structure-saved", "model": "js2-gemma-4-31b-it", "family": "visualizations", "passed": 0, "runs": 3, "verdict": "fail", "superseded": 0, "current": true, "failures": ["error: the agent ran past its 240s budget"]}, {"scenario": "viz-structure-saved", "model": "js2-gpt-oss-120b", "family": "visualizations", "passed": 3, "runs": 3, "verdict": "pass", "superseded": 0, "current": true, "failures": []}], "rates": [{"model": "js2-gemma-4-31b-it", "family": "all", "pass": 0.4, "lo": 0.1, "hi": 0.7, "runs": 30, "scenarios": 10, "solved": 4, "outcomes": {"passed": 12, "timed out": 17, "no visualization": 1, "wrong result": 0, "error": 0}, "seconds": [25.55, 11.25, 44.825], "timed": 12, "exchanges": [6.0, 2.5, 10.0], "tokens": [167818.0, 66534.75, 287200.5]}, {"model": "js2-gemma-4-31b-it", "family": "vega", "pass": 1.0, "lo": 1.0, "hi": 1.0, "runs": 3, "scenarios": 1, "solved": 1, "outcomes": {"passed": 3, "timed out": 0, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [14.5, 13.5, 19.0], "timed": 3, "exchanges": [4, 4.0, 4.0], "tokens": [111528, 111477.0, 111581.0]}, {"model": "js2-gemma-4-31b-it", "family": "igv", "pass": 1.0, "lo": 1.0, "hi": 1.0, "runs": 3, "scenarios": 1, "solved": 1, "outcomes": {"passed": 3, "timed out": 0, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [32.5, 32.1, 46.1], "timed": 3, "exchanges": [8, 8.0, 11.0], "tokens": [224128, 224055.0, 321443.0]}, {"model": "js2-gemma-4-31b-it", "family": "kepler", "pass": 0.0, "lo": 0.0, "hi": 0.0, "runs": 6, "scenarios": 2, "solved": 0, "outcomes": {"passed": 0, "timed out": 6, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": null, "timed": 0, "exchanges": null, "tokens": null}, {"model": "js2-gemma-4-31b-it", "family": "ngl", "pass": 0.0, "lo": 0.0, "hi": 0.0, "runs": 3, "scenarios": 1, "solved": 0, "outcomes": {"passed": 0, "timed out": 3, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": null, "timed": 0, "exchanges": null, "tokens": null}, {"model": "js2-gemma-4-31b-it", "family": "plotly", "pass": 0.3333333333333333, "lo": 0.0, "hi": 1.0, "runs": 9, "scenarios": 3, "solved": 1, "outcomes": {"passed": 3, "timed out": 5, "no visualization": 1, "wrong result": 0, "error": 0}, "seconds": [45.1, 44.0, 53.6], "timed": 3, "exchanges": [10, 10.0, 13.0], "tokens": [287688, 285738.0, 375454.0]}, {"model": "js2-gemma-4-31b-it", "family": "visualizations", "pass": 0.5, "lo": 0.0, "hi": 1.0, "runs": 6, "scenarios": 2, "solved": 1, "outcomes": {"passed": 3, "timed out": 3, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [10.0, 10.0, 10.5], "timed": 3, "exchanges": [2, 2.0, 2.0], "tokens": [51541, 51526.0, 51554.0]}, {"model": "js2-gpt-oss-120b", "family": "all", "pass": 0.7666666666666667, "lo": 0.5666666666666667, "hi": 0.9333333333333333, "runs": 30, "scenarios": 10, "solved": 9, "outcomes": {"passed": 23, "timed out": 0, "no visualization": 6, "wrong result": 1, "error": 0}, "seconds": [17.0, 11.4, 25.0], "timed": 23, "exchanges": [5, 3.0, 8.0], "tokens": [141164, 69749.0, 189573.0]}, {"model": "js2-gpt-oss-120b", "family": "vega", "pass": 1.0, "lo": 1.0, "hi": 1.0, "runs": 3, "scenarios": 1, "solved": 1, "outcomes": {"passed": 3, "timed out": 0, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [10.0, 9.5, 11.4], "timed": 3, "exchanges": [3, 3.0, 3.0], "tokens": [69749, 69649.0, 69991.0]}, {"model": "js2-gpt-oss-120b", "family": "igv", "pass": 0.6666666666666666, "lo": 0.6666666666666666, "hi": 0.6666666666666666, "runs": 3, "scenarios": 1, "solved": 1, "outcomes": {"passed": 2, "timed out": 0, "no visualization": 1, "wrong result": 0, "error": 0}, "seconds": [30.55, 22.225, 38.875], "timed": 2, "exchanges": [8.5, 6.25, 10.75], "tokens": [203590.5, 143417.25, 263763.75]}, {"model": "js2-gpt-oss-120b", "family": "kepler", "pass": 0.8333333333333334, "lo": 0.6666666666666666, "hi": 1.0, "runs": 6, "scenarios": 2, "solved": 2, "outcomes": {"passed": 5, "timed out": 0, "no visualization": 1, "wrong result": 0, "error": 0}, "seconds": [17.0, 15.75, 28.0], "timed": 5, "exchanges": [5, 5.0, 9.0], "tokens": [142226, 139766.5, 243926.5]}, {"model": "js2-gpt-oss-120b", "family": "ngl", "pass": 1.0, "lo": 1.0, "hi": 1.0, "runs": 3, "scenarios": 1, "solved": 1, "outcomes": {"passed": 3, "timed out": 0, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [24.0, 22.5, 30.5], "timed": 3, "exchanges": [8, 8.0, 10.0], "tokens": [186287, 185758.0, 237501.0]}, {"model": "js2-gpt-oss-120b", "family": "plotly", "pass": 0.4444444444444444, "lo": 0.0, "hi": 0.6666666666666666, "runs": 9, "scenarios": 3, "solved": 2, "outcomes": {"passed": 4, "timed out": 0, "no visualization": 4, "wrong result": 1, "error": 0}, "seconds": [23.5, 19.25, 33.075], "timed": 4, "exchanges": [7.5, 5.25, 11.25], "tokens": [188106.0, 131176.5, 288100.5]}, {"model": "js2-gpt-oss-120b", "family": "visualizations", "pass": 1.0, "lo": 1.0, "hi": 1.0, "runs": 6, "scenarios": 2, "solved": 2, "outcomes": {"passed": 6, "timed out": 0, "no visualization": 0, "wrong result": 0, "error": 0}, "seconds": [10.5, 8.125, 13.125], "timed": 6, "exchanges": [3.0, 2.75, 4.0], "tokens": [65506.5, 59657.75, 88133.5]}]}, "agents": {"title": "Scenario success rate, by agent", "note": "Passing runs with 95% intervals over scenarios. On the right, the paired change against Olit.", "rows": [{"agent": "olit", "model": "js2-gpt-oss-120b", "pass": 0.7666666666666667, "lo": 0.5666666666666667, "hi": 0.9333333333333333, "runs": 30, "scenarios": 10, "outcomes": {"passed": 23, "timed out": 0, "no visualization": 6, "wrong result": 1, "error": 0}, "d": null, "paired": 0}, {"agent": "minimal", "model": "js2-gpt-oss-120b", "pass": 0.5666666666666667, "lo": 0.3, "hi": 0.8333333333333334, "runs": 30, "scenarios": 10, "outcomes": {"passed": 17, "timed out": 0, "no visualization": 8, "wrong result": 5, "error": 0}, "d": [-0.2, -0.4666666666666667, 0.06666666666666665], "paired": 10}, {"agent": "olit", "model": "js2-gemma-4-31b-it", "pass": 0.4, "lo": 0.1, "hi": 0.7, "runs": 30, "scenarios": 10, "outcomes": {"passed": 12, "timed out": 17, "no visualization": 1, "wrong result": 0, "error": 0}, "d": null, "paired": 0}, {"agent": "minimal", "model": "js2-gemma-4-31b-it", "pass": 0.36666666666666664, "lo": 0.1, "hi": 0.6666666666666666, "runs": 30, "scenarios": 10, "outcomes": {"passed": 11, "timed out": 12, "no visualization": 7, "wrong result": 0, "error": 0}, "d": [-0.03333333333333334, -0.3, 0.2], "paired": 10}]}};
+const NS = "http://www.w3.org/2000/svg";
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+const MODELS = DATA.models;
+const modelColor = (model) => COLORS[MODELS.indexOf(model) % COLORS.length];
+const byModel = (a, b) => MODELS.indexOf(a.model) - MODELS.indexOf(b.model);
+DATA.bench.sort(byModel);
+DATA.help.sort(byModel);
+DATA.comparisons.pairs.sort(byModel);
+if (DATA.variants) DATA.variants.rows.sort(byModel);
+const BENCH_ORDER = benchOrder();
+const rank = (bench) => (bench === "all" ? -1 : BENCH_ORDER.includes(bench) ? BENCH_ORDER.indexOf(bench) : BENCH_ORDER.length);
+const tip = document.getElementById("tip");
+const named = (key) => DATA.names[key] || key;
+const pct = (v) => `${Math.round(v * 100)}%`;
+const short = (model) => model.replace(/^js2-/, "");
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function el(parent, name, attrs, text) {
+  const node = document.createElementNS(NS, name);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+function hover(node, html) {
+  node.addEventListener("mousemove", (event) => {
+    tip.innerHTML = html;
+    tip.style.display = "block";
+    tip.style.left = `${Math.min(event.clientX + 12, window.innerWidth - tip.offsetWidth - 8)}px`;
+    tip.style.top = `${event.clientY + 12}px`;
+  });
+  node.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+}
+
+function legend(id, entries) {
+  const node = document.getElementById(id);
+  entries.forEach(([name, color]) => {
+    const item = document.createElement("span");
+    item.style.setProperty("--c", color);
+    item.textContent = name;
+    node.appendChild(item);
+  });
+}
+
+function wrapped(label, most = 30) {
+  const breaks = [...label.matchAll(/, /g)].map((match) => match.index);
+  const at = breaks.sort((a, b) => Math.abs(a - label.length / 2) - Math.abs(b - label.length / 2))[0];
+  return label.length > most && at !== undefined ? [label.slice(0, at + 1), label.slice(at + 2)] : [label];
+}
+
+function intervals(id, groups, domain, format, describe, left = 190, annotate = null) {
+  const width = 560, right = annotate ? 78 : 20, top = 4, laneH = 11, gap = 10;
+  const heights = groups.map((group) => Math.max(group.lanes.length * laneH, 14) + gap);
+  const plotH = heights.reduce((a, b) => a + b, 0);
+  const svg = document.getElementById(id);
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
+  const [lo, hi] = domain;
+  const x = (v) => left + ((v - lo) / (hi - lo)) * (width - left - right);
+  const step = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 30, 60, 120, 300, 600].find((size) => ((width - left - right) / (hi - lo)) * size >= 50) || 1;
+  for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
+    const at = Math.round(t * 100) / 100;
+    el(svg, "line", { x1: x(at), x2: x(at), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(at), y: top + plotH + 14, "text-anchor": "middle" }, format(at));
+  }
+  if (lo < 0) {
+    el(svg, "line", { x1: x(0), x2: x(0), y1: top, y2: top + plotH, stroke: "var(--text-secondary)", "stroke-width": 1.5 });
+  }
+  let y0 = top;
+  groups.forEach((group, i) => {
+    const h = heights[i];
+    const lines = wrapped(group.label);
+    const label = el(svg, "text", { y: y0 + (h - gap) / 2 + 4 - (lines.length - 1) * 6.5, "text-anchor": "end", class: "ink" });
+    lines.forEach((line, index) => el(label, "tspan", { x: left - 8, dy: index ? 13 : 0 }, line));
+    group.lanes.forEach((lane, k) => {
+      const y = y0 + (h - gap - group.lanes.length * laneH) / 2 + k * laneH + laneH / 2;
+      const [mean, a, b] = lane.value;
+      el(svg, "line", { x1: x(a), x2: x(b), y1: y, y2: y, stroke: lane.color, "stroke-width": 2, "stroke-linecap": "round" });
+      el(svg, "circle", { cx: x(mean), cy: y, r: 4, fill: lane.color, stroke: "var(--surface-1)", "stroke-width": 2 });
+      const note = annotate && annotate(lane);
+      if (note) el(svg, "text", { x: width - right + 8, y: y + 4, "font-size": 10, class: note[1] ? "ink" : "", "font-weight": note[1] ? 600 : 400 }, note[0]);
+    });
+    const hit = el(svg, "rect", { x: 0, y: y0, width, height: h, fill: "transparent" });
+    hover(hit, `<b>${escape(group.label)}</b><br>` + group.lanes.map(describe).join("<br>"));
+    y0 += h;
+  });
+}
+
+function rates(groups) {
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  return [Math.floor(Math.min(...values) * 10) / 10, Math.min(1, Math.ceil(Math.max(...values) * 10) / 10)];
+}
+
+function spread(groups) {
+  const values = groups.flatMap((group) => group.lanes.flatMap((lane) => lane.value));
+  return [Math.min(0, Math.floor(Math.min(...values) * 10) / 10), Math.max(0, Math.ceil(Math.max(...values) * 10) / 10)];
+}
+
+const points = (v) => (Math.abs(v) < 0.005 ? "0" : `${v > 0 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} pp`);
+const gain = (v) => `${v > -0.005 ? "+" : "−"}${Math.round(Math.abs(v) * 100)} pp`;
+const conclusive = (d) => d[1] > 0 || d[2] < 0;
+
+const verdict = (a, b) => (a > 0 || b < 0 ? "interval excludes zero" : "inconclusive");
+
+function benchChart() {
+  if (!DATA.bench.length) {
+    document.getElementById("bench-panel").remove();
+    return;
+  }
+  legend("model-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  DATA.bench.filter((row) => row.variant === "full").sort((a, b) => rank(a.bench) - rank(b.bench)).forEach((row) => {
+    const label = [row.bench === "all" ? "All cases" : named(row.bench), row.label !== "production" ? named(row.label) : null].filter(Boolean).join(" · ");
+    let group = groups.find((item) => item.label === label);
+    if (!group) {
+      group = { label, lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+  });
+  intervals("bench", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.cases} cases, valid first ${pct(lane.row.valid1)}<br>first answers pass ${pct(lane.row.first)}, and the correction adds ${gain(lane.row.d[0])} (${gain(lane.row.d[1])} to ${gain(lane.row.d[2])}), ${verdict(lane.row.d[1], lane.row.d[2])}`);
+}
+
+function comparisonChart() {
+  const section = DATA.comparisons;
+  if (!section.pairs.length) {
+    document.getElementById("comparison-panel").remove();
+    return;
+  }
+  document.getElementById("comparison-title").textContent = section.title;
+  document.getElementById("comparison-note").textContent = section.note;
+  const colors = { full: "var(--s4)", none: "var(--s5)" };
+  const groups = section.pairs.map((item) => ({
+    label: item.title ? `${item.title} · ${short(item.model)}` : short(item.model),
+    lanes: item.variants.map((variant) => ({ value: variant.d, color: colors[variant.variant] || "var(--s1)", variant, item })),
+  }));
+  intervals("comparisons", groups, spread(groups), points, (lane) => `${lane.variant.variant === "full" ? "with help texts" : "without help texts"}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.variant.cases} cases` + `<br>passing runs ${lane.variant.before} → ${lane.variant.after} of ${lane.variant.runs}` + (lane.item.changed ? `<br>${lane.item.changed} cases left out, their definition changed` : ""), 250, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
+}
+
+function helpChart() {
+  if (!DATA.help.length) {
+    document.getElementById("help-panel").remove();
+    return;
+  }
+  legend("help-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  DATA.help.forEach((item) => {
+    let group = groups.find((other) => other.label === named(item.label));
+    if (!group) {
+      group = { key: item.label, label: named(item.label), lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: item.d, color: modelColor(item.model), item });
+  });
+  groups.sort((a, b) => rank(a.key) - rank(b.key));
+  intervals("help", groups, spread(groups), points, (lane) => `${short(lane.item.model)}: ${gain(lane.value[0])} (${gain(lane.value[1])} to ${gain(lane.value[2])}), ${verdict(lane.value[1], lane.value[2])}, ${lane.item.cases} cases`, 190, (lane) => [`${gain(lane.value[0])}`, conclusive(lane.value)]);
+}
+
+function scenarioChart() {
+  const section = DATA.scenarios;
+  if (!section) {
+    document.getElementById("scenario-section").remove();
+    document.getElementById("scenario-details").remove();
+    return;
+  }
+  const rates = section.rates || [];
+  if (rates.length) {
+    legend("scenario-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
+    solvedBars("scenario-chart", rates.map((row) => ({ key: row.family, model: row.model, passed: row.solved, cases: row.scenarios })), "scenarios solved", "All scenarios");
+  } else {
+    document.getElementById("scenario-panel").remove();
+  }
+  const head = ["scenario", "model", "plugin", "verdict", "passing runs", "older runs left out", "definition", "why it failed"];
+  document.getElementById("scenario-table").innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + section.rows.map((row) =>
+    `<tr><td><code>${escape(row.scenario)}</code></td><td class="nowrap">${row.model ? escape(short(row.model)) : ""}</td><td>${escape(named(row.family))}</td><td class="nowrap">${row.verdict === "pass" ? "✓ pass" : "✗ fail"}</td><td class="num">${row.passed}/${row.runs}</td><td class="num">${row.superseded || ""}</td><td class="muted">${row.current === false ? "changed since" : row.current === null ? "unknown" : "current"}</td><td class="muted">${row.failures.map(escape).join("<br>")}</td></tr>`
+  ).join("");
+}
+
+function scenarioRatesChart() {
+  const rows = DATA.scenarios ? DATA.scenarios.rates || [] : [];
+  if (!rows.length) {
+    document.getElementById("scenario-rates-panel")?.remove();
+    return;
+  }
+  legend("scenario-rates-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b)).forEach((row) => {
+    let group = groups.find((item) => item.key === row.family);
+    if (!group) {
+      group = { key: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row });
+  });
+  intervals("scenario-rates", groups, rates(groups), pct, (lane) => `${short(lane.row.model)}: ${pct(lane.row.pass)} (${pct(lane.row.lo)}–${pct(lane.row.hi)}), ${lane.row.runs} runs of ${lane.row.scenarios} scenarios`);
+}
+
+function solvedChart() {
+  if (!DATA.solved.length) {
+    document.getElementById("solved-panel").remove();
+    return;
+  }
+  legend("solved-legend", [...MODELS.map((model) => [short(model), modelColor(model)]), ["not solved", "var(--rest)"]]);
+  solvedBars("solved-chart", DATA.solved.map((row) => ({ ...row, key: row.bench })), "cases solved with help shown", "All cases");
+}
+
+function solvedBars(id, rows, caption, all) {
+  const keys = [...new Set(rows.map((row) => row.key))].sort((a, b) => rank(a) - rank(b));
+  const label = (key) => (key === "all" ? all : named(key));
+  const width = 560, left = 190, right = 52, top = 4, barH = 9, gap = 3, groupGap = 10;
+  const heights = keys.map((key) => rows.filter((row) => row.key === key).length * (barH + gap) + groupGap);
+  const plotH = heights.reduce((a, b) => a + b, 0);
+  const svg = document.getElementById(id);
+  svg.setAttribute("viewBox", `0 0 ${width} ${top + plotH + 20}`);
+  const x = (v) => left + v * (width - left - right);
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: top + plotH, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: top + plotH + 14, "text-anchor": "middle" }, pct(t));
+  });
+  let y0 = top;
+  keys.forEach((key, i) => {
+    const mine = rows.filter((row) => row.key === key).sort(byModel);
+    el(svg, "text", { x: left - 8, y: y0 + (heights[i] - groupGap) / 2 + 4, "text-anchor": "end", class: "ink" }, label(key));
+    mine.forEach((row, k) => {
+      const y = y0 + k * (barH + gap);
+      const share = row.passed / row.cases;
+      if (row.passed) el(svg, "rect", { x: x(0), y, width: Math.max(x(share) - x(0) - 1, 1), height: barH, fill: modelColor(row.model), rx: 2 });
+      if (row.cases > row.passed) el(svg, "rect", { x: x(share) + (row.passed ? 1 : 0), y, width: Math.max(x(1) - x(share) - (row.passed ? 1 : 0), 1), height: barH, fill: "var(--rest)", rx: 2 });
+      el(svg, "text", { x: x(1) + 6, y: y + barH - 1, class: "ink", "font-size": 10 }, `${row.passed}/${row.cases}`);
+    });
+    const hit = el(svg, "rect", { x: 0, y: y0, width, height: heights[i], fill: "transparent" });
+    hover(hit, `<b>${escape(label(key))}</b>: ${caption}<br>` + mine.map((row) => `${short(row.model)}: ${row.passed} of ${row.cases}`).join("<br>"));
+    y0 += heights[i];
+  });
+}
+
+function variantsChart() {
+  const section = DATA.variants;
+  if (!section) {
+    document.getElementById("variants-panel").remove();
+    return;
+  }
+  document.getElementById("variants-title").textContent = section.title;
+  document.getElementById("variants-note").textContent = `${section.note}`;
+  const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
+  legend("variants-legend", models.map((model) => [short(model), modelColor(model)]));
+  const groups = variantOrder(section.rows).map((configuration) => ({
+    label: named(configuration),
+    lanes: section.rows.filter((row) => row.configuration === configuration).map((row) => ({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row })),
+  }));
+  intervals("variants", groups, rates(groups), pct, (lane) => {
+    const row = lane.row;
+    return `${short(row.model)}: ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)}), ${row.runs} runs of ${row.cases} cases` + (row.d ? `<br>against Production: ${gain(row.d[0])} (${gain(row.d[1])} to ${gain(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} cases` : "<br>Production") + (row.unformatted !== null && row.unformatted !== undefined ? `<br>the model left the data format out in ${pct(row.unformatted)} of answers` : "");
+  }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
+}
+
+function agentsChart() {
+  const section = DATA.agents;
+  if (!section) {
+    document.getElementById("agents-group").remove();
+    return;
+  }
+  document.getElementById("agents-title").textContent = section.title;
+  document.getElementById("agents-note").textContent = section.note;
+  const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
+  legend("agents-legend", models.map((model) => [short(model), modelColor(model)]));
+  const order = [...new Set(section.rows.map((row) => row.agent))];
+  const groups = order.map((agent) => ({
+    label: named(agent),
+    lanes: section.rows.filter((row) => row.agent === agent).sort(byModel).map((row) => ({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row })),
+  }));
+  intervals("agents", groups, rates(groups), pct, (lane) => {
+    const row = lane.row;
+    return `${short(row.model)}: ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)}), ${row.runs} runs of ${row.scenarios} scenarios` + (row.d ? `<br>against ${escape(named(order[0]))}: ${gain(row.d[0])} (${gain(row.d[1])} to ${gain(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} scenarios` : "");
+  }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
+  const kinds = [["passed", "var(--s3)"], ["timed out", "var(--s5)"], ["no visualization", "var(--s4)"], ["wrong result", "var(--s1)"], ["error", "var(--rest)"]];
+  legend("agents-failures-legend", kinds);
+  const rows = [...section.rows].sort((a, b) => order.indexOf(a.agent) - order.indexOf(b.agent) || byModel(a, b));
+  stacked("agents-failures", rows.map((row) => ({ group: row.agent, label: named(row.agent), model: row.model, counts: row.outcomes })), kinds, "runs");
+}
+
+function meanPass(rows) {
+  return rows.reduce((sum, row) => sum + row.pass, 0) / rows.length;
+}
+
+function benchOrder() {
+  const rows = DATA.bench.filter((row) => row.variant === "full" && row.bench !== "all");
+  const mean = (bench) => meanPass(rows.filter((row) => row.bench === bench));
+  const benches = [...new Set(rows.map((row) => row.bench))];
+  return [...benches.filter((bench) => bench === "visualizations"), ...benches.filter((bench) => bench !== "visualizations").sort((a, b) => mean(b) - mean(a))];
+}
+
+function variantOrder(rows) {
+  const order = [...new Set(rows.map((row) => row.configuration))];
+  const baselines = new Set(rows.filter((row) => !row.d).map((row) => row.configuration));
+  const mean = (configuration) => meanPass(rows.filter((row) => row.configuration === configuration));
+  const variants = order.filter((configuration) => !baselines.has(configuration)).sort((a, b) => mean(b) - mean(a));
+  return [...order.filter((configuration) => baselines.has(configuration)), ...variants];
+}
+
+function failuresChart() {
+  const section = DATA.variants;
+  if (!section) {
+    document.getElementById("failures-panel").remove();
+    return;
+  }
+  const kinds = [["passed", "var(--s3)"], ["other data", "var(--s4)"], ["empty", "var(--s5)"], ["rejected", "var(--s1)"], ["declined", "var(--s2)"], ["other", "var(--rest)"]];
+  legend("failures-legend", kinds.map(([kind, color]) => [kind === "passed" ? "passed" : kind === "other" ? "other failure" : kind, color]));
+  const order = variantOrder(section.rows);
+  const rows = [...section.rows].sort((a, b) => order.indexOf(a.configuration) - order.indexOf(b.configuration) || byModel(a, b));
+  stacked("failures", rows.map((row) => ({ group: row.configuration, label: named(row.configuration), model: row.model, counts: row.failures })), kinds, "answers");
+}
+
+function scenarioTimesChart() {
+  const rows = (DATA.scenarios ? DATA.scenarios.rates || [] : []).filter((row) => row.exchanges);
+  if (!rows.length) {
+    document.getElementById("scenario-times-panel")?.remove();
+    return;
+  }
+  legend("scenario-times-legend", MODELS.map((model) => [short(model), modelColor(model)]));
+  const groups = [];
+  [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b)).forEach((row) => {
+    let group = groups.find((item) => item.key === row.family);
+    if (!group) {
+      group = { key: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), lanes: [] };
+      groups.push(group);
+    }
+    group.lanes.push({ value: [row.exchanges[0], row.exchanges[1], row.exchanges[2]], color: modelColor(row.model), row });
+  });
+  const most = Math.max(...rows.map((row) => row.exchanges[2]));
+  const seconds = (v) => `${Math.round(v)} s`;
+  const thousands = (v) => `${Math.round(v / 1000)}k`;
+  const requests = (v) => `${Math.round(v * 10) / 10}`;
+  intervals("scenario-times", groups, [0, Math.ceil(most / 5) * 5], requests, (lane) => `${short(lane.row.model)}: median ${requests(lane.row.exchanges[0])} model requests, middle half ${requests(lane.row.exchanges[1])}–${requests(lane.row.exchanges[2])}<br>median ${thousands(lane.row.tokens[0])} tokens` + (lane.row.seconds ? `, ${seconds(lane.row.seconds[0])}` : ""));
+}
+
+function scenarioFailuresChart() {
+  const rows = DATA.scenarios ? DATA.scenarios.rates || [] : [];
+  if (!rows.length) {
+    document.getElementById("scenario-failures-panel")?.remove();
+    return;
+  }
+  const kinds = [["passed", "var(--s3)"], ["timed out", "var(--s5)"], ["no visualization", "var(--s4)"], ["wrong result", "var(--s1)"], ["error", "var(--rest)"]];
+  legend("scenario-failures-legend", kinds.map(([kind, color]) => [kind, color]));
+  const sorted = [...rows].sort((a, b) => rank(a.family) - rank(b.family) || byModel(a, b));
+  stacked("scenario-failures", sorted.map((row) => ({ group: row.family, label: row.family === "all" ? "All scenarios" : named(row.family), model: row.model, counts: row.outcomes })), kinds, "runs");
+}
+
+function stacked(id, rows, kinds, unit) {
+  const several = new Set(rows.map((row) => row.model)).size > 1;
+  const width = 560, left = several ? 120 : 190, right = 20, top = 4, rowH = several ? 20 : 30, barH = several ? 14 : 16, headH = several ? 18 : 0;
+  const svg = document.getElementById(id);
+  const starts = [];
+  let bottom = top;
+  rows.forEach((row, i) => {
+    if (!i || rows[i - 1].group !== row.group) {
+      if (several) el(svg, "text", { x: 0, y: bottom + headH - 5, class: "ink", "font-weight": 600 }, row.label);
+      bottom += headH;
+    }
+    starts.push(bottom);
+    bottom += rowH;
+  });
+  svg.setAttribute("viewBox", `0 0 ${width} ${bottom + 20}`);
+  const x = (v) => left + v * (width - left - right);
+  [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+    el(svg, "line", { x1: x(t), x2: x(t), y1: top, y2: bottom, stroke: "var(--grid)", "stroke-width": 1 });
+    el(svg, "text", { x: x(t), y: bottom + 14, "text-anchor": "middle" }, pct(t));
+  });
+  rows.forEach((row, i) => {
+    const total = kinds.reduce((sum, [kind]) => sum + row.counts[kind], 0);
+    const y = starts[i] + (rowH - barH) / 2;
+    el(svg, "text", { x: left - 8, y: y + barH - 3, "text-anchor": "end", class: several ? "" : "ink" }, several ? short(row.model) : row.label);
+    let start = 0;
+    kinds.forEach(([kind, color]) => {
+      const share = row.counts[kind] / total;
+      if (share > 0) {
+        el(svg, "rect", { x: x(start) + (start ? 1 : 0), y, width: Math.max(x(start + share) - x(start) - (start ? 1 : 0), 1), height: barH, fill: color });
+        if (share >= 0.07) el(svg, "text", { x: x(start + share / 2), y: y + barH - 4, "text-anchor": "middle", "font-size": 10, class: "ink" }, row.counts[kind]);
+      }
+      start += share;
+    });
+    const hit = el(svg, "rect", { x: 0, y: starts[i], width, height: rowH, fill: "transparent" });
+    hover(hit, `<b>${escape(row.label)}</b> · ${short(row.model)}, ${total} ${unit}<br>` + kinds.map(([kind]) => `${kind}: ${row.counts[kind]} (${pct(row.counts[kind] / total)})`).join("<br>"));
+  });
+}
+
+function emptySections() {
+  document.querySelectorAll("h3.group").forEach((heading) => {
+    const grid = heading.nextElementSibling;
+    if (grid && !grid.querySelector(".panel")) {
+      grid.remove();
+      heading.remove();
+    }
+  });
+  const bench = document.getElementById("bench-section");
+  if (!bench.querySelector(".panel")) bench.remove();
+}
+
+function tables() {
+  const bench = document.getElementById("bench-table");
+  const head = ["bench", "configuration", "model", "help", "runs", "cases", "valid first", "pass", "95% CI"];
+  bench.innerHTML = `<tr>${head.map((h, i) => `<th class="${i > 3 ? "num" : ""}">${h}</th>`).join("")}</tr>` + DATA.bench.map((row) =>
+    `<tr><td>${escape(row.bench)}</td><td>${escape(row.label)}</td><td>${escape(short(row.model))}</td><td>${row.variant}</td><td class="num">${row.runs}</td><td class="num">${row.cases}</td><td class="num">${row.valid1.toFixed(2)}</td><td class="num">${row.pass.toFixed(2)}</td><td class="num">${row.lo.toFixed(2)}–${row.hi.toFixed(2)}</td></tr>`
+  ).join("");
+  const sources = document.getElementById("sources-table");
+  const columns = ["snapshot", "configuration", "model", "repeats", "Olit commit", "bench commit"];
+  sources.innerHTML = `<tr>${columns.map((h) => `<th>${h}</th>`).join("")}</tr>` + DATA.sources.map((row) =>
+    `<tr><td><code>${escape(row.snapshot)}</code></td><td>${escape(row.label)}</td><td>${escape(short(row.model))}</td><td>${row.repeat}</td><td><code>${escape((row.agent || "").slice(0, 8))}</code></td><td><code>${escape((row.harness || "").slice(0, 8))}</code></td></tr>`
+  ).join("") + DATA.comparisons.pairs.map((item) => `<tr><td colspan="6" class="muted">Comparison “${escape(item.title || DATA.comparisons.title)}”, ${escape(short(item.model))}: <code>${escape(item.before)}</code> → <code>${escape(item.after)}</code></td></tr>`).join("");
+}
+
+document.getElementById("title").textContent = DATA.title;
+document.getElementById("sub").textContent = DATA.subtitle;
+document.getElementById("description").textContent = DATA.description;
+document.getElementById("scenario-description").textContent = DATA.sections.scenarios || "";
+document.getElementById("bench-description").textContent = DATA.sections.bench || "";
+document.getElementById("notes").innerHTML = DATA.notes.map((note) => `<li>${escape(note)}</li>`).join("");
+benchChart();
+scenarioChart();
+scenarioRatesChart();
+scenarioFailuresChart();
+scenarioTimesChart();
+agentsChart();
+solvedChart();
+comparisonChart();
+helpChart();
+variantsChart();
+failuresChart();
+emptySections();
+tables();
+</script>
+</body>
+</html>

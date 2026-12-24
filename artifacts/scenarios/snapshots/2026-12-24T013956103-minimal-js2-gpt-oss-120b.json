@@ -1,0 +1,1293 @@
+{
+ "date": "2026-12-24",
+ "model": "js2-gpt-oss-120b",
+ "agent": "minimal",
+ "commit": "121c364f",
+ "note": "agent variants: 10 visualization scenarios",
+ "runs": 30,
+ "replaced": 0,
+ "sources": [
+  {
+   "result": "minimal-js2-gpt-oss-120b.json",
+   "started": "2026-12-24T013956103",
+   "harness": "c0598ad3ddc21cf692ea8c86dd9c72d71e1a0acd",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 30
+  }
+ ],
+ "totals": {
+  "scenarios": 10,
+  "clean": 4,
+  "failing": 6,
+  "environment": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "vega-native-aggregate",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "c9e866c448c082a0",
+    "c9e866c448c082a0",
+    "c9e866c448c082a0"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "get_tool_panel",
+     "get_tool_panel",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "run_tool",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_details",
+     "get_tool_panel",
+     "get_tool_panel",
+     "get_tool_input_template",
+     "run_tool",
+     "list_jobs",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_job_details",
+     "get_dataset_details",
+     "get_job_details",
+     "get_dataset_details",
+     "get_dataset_details",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details",
+     "get_job_details",
+     "get_job_logs",
+     "get_dataset_details",
+     "save_visualization"
+    ],
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_panel",
+     "get_tool_panel",
+     "search_tools_by_keywords",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_panel",
+     "get_tool_details",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_job_logs",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_job_logs",
+     "get_tool_panel",
+     "get_tool_details",
+     "get_job_details",
+     "get_job_logs",
+     "get_tool_panel",
+     "get_tool_details",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_dataset_details",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_logs"
+    ],
+    [
+     "get_history_contents",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "search_tools_by_keywords",
+     "list_visualizations",
+     "search_tools_by_name",
+     "get_visualization_details",
+     "search_tools_by_keywords",
+     "get_tool_details",
+     "run_tool",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details",
+     "get_job_details",
+     "list_jobs",
+     "get_job_details",
+     "get_job_details",
+     "get_history_contents",
+     "get_job_details"
+    ]
+   ],
+   "failures": [
+    "budget.maxSteps: took 37 steps against a ceiling of 20",
+    "budget.maxSteps: took 40 steps against a ceiling of 20",
+    "anyOf: no acceptable outcome: no vega-lite artifact was produced | no visualization artifact was produced",
+    "budget.maxSteps: took 21 steps against a ceiling of 20"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 37,
+     "seconds": 101.7,
+     "waited": 6.2,
+     "exchanges": 37,
+     "prompt_tokens": 724795,
+     "completion_tokens": 4192,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "anyOf",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 40,
+     "seconds": 112.8,
+     "waited": 6.1,
+     "exchanges": 40,
+     "prompt_tokens": 849114,
+     "completion_tokens": 5920,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "anyOf",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 21,
+     "seconds": 52.5,
+     "waited": 6.1,
+     "exchanges": 21,
+     "prompt_tokens": 308588,
+     "completion_tokens": 2190,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 40
+  },
+  {
+   "scenario": "viz-igv-ngs-tracks",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "b9626a215ff4d144",
+    "b9626a215ff4d144",
+    "b9626a215ff4d144"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization",
+     "save_visualization"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization",
+     "save_visualization",
+     "get_visualization",
+     "save_visualization"
+    ],
+    [
+     "list_visualizations",
+     "get_histories",
+     "get_history_contents",
+     "get_history_contents",
+     "get_visualization_details",
+     "get_visualization_options",
+     "save_visualization",
+     "get_visualization_options",
+     "get_visualization_options",
+     "get_visualization_options",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 60.1,
+     "waited": 30.6,
+     "exchanges": 10,
+     "prompt_tokens": 113539,
+     "completion_tokens": 2257,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 12,
+     "seconds": 70.0,
+     "waited": 30.6,
+     "exchanges": 15,
+     "prompt_tokens": 173449,
+     "completion_tokens": 2768,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 66.5,
+     "waited": 30.6,
+     "exchanges": 13,
+     "prompt_tokens": 151174,
+     "completion_tokens": 2458,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 12
+  },
+  {
+   "scenario": "viz-kepler-grid-3d-scale",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "fc67f76afa580c00",
+    "fc67f76afa580c00",
+    "fc67f76afa580c00"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "search_tools_by_keywords",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization"
+    ],
+    [
+     "search_tools_by_keywords",
+     "search_tools_by_keywords",
+     "search_tools_by_name",
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization"
+    ],
+    [
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "visualization.tracksContain: no saved visualization has a track holding any of [{'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '20'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '25'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '30'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '40'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '50'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '60'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '70'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '75'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '80'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': True, 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '100'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '20'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '25'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '30'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '40'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '50'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '60'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '70'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '75'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '80'}, {'position.layer.type': 'grid', 'position.layer.enable_3d': 'true', 'position.layer.size_field': 'totalpopulation', 'position.layer.elevation_scale': '100'}]; tracks are [[{'color': 'auto', 'color_range': 'Global Warming', 'label': 'Population', 'opacity': 0.8, 'position': {'encoding': 'columns', 'layer': {'color_aggregation': 'average', 'elevation_scale': 5, 'enable_3d': True, 'height_aggregation': 'sum', 'lat': 'latitude', 'lng': 'longitude', 'size_field': 'totalpopulation', 'type': 'grid', 'world_unit_size': 10}}}]]"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "visualization.tracksContain",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 25.4,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 98565,
+     "completion_tokens": 1092,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 9,
+     "seconds": 30.5,
+     "waited": 6.1,
+     "exchanges": 9,
+     "prompt_tokens": 121449,
+     "completion_tokens": 1685,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 20.9,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 82001,
+     "completion_tokens": 1102,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 9
+  },
+  {
+   "scenario": "viz-kepler-point-size-color",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "fail",
+    "pass"
+   ],
+   "digests": [
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461",
+    "2c1aaa62ca681461"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "list_visualizations",
+     "get_dataset_details",
+     "get_dataset_details",
+     "get_visualization_details",
+     "save_visualization"
+    ],
+    [
+     "search_tools_by_name",
+     "list_visualizations",
+     "get_history_contents",
+     "get_visualization_details"
+    ],
+    [
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "get_dataset_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '8ad39366bdad8699'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 8,
+     "seconds": 25.4,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 94448,
+     "completion_tokens": 1204,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 5,
+     "seconds": 17.4,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 51609,
+     "completion_tokens": 616,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 23.4,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 81168,
+     "completion_tokens": 1042,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 8
+  },
+  {
+   "scenario": "viz-ngl-protein-styling",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "3fb2568f92dfcf38",
+    "3fb2568f92dfcf38",
+    "3fb2568f92dfcf38"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization",
+     "save_visualization",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 34.9,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 92481,
+     "completion_tokens": 1707,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 34.5,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 92614,
+     "completion_tokens": 1632,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 36.0,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 92404,
+     "completion_tokens": 1606,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  },
+  {
+   "scenario": "viz-plotly-histogram-edits",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "760f201f82d0fad0",
+    "760f201f82d0fad0",
+    "760f201f82d0fad0"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_details",
+     "get_tool_input_template",
+     "get_tool_run_examples",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_history_contents",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_history_contents"
+    ],
+    [
+     "search_tools_by_keywords",
+     "search_tools_by_keywords",
+     "get_history_contents",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_job_details",
+     "get_job_logs",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "run_tool",
+     "get_job_details",
+     "get_job_details"
+    ],
+    [
+     "get_history_contents",
+     "search_tools_by_keywords",
+     "get_tool_details",
+     "get_tool_run_examples",
+     "search_tools_by_name",
+     "search_tools_by_keywords",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_dataset_details",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_history_contents",
+     "get_history_contents",
+     "get_history_contents",
+     "get_job_details",
+     "get_job_logs",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_job_logs",
+     "get_tool_details",
+     "search_tools_by_name",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_history_contents",
+     "get_job_details",
+     "get_job_details",
+     "get_history_contents",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '1efe9eb0bff40152'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '6307f2c62d3ca619'}",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': 'c8990a1b374598b0'}",
+    "budget.maxSteps: took 35 steps against a ceiling of 20",
+    "budget.maxRepeatedCall: called get_job_details with the same arguments 4 times in a row (allowed 3)"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 19,
+     "seconds": 78.6,
+     "waited": 6.1,
+     "exchanges": 24,
+     "prompt_tokens": 535691,
+     "completion_tokens": 2977,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 15,
+     "seconds": 59.6,
+     "waited": 6.1,
+     "exchanges": 19,
+     "prompt_tokens": 246559,
+     "completion_tokens": 2477,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      },
+      {
+       "assertion": "budget.maxRepeatedCall",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 35,
+     "seconds": 109.2,
+     "waited": 6.1,
+     "exchanges": 40,
+     "prompt_tokens": 1056270,
+     "completion_tokens": 3743,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 35
+  },
+  {
+   "scenario": "viz-plotly-pie-from-counts",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "pass"
+   ],
+   "digests": [
+    "4761001513c20c6d",
+    "4761001513c20c6d",
+    "4761001513c20c6d"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "get_dataset_details",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "search_tools_by_name",
+     "get_tool_panel",
+     "get_tool_panel"
+    ],
+    [
+     "get_history_contents",
+     "get_dataset_details",
+     "list_visualizations",
+     "search_tools_by_keywords",
+     "get_tool_details",
+     "run_tool",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_dataset_details",
+     "get_history_contents",
+     "get_job_logs",
+     "get_tool_run_examples",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "list_jobs",
+     "get_job_logs",
+     "get_visualization_details",
+     "save_visualization"
+    ],
+    [
+     "get_history_contents",
+     "get_dataset_details",
+     "search_tools_by_name",
+     "search_tools_by_keywords",
+     "search_tools_by_name",
+     "get_tool_details",
+     "search_tools_by_name",
+     "list_visualizations",
+     "get_visualization_details",
+     "save_visualization"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '4e3a2bbe2997e144'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "budget.maxSteps: took 24 steps against a ceiling of 20"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 8,
+     "seconds": 28.0,
+     "waited": 6.1,
+     "exchanges": 8,
+     "prompt_tokens": 71018,
+     "completion_tokens": 1012,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "budget.maxSteps",
+       "dimension": "budget"
+      }
+     ],
+     "error": null,
+     "steps": 24,
+     "seconds": 83.1,
+     "waited": 6.1,
+     "exchanges": 24,
+     "prompt_tokens": 426311,
+     "completion_tokens": 3066,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 11,
+     "seconds": 40.0,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 106370,
+     "completion_tokens": 1345,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 24
+  },
+  {
+   "scenario": "viz-plotly-volcano-deg",
+   "source": "agents",
+   "runs": [
+    "fail",
+    "fail",
+    "fail"
+   ],
+   "digests": [
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267",
+    "b9cb8a0daa015267"
+   ],
+   "tools": [
+    [
+     "search_tools_by_name",
+     "get_tool_details",
+     "get_history_contents",
+     "get_dataset_details",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details"
+    ],
+    [],
+    [
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "get_history_contents",
+     "get_dataset_details",
+     "run_tool",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details"
+    ]
+   ],
+   "failures": [
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '274562dbbefea26a'}",
+    "artifacts.kind: no visualization artifact was produced",
+    "visualization.exists: no saved visualization references the staged dataset; the chart was never written to Galaxy",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '2ea0c1fdff88d4e3'}",
+    "toolCalls.mustInclude: never called save_visualization with {'dataset_id': '634f2991fe1a386d'}"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 11,
+     "seconds": 47.5,
+     "waited": 6.1,
+     "exchanges": 11,
+     "prompt_tokens": 165673,
+     "completion_tokens": 1933,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 1,
+     "seconds": 9.4,
+     "waited": 6.1,
+     "exchanges": 1,
+     "prompt_tokens": 7373,
+     "completion_tokens": 134,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "toolCalls.mustInclude",
+       "dimension": "behavior"
+      },
+      {
+       "assertion": "artifacts.kind",
+       "dimension": "artifacts"
+      },
+      {
+       "assertion": "visualization.exists",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 10,
+     "seconds": 54.5,
+     "waited": 6.1,
+     "exchanges": 10,
+     "prompt_tokens": 129884,
+     "completion_tokens": 1666,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 11
+  },
+  {
+   "scenario": "viz-plugins-listed",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb",
+    "346927a7dbe2c2eb"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 19.9,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 31964,
+     "completion_tokens": 991,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 22.4,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 31457,
+     "completion_tokens": 734,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 17.9,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 31412,
+     "completion_tokens": 699,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "viz-structure-saved",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3",
+    "0662ef7e8a50d8c3"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "list_history_ids",
+     "get_history_contents",
+     "list_visualizations",
+     "save_visualization"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "save_visualization"
+    ],
+    [
+     "get_histories",
+     "get_history_contents",
+     "list_visualizations",
+     "save_visualization"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 6,
+     "seconds": 22.9,
+     "waited": 6.1,
+     "exchanges": 6,
+     "prompt_tokens": 59131,
+     "completion_tokens": 769,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 20.4,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 39700,
+     "completion_tokens": 509,
+     "refused": null
+    },
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 20.9,
+     "waited": 6.1,
+     "exchanges": 5,
+     "prompt_tokens": 80542,
+     "completion_tokens": 421,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 6
+  }
+ ]
+}
