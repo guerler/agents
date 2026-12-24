@@ -16,5 +16,34 @@
     "repeat": 3,
     "agents": ["minimal", "minimal+visualizations"],
     "report": "agent-variants"
+  },
+  "visualization-routing": {
+    "scenarios": [
+      "viz-kepler-grid-3d-scale",
+      "viz-kepler-hexagon-3d",
+      "viz-plotly-histogram-edits",
+      "viz-plotly-pie-from-counts",
+      "viz-plotly-volcano-deg"
+    ],
+    "models": ["js2-gpt-oss-120b"],
+    "repeat": 3,
+    "agents": ["olit-without-terms", "olit-without-catalog-hint", "olit-without-routing"],
+    "report": "olit-routing-aids"
+  },
+  "broad-8": {
+    "scenarios": [
+      "analysis-cat-two-datasets",
+      "basics-history-contents",
+      "collection-from-paired-reads",
+      "forum-pairs-with-an-orphan",
+      "forum-tag-elements-by-condition",
+      "notices-an-empty-result",
+      "reports-a-failed-job",
+      "workflow-runs-end-to-end"
+    ],
+    "models": ["js2-gpt-oss-120b"],
+    "repeat": 1,
+    "agents": ["minimal"],
+    "report": "agent-variants-broad"
   }
 }
