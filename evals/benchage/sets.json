@@ -42,7 +42,7 @@
       "workflow-runs-end-to-end"
     ],
     "models": ["js2-gpt-oss-120b"],
-    "repeat": 1,
+    "repeat": 2,
     "agents": ["minimal"],
     "report": "agent-variants-broad"
   }
