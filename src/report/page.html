@@ -72,6 +72,13 @@ code { font-size: 12px; }
       <div class="panel" id="scenario-times-panel"><h3>How many model requests a passing scenario run takes</h3><p class="note">Median requests to the model per passing run, with the middle half of runs as a range. Unlike time, this does not depend on the provider's load. Failed runs are not shown.</p><div class="legend" id="scenario-times-legend"></div><svg id="scenario-times"></svg></div>
       <div class="panel" id="scenario-failures-panel"><h3>Why scenario runs fail</h3><p class="note">Every scenario run, by how it ended. Timed out: the agent ran past its time budget. No visualization: the run ended without saving one. Wrong result: the visualization, reply or history failed a check.</p><div class="legend" id="scenario-failures-legend"></div><svg id="scenario-failures"></svg></div>
     </div>
+    <div id="agents-group">
+      <h3 class="group">Agent Variants</h3>
+      <div class="grid">
+        <div class="panel" id="agents-panel"><h3 id="agents-title"></h3><p class="note" id="agents-note"></p><div class="legend" id="agents-legend"></div><svg id="agents"></svg></div>
+        <div class="panel" id="agents-failures-panel"><h3>Why scenario runs fail, by agent</h3><p class="note">Every scenario run of the compared scenarios, by how it ended.</p><div class="legend" id="agents-failures-legend"></div><svg id="agents-failures"></svg></div>
+      </div>
+    </div>
   </section>
   <section id="bench-section">
     <h2 class="section">BenchOps</h2>
@@ -374,6 +381,31 @@ function variantsChart() {
   }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
 }
 
+function agentsChart() {
+  const section = DATA.agents;
+  if (!section) {
+    document.getElementById("agents-group").remove();
+    return;
+  }
+  document.getElementById("agents-title").textContent = section.title;
+  document.getElementById("agents-note").textContent = section.note;
+  const models = MODELS.filter((model) => section.rows.some((row) => row.model === model));
+  legend("agents-legend", models.map((model) => [short(model), modelColor(model)]));
+  const order = [...new Set(section.rows.map((row) => row.agent))];
+  const groups = order.map((agent) => ({
+    label: named(agent),
+    lanes: section.rows.filter((row) => row.agent === agent).sort(byModel).map((row) => ({ value: [row.pass, row.lo, row.hi], color: modelColor(row.model), row })),
+  }));
+  intervals("agents", groups, rates(groups), pct, (lane) => {
+    const row = lane.row;
+    return `${short(row.model)}: ${pct(row.pass)} (${pct(row.lo)}–${pct(row.hi)}), ${row.runs} runs of ${row.scenarios} scenarios` + (row.d ? `<br>against ${escape(named(order[0]))}: ${gain(row.d[0])} (${gain(row.d[1])} to ${gain(row.d[2])}), ${verdict(row.d[1], row.d[2])}, ${row.paired} scenarios` : "");
+  }, 190, (lane) => (lane.row.d ? [gain(lane.row.d[0]), conclusive(lane.row.d)] : null));
+  const kinds = [["passed", "var(--s3)"], ["timed out", "var(--s5)"], ["no visualization", "var(--s4)"], ["wrong result", "var(--s1)"], ["error", "var(--rest)"]];
+  legend("agents-failures-legend", kinds);
+  const rows = [...section.rows].sort((a, b) => order.indexOf(a.agent) - order.indexOf(b.agent) || byModel(a, b));
+  stacked("agents-failures", rows.map((row) => ({ group: row.agent, label: named(row.agent), model: row.model, counts: row.outcomes })), kinds, "runs");
+}
+
 function meanPass(rows) {
   return rows.reduce((sum, row) => sum + row.pass, 0) / rows.length;
 }
@@ -479,6 +511,18 @@ function stacked(id, rows, kinds, unit) {
   });
 }
 
+function emptySections() {
+  document.querySelectorAll("h3.group").forEach((heading) => {
+    const grid = heading.nextElementSibling;
+    if (grid && !grid.querySelector(".panel")) {
+      grid.remove();
+      heading.remove();
+    }
+  });
+  const bench = document.getElementById("bench-section");
+  if (!bench.querySelector(".panel")) bench.remove();
+}
+
 function tables() {
   const bench = document.getElementById("bench-table");
   const head = ["bench", "configuration", "model", "help", "runs", "cases", "valid first", "pass", "95% CI"];
@@ -503,11 +547,13 @@ scenarioChart();
 scenarioRatesChart();
 scenarioFailuresChart();
 scenarioTimesChart();
+agentsChart();
 solvedChart();
 comparisonChart();
 helpChart();
 variantsChart();
 failuresChart();
+emptySections();
 tables();
 </script>
 </body>

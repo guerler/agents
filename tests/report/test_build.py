@@ -62,3 +62,23 @@ def test_a_snapshot_is_named_by_when_its_run_started():
     assert ingest_run.stamp("2026-12-17T02-44-30", None)[:17] == "2026-12-17T024430"
     assert len(ingest_run.stamp("2026-12-17T02-44-30", None)) == 20
     assert ingest_run.stamp(None, "2026-10-17")[:17] == "2026-10-17T000000"
+
+
+def test_an_agent_is_compared_with_olit_over_the_scenarios_both_ran(snapshots, tmp_path):
+    snapshots(
+        "olit",
+        scenario("viz-igv-locus", ["pass", "pass"], ["d", "d"]),
+        scenario("viz-ngl-surface", ["pass", "fail"], ["d", "d"]),
+    )
+    snapshots(
+        "minimal",
+        scenario("viz-igv-locus", ["fail", "pass"], ["d", "d"]),
+        scenario("viz-ngl-surface", ["fail", "fail"], ["d", "d"]),
+    )
+    for name, agent in (("olit", None), ("minimal", "minimal")):
+        loaded = json.loads((tmp_path / f"{name}.json").read_text())
+        (tmp_path / f"{name}.json").write_text(json.dumps({**loaded, "model": "js2-gpt-oss-120b", "agent": agent}))
+    olit, minimal = build.agents({"sets": [{"baseline": "olit", "runs": ["minimal"]}]})["rows"]
+    assert (olit["agent"], olit["pass"], olit["d"], olit["outcomes"]["passed"]) == ("olit", 0.75, None, 3)
+    assert (minimal["agent"], minimal["pass"], minimal["paired"]) == ("minimal", 0.25, 2)
+    assert minimal["d"][0] == -0.5

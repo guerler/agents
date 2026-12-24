@@ -5,8 +5,9 @@ results, each named explicitly, so the page shows exactly what its definition li
     python3 src/report/build.py evals/reports/<name>.json
 
 Writes artifacts/reports/<name>.html and, beside it in artifacts/reports/<name>/, bench.csv, variants.csv,
-failures.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets, each with a
-baseline. Bench scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs
+failures.csv, agents.csv and scenarios.csv. `variants` compares configurations of one bench, such as operation sets,
+each with a baseline. `agents` compares the scenario runs of agents run in place of Olit's session with Olit's. Bench
+scores are the grades the snapshots recorded; nothing is graded again. A scenario counts only the runs
 graded by its newest definition in the snapshots, and says when that differs from the scenario as it is now.
 """
 
@@ -373,6 +374,14 @@ def family(name, groups=None):
     return found
 
 
+def scenario_snapshot(name):
+    """A scenario snapshot by its name, with or without `.json`."""
+    path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
+    if not path.exists():
+        raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
+    return json.loads(path.read_text())
+
+
 def current_digests():
     return {scenario["id"]: _digest(_declared(scenario)) for scenario in harness.load_scenarios(str(SCENARIOS))}
 
@@ -386,11 +395,7 @@ def scenario_rows(section, current):
     for model, names in (section.get("models") or {None: section.get("snapshots", [])}).items():
         runs = {}
         for name in names:
-            path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
-            if not path.exists():
-                raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
-            loaded = json.loads(path.read_text())
-            for entry in loaded["scenarios"]:
+            for entry in scenario_snapshot(name)["scenarios"]:
                 digests = entry.get("digests") or [None] * len(entry["runs"])
                 runs.setdefault(entry["scenario"], []).extend(
                     {"state": state, "digest": digest, "failures": entry["failures"]}
@@ -452,10 +457,7 @@ def scenario_runs(names):
     environment stopped, as their outcomes."""
     runs = {}
     for name in names:
-        path = SCENARIO_SNAPSHOTS / (name if name.endswith(".json") else f"{name}.json")
-        if not path.exists():
-            raise SystemExit(f"no scenario snapshot {path.name} in {SCENARIO_SNAPSHOTS}")
-        for entry in json.loads(path.read_text())["scenarios"]:
+        for entry in scenario_snapshot(name)["scenarios"]:
             digests = entry.get("digests") or [None] * len(entry["runs"])
             details = entry.get("details") or [{"state": state} for state in entry["runs"]]
             runs.setdefault(entry["scenario"], []).extend(zip(details, digests))
@@ -538,6 +540,56 @@ def scenario_rates(section):
     return rows
 
 
+def agents(section):
+    """Each agent's share of passing scenario runs per model, with its interval over scenarios, how its runs ended
+    and, for all but a set's baseline, the paired change from the baseline over the scenarios both ran."""
+    rows = []
+    for group in section.get("sets", []):
+        found = {}
+        for name in [group["baseline"], *group["runs"]]:
+            found[name] = {
+                scenario: outcomes
+                for scenario, outcomes in scenario_runs([name]).items()
+                if outcomes and selected(scenario, section.get("include", []), section.get("exclude", []))
+            }
+        baseline = {
+            scenario: [run["outcome"] == "passed" for run in outcomes]
+            for scenario, outcomes in found[group["baseline"]].items()
+        }
+        for name, runs in found.items():
+            loaded = scenario_snapshot(name)
+            clusters = {
+                scenario: [run["outcome"] == "passed" for run in outcomes] for scenario, outcomes in runs.items()
+            }
+            shared = sorted(set(clusters) & set(baseline)) if name != group["baseline"] else []
+            low, high = stats.cluster_interval(list(clusters.values()))
+            ended = [run["outcome"] for outcomes in runs.values() for run in outcomes]
+            rows.append(
+                {
+                    "agent": loaded.get("agent") or "olit",
+                    "model": loaded["model"],
+                    "pass": sum(map(sum, clusters.values())) / sum(map(len, clusters.values())),
+                    "lo": low,
+                    "hi": high,
+                    "runs": sum(map(len, clusters.values())),
+                    "scenarios": len(clusters),
+                    "outcomes": {outcome: ended.count(outcome) for outcome in SCENARIO_OUTCOMES},
+                    "d": (
+                        report.paired(
+                            [
+                                (scenario, stats.rate(clusters[scenario]) - stats.rate(baseline[scenario]))
+                                for scenario in shared
+                            ]
+                        )
+                        if shared
+                        else None
+                    ),
+                    "paired": len(shared),
+                }
+            )
+    return {"title": section.get("title", ""), "note": section.get("note", ""), "rows": rows}
+
+
 def write_csv(path, rows, fields):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as handle:
@@ -581,6 +633,7 @@ def build(definition_path, out=OUT):
     scenarios = scenario_rows(definition["scenarios"], current_digests()) if definition.get("scenarios") else None
     if scenarios:
         scenarios["rates"] = scenario_rates(definition["scenarios"])
+    compared_agents = agents(definition["agents"]) if definition.get("agents") else None
     data = {
         "title": definition["title"],
         "subtitle": definition.get("subtitle", ""),
@@ -596,6 +649,7 @@ def build(definition_path, out=OUT):
         "variants": variants,
         "sources": sources,
         "scenarios": scenarios,
+        "agents": compared_agents,
     }
     name = definition_path.stem
     page = pathlib.Path(out) / f"{name}.html"
@@ -639,6 +693,28 @@ def build(definition_path, out=OUT):
                 for row in variants["rows"]
             ],
             ["configuration", "model", "passed", *FAILURES],
+        )
+    if compared_agents:
+        write_csv(
+            tables / "agents.csv",
+            [
+                {**row, **row["outcomes"], **dict(zip(("change", "change_lo", "change_hi"), row["d"] or (None,) * 3))}
+                for row in compared_agents["rows"]
+            ],
+            [
+                "agent",
+                "model",
+                "runs",
+                "scenarios",
+                "pass",
+                "lo",
+                "hi",
+                *SCENARIO_OUTCOMES,
+                "paired",
+                "change",
+                "change_lo",
+                "change_hi",
+            ],
         )
     if scenarios:
         write_csv(
