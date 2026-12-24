@@ -61,6 +61,8 @@ src/
                    (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
   report/          build.py: a report page from a definition in evals/reports/, the bench and scenario snapshots it names;
                    figures.py: one SVG per chart of that page
+  templates/       the HTML pages the scripts fill in: report.html for src/report/, bench.html for
+                   src/bench/report.py --chart
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
                    (driving an agent session, a scripted model, reading its entries), bundle.mjs (code built

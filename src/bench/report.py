@@ -591,7 +591,7 @@ def chart(runs, path):
         "differences": differences,
         "help": helped,
     }
-    template = (pathlib.Path(__file__).parent / "chart.html").read_text()
+    template = (pathlib.Path(__file__).parents[1] / "templates" / "bench.html").read_text()
     pathlib.Path(path).write_text(template.replace("__DATA__", json.dumps(data, indent=1)))
     print(f"wrote {path}: {len(rows)} rows, {len(differences)} paired differences, {len(helped)} help effects")
 

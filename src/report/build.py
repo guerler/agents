@@ -31,7 +31,7 @@ BENCH_SNAPSHOTS = ROOT / "artifacts" / "bench" / "snapshots"
 SCENARIO_SNAPSHOTS = ROOT / "artifacts" / "scenarios" / "snapshots"
 SCENARIOS = ROOT / "evals" / "scenarios"
 OUT = ROOT / "artifacts" / "reports"
-TEMPLATE = pathlib.Path(__file__).resolve().parent / "page.html"
+TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "report.html"
 AGGREGATES = ("best-of", "all")
 
 
