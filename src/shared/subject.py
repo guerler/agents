@@ -7,6 +7,7 @@ against the same checkout.
 """
 
 import functools
+import json
 import os
 import pathlib
 import subprocess
@@ -60,15 +61,27 @@ def replacing():
     return os.environ.get(AGENT_ENV) or None
 
 
+def agents():
+    """The agents in `variants/agents/agents.json`: each its session file and, optionally, its design."""
+    return json.loads((AGENTS / "agents.json").read_text())
+
+
 @functools.lru_cache(maxsize=None)
 def built(name, agent="olit"):
-    """An agent from `variants/agents/`, bundled against the checkout as if it sat beside the checkout's own loop."""
-    source = AGENTS / name / "session.ts"
-    if not source.is_file():
-        raise SystemExit(f"{name} is not an agent in {AGENTS}")
+    """An agent from `variants/agents/agents.json`, bundled against the checkout as if it sat beside the checkout's own
+    loop, and given its name and design as the constant `__DESIGN__`."""
+    table = agents()
+    if name not in table:
+        raise SystemExit(f"{name} is not an agent in {AGENTS / 'agents.json'}; one of {', '.join(sorted(table))}")
+    source = AGENTS / table[name]["session"]
     out = BUILT / f"{name}.mjs"
     beside = root(agent) / SOURCE[agent][0]
-    subprocess.run(["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(beside)], check=True)
+    design = json.dumps({"name": name, **(table[name].get("design") or {})}, sort_keys=True)
+    subprocess.run(
+        ["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(beside)],
+        check=True,
+        env={**os.environ, "BUNDLE_DESIGN": design},
+    )
     return out
 
 

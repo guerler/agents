@@ -13,6 +13,7 @@ import {
 } from "@galaxyproject/galaxy-ops/browser";
 
 import { OLIT_OPERATIONS } from "../../../olit/src/agent/operations";
+import { VISUALIZATION_TERM } from "../../../olit/src/agent/prompt";
 import { connect } from "./model";
 import { LOCAL_OPERATIONS } from "./operations";
 import { PROVIDERS, resolve, type LlmConfig } from "./providers";
@@ -32,6 +33,18 @@ const MAX_STEPS = 100;
 const RESULT_CHARACTERS = 100_000;
 const RETRIES = 3;
 const TRANSIENT = /^(429|5\d\d)\b|fetch failed|ECONNRESET|ETIMEDOUT|socket hang up/i;
+
+type Design = { name: string; prompt?: string[] };
+
+declare const __DESIGN__: Design;
+
+const SECTIONS: Record<string, string> = { visualizations: VISUALIZATION_TERM };
+
+for (const section of __DESIGN__.prompt ?? []) {
+  if (!(section in SECTIONS)) {
+    throw new Error(`a design's prompt sections are among ${Object.keys(SECTIONS).join(", ")}`);
+  }
+}
 
 const OPERATIONS: AnyOperation[] = [...allOperations, ...LOCAL_OPERATIONS, ...OLIT_OPERATIONS];
 
@@ -116,6 +129,7 @@ function prompt(config: Config) {
     "You are an assistant for a user of Galaxy, the data analysis platform. Use the tools to answer the user's " +
       "requests and to carry them out in Galaxy. Galaxy ids are the encoded strings Galaxy returns: pass them back " +
       "exactly. Reply to the user in chat.",
+    ...(__DESIGN__.prompt ?? []).map((section) => SECTIONS[section]),
   ];
   if (config.history_id) lines.push(`The user's current history is ${config.history_id}.`);
   if (config.dataset_id) lines.push(`The user opened this from dataset ${config.dataset_id}.`);
@@ -225,7 +239,7 @@ class Session {
 function describe() {
   return {
     schema: 1,
-    agent: "minimal",
+    agent: __DESIGN__.name,
     tools: Object.fromEntries(
       OPERATIONS.map((op) => [
         op.name,

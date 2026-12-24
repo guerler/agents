@@ -12,14 +12,17 @@ def repo(tmp_path):
     for name in ("viz-ngl-white-surface", "viz-ngl-white-surface-twice", "vega-layered-spec"):
         (tmp_path / "scenarios" / name).mkdir(parents=True)
         (tmp_path / "scenarios" / name / "scenario.json").write_text("{}")
-    (tmp_path / "agents" / "minimal").mkdir(parents=True)
+    (tmp_path / "agents.json").write_text(json.dumps({"minimal": {"session": "minimal/session.ts"}}))
     (tmp_path / "models.json").write_text(json.dumps({"models": [{"id": "js2-gpt-oss-120b"}]}))
 
     def sets(**entry):
         path = tmp_path / "sets.json"
         path.write_text(json.dumps({"small": entry}))
         return dict(
-            sets=path, scenarios=tmp_path / "scenarios", models=tmp_path / "models.json", agents=tmp_path / "agents"
+            sets=path,
+            scenarios=tmp_path / "scenarios",
+            models=tmp_path / "models.json",
+            agents=tmp_path / "agents.json",
         )
 
     return sets

@@ -72,3 +72,24 @@ def test_an_agent_from_agents_answers_a_turn_with_entries_grading_reads(minimal,
     assert run["tools"] == ["get_user"]
     assert json.loads(tool_results(result["entries"])[0]["content"])["data"]["username"] == "tester"
     assert run["chat"][-1] == {"role": "assistant", "content": "You are tester."}
+
+
+def test_an_agent_named_in_agents_json_runs_its_session_with_its_design(monkeypatch):
+    monkeypatch.setenv(subject.AGENT_ENV, "minimal+visualizations")
+    subject.describe.cache_clear()
+    try:
+        described, plain = subject.describe(), None
+        monkeypatch.setenv(subject.AGENT_ENV, "minimal")
+        subject.describe.cache_clear()
+        plain = subject.describe()
+    finally:
+        subject.describe.cache_clear()
+    assert described["agent"] == "minimal+visualizations"
+    assert "Visualizations are not tools" in described["prompt"]
+    assert "Visualizations are not tools" not in plain["prompt"]
+    assert described["tools"] == plain["tools"]
+
+
+def test_an_agent_agents_json_lacks_is_refused(monkeypatch):
+    with pytest.raises(SystemExit, match="tiny is not an agent"):
+        subject.built("tiny")

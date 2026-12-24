@@ -22,6 +22,6 @@ Live runs need `GALAXY_URL` and `GALAXY_API_KEY`, as Scenario Evals do. Raw outp
 
 ## Sets
 
-`sets.json` names each comparison: `scenarios` (exact scenario names), `models`, `repeat`, `agents` (folders in
-`variants/agents/`, compared with Olit) and `report` (the definition it writes to). A set is refused when it names a
-scenario, model or agent this repository lacks.
+`sets.json` names each comparison: `scenarios` (exact scenario names), `models`, `repeat`, `agents` (names in
+`variants/agents/agents.json`, compared with Olit) and `report` (the definition it writes to). A set is refused when
+it names a scenario, model or agent this repository lacks.

@@ -14,7 +14,7 @@
     ],
     "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"],
     "repeat": 3,
-    "agents": ["minimal"],
+    "agents": ["minimal", "minimal+visualizations"],
     "report": "agent-variants"
   }
 }

@@ -37,7 +37,7 @@ INGEST = REPO / "src" / "scenarios" / "ingest_run.py"
 BASELINE = "olit"
 
 
-def load(name, sets=SETS, scenarios=SCENARIOS, models=MODELS, agents=subject.AGENTS):
+def load(name, sets=SETS, scenarios=SCENARIOS, models=MODELS, agents=subject.AGENTS / "agents.json"):
     """The set `name`, refused when it names a scenario, model or agent this repository lacks."""
     table = json.loads(pathlib.Path(sets).read_text())
     if name not in table:
@@ -50,9 +50,8 @@ def load(name, sets=SETS, scenarios=SCENARIOS, models=MODELS, agents=subject.AGE
         if [found["id"] for found in load_scenarios(str(scenarios), [scenario])] != [scenario]
     ]
     problems += [f"no model {model} in {models}" for model in entry["models"] if model not in known]
-    problems += [
-        f"no agent {agent} in {agents}" for agent in entry["agents"] if not (pathlib.Path(agents) / agent).is_dir()
-    ]
+    named = json.loads(pathlib.Path(agents).read_text())
+    problems += [f"no agent {agent} in {agents}" for agent in entry["agents"] if agent not in named]
     if problems:
         raise SystemExit("\n".join(problems))
     return entry
@@ -142,7 +141,7 @@ def main():
     calls = order(entry)
     if args.plan:
         for model, scenario, agent in calls:
-            print(f"{agent:12s} {model:24s} {scenario} x{entry['repeat']}")
+            print(f"{agent:24s} {model:24s} {scenario} x{entry['repeat']}")
     else:
         now = time.time()
         out = RECORDS / (time.strftime("%Y-%m-%dT%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}")

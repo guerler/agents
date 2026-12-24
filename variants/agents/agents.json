@@ -1,0 +1,9 @@
+{
+  "minimal": {
+    "session": "minimal/session.ts"
+  },
+  "minimal+visualizations": {
+    "session": "minimal/session.ts",
+    "design": {"prompt": ["visualizations"]}
+  }
+}
