@@ -1,0 +1,20 @@
+{
+  "visualizations-10": {
+    "scenarios": [
+      "vega-native-aggregate",
+      "viz-igv-ngs-tracks",
+      "viz-kepler-grid-3d-scale",
+      "viz-kepler-point-size-color",
+      "viz-ngl-protein-styling",
+      "viz-plotly-histogram-edits",
+      "viz-plotly-pie-from-counts",
+      "viz-plotly-volcano-deg",
+      "viz-plugins-listed",
+      "viz-structure-saved"
+    ],
+    "models": ["js2-gpt-oss-120b", "js2-gemma-4-31b-it", "js2-qwen-3.8-27b"],
+    "repeat": 3,
+    "agents": ["minimal"],
+    "report": "agent-variants"
+  }
+}
