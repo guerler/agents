@@ -460,7 +460,8 @@ def scenario_runs(names):
         for entry in scenario_snapshot(name)["scenarios"]:
             digests = entry.get("digests") or [None] * len(entry["runs"])
             details = entry.get("details") or [{"state": state} for state in entry["runs"]]
-            runs.setdefault(entry["scenario"], []).extend(zip(details, digests))
+            called = entry.get("tools") or [None] * len(entry["runs"])
+            runs.setdefault(entry["scenario"], []).extend(zip(details, digests, called))
     counted = {}
     for name, found in runs.items():
         newest = found[-1][1]
@@ -472,8 +473,9 @@ def scenario_runs(names):
                 "seconds": active(detail),
                 "exchanges": detail.get("exchanges"),
                 "tokens": tokens(detail),
+                "tools": None if tools is None or detail["state"] == "timeout" else len(tools),
             }
-            for detail, digest in found
+            for detail, digest, tools in found
             if digest == newest and detail["state"] != "environment"
         ]
     return counted
@@ -540,9 +542,13 @@ def scenario_rates(section):
     return rows
 
 
+COSTS = ("exchanges", "tools", "tokens", "seconds")
+
+
 def agents(section):
-    """Each agent's share of passing scenario runs per model, with its interval over scenarios, how its runs ended
-    and, for all but a set's baseline, the paired change from the baseline over the scenarios both ran."""
+    """Each agent's share of passing scenario runs per model, with its interval over scenarios, how its runs ended,
+    the median and middle half of its model requests, tool calls, tokens and active seconds over all its runs, and,
+    for all but a set's baseline, the paired change from the baseline over the scenarios both ran."""
     rows = []
     for group in section.get("sets", []):
         found = {}
@@ -585,6 +591,12 @@ def agents(section):
                         else None
                     ),
                     "paired": len(shared),
+                    **{
+                        cost: quartiles(
+                            [run[cost] for outcomes in runs.values() for run in outcomes if run[cost] is not None]
+                        )
+                        for cost in COSTS
+                    },
                 }
             )
     return {"title": section.get("title", ""), "note": section.get("note", ""), "rows": rows}
@@ -698,7 +710,12 @@ def build(definition_path, out=OUT):
         write_csv(
             tables / "agents.csv",
             [
-                {**row, **row["outcomes"], **dict(zip(("change", "change_lo", "change_hi"), row["d"] or (None,) * 3))}
+                {
+                    **row,
+                    **row["outcomes"],
+                    **dict(zip(("change", "change_lo", "change_hi"), row["d"] or (None,) * 3)),
+                    **{f"{cost}_median": (row[cost] or [None])[0] for cost in COSTS},
+                }
                 for row in compared_agents["rows"]
             ],
             [
@@ -714,6 +731,7 @@ def build(definition_path, out=OUT):
                 "change",
                 "change_lo",
                 "change_hi",
+                *(f"{cost}_median" for cost in COSTS),
             ],
         )
     if scenarios:

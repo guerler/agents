@@ -76,6 +76,7 @@ code { font-size: 12px; }
       <h3 class="group">Agent Variants</h3>
       <div class="grid">
         <div class="panel" id="agents-panel"><h3 id="agents-title"></h3><p class="note" id="agents-note"></p><div class="legend" id="agents-legend"></div><svg id="agents"></svg></div>
+        <div class="panel" id="agents-costs-panel"><h3>What a scenario run costs, by agent</h3><p class="note">Median model requests per run, with the middle half of runs as a range, over every run including failed ones. On the right, median tokens per run. Tool calls and active seconds are in the tooltip.</p><div class="legend" id="agents-costs-legend"></div><svg id="agents-costs"></svg></div>
         <div class="panel" id="agents-failures-panel"><h3>Why scenario runs fail, by agent</h3><p class="note">Every scenario run of the compared scenarios, by how it ended.</p><div class="legend" id="agents-failures-legend"></div><svg id="agents-failures"></svg></div>
       </div>
     </div>
@@ -404,6 +405,19 @@ function agentsChart() {
   legend("agents-failures-legend", kinds);
   const rows = [...section.rows].sort((a, b) => order.indexOf(a.agent) - order.indexOf(b.agent) || byModel(a, b));
   stacked("agents-failures", rows.map((row) => ({ group: row.agent, label: named(row.agent), model: row.model, counts: row.outcomes })), kinds, "runs");
+  const costed = groups.map((group) => ({ ...group, lanes: group.lanes.filter((lane) => lane.row.exchanges).map((lane) => ({ ...lane, value: lane.row.exchanges })) }));
+  if (costed.some((group) => group.lanes.length)) {
+    legend("agents-costs-legend", models.map((model) => [short(model), modelColor(model)]));
+    const most = Math.max(...costed.flatMap((group) => group.lanes.map((lane) => lane.value[2])));
+    const thousands = (v) => `${Math.round(v / 1000)}k`;
+    const middle = (q) => (q ? `${Math.round(q[0])} (${Math.round(q[1])}–${Math.round(q[2])})` : "not recorded");
+    intervals("agents-costs", costed, [0, Math.ceil(most / 5) * 5], (v) => `${Math.round(v)}`, (lane) => {
+      const row = lane.row;
+      return `${short(row.model)}: ${middle(row.exchanges)} model requests, ${middle(row.tools)} tool calls<br>${row.tokens ? thousands(row.tokens[0]) : "?"} tokens, ${row.seconds ? Math.round(row.seconds[0]) : "?"} s active, median per run`;
+    }, 190, (lane) => (lane.row.tokens ? [thousands(lane.row.tokens[0]), false] : null));
+  } else {
+    document.getElementById("agents-costs-panel").remove();
+  }
 }
 
 function meanPass(rows) {
