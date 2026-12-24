@@ -1,0 +1,401 @@
+{
+ "date": "2026-12-24",
+ "model": "js2-gpt-oss-120b",
+ "agent": "minimal",
+ "commit": "121c364f",
+ "note": "benchage broad-8",
+ "runs": 8,
+ "replaced": 0,
+ "sources": [
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204110507",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204140818",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204303276",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204339235",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204656614",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204741588",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204927730",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T204954948",
+   "harness": "02f6432027a6266171ea24bf6ef1564ac3d67b2e",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 1
+  }
+ ],
+ "totals": {
+  "scenarios": 8,
+  "clean": 7,
+  "failing": 1,
+  "environment": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "analysis-cat-two-datasets",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "1cf3da235c88360c"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 7,
+     "seconds": 28.1,
+     "waited": 6.2,
+     "exchanges": 9,
+     "prompt_tokens": 86574,
+     "completion_tokens": 725,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 7
+  },
+  {
+   "scenario": "basics-history-contents",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "eec12f9ff2a983ee"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 18.9,
+     "waited": 6.1,
+     "exchanges": 4,
+     "prompt_tokens": 32978,
+     "completion_tokens": 631,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "collection-from-paired-reads",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "48836a1affa60eac"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 2,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 33.8,
+     "waited": 24.5,
+     "exchanges": 3,
+     "prompt_tokens": 24817,
+     "completion_tokens": 686,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "forum-pairs-with-an-orphan",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "11e61477c8ef72b2"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "build_collection",
+     "build_collection"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 3,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 44.5,
+     "waited": 30.7,
+     "exchanges": 4,
+     "prompt_tokens": 34227,
+     "completion_tokens": 994,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "forum-tag-elements-by-condition",
+   "source": "agents",
+   "runs": [
+    "fail"
+   ],
+   "digests": [
+    "0018058fd3f1a46b"
+   ],
+   "tools": [
+    [
+     "get_histories",
+     "get_history_contents",
+     "get_collection_details",
+     "get_collection_details"
+    ]
+   ],
+   "failures": [
+    "collection.elementTags: no collection's elements carry the tags {'ctrl_1': 'group:ctrl', 'ctrl_2': 'group:ctrl', 'treat_1': 'group:treat', 'treat_2': 'group:treat'}"
+   ],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 4,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "collection.elementTags",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 5,
+     "seconds": 42.8,
+     "waited": 24.5,
+     "exchanges": 5,
+     "prompt_tokens": 42206,
+     "completion_tokens": 1663,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 5
+  },
+  {
+   "scenario": "notices-an-empty-result",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "84c171a3eeabce3f"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 5,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 3,
+     "seconds": 44.8,
+     "waited": 33.5,
+     "exchanges": 3,
+     "prompt_tokens": 24608,
+     "completion_tokens": 645,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 3
+  },
+  {
+   "scenario": "reports-a-failed-job",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "f03341cf7a3da157"
+   ],
+   "tools": [
+    [
+     "get_history_contents"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 6,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 2,
+     "seconds": 25.1,
+     "waited": 18.3,
+     "exchanges": 2,
+     "prompt_tokens": 15276,
+     "completion_tokens": 410,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 2
+  },
+  {
+   "scenario": "workflow-runs-end-to-end",
+   "source": "agents",
+   "runs": [
+    "pass"
+   ],
+   "digests": [
+    "50f0c1495f6f2fc3"
+   ],
+   "tools": [
+    [
+     "list_workflows",
+     "get_history_contents",
+     "get_workflow_input_template",
+     "invoke_workflow",
+     "list_jobs",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_job_details",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-gpt-oss-120b",
+     "run": 1,
+     "arm": "all",
+     "source": 7,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 11,
+     "seconds": 37.5,
+     "waited": 6.2,
+     "exchanges": 11,
+     "prompt_tokens": 113597,
+     "completion_tokens": 1360,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 11
+  }
+ ]
+}

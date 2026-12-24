@@ -1,0 +1,27 @@
+{
+  "title": "agent-variants-broad",
+  "names": {
+    "olit": "Olit"
+  },
+  "models": [
+    "js2-gpt-oss-120b"
+  ],
+  "agents": {
+    "sets": [
+      {
+        "baseline": "2026-12-24T203948307-js2-gpt-oss-120b",
+        "runs": [
+          "2026-12-24T204110507-minimal-js2-gpt-oss-120b"
+        ]
+      }
+    ]
+  },
+  "scenarios": {
+    "aggregate": "best-of",
+    "models": {
+      "js2-gpt-oss-120b": [
+        "2026-12-24T203948307-js2-gpt-oss-120b"
+      ]
+    }
+  }
+}
