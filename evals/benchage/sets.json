@@ -30,6 +30,17 @@
     "agents": ["olit-without-terms", "olit-without-catalog-hint", "olit-without-routing"],
     "report": "olit-routing-aids"
   },
+  "separating-3": {
+    "scenarios": [
+      "analysis-cat-two-datasets",
+      "forum-pairs-with-an-orphan",
+      "forum-tag-elements-by-condition"
+    ],
+    "models": ["js2-qwen-3.8-27b"],
+    "repeat": 3,
+    "agents": ["minimal"],
+    "report": "agent-variants-separating"
+  },
   "broad-8": {
     "scenarios": [
       "analysis-cat-two-datasets",
