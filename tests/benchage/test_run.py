@@ -78,3 +78,16 @@ def test_the_definition_lists_each_models_olit_snapshot_as_the_baseline_and_keep
     assert written["models"] == ["m1", "m2"]
     assert written["agents"]["sets"] == [{"baseline": "o1", "runs": ["n1"]}, {"baseline": "o2", "runs": []}]
     assert written["scenarios"] == {"groups": {}, "models": {"m1": ["o1"], "m2": ["o2"]}}
+
+
+def test_a_model_the_run_left_out_keeps_its_comparison(tmp_path):
+    path = tmp_path / "r.json"
+    kept = {"baseline": "o2-old", "runs": ["n2-old"]}
+    path.write_text(
+        json.dumps({"models": ["m2", "m1"], "agents": {"sets": [kept]}, "scenarios": {"models": {"m2": ["o2-old"]}}})
+    )
+    run.define(path, entry(models=["m1"]), {("olit", "m1"): "o1", ("minimal", "m1"): "n1"})
+    written = json.loads(path.read_text())
+    assert written["models"] == ["m2", "m1"]
+    assert written["agents"]["sets"] == [kept, {"baseline": "o1", "runs": ["n1"]}]
+    assert written["scenarios"]["models"] == {"m2": ["o2-old"], "m1": ["o1"]}

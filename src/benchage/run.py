@@ -106,20 +106,26 @@ def snapshot(results, name):
 
 def define(path, entry, snapshots):
     """The report definition at `path` with the set's snapshots: each model's Olit snapshot as the baseline of its
-    agents' and as its scenario results. Everything else a definition says is kept."""
+    agents' and as its scenario results. A model this run left out keeps what the definition listed for it, and
+    everything else a definition says is kept."""
     path = pathlib.Path(path)
     definition = json.loads(path.read_text()) if path.exists() else {"title": path.stem, "names": {BASELINE: "Olit"}}
-    models = [model for model in entry["models"] if (BASELINE, model) in snapshots]
-    definition["models"] = models
-    definition.setdefault("agents", {})["sets"] = [
-        {
-            "baseline": snapshots[BASELINE, model],
-            "runs": [snapshots[agent, model] for agent in entry["agents"] if (agent, model) in snapshots],
-        }
-        for model in models
-    ]
+    listed = {item["baseline"]: item for item in (definition.get("agents") or {}).get("sets", [])}
+    compared = {
+        model: listed.get(names[0], {"baseline": names[0], "runs": []})
+        for model, names in ((definition.get("scenarios") or {}).get("models") or {}).items()
+    }
+    for model in entry["models"]:
+        if (BASELINE, model) in snapshots:
+            compared[model] = {
+                "baseline": snapshots[BASELINE, model],
+                "runs": [snapshots[agent, model] for agent in entry["agents"] if (agent, model) in snapshots],
+            }
+    before = [model for model in definition.get("models", []) if model in compared]
+    definition["models"] = before + [model for model in compared if model not in before]
+    definition.setdefault("agents", {})["sets"] = [compared[model] for model in definition["models"]]
     definition.setdefault("scenarios", {"aggregate": "best-of"})["models"] = {
-        model: [snapshots[BASELINE, model]] for model in models
+        model: [compared[model]["baseline"]] for model in definition["models"]
     }
     path.write_text(json.dumps(definition, indent=2) + "\n")
     return path
