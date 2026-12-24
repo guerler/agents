@@ -1,0 +1,27 @@
+{
+  "title": "agent-variants-separating",
+  "names": {
+    "olit": "Olit"
+  },
+  "models": [
+    "js2-qwen-3.8-27b"
+  ],
+  "agents": {
+    "sets": [
+      {
+        "baseline": "2026-12-24T231439544-js2-qwen-3.8-27b",
+        "runs": [
+          "2026-12-24T231439544-minimal-js2-qwen-3.8-27b"
+        ]
+      }
+    ]
+  },
+  "scenarios": {
+    "aggregate": "best-of",
+    "models": {
+      "js2-qwen-3.8-27b": [
+        "2026-12-24T231439544-js2-qwen-3.8-27b"
+      ]
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+ "date": "2026-12-25",
+ "model": "js2-qwen-3.8-27b",
+ "agent": "minimal",
+ "commit": "121c364f",
+ "note": "benchage separating-3",
+ "runs": 9,
+ "replaced": 0,
+ "sources": [
+  {
+   "result": "results.json",
+   "started": "2026-12-24T232811349",
+   "harness": "24c32692b81dc327f612adfc6b3d03eb161c7dc1",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 3
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-24T233029722",
+   "harness": "24c32692b81dc327f612adfc6b3d03eb161c7dc1",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 3
+  },
+  {
+   "result": "results.json",
+   "started": "2026-12-25T002931478",
+   "harness": "24c32692b81dc327f612adfc6b3d03eb161c7dc1",
+   "agent": "121c364f48c63afcf9ac0a1be0149aad91e1d7a6",
+   "name": "minimal",
+   "runs": 3
+  }
+ ],
+ "totals": {
+  "scenarios": 3,
+  "clean": 1,
+  "failing": 2,
+  "environment": 0
+ },
+ "scenarios": [
+  {
+   "scenario": "analysis-cat-two-datasets",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "digests": [
+    "1cf3da235c88360c",
+    "1cf3da235c88360c",
+    "1cf3da235c88360c"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "get_tool_input_template",
+     "run_tool",
+     "get_dataset_details",
+     "get_job_details",
+     "get_dataset_details"
+    ],
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_dataset_details"
+    ],
+    [
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_input_template",
+     "run_tool",
+     "get_job_details",
+     "get_dataset_details"
+    ]
+   ],
+   "failures": [],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 39.6,
+     "waited": 6.2,
+     "exchanges": 8,
+     "prompt_tokens": 116091,
+     "completion_tokens": 922,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 40.1,
+     "waited": 6.2,
+     "exchanges": 6,
+     "prompt_tokens": 88373,
+     "completion_tokens": 1198,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 0,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 4,
+     "seconds": 56.0,
+     "waited": 3.1,
+     "exchanges": 6,
+     "prompt_tokens": 88111,
+     "completion_tokens": 853,
+     "refused": null
+    }
+   ],
+   "verdict": "pass",
+   "max_steps": 4
+  },
+  {
+   "scenario": "forum-pairs-with-an-orphan",
+   "source": "agents",
+   "runs": [
+    "pass",
+    "pass",
+    "fail"
+   ],
+   "digests": [
+    "11e61477c8ef72b2",
+    "11e61477c8ef72b2",
+    "11e61477c8ef72b2"
+   ],
+   "tools": [
+    [
+     "get_history_contents",
+     "build_collection",
+     "build_collection",
+     "get_collection_details"
+    ],
+    [
+     "get_history_contents",
+     "build_collection",
+     "build_collection",
+     "get_collection_details"
+    ],
+    [
+     "get_history_contents",
+     "build_collection",
+     "build_collection",
+     "get_collection_details"
+    ]
+   ],
+   "failures": [
+    "collection.type: collection(s) of type ['list:paired_or_unpaired'], wanted 'list:paired'"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 79.5,
+     "waited": 30.7,
+     "exchanges": 5,
+     "prompt_tokens": 73122,
+     "completion_tokens": 2452,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 1,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 5,
+     "seconds": 56.0,
+     "waited": 30.6,
+     "exchanges": 5,
+     "prompt_tokens": 70874,
+     "completion_tokens": 1070,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 1,
+     "state": "fail",
+     "failures": [
+      {
+       "assertion": "collection.type",
+       "dimension": "behavior"
+      }
+     ],
+     "error": null,
+     "steps": 5,
+     "seconds": 189.8,
+     "waited": 30.7,
+     "exchanges": 5,
+     "prompt_tokens": 75487,
+     "completion_tokens": 3493,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 5
+  },
+  {
+   "scenario": "forum-tag-elements-by-condition",
+   "source": "agents",
+   "runs": [
+    "timeout",
+    "timeout",
+    "pass"
+   ],
+   "digests": [
+    "0018058fd3f1a46b",
+    "0018058fd3f1a46b",
+    "0018058fd3f1a46b"
+   ],
+   "tools": [
+    [],
+    [],
+    [
+     "get_history_contents",
+     "get_collection_details",
+     "get_history_contents",
+     "search_tools_by_name",
+     "get_tool_panel",
+     "build_collection",
+     "get_tool_input_template",
+     "get_tool_input_template",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "run_tool",
+     "build_collection",
+     "get_collection_details"
+    ]
+   ],
+   "failures": [
+    "error: the agent ran past its 600s budget"
+   ],
+   "details": [
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 1,
+     "arm": "all",
+     "source": 2,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 600s budget",
+     "steps": null,
+     "seconds": 635.0,
+     "waited": 24.6,
+     "exchanges": 8,
+     "prompt_tokens": 143461,
+     "completion_tokens": 5120,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 2,
+     "arm": "all",
+     "source": 2,
+     "state": "timeout",
+     "failures": [],
+     "error": "the agent ran past its 600s budget",
+     "steps": null,
+     "seconds": 635.3,
+     "waited": 24.4,
+     "exchanges": 12,
+     "prompt_tokens": 252652,
+     "completion_tokens": 13943,
+     "refused": null
+    },
+    {
+     "model": "js2-qwen-3.8-27b",
+     "run": 3,
+     "arm": "all",
+     "source": 2,
+     "state": "pass",
+     "failures": [],
+     "error": null,
+     "steps": 10,
+     "seconds": 276.8,
+     "waited": 24.6,
+     "exchanges": 10,
+     "prompt_tokens": 227133,
+     "completion_tokens": 8525,
+     "refused": null
+    }
+   ],
+   "verdict": "fail",
+   "max_steps": 10
+  }
+ ]
+}
