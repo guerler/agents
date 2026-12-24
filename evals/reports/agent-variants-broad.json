@@ -9,9 +9,9 @@
   "agents": {
     "sets": [
       {
-        "baseline": "2026-12-24T203948307-js2-gpt-oss-120b",
+        "baseline": "2026-12-24T225012854-js2-gpt-oss-120b",
         "runs": [
-          "2026-12-24T204110507-minimal-js2-gpt-oss-120b"
+          "2026-12-24T225012854-minimal-js2-gpt-oss-120b"
         ]
       }
     ]
@@ -20,7 +20,7 @@
     "aggregate": "best-of",
     "models": {
       "js2-gpt-oss-120b": [
-        "2026-12-24T203948307-js2-gpt-oss-120b"
+        "2026-12-24T225012854-js2-gpt-oss-120b"
       ]
     }
   }
