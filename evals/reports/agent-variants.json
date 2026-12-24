@@ -17,15 +17,16 @@
     "note": "Passing runs with 95% intervals over scenarios. On the right, the paired change against Olit.",
     "sets": [
       {
-        "baseline": "2026-12-24T012005543-js2-gpt-oss-120b",
-        "runs": [
-          "2026-12-24T013956103-minimal-js2-gpt-oss-120b"
-        ]
-      },
-      {
         "baseline": "2026-12-24T020251785-js2-gemma-4-31b-it",
         "runs": [
           "2026-12-24T034721301-minimal-js2-gemma-4-31b-it"
+        ]
+      },
+      {
+        "baseline": "2026-12-24T181817975-js2-gpt-oss-120b",
+        "runs": [
+          "2026-12-24T181921334-minimal-js2-gpt-oss-120b",
+          "2026-12-24T182116074-minimal+visualizations-js2-gpt-oss-120b"
         ]
       }
     ]
@@ -36,7 +37,7 @@
         "2026-12-24T020251785-js2-gemma-4-31b-it"
       ],
       "js2-gpt-oss-120b": [
-        "2026-12-24T012005543-js2-gpt-oss-120b"
+        "2026-12-24T181817975-js2-gpt-oss-120b"
       ]
     },
     "aggregate": "best-of",
