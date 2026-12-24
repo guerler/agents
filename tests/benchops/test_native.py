@@ -8,9 +8,9 @@ import re
 
 import pytest
 
-from bench import datasets, generated, grading
-from bench import run as bench
-from bench.olit import adapter
+from benchops import datasets, generated, grading
+from benchops import run as bench
+from benchops.olit import adapter
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 

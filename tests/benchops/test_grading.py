@@ -6,11 +6,11 @@ import re
 
 import pytest
 
-from bench import grading
-from bench import run as bench
+from benchops import grading
+from benchops import run as bench
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-KEPLER = ROOT / "evals" / "bench" / "kepler"
+KEPLER = ROOT / "evals" / "benchops" / "kepler"
 CASES = {case["id"]: case for case in json.loads((KEPLER / "cases.json").read_text())["cases"]}
 GUARDS = json.loads((KEPLER / "guards.json").read_text())["guards"]
 
@@ -138,12 +138,12 @@ def patterns(because):
     return bool(groups) and all(group and all(re.compile(pattern) for pattern in group) for group in groups)
 
 
-BENCHES = sorted(path.parent.name for path in (ROOT / "evals" / "bench").glob("*/cases.json"))
+BENCHES = sorted(path.parent.name for path in (ROOT / "evals" / "benchops").glob("*/cases.json"))
 
 
 @pytest.mark.parametrize("name", BENCHES)
 def test_every_case_states_what_it_expects(name):
-    folder = ROOT / "evals" / "bench" / name
+    folder = ROOT / "evals" / "benchops" / name
     definition = json.loads((folder / "cases.json").read_text())
     cases, datasets = definition["cases"], definition["datasets"]
     guards = json.loads((folder / "guards.json").read_text())["guards"]
@@ -214,7 +214,7 @@ def test_an_adjusted_config_must_say_what_it_adjusted():
 
 COLLECTIONS = {
     case["id"]: case
-    for case in json.loads((ROOT / "evals" / "bench" / "collections" / "cases.json").read_text())["cases"]
+    for case in json.loads((ROOT / "evals" / "benchops" / "collections" / "cases.json").read_text())["cases"]
 }
 
 
@@ -299,9 +299,9 @@ CONTRACT_CLASSES = {"native-only", "dataset-state", "size-boundary", "held-out"}
 
 
 def test_every_paired_vega_case_has_a_category_and_the_rest_are_vega_only():
-    cases = json.loads((ROOT / "evals" / "bench" / "vega" / "cases.json").read_text())["cases"]
+    cases = json.loads((ROOT / "evals" / "benchops" / "vega" / "cases.json").read_text())["cases"]
     plotly = [
-        case["id"] for case in json.loads((ROOT / "evals" / "bench" / "plotly" / "cases.json").read_text())["cases"]
+        case["id"] for case in json.loads((ROOT / "evals" / "benchops" / "plotly" / "cases.json").read_text())["cases"]
     ]
     contract = [case for case in cases if set(case["tags"]) & CONTRACT_CLASSES]
     paired = [case for case in cases if "vega-only" not in case["tags"] and case not in contract]

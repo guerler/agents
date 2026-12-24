@@ -3,12 +3,13 @@
 Run with a Galaxy checkout's Python from its root; outputs record the Galaxy commit that last changed the code used.
 It runs with PYTHONHASHSEED=0, since some metadata (PDB chain ids) is built from sets.
 
-    cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler
-    cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler --ref e96d49e8416 --extension geojson
-    cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py datatypes
-    cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py plugins igv
-    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record igv --url http://localhost:8080/
-    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record vega --extension json
+    cd ~/galaxy && .venv/bin/python ~/agents/src/benchops/galaxy.py metadata kepler
+    cd ~/galaxy && .venv/bin/python ~/agents/src/benchops/galaxy.py metadata kepler --ref e96d49e8416 \
+        --extension geojson
+    cd ~/galaxy && .venv/bin/python ~/agents/src/benchops/galaxy.py datatypes
+    cd ~/galaxy && .venv/bin/python ~/agents/src/benchops/galaxy.py plugins igv
+    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/benchops/galaxy.py record igv --url http://localhost:8080/
+    cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/benchops/galaxy.py record vega --extension json
 
 --ref takes Galaxy's datatypes package and datatypes config from that commit's git objects, without checking it out.
 
@@ -37,7 +38,7 @@ sys.path[:] = ["lib", "test/unit/data/datatypes"] + [
     entry for entry in sys.path if pathlib.Path(entry or ".").resolve() != pathlib.Path(__file__).resolve().parent
 ]
 
-BENCH = pathlib.Path(__file__).resolve().parents[2] / "evals" / "bench"
+BENCH = pathlib.Path(__file__).resolve().parents[2] / "evals" / "benchops"
 GENERATED = importlib.util.spec_from_file_location(
     "generated", pathlib.Path(__file__).resolve().parent / "generated.py"
 )

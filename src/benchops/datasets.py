@@ -10,7 +10,7 @@ they plot with what the case's right answers plot, or for a case graded by its c
 
 import json
 
-from bench import grading
+from benchops import grading
 
 MEASURE = "plotted"
 

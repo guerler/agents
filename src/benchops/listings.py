@@ -6,7 +6,7 @@ Each plugin is kept once, with the fields list_visualizations reads; each datase
 Each dataset is uploaded once, with the extension the bench gives it, into a new history of that Galaxy.
 
 Usage:
-    GALAXY_URL=http://127.0.0.1:8080 GALAXY_API_KEY=... python3 src/bench/listings.py visualizations
+    GALAXY_URL=http://127.0.0.1:8080 GALAXY_API_KEY=... python3 src/benchops/listings.py visualizations
 """
 
 import datetime
@@ -19,10 +19,10 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import generated
-from bench.provenance import REPO
+from benchops import generated
+from benchops.provenance import REPO
 
-BENCH = REPO / "evals" / "bench"
+BENCH = REPO / "evals" / "benchops"
 WAIT_SECONDS = 300
 READ = ("name", "description", "tags", "settings", "tracks")
 

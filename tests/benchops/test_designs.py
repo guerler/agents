@@ -8,8 +8,8 @@ import pathlib
 
 import pytest
 
-from bench import datasets
-from bench import run as bench
+from benchops import datasets
+from benchops import run as bench
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 

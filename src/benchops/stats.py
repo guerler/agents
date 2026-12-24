@@ -3,7 +3,7 @@ cases, and the outcomes over all scenarios and over the common supported ones.""
 
 import random
 
-from bench import grading
+from benchops import grading
 
 BOOTSTRAP = 10_000
 BOOTSTRAP_SEED = 0

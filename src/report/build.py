@@ -21,13 +21,13 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import report, stats
-from bench import run as bench
+from benchops import report, stats
+from benchops import run as bench
 from scenarios.lib import harness
 from scenarios.lib.manifest import _declared, _digest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BENCH_SNAPSHOTS = ROOT / "artifacts" / "bench" / "snapshots"
+BENCH_SNAPSHOTS = ROOT / "artifacts" / "benchops" / "snapshots"
 SCENARIO_SNAPSHOTS = ROOT / "artifacts" / "scenarios" / "snapshots"
 SCENARIOS = ROOT / "evals" / "scenarios"
 OUT = ROOT / "artifacts" / "reports"

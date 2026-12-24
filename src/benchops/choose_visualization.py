@@ -2,7 +2,7 @@
 
 A case names a dataset and a request in plain words, without the visualization. The model is shown the dataset's
 details, list_visualizations for it as a running Galaxy listed it (the bench's `listings`, recorded with
-src/bench/listings.py), and vega_dataset's definition, and answers with {"visualization": "<name>"}, a listed
+src/benchops/listings.py), and vega_dataset's definition, and answers with {"visualization": "<name>"}, a listed
 visualization or vega_dataset, or {"unable": "<reason>"}. An answer is valid when list_visualizations listed it, or it
 is vega_dataset for a dataset with columns; the case's checks grade the name.
 """

@@ -2,12 +2,12 @@
 """Tables for BenchOps runs, read from their records or snapshots without calling a model.
 
 Usage:
-    python3 src/bench/report.py artifacts/bench/snapshots/<run>.jsonl.gz [...]
-    python3 src/bench/report.py --by dataset artifacts/bench/snapshots/<run>.jsonl.gz
-    python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
-    python3 src/bench/report.py --regrade artifacts/bench/snapshots/<run>.jsonl.gz
-    python3 src/bench/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
-    python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.html <run>.jsonl.gz [...]
+    python3 src/benchops/report.py artifacts/benchops/snapshots/<run>.jsonl.gz [...]
+    python3 src/benchops/report.py --by dataset artifacts/benchops/snapshots/<run>.jsonl.gz
+    python3 src/benchops/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
+    python3 src/benchops/report.py --regrade artifacts/benchops/snapshots/<run>.jsonl.gz
+    python3 src/benchops/report.py --pair <plotly>.jsonl.gz <vega>.jsonl.gz
+    python3 src/benchops/report.py --regraded --chart artifacts/benchops/charts/<name>.html <run>.jsonl.gz [...]
 """
 
 import argparse
@@ -20,10 +20,10 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import grading, stats
-from bench import run as bench
-from bench.grading import ADJUSTMENTS, EXPLANATIONS, REFUSALS
-from bench.grading import OUTCOMES as OUTCOME_KINDS
+from benchops import grading, stats
+from benchops import run as bench
+from benchops.grading import ADJUSTMENTS, EXPLANATIONS, REFUSALS
+from benchops.grading import OUTCOMES as OUTCOME_KINDS
 
 COLUMNS = (
     "valid@1",

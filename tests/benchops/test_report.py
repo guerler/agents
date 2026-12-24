@@ -3,7 +3,7 @@
 import gzip
 import json
 
-from bench import report
+from benchops import report
 
 CASES = [
     {"id": "penguins-scatter-bills", "dataset": "penguins"},

@@ -2,8 +2,8 @@ import pathlib
 
 import pytest
 
-from bench import build_collection
-from bench import run as bench
+from benchops import build_collection
+from benchops import run as bench
 from shared import subject
 
 OPERATION = "core/src/agent/operations/build-collection.ts"

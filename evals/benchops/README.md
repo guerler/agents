@@ -5,9 +5,9 @@ request? Offline and cheap; it measures the visualization XML and the galaxy-cha
 Vega-Lite tool, not the agent's loop and not any rendering.
 
 The bench's engine is agent-independent: cases, datasets, guards, grading, the runner and reports. The agent under
-test is reached through an adapter; `src/bench/olit/` runs Olit's galaxy-ops operations from its operations build
+test is reached through an adapter; `src/benchops/olit/` runs Olit's galaxy-ops operations from its operations build
 (`dist/operations.mjs`, `npm run build:session`) directly with galaxy-ops. Both talk to the bench's Galaxy
-(`src/bench/galaxy_api.mjs`), a minimal API over the bench's files: dataset records as a running Galaxy showed them, with the metadata Galaxy's code computes
+(`src/benchops/galaxy_api.mjs`), a minimal API over the bench's files: dataset records as a running Galaxy showed them, with the metadata Galaxy's code computes
 (`<file>.galaxy.json`), their text, the history listing, tool data tables, and the pinned XMLs read with `galaxy-charts-xml-parser`. Any other
 request is answered with an explicit error and reported. Every visualization fits every dataset there: Galaxy's
 datatype matching is left out on purpose. URLs the agent fetches itself, such as IGV's genome list, are served from
@@ -88,18 +88,18 @@ and shares production's description but for who writes `data`.
 ### Running
 
 ```bash
-python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3
-python3 src/bench/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --operation assisted-validated-verified
+python3 src/benchops/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3
+python3 src/benchops/run.py --plugin vega --model js2-gpt-oss-120b --repeat 3 --operation assisted-validated-verified
 ```
 
 One command per configuration, all on the same commits and provider. Each writes a snapshot,
-`artifacts/bench/snapshots/<time>-vega[@<operation>]-<model>.jsonl.gz`. Jetstream2 (`js2-*`) is the reference provider:
+`artifacts/benchops/snapshots/<time>-vega[@<operation>]-<model>.jsonl.gz`. Jetstream2 (`js2-*`) is the reference provider:
 OpenRouter's gpt-oss-120b returns malformed tool calls at rates that differ between configurations.
 
 ### Metrics
 
 ```bash
-python3 src/bench/report.py artifacts/bench/snapshots/<snapshot>.jsonl.gz
+python3 src/benchops/report.py artifacts/benchops/snapshots/<snapshot>.jsonl.gz
 ```
 
 - **Acceptance:** `valid@1` and `valid@2`, the share of answers the operation accepts first and after one correction
@@ -122,7 +122,7 @@ python3 src/bench/report.py artifacts/bench/snapshots/<snapshot>.jsonl.gz
 ### Comparing
 
 ```bash
-python3 src/bench/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
+python3 src/benchops/report.py --compare <a>.jsonl.gz <b>.jsonl.gz
 ```
 
 Paired per-case differences, b minus a, over all and over supported scenarios, on the cases both ran with the same
@@ -131,7 +131,7 @@ as it is now, without a model, so snapshots taken before a grading change compar
 `report.py --regraded --compare <a> <b>`.
 
 ```bash
-python3 src/bench/report.py --regraded --chart artifacts/bench/charts/<name>.html <snapshots...>
+python3 src/benchops/report.py --regraded --chart artifacts/benchops/charts/<name>.html <snapshots...>
 ```
 
 An HTML page of the given snapshots: valid@2 against pass, the outcomes of the final answers, each operation set
@@ -140,7 +140,7 @@ against the production snapshot of its bench, and the paired effect of full help
 ## Evaluating build_collection
 
 The `collections` bench passes its answers to `build_collection`, core's operation, which Olit's operations build
-leaves out: the tool's `shipped` names the file the bench bundles from the checkout (`src/bench/build_collection.py`
+leaves out: the tool's `shipped` names the file the bench bundles from the checkout (`src/benchops/build_collection.py`
 holds what is particular to the tool). Each case names one of the bench's `histories`, a set of datasets and
 collections by key, some hidden, served as its own history. The model is shown `get_history_contents` for it and the
 tool's definition, and answers `{arguments}` or `{unable}`. Six cases follow the live scenarios they are tagged with
@@ -193,7 +193,7 @@ The `visualizations` bench asks which way to show a dataset, a step the plugin b
 case is a plain request about one dataset, reused from the plugin benches, without the visualization. The model is
 shown `get_dataset_details`, `list_visualizations` for the dataset and `vega_dataset`'s definition, and answers
 `{visualization}`, a listed name or `vega_dataset`, or `{unable}`. The bench's Galaxy serves `list_visualizations` what
-a running Galaxy listed for each dataset (`listings.json`, from `src/bench/listings.py`, under `sources.listings`), so
+a running Galaxy listed for each dataset (`listings.json`, from `src/benchops/listings.py`, under `sources.listings`), so
 every listed visualization is a real option. An answer is valid when it is listed, or is `vega_dataset` for a dataset
 with columns; the case's `intent` names the accepted choices. Some cases are traps where a listed visualization looks
 right and cannot do what is asked (`trap`), and some have no listed visualization that can (`unable`).
@@ -205,11 +205,11 @@ The same for every visualization; nothing of a plugin runs.
 - **valid:** the bench's tool accepts the answer. `show_visualization` runs the checks `save_visualization` runs and
   saves nothing; its artifact holds the settings and tracks Olit would store. `vega_dataset`'s artifact holds the spec
   with Olit's data block. A refused answer gets one correction round, with Olit's refusal as the message.
-- **intent:** the case's checks on the saved config (`src/bench/grading.py`), and no material change the
+- **intent:** the case's checks on the saved config (`src/benchops/grading.py`), and no material change the
   request did not ask for (`guards.json`). Values keep their input contract: a `data_column` is a zero-based column
   index as a string, a `data_field` a field name, a history dataset Galaxy's entry for it.
 - **plotted:** where the bench's tool sets `plotted` (`vega`), the config must also plot what one of the case's right
-  answers plots, as the agent's own Vega evaluates both without rendering (`src/bench/olit/plotted.mjs`): the same
+  answers plots, as the agent's own Vega evaluates both without rendering (`src/benchops/olit/plotted.mjs`): the same
   groups of drawn items, each group with the same data labels and mark type, and the same values per axis and
   channel within a relative 1e-9. Field names, layer and colour assignments without a data label, stacking into
   segments and count against share in a pie do not matter. Swapped axes, other or extra groups, extra layers and
@@ -232,7 +232,7 @@ a case's repeats count as one unit.
 
 Refusals and adjustments are graded by regular expressions on the model's text. They are deterministic but not
 semantic: a correct reason worded outside the patterns counts as unexplained, and a wrong reason that names the
-right terms counts as justified. Patterns grow from reasons models gave; `tests/bench/test_grading.py` holds them.
+right terms counts as justified. Patterns grow from reasons models gave; `tests/benchops/test_grading.py` holds them.
 
 Not evaluated: whether the plugin draws a valid config as configured and whether a declared value exists in the
 plugin's library (plugin tests), and what the visualization looks like (end-to-end agent scenarios). Whether a
@@ -255,7 +255,7 @@ bundles it with Olit's build tooling (`src/shared/bundle.mjs`) and runs it in pl
 same name. Check it against recorded answers first, without a model:
 
 ```bash
-python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz --operation variants/operations/vega_dataset/<file>.ts
+python3 src/benchops/replay.py artifacts/benchops/snapshots/<snapshot>.jsonl.gz --operation variants/operations/vega_dataset/<file>.ts
 ```
 
 Then name it in `variants/operations/operations.json`: `plugin`, `files` (relative to `variants/operations/`), and optionally
@@ -265,14 +265,14 @@ variant importing `./dataset-grouping`.
 
 ### Adding a bench
 
-A folder `evals/bench/<name>/` with:
+A folder `evals/benchops/<name>/` with:
 
 - `visualizations/<name>.xml`, each listed in `cases.json` under `visualizations` with its source repository,
   commit and path; the pinned copy is what runs, whatever is checked out.
 - `datasets/<file>` and `<file>.galaxy.json`: `dataset`, what Galaxy's code computes for the file, and `record`, the
   whole `/api/datasets/<id>` record a running Galaxy showed for it, with its instance's ids, paths and times as
   placeholders. `visualizations/<name>.galaxy.json` is what Galaxy's plugin API shows for the XML. All from
-  `src/bench/galaxy.py`.
+  `src/benchops/galaxy.py`.
 - `cases.json`: `tool`, `visualizations` (none for `vega`), `datasets` (a file name, or `{file, dbkey, bench}`, where
   `bench` names the folder whose dataset it is), optional `histories` (for `collections`), optional `sources` (tool
   data tables, URLs and plugin listings to serve), and `cases`. The `tool` names the tool answers are passed to (`name`), the fields of
@@ -291,11 +291,11 @@ A folder `evals/bench/<name>/` with:
 
 ### A new tool
 
-A tool's family is a module with three functions, named in `FAMILIES` in `src/bench/run.py`: `context(bench, case)`,
+A tool's family is a module with three functions, named in `FAMILIES` in `src/benchops/run.py`: `context(bench, case)`,
 the tool calls the model is shown; `check(bench, case, config, olit)`, the tool's verdict on an answer, what it accepts
 or its refusal; and `compare(bench, case)`, how an accepted answer is measured, kept under the module's `MEASURE`.
-`src/bench/datasets.py` serves `show_visualization` and `vega_dataset`, whose differences are declared in the tool's
-definition and the bench's files; `src/bench/build_collection.py` serves `build_collection`. The tool's system
+`src/benchops/datasets.py` serves `show_visualization` and `vega_dataset`, whose differences are declared in the tool's
+definition and the bench's files; `src/benchops/build_collection.py` serves `build_collection`. The tool's system
 message is in `SYSTEMS`. Everything else, the runner, correction round, checks, guards, refusals, outcomes and
 reports, is the same for every tool.
 
@@ -303,13 +303,13 @@ reports, is the same for every tool.
 
 ```bash
 export OLIT_ROOT=~/orbit/browser JETSTREAM2_KEY=...
-python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
-python3 src/bench/report.py artifacts/bench/snapshots/<run>.jsonl.gz
-python3 src/bench/report.py --compare artifacts/bench/snapshots/<a>.jsonl.gz artifacts/bench/snapshots/<b>.jsonl.gz
-python3 src/bench/report.py --regrade artifacts/bench/snapshots/<run>.jsonl.gz   # recorded answers, graded as the bench is now
-python3 src/bench/report.py --pair artifacts/bench/snapshots/<plotly>.jsonl.gz artifacts/bench/snapshots/<vega>.jsonl.gz
-cd ~/galaxy && .venv/bin/python ~/agents/src/bench/galaxy.py metadata kepler   # also: plugins <name>, datatypes
-cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/bench/galaxy.py record kepler   # a running Galaxy
+python3 src/benchops/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
+python3 src/benchops/report.py artifacts/benchops/snapshots/<run>.jsonl.gz
+python3 src/benchops/report.py --compare artifacts/benchops/snapshots/<a>.jsonl.gz artifacts/benchops/snapshots/<b>.jsonl.gz
+python3 src/benchops/report.py --regrade artifacts/benchops/snapshots/<run>.jsonl.gz   # recorded answers, graded as the bench is now
+python3 src/benchops/report.py --pair artifacts/benchops/snapshots/<plotly>.jsonl.gz artifacts/benchops/snapshots/<vega>.jsonl.gz
+cd ~/galaxy && .venv/bin/python ~/agents/src/benchops/galaxy.py metadata kepler   # also: plugins <name>, datatypes
+cd ~/galaxy && BENCH_GALAXY_KEY=... .venv/bin/python ~/agents/src/benchops/galaxy.py record kepler   # a running Galaxy
 ```
 
 A case may name another visualization of the bench (`plotly_box`, …). `--variants` ablates help texts (`full`,
@@ -324,12 +324,12 @@ each pinned XML with its source commit. `--pair` sets two runs of different benc
 category, telling a pass with a config from one with a communicated adjustment and from a justified refusal; cases
 only one bench has (`vega-only`) are reported apart, never in the pairing. `--by tag` separates them in a single run.
 
-Each run writes a gzipped snapshot to `artifacts/bench/snapshots/`: the inputs (visualization XMLs and their sources, the tool
+Each run writes a gzipped snapshot to `artifacts/benchops/snapshots/`: the inputs (visualization XMLs and their sources, the tool
 calls of each context and the exact system messages, cases, dataset hashes, the hashes and Galaxy sources of what
 the bench's Galaxy serves, model settings, the agent's commit and build), one line per run with the conversation and
 grading, the requests the bench's Galaxy did not serve, and a summary.
 
-`tests/bench/test_fidelity.py` checks the XMLs as served against Galaxy's own plugin output and the tool calls a
+`tests/benchops/test_fidelity.py` checks the XMLs as served against Galaxy's own plugin output and the tool calls a
 context is gathered with.
 
 ## Datasets
@@ -375,18 +375,18 @@ galaxy#25254, which upstream Galaxy does not have yet; regenerate the files when
 ## Files
 
 ```
-src/bench/run.py               runner and grading, the engine
-src/bench/stats.py             scores per help variant, pass rates and their intervals over underlying cases
-src/bench/model.py             the model under test: endpoint and key from models.json, paced chat calls
-src/bench/provenance.py        commits, versions, file hashes and snapshots a run records
-src/bench/report.py            reports from snapshots, and regrading them
-src/bench/grading.py           check language, guards, refusals
-src/bench/datasets.py          the dataset tools' family: context, check, and plotted comparison
-src/bench/build_collection.py  build_collection's family: case histories, preview check, structure comparison
-src/bench/choose_visualization.py  the visualization choice's family: listings, choice check
-src/bench/listings.py          what a running Galaxy lists for each dataset of a bench
-src/bench/galaxy_api.mjs       the bench's Galaxy
-src/bench/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
-src/bench/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader
-evals/bench/<name>/            cases.json, guards.json, visualizations/, datasets/, sources/
+src/benchops/run.py               runner and grading, the engine
+src/benchops/stats.py             scores per help variant, pass rates and their intervals over underlying cases
+src/benchops/model.py             the model under test: endpoint and key from models.json, paced chat calls
+src/benchops/provenance.py        commits, versions, file hashes and snapshots a run records
+src/benchops/report.py            reports from snapshots, and regrading them
+src/benchops/grading.py           check language, guards, refusals
+src/benchops/datasets.py          the dataset tools' family: context, check, and plotted comparison
+src/benchops/build_collection.py  build_collection's family: case histories, preview check, structure comparison
+src/benchops/choose_visualization.py  the visualization choice's family: listings, choice check
+src/benchops/listings.py          what a running Galaxy lists for each dataset of a bench
+src/benchops/galaxy_api.mjs       the bench's Galaxy
+src/benchops/galaxy.py            what the bench takes from Galaxy, regenerated with Galaxy's code
+src/benchops/olit/                the Olit adapter: the operations runner, a fetch preload, the Vega grader
+evals/benchops/<name>/            cases.json, guards.json, visualizations/, datasets/, sources/
 ```

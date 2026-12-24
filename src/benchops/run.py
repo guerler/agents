@@ -6,10 +6,10 @@ visualization's inputs, a Vega-Lite chart or a collection's arguments, against t
 calls and their answers and replies with a config or a reason it cannot. The tool the answer is meant for checks it
 without saving anything. Grading is deterministic and the same for every tool: valid (the tool accepts the config),
 intent (the case's checks on what it accepts, how it measures against the case's target, no material unrequested
-change) and the refusal class. See evals/bench/README.md.
+change) and the refusal class. See evals/benchops/README.md.
 
 Usage:
-    OLIT_ROOT=~/orbit/browser python3 src/bench/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
+    OLIT_ROOT=~/orbit/browser python3 src/benchops/run.py --plugin kepler --model js2-gpt-oss-120b --repeat 3
 """
 
 import argparse
@@ -28,14 +28,14 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench import build_collection, choose_visualization, datasets, generated, grading, model, provenance, stats
-from bench.olit.adapter import Olit, built
-from bench.provenance import REPO
+from benchops import build_collection, choose_visualization, datasets, generated, grading, model, provenance, stats
+from benchops.olit.adapter import Olit, built
+from benchops.provenance import REPO
 
 HERE = pathlib.Path(__file__).resolve().parent
-BENCH = REPO / "evals" / "bench"
+BENCH = REPO / "evals" / "benchops"
 TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
-RECORDS = REPO / "records" / "bench"
+RECORDS = REPO / "records" / "benchops"
 OPERATIONS = REPO / "variants" / "operations"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
@@ -119,7 +119,7 @@ def help_variant(plugin, variant, seed=HELP_SEED):
 
 
 def galaxy_fixture(path):
-    """What src/bench/galaxy.py took from Galaxy for a dataset file: `dataset`, the metadata, misc_blurb and peek
+    """What src/benchops/galaxy.py took from Galaxy for a dataset file: `dataset`, the metadata, misc_blurb and peek
     Galaxy's code computes for it, and `record`, the whole record a running Galaxy showed for it."""
     return json.loads(pathlib.Path(path).read_text())
 
@@ -562,7 +562,7 @@ def main():
     parser.add_argument(
         "--allow-dirty", action="store_true", help="run although the bench or the agent differ from their commits"
     )
-    parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/bench")
+    parser.add_argument("--plugin", default="kepler", help="a bench folder in evals/benchops")
     parser.add_argument(
         "--variants",
         help=f"help variants, of {','.join(VARIANTS)}; {','.join(MAIN_VARIANTS)} by default where the bench has help",

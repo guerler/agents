@@ -7,8 +7,8 @@ import subprocess
 
 import pytest
 
-from bench import run as bench
-from bench.olit import adapter
+from benchops import run as bench
+from benchops.olit import adapter
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 VISUALIZATIONS = pathlib.Path(os.environ.get("GALAXY_VISUALIZATIONS_ROOT", "~/galaxy-visualizations")).expanduser()

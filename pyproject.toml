@@ -9,7 +9,7 @@ target-version = ["py312"]
 line-length = 120
 target-version = "py312"
 extend-exclude = ["__pycache__"]
-# src holds the packages shared, scenarios and bench; entry scripts put it on the path.
+# src holds the packages shared, scenarios and benchops; entry scripts put it on the path.
 src = ["src"]
 
 [tool.ruff.lint]
@@ -24,8 +24,8 @@ select = ["E", "F", "I"]
 "src/scenarios/*.py" = ["E402"]
 "src/scenarios/claims/*.py" = ["E402"]
 "src/scenarios/floors/*.py" = ["E402"]
-"src/bench/run.py" = ["E402"]
-"src/bench/report.py" = ["E402"]
+"src/benchops/run.py" = ["E402"]
+"src/benchops/report.py" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

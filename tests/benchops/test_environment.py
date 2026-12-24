@@ -1,7 +1,7 @@
 """A run the bench's Galaxy could not fully serve is the environment's failure: never the model's, never scored."""
 
-from bench import model, stats
-from bench import run as bench
+from benchops import model, stats
+from benchops import run as bench
 
 CASE = {"id": "plain", "dataset": "data", "request": "Show it.", "intent": []}
 SAVED = {"settings": {}, "tracks": []}

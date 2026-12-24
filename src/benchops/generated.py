@@ -1,8 +1,8 @@
 """Datasets the bench generates instead of keeping them in the repository, since they are too large for it. Each is
-made from a fixed seed into records/bench/datasets/<bench>/, outside the repository, and checked against the hash its
+made from a fixed seed into records/benchops/datasets/<bench>/, outside the repository, and checked against the hash its
 entry states. Its `.galaxy.json` fixture stays in the bench's datasets folder with the others.
 
-    python3 src/bench/generated.py records/bench/datasets/vega/coverage.tabular coverage
+    python3 src/benchops/generated.py records/benchops/datasets/vega/coverage.tabular coverage
 """
 
 import hashlib
@@ -11,8 +11,8 @@ import random
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-BENCH = REPO / "evals" / "bench"
-GENERATED = REPO / "records" / "bench" / "datasets"
+BENCH = REPO / "evals" / "benchops"
+GENERATED = REPO / "records" / "benchops" / "datasets"
 BIN = 100
 CHROMOSOMES = 4
 LENGTH = 30_000_000
@@ -50,7 +50,7 @@ def location(bench, entry):
 
 
 def fixture(bench, entry):
-    """What src/bench/galaxy.py took from Galaxy for a bench dataset, kept in the bench's datasets folder."""
+    """What src/benchops/galaxy.py took from Galaxy for a bench dataset, kept in the bench's datasets folder."""
     return BENCH / bench / "datasets" / f"{entry['file']}.galaxy.json"
 
 

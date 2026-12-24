@@ -19,7 +19,7 @@ export GALAXY_URL=... GALAXY_API_KEY=...
 
 python3 src/scenarios/run.py         # behavioural scenarios against a real model and Galaxy
 python3 src/scenarios/falsify.py     # break the agent on purpose; an eval that still passes is not measuring
-python3 src/bench/run.py             # offline: can a model fill a plugin's inputs from its declaration (evals/bench)
+python3 src/benchops/run.py             # offline: can a model fill a plugin's inputs from its declaration (evals/benchops)
 ```
 
 ## The boundary
@@ -42,7 +42,7 @@ the harness drives. Falsification is the exception: it edits the agent's source 
 
 Two independent evaluations share the model registry and the description of the agent under test.
 
-`src` is the one import root: code imports `shared`, `scenarios` and `bench` as packages. Each command-line
+`src` is the one import root: code imports `shared`, `scenarios` and `benchops` as packages. Each command-line
 script puts `src` on the path in its first lines; pytest does the same through `pyproject.toml`.
 
 ```
@@ -57,12 +57,12 @@ src/
                      Galaxy waits, watched runs)
     claims/          scripts that check a grading assertion detects its condition, by hand on a live Galaxy
     floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
-  bench/           the offline BenchOps: the engine (run.py, report.py, grading.py), the bench's Galaxy
+  benchops/        the offline BenchOps: the engine (run.py, report.py, grading.py), the bench's Galaxy
                    (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
   report/          build.py: a report page from a definition in evals/reports/, the bench and scenario snapshots it names;
                    figures.py: one SVG per chart of that page
   templates/       the HTML pages the scripts fill in: report.html for src/report/, bench.html for
-                   src/bench/report.py --chart
+                   src/benchops/report.py --chart
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
                    (driving an agent session, a scripted model, reading its entries), bundle.mjs (code built
@@ -74,13 +74,13 @@ variants/          what an evaluation runs in place of a part of Olit
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
-  bench/           the BenchOps cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
+  benchops/        the BenchOps cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
   reports/         report definitions: the snapshots, comparisons and scenarios each report shows
 artifacts/         what the scripts produce, committed
   scenarios/       snapshots/ and charts/ of the scenario suite
-  bench/           snapshots/, BenchOps snapshots, one per run, and charts/
+  benchops/        snapshots/, BenchOps snapshots, one per run, and charts/
   reports/         the pages, tables and figures src/report/ writes
-tests/             scenarios/, bench/, report/ and shared/, mirroring src/
-records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and bench/
+tests/             scenarios/, benchops/, report/ and shared/, mirroring src/
+records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and benchops/
 archives/          local only, never committed: outdated runs and cases kept for lookup
 ```

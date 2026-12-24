@@ -7,7 +7,7 @@ import threading
 import time
 import urllib.request
 
-from bench.provenance import REPO
+from benchops.provenance import REPO
 
 MODELS = REPO / "models.json"
 

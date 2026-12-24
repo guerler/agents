@@ -7,10 +7,10 @@ import platform
 import shutil
 import subprocess
 
-from bench.generated import sha256
+from benchops.generated import sha256
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-SNAPSHOTS = REPO / "artifacts" / "bench" / "snapshots"
+SNAPSHOTS = REPO / "artifacts" / "benchops" / "snapshots"
 
 
 def uncommitted():
@@ -23,8 +23,8 @@ def uncommitted():
             "status",
             "--porcelain",
             "--",
-            "evals/bench",
-            "src/bench",
+            "evals/benchops",
+            "src/benchops",
             "variants/operations",
             "models.json",
         ],

@@ -6,7 +6,7 @@ with --base), and with the one given with --operation in place of Olit's operati
 called.
 
 Usage:
-    OLIT_ROOT=~/orbit/browser python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz \\
+    OLIT_ROOT=~/orbit/browser python3 src/benchops/replay.py artifacts/benchops/snapshots/<snapshot>.jsonl.gz \\
         --operation variants/operations/vega_dataset/native-plain.ts
 """
 
@@ -19,7 +19,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from bench.run import Bench, operation_entry
+from benchops.run import Bench, operation_entry
 
 FIELDS = (
     "valid",

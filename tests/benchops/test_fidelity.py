@@ -9,7 +9,7 @@ import urllib.request
 
 import pytest
 
-from bench import run as bench
+from benchops import run as bench
 
 OLIT = pathlib.Path(os.environ.get("OLIT_ROOT", "~/orbit/browser")).expanduser()
 BENCHES = sorted(path.parent.name for path in bench.BENCH.glob("*/cases.json"))
