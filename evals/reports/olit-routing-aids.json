@@ -1,0 +1,29 @@
+{
+  "title": "olit-routing-aids",
+  "names": {
+    "olit": "Olit"
+  },
+  "models": [
+    "js2-gpt-oss-120b"
+  ],
+  "agents": {
+    "sets": [
+      {
+        "baseline": "2026-12-24T205559506-js2-gpt-oss-120b",
+        "runs": [
+          "2026-12-24T205924560-olit-without-terms-js2-gpt-oss-120b",
+          "2026-12-24T210209286-olit-without-catalog-hint-js2-gpt-oss-120b",
+          "2026-12-24T210443401-olit-without-routing-js2-gpt-oss-120b"
+        ]
+      }
+    ]
+  },
+  "scenarios": {
+    "aggregate": "best-of",
+    "models": {
+      "js2-gpt-oss-120b": [
+        "2026-12-24T205559506-js2-gpt-oss-120b"
+      ]
+    }
+  }
+}
