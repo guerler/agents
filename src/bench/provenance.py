@@ -25,7 +25,7 @@ def uncommitted():
             "--",
             "evals/bench",
             "src/bench",
-            "operations",
+            "variants/operations",
             "models.json",
         ],
         capture_output=True,

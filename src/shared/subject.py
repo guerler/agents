@@ -2,7 +2,7 @@
 
 An evaluation runs against a specific commit of an agent. The checkout is named once, here,
 so nothing else in this repo has to know where it lives or how it is built. An agent from
-`agents/`, named by `OLIT_EVAL_AGENT`, runs in place of the checkout's own session, built
+`variants/agents/`, named by `OLIT_EVAL_AGENT`, runs in place of the checkout's own session, built
 against the same checkout.
 """
 
@@ -15,8 +15,8 @@ from . import description
 
 ENV = "OLIT_ROOT"
 AGENT_ENV = "OLIT_EVAL_AGENT"
-AGENTS = pathlib.Path(__file__).resolve().parents[2] / "agents"
-BUILT = AGENTS.parent / "build" / "agents"
+AGENTS = pathlib.Path(__file__).resolve().parents[2] / "variants" / "agents"
+BUILT = AGENTS.parents[1] / "build" / "agents"
 BUNDLER = pathlib.Path(__file__).resolve().parent / "bundle.mjs"
 # Where Orbit keeps the scenarios this repo also runs.
 ORBIT_SCENARIOS = "~/orbit/evals/scenarios"
@@ -56,13 +56,13 @@ def source(module, agent="olit"):
 
 
 def replacing():
-    """The agent from `agents/` that runs in place of the checkout's own session, or None."""
+    """The agent from `variants/agents/` that runs in place of the checkout's own session, or None."""
     return os.environ.get(AGENT_ENV) or None
 
 
 @functools.lru_cache(maxsize=None)
 def built(name, agent="olit"):
-    """An agent from `agents/`, bundled against the checkout as if it sat beside the checkout's own loop."""
+    """An agent from `variants/agents/`, bundled against the checkout as if it sat beside the checkout's own loop."""
     source = AGENTS / name / "session.ts"
     if not source.is_file():
         raise SystemExit(f"{name} is not an agent in {AGENTS}")

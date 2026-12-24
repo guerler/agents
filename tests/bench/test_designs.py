@@ -1,6 +1,6 @@
-"""The Vega-Lite variants in operations/vega_dataset/design.ts: each implements exactly its data loading (unassisted,
-shared, assisted or controlled), specification (unvalidated or validated) and fields (unverified or verified), and the
-controlled, validated and verified one answers as production's vega_dataset does."""
+"""The Vega-Lite variants in variants/operations/vega_dataset/design.ts: each implements exactly its data loading
+(unassisted, shared, assisted or controlled), specification (unvalidated or validated) and fields (unverified or
+verified), and the controlled, validated and verified one answers as production's vega_dataset does."""
 
 import json
 import os

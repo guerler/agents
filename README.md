@@ -68,8 +68,9 @@ src/
                    (driving an agent session, a scripted model, reading its entries), bundle.mjs (code built
                    against the checkout)
 models.json        the models both evaluations run
-agents/            agents the scenarios run in place of Olit's session, one folder each
-operations/        operation sets BenchOps runs in place of Olit's operations
+variants/          what an evaluation runs in place of a part of Olit
+  agents/          agents the scenarios run in place of Olit's session, one folder each
+  operations/      operation sets BenchOps runs in place of Olit's operations
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage

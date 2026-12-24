@@ -6,7 +6,7 @@
 The raw result carries every transcript and runs to megabytes; what is worth keeping over
 time is the per-scenario verdict and the totals. Snapshots land in `artifacts/scenarios/snapshots/` as
 `<started>-<model>.json`, named like bench snapshots by when the run started and the model it ran, one
-per suite run and model, and are what a later run is compared against. A run of an agent from `agents/`
+per suite run and model, and are what a later run is compared against. A run of an agent from `variants/agents/`
 is `<started>-<agent>-<model>.json`, with the agent's name in the snapshot as `agent`.
 
 Several results, oldest first, such as a suite run and its reruns, merge into one snapshot. Each

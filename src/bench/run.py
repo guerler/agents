@@ -36,7 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 BENCH = REPO / "evals" / "bench"
 TEXT_DATATYPES = BENCH / "galaxy_text_datatypes.json"
 RECORDS = REPO / "records" / "bench"
-OPERATIONS = REPO / "operations"
+OPERATIONS = REPO / "variants" / "operations"
 GALAXY_API = HERE / "galaxy_api.mjs"
 VARIANTS = ("full", "first", "none", "shuffled")
 MAIN_VARIANTS = ("full", "none")
@@ -125,7 +125,7 @@ def galaxy_fixture(path):
 
 
 def operation_entry(name):
-    """An operation set by its name in operations/operations.json, or a single operation file by its path."""
+    """An operation set by its name in variants/operations/operations.json, or a single operation file by its path."""
     if name.endswith(".ts"):
         entry = {"name": pathlib.Path(name).stem, "files": [str(pathlib.Path(name).resolve())]}
     else:
@@ -154,9 +154,9 @@ class Bench:
     accepted answer is measured, kept under the module's MEASURE. Their differences within a family are declared in
     the tool's definition and the bench's files.
 
-    `operation` is an operation set from operations/operations.json, run in place of Olit's operations of the same
-    names, its files bundled `beside` the folder that entry names, if any, and given its `design`; without one, the
-    configuration is `production`, Olit's own."""
+    `operation` is an operation set from variants/operations/operations.json, run in place of Olit's operations of
+    the same names, its files bundled `beside` the folder that entry names, if any, and given its `design`; without
+    one, the configuration is `production`, Olit's own."""
 
     def __init__(self, name, operation=None):
         folder = BENCH / name
@@ -569,8 +569,8 @@ def main():
     )
     parser.add_argument(
         "--operation",
-        help="an operation set from operations/operations.json, or an operation file, in place of Olit's operation of "
-        "the same name",
+        help="an operation set from variants/operations/operations.json, or an operation file, in place of Olit's "
+        "operation of the same name",
     )
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--only", default="", help="run cases whose id contains this text")

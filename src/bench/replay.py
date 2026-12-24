@@ -7,7 +7,7 @@ called.
 
 Usage:
     OLIT_ROOT=~/orbit/browser python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz \\
-        --operation operations/vega_dataset/native-plain.ts
+        --operation variants/operations/vega_dataset/native-plain.ts
 """
 
 import argparse

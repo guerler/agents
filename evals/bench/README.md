@@ -54,7 +54,7 @@ configurations that cannot serve it, with the decline that is justified for them
 ### Configurations
 
 Production is Olit's `vega_dataset` as built. `--operation <name>` runs an operation set from
-`operations/operations.json` in its place; everything else stays the same.
+`variants/operations/operations.json` in its place; everything else stays the same.
 
 A variant is described along three dimensions:
 
@@ -248,17 +248,17 @@ answers, given as `any` alternatives).
 
 ### A new operation
 
-An operation file in `operations/<tool>/` is a galaxy-ops Operation written as if it sat in Olit's
+An operation file in `variants/operations/<tool>/` is a galaxy-ops Operation written as if it sat in Olit's
 `olit/src/agent/operations/`, with the same imports (`./common`, `./vega`, `@galaxyproject/galaxy-ops/browser`,
 `@galaxyproject/orbit-browser/agent`, `zod`): adopting it in Olit is copying the file and registering it. The bench
 bundles it with Olit's build tooling (`src/shared/bundle.mjs`) and runs it in place of Olit's operation of the
 same name. Check it against recorded answers first, without a model:
 
 ```bash
-python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz --operation operations/vega_dataset/<file>.ts
+python3 src/bench/replay.py artifacts/bench/snapshots/<snapshot>.jsonl.gz --operation variants/operations/vega_dataset/<file>.ts
 ```
 
-Then name it in `operations/operations.json`: `plugin`, `files` (relative to `operations/`), and optionally
+Then name it in `variants/operations/operations.json`: `plugin`, `files` (relative to `variants/operations/`), and optionally
 `supplied`, operations the bench calls for each dataset and shows the model as calls already made, and `beside`, the
 folder of the checkout the files are written for, such as `core/src/agent/operations` for a `build_collection`
 variant importing `./dataset-grouping`.

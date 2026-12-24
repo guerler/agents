@@ -40,7 +40,7 @@ Optional settings, all read from the environment:
 |---|---|---|
 | `OLIT_ROOT` | `~/orbit/browser` (via `make`) | the agent checkout under test; the tests need it too |
 | `OLIT_EVAL_GALAXY_WAIT` | 600 | seconds any one wait on Galaxy may take, staging and jobs alike |
-| `OLIT_EVAL_AGENT` | none | an agent from [`agents/`](../../agents/README.md) that runs in place of Olit's session |
+| `OLIT_EVAL_AGENT` | none | an agent from [`variants/agents/`](../../variants/agents/README.md) that runs in place of Olit's session |
 | `OLIT_EVAL_CAPABILITIES` | `llm,local,read,write` | the tool families a scenario without its own gets |
 | `OLIT_EVAL_MAX_STEPS` | the agent's own | the step cap per turn |
 | `OLIT_EVAL_MAX_TOKENS` | none | an output ceiling, for endpoints that reserve credit against the maximum |
