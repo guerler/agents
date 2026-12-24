@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--commit", help="override the olit commit this ran against")
     ap.add_argument("--build", help="the olit branch this ran against, e.g. olit.022")
     ap.add_argument("--note", default="", help="one line on what was being tested")
+    ap.add_argument("--started", help="name the snapshot by this start, not by its first result's")
     ap.add_argument("--out", default=None, help=f"where the snapshot lands (default: {OUT_DIR})")
     args = ap.parse_args()
 
@@ -265,7 +266,7 @@ def main():
     out_dir = pathlib.Path(args.out).expanduser() if args.out else OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
     named = f"{agent}-{snapshot['model']}" if agent else snapshot["model"]
-    out = out_dir / f"{stamp(sources[0]['started'], date)}-{named}.json"
+    out = out_dir / f"{stamp(args.started or sources[0]['started'], date)}-{named}.json"
     if out.exists():
         sys.exit(f"{out} exists")
     out.write_text(json.dumps(snapshot, indent=1) + "\n")

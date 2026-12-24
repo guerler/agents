@@ -91,3 +91,22 @@ def test_a_model_the_run_left_out_keeps_its_comparison(tmp_path):
     assert written["models"] == ["m2", "m1"]
     assert written["agents"]["sets"] == [kept, {"baseline": "o1", "runs": ["n1"]}]
     assert written["scenarios"]["models"] == {"m2": ["o2-old"], "m1": ["o1"]}
+
+
+def test_earlier_results_are_found_by_configuration_and_counted_without_stopped_runs(tmp_path, monkeypatch):
+    def result(started, rows, key):
+        folder = tmp_path / started / "olit" / "m1" / "s1--0" / started
+        folder.mkdir(parents=True)
+        (folder / "results.json").write_text(json.dumps(rows))
+        (folder / "results.manifest.json").write_text(json.dumps({"started": started, "key": key}))
+        return folder / "results.json"
+
+    monkeypatch.setattr(run, "configuration", lambda manifest, scenario, model: manifest["key"])
+    rows = [{"scenario": "s1", "model": "m1"}, {"scenario": "s1", "model": "m1", "statusCode": 429}]
+    later = result("2026-12-25T000000000", rows, "k1")
+    earlier = result("2026-12-24T000000000", rows[:1], "k1")
+    result("2026-12-24T010000000", rows, None)
+    result("2026-12-24T020000000", rows, "k2")
+    found = run.evidence(tmp_path)
+    assert found["k1"] == [earlier, later] and set(found) == {"k1", "k2"}
+    assert run.counted(found["k1"]) == 2

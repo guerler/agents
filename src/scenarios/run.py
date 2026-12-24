@@ -116,6 +116,9 @@ def parse_args():
     )
     ap.add_argument("--no-records", action="store_true", help="run without recording completions")
     ap.add_argument(
+        "--configuration", action="store_true", help="print the manifest this invocation would run under, run nothing"
+    )
+    ap.add_argument(
         "--no-pages",
         action="store_true",
         help="skip titling each run's record page after its scenario and printing where to read it",
@@ -320,6 +323,9 @@ def main():
         if args.without
         else [{"name": "all", "withhold": []}]
     )
+    if args.configuration:
+        print(json.dumps(manifest(sys.argv, galaxy, models, scenarios, arms, started, finished=False)))
+        return 0
     # A watched run's completions go through the browser, past the recorder.
     records = None if args.no_records or args.watch else os.path.join(args.records, started)
     if args.video == "":

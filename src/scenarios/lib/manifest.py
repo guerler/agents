@@ -1,5 +1,6 @@
 """What an evaluation ran under, written beside its results so a reader can run it again."""
 
+import functools
 import hashlib
 import json
 import os
@@ -13,6 +14,13 @@ EVALUATION_KEYS = ("targets", "control", "reachableWithout")
 
 # The environment variables that change what a session is configured with.
 KNOBS = ("OLIT_EVAL_AGENT", "OLIT_EVAL_CAPABILITIES", "OLIT_EVAL_MAX_STEPS", "OLIT_EVAL_MAX_TOKENS")
+
+
+# What a verdict depends on in this repository besides the scenario: runner and grading, session and build, agents and
+# operations, models and fixtures.
+CODE = ("src/scenarios", "src/shared", "variants", "models.json", "evals/fixtures")
+
+HARNESS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 
 def manifest_path(results_path):
@@ -52,7 +60,7 @@ def manifest(argv, galaxy, models, scenarios, arms, started, finished=True):
         "started": started,
         "finished": time.strftime("%Y-%m-%dT%H:%M:%S") if finished else None,
         "command": [os.path.basename(sys.executable), *argv],
-        "harness": {"repository": "agents", **_git(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))},
+        "harness": {"repository": "agents", **_git(HARNESS)},
         "agent": {
             "name": subject.replacing() or described.get("agent"),
             **_git(subject.root()),
@@ -87,3 +95,37 @@ def _upstream(scenarios):
     """Where the upstream scenarios were read from: the directory, and the checkout it is in."""
     roots = sorted({os.path.dirname(os.path.dirname(s["origin"]["path"])) for s in scenarios if s.get("origin")})
     return [{"path": root, **_git(root)} for root in roots]
+
+
+@functools.lru_cache(maxsize=None)
+def _code(commit):
+    """The objects of CODE at a commit of this repository, or None when the repository lacks the commit."""
+    out = subprocess.run(
+        ["git", "-C", HARNESS, "rev-parse", *(f"{commit}:{path}" for path in CODE)], capture_output=True, text=True
+    )
+    return dict(zip(CODE, out.stdout.split())) if out.returncode == 0 else None
+
+
+def configuration(manifest, scenario, model):
+    """The digest of what a run of `scenario` on `model` under `manifest` ran under: the code of this repository it
+    ran, the agent's commit and description, its environment, the model, Galaxy, the arms and the scenario as
+    declared. Runs with the same digest can be pooled. None when that cannot be told exactly: a checkout with changes,
+    or a scenario or model the manifest does not name."""
+    harness, agent = manifest.get("harness") or {}, manifest.get("agent") or {}
+    declared = (manifest.get("scenarios") or {}).get(scenario)
+    named = [m for m in manifest.get("models") or [] if m.get("id") == model]
+    code = _code(harness["commit"]) if harness.get("commit") and not harness.get("dirty") else None
+    found = None
+    if code and agent.get("commit") and not agent.get("dirty") and declared and len(named) == 1:
+        found = _digest(
+            {
+                "code": code,
+                "agent": {key: agent.get(key) for key in ("name", "commit", "description")},
+                "environment": manifest.get("environment"),
+                "model": named[0],
+                "galaxy": manifest.get("galaxy"),
+                "arms": manifest.get("arms"),
+                "scenario": [scenario, declared.get("digest")],
+            }
+        )
+    return found

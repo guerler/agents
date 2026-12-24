@@ -8,11 +8,13 @@ provider load, quota and drift fall on each alike.
 
 A set in evals/benchage/sets.json names the scenarios, models, repeats and agents. Each scenario runs as one call of
 src/scenarios/run.py per model and agent, the agents taking turns in an order that rotates from one scenario to the
-next. Runs the provider or Galaxy stopped run again, up to `--reruns` rounds. The results become one scenario snapshot
+next. Earlier BenchAge runs under the same configuration count towards the repeats, and only the runs still missing
+run. Runs the provider or Galaxy stopped run again, up to `--reruns` rounds. The results become one scenario snapshot
 per agent and model, and the report definition the set names lists them. See evals/benchage/README.md.
 """
 
 import argparse
+import collections
 import json
 import os
 import pathlib
@@ -24,6 +26,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from scenarios.ingest_run import run_state
 from scenarios.lib.harness import load_scenarios
+from scenarios.lib.manifest import configuration, manifest_path
 from shared import subject
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -73,13 +76,47 @@ def stopped(result):
     return sum(run_state(row) == "environment" for row in json.loads(pathlib.Path(result).read_text()))
 
 
+def environment(agent):
+    """The environment a call of the scenario runner for `agent` runs in."""
+    env = {key: value for key, value in os.environ.items() if key != subject.AGENT_ENV}
+    if agent != BASELINE:
+        env[subject.AGENT_ENV] = agent
+    return env
+
+
+def planned(agent, model, scenarios):
+    """The configuration each scenario would run under now with `agent` and `model`, None where it cannot be told."""
+    command = [sys.executable, str(RUNNER), *scenarios, "--only-local", "--model", model, "--configuration"]
+    done = subprocess.run(command, env=environment(agent), capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"the scenario runner could not say what {agent} would run under:\n{done.stdout}{done.stderr}")
+    manifest = json.loads(done.stdout.splitlines()[-1])
+    return {scenario: configuration(manifest, scenario, model) for scenario in scenarios}
+
+
+def evidence(records=RECORDS):
+    """Earlier BenchAge results by configuration, oldest first: each result whose runs all share one."""
+    found = collections.defaultdict(list)
+    for path in records.glob("*/*/*/*/*/results.json"):
+        described = pathlib.Path(manifest_path(str(path)))
+        if described.exists():
+            manifest = json.loads(described.read_text())
+            keys = {configuration(manifest, row["scenario"], row["model"]) for row in json.loads(path.read_text())}
+            if len(keys) == 1 and None not in keys:
+                found[keys.pop()].append((manifest["started"], path))
+    return {key: [path for _, path in sorted(paths)] for key, paths in found.items()}
+
+
+def counted(results):
+    """How many runs of these results the environment did not stop."""
+    return sum(len(json.loads(pathlib.Path(result).read_text())) - stopped(result) for result in results)
+
+
 def call(out, model, scenario, agent, repeat, round_):
     """One call of the scenario runner, in a folder of its own; returns its results, beside the model traffic."""
     folder = out / agent / model / f"{scenario}--{round_}"
     folder.mkdir(parents=True, exist_ok=True)
-    env = {key: value for key, value in os.environ.items() if key != subject.AGENT_ENV}
-    if agent != BASELINE:
-        env[subject.AGENT_ENV] = agent
+    env = environment(agent)
     command = [sys.executable, str(RUNNER), scenario, "--only-local", "--model", model, "--repeat", str(repeat)]
     command += ["--records", str(folder), "--no-pages", "--no-sessions"]
     print(f"=== {agent} {model} {scenario} x{repeat} {time.strftime('%H:%M')}", flush=True)
@@ -91,10 +128,10 @@ def call(out, model, scenario, agent, repeat, round_):
     return found[0]
 
 
-def snapshot(results, name):
-    """The scenario snapshot of one agent's and model's results, oldest first."""
+def snapshot(results, name, started):
+    """The scenario snapshot of one agent's and model's results, oldest first, named by when this run started."""
     done = subprocess.run(
-        [sys.executable, str(INGEST), *map(str, results), "--note", f"benchage {name}"],
+        [sys.executable, str(INGEST), *map(str, results), "--note", f"benchage {name}", "--started", started],
         capture_output=True,
         text=True,
     )
@@ -150,19 +187,35 @@ def main():
             print(f"{agent:24s} {model:24s} {scenario} x{entry['repeat']}")
     else:
         now = time.time()
-        out = RECORDS / (time.strftime("%Y-%m-%dT%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}")
+        started = time.strftime("%Y-%m-%dT%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}"
+        out = RECORDS / started
+        earlier = evidence()
+        keys = {
+            (agent, model): planned(agent, model, entry["scenarios"])
+            for model in entry["models"]
+            for agent in [BASELINE, *entry["agents"]]
+        }
         results, pending = {}, {}
         for model, scenario, agent in calls:
-            result = call(out, model, scenario, agent, entry["repeat"], 0)
-            results.setdefault((agent, model), []).append(result)
-            pending[model, scenario, agent] = stopped(result)
+            key = keys[agent, model][scenario]
+            reused = earlier.get(key, []) if key else []
+            results.setdefault((agent, model), []).extend(reused)
+            missing = entry["repeat"] - counted(reused)
+            if key is None:
+                print(f"=== {agent} {model} {scenario}: a checkout has changes, so nothing earlier is reused")
+            elif reused:
+                print(f"=== {agent} {model} {scenario}: reuses {counted(reused)} run(s) of {len(reused)} result(s)")
+            if missing > 0:
+                result = call(out, model, scenario, agent, missing, 0)
+                results[agent, model].append(result)
+                pending[model, scenario, agent] = stopped(result)
         for round_ in range(1, args.reruns + 1):
             for (model, scenario, agent), count in list(pending.items()):
                 if count:
                     result = call(out, model, scenario, agent, count, round_)
                     results[agent, model].append(result)
                     pending[model, scenario, agent] = stopped(result)
-        snapshots = {key: snapshot(paths, args.set) for key, paths in results.items()}
+        snapshots = {key: snapshot(paths, args.set, started) for key, paths in results.items()}
         print(f"wrote {define(REPORTS / (entry['report'] + '.json'), entry, snapshots)}")
 
 
