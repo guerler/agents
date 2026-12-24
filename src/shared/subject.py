@@ -75,10 +75,12 @@ def built(name, agent="olit"):
         raise SystemExit(f"{name} is not an agent in {AGENTS / 'agents.json'}; one of {', '.join(sorted(table))}")
     source = AGENTS / table[name]["session"]
     out = BUILT / f"{name}.mjs"
-    beside = root(agent) / SOURCE[agent][0]
+    beside = table[name].get("beside", SOURCE[agent][0])
+    if beside not in SOURCE[agent]:
+        raise SystemExit(f"{name} sits beside {beside}; one of {', '.join(SOURCE[agent])}")
     design = json.dumps({"name": name, **(table[name].get("design") or {})}, sort_keys=True)
     subprocess.run(
-        ["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(beside)],
+        ["node", str(BUNDLER), str(root(agent)), str(source), str(out), str(root(agent) / beside)],
         check=True,
         env={**os.environ, "BUNDLE_DESIGN": design},
     )

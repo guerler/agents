@@ -5,5 +5,20 @@
   "minimal+visualizations": {
     "session": "minimal/session.ts",
     "design": {"prompt": ["visualizations"]}
+  },
+  "olit-without-terms": {
+    "session": "olit/session.ts",
+    "beside": "olit/src/agent",
+    "design": {"without": ["terms"]}
+  },
+  "olit-without-catalog-hint": {
+    "session": "olit/session.ts",
+    "beside": "olit/src/agent",
+    "design": {"without": ["catalog-hint"]}
+  },
+  "olit-without-routing": {
+    "session": "olit/session.ts",
+    "beside": "olit/src/agent",
+    "design": {"without": ["terms", "catalog-hint"]}
   }
 }
