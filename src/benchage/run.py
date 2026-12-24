@@ -144,7 +144,8 @@ def main():
         for model, scenario, agent in calls:
             print(f"{agent:12s} {model:24s} {scenario} x{entry['repeat']}")
     else:
-        out = RECORDS / time.strftime("%Y-%m-%dT%H%M%S")
+        now = time.time()
+        out = RECORDS / (time.strftime("%Y-%m-%dT%H%M%S", time.localtime(now)) + f"{int(now * 1000) % 1000:03d}")
         results, pending = {}, {}
         for model, scenario, agent in calls:
             result = call(out, model, scenario, agent, entry["repeat"], 0)
