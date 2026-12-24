@@ -99,6 +99,12 @@ def session(agent="olit"):
     return ["node", str(path)]
 
 
+def session_env(agent="olit"):
+    """What a built agent's process needs beyond the caller's environment: the checkout's packages, which code that
+    resolves them from its own file, like Pyodide's, finds only from inside the checkout."""
+    return {"NODE_PATH": str(root(agent) / "node_modules")} if replacing() else {}
+
+
 @functools.lru_cache(maxsize=None)
 def describe(agent="olit"):
     """What the agent publishes about itself."""

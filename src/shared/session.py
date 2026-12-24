@@ -52,7 +52,7 @@ class Session:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             limit=LINE_LIMIT,
-            env=self.env,
+            env={**(os.environ if self.env is None else self.env), **subject.session_env()},
             start_new_session=True,
         )
         self._drain = asyncio.create_task(self._keep_stderr())
