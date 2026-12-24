@@ -92,7 +92,7 @@ def built(source, beside=None, design=None):
     suffix = f"-{hashlib.sha256(given.encode()).hexdigest()[:8]}" if given else ""
     out = BUILT / f"{source.parent.name}-{source.stem}{suffix}.mjs"
     placed = [str(subject.root() / beside)] if beside else []
-    env = {**os.environ, **({"BENCH_DESIGN": given} if given else {})}
+    env = {**os.environ, **({"BUNDLE_DESIGN": given} if given else {})}
     subprocess.run(["node", str(BUNDLER), str(subject.root()), str(source), str(out), *placed], check=True, env=env)
     return out
 

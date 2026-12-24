@@ -36,7 +36,7 @@ await build({
     publicDir: false,
     logLevel: "error",
     plugins: [copied],
-    define: { __DESIGN__: process.env.BENCH_DESIGN ?? "undefined" },
+    define: { __DESIGN__: process.env.BUNDLE_DESIGN ?? "undefined" },
     build: {
         ssr: placed,
         outDir: dirname(out),
