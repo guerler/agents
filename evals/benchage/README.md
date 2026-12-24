@@ -1,8 +1,10 @@
 # BenchAge
 
-Does another agent do better than Olit's on the same tasks? BenchAge runs Olit and agents from
+What does each part of an agent contribute? BenchAge runs Olit and agents from
 [`variants/agents/`](../../variants/agents/README.md) on the same scenarios, models and checkout, and compares them
-in a report.
+in a report. Olit as it ships is the reference every set compares with, and `minimal` is the reference loop. A
+variant changes one part and keeps the rest: its context (prompt and the hints added to results), its operations,
+its orchestration (the loop and what guards, recovers or follows up), or its runtime.
 
 Each scenario is a Scenario Evals scenario, run and graded by `src/scenarios/run.py` as it is. BenchAge decides the
 order: per model and scenario, Olit and each agent take a turn, and the order rotates from one scenario to the next,
@@ -25,3 +27,17 @@ Live runs need `GALAXY_URL` and `GALAXY_API_KEY`, as Scenario Evals do. Raw outp
 `sets.json` names each comparison: `scenarios` (exact scenario names), `models`, `repeat`, `agents` (names in
 `variants/agents/agents.json`, compared with Olit) and `report` (the definition it writes to). A set is refused when
 it names a scenario, model or agent this repository lacks.
+
+## Kinds of set
+
+- Targeted: a handful of scenarios chosen from traces where the part under test acts, one model, a few repeats.
+  Answers one question in minutes.
+- Exploratory: a broader set, one repeat, to see where differences appear at all. Its findings are preliminary.
+- Confirmation: more repeats or more models, for a finding a smaller set already showed.
+
+Capability sets ask for a task to be done (`visualizations-10`, `broad-8`). Mechanics sets need scenarios built to
+trigger the mechanism they test, such as recovering from a failed upload or resuming a closed session, and compare
+only agents that have it.
+
+Each run records its model requests, tool calls, tokens and active seconds, and a run that reaches its step or time
+budget counts as a budget failure apart from wrong answers.
