@@ -54,7 +54,7 @@ def manifest(argv, galaxy, models, scenarios, arms, started, finished=True):
         "command": [os.path.basename(sys.executable), *argv],
         "harness": {"repository": "agents", **_git(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))},
         "agent": {
-            "name": described.get("agent"),
+            "name": subject.replacing() or described.get("agent"),
             **_git(subject.root()),
             "description": _digest(described),
             "tools": sorted(described.get("tools") or {}),
