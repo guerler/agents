@@ -22,6 +22,16 @@ python3 src/report/build.py evals/reports/agent-variants.json
 
 Live runs need `GALAXY_URL` and `GALAXY_API_KEY`, as Scenario Evals do. Raw output goes to `records/benchage/`.
 
+## Reuse
+
+Runs accumulate. Before a set runs, BenchAge asks the scenario runner what each call would run under
+(`run.py --configuration`) and counts the earlier runs in `records/benchage/` with the same configuration towards the
+set's repeats. Only the missing runs run. A snapshot lists every run it pools, each with the result it came from and
+when that started. Runs pool when they agree on the agent's name, commit and description (prompt and tools), its
+environment, the model, Galaxy's address and version, the arms, the scenario as declared, and this repository's
+runner, grading, session, agents, operations, models and fixtures as committed. A run from a checkout with changes
+pools with nothing.
+
 ## Sets
 
 `sets.json` names each comparison: `scenarios` (exact scenario names), `models`, `repeat`, `agents` (names in
