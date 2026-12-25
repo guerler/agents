@@ -9,10 +9,11 @@
   "agents": {
     "sets": [
       {
-        "baseline": "2026-12-25T103949206-js2-gpt-oss-120b",
+        "baseline": "2026-12-25T114847731-js2-gpt-oss-120b",
         "runs": [
-          "2026-12-25T103949206-minimal-js2-gpt-oss-120b",
-          "2026-12-25T103949206-olit-0.0.20-js2-gpt-oss-120b"
+          "2026-12-25T114847731-minimal-js2-gpt-oss-120b",
+          "2026-12-25T114847731-minimal+composition-js2-gpt-oss-120b",
+          "2026-12-25T114847731-olit-0.0.20-js2-gpt-oss-120b"
         ]
       }
     ]
@@ -21,7 +22,7 @@
     "aggregate": "best-of",
     "models": {
       "js2-gpt-oss-120b": [
-        "2026-12-25T103949206-js2-gpt-oss-120b"
+        "2026-12-25T114847731-js2-gpt-oss-120b"
       ]
     }
   }
