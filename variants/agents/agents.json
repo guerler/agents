@@ -2,6 +2,10 @@
   "minimal": {
     "session": "minimal/session.ts"
   },
+  "minimal+composition": {
+    "session": "minimal/session.ts",
+    "design": {"tools": ["run_python", "upload_file"]}
+  },
   "minimal+visualizations": {
     "session": "minimal/session.ts",
     "design": {"prompt": ["visualizations"]}

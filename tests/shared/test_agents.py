@@ -105,3 +105,14 @@ def test_an_agent_with_an_overlay_builds_with_its_own_modules(monkeypatch):
     assert described["record"]["resume_tool"] == "notebook_resume"
     assert "notebook_resume" in described["tools"]
     assert "save_visualization" in described["tools"]
+
+
+def test_a_design_adds_named_tools_to_the_minimal_agent(monkeypatch):
+    monkeypatch.setenv(subject.AGENT_ENV, "minimal+composition")
+    subject.describe.cache_clear()
+    try:
+        tools = subject.describe()["tools"]
+    finally:
+        subject.describe.cache_clear()
+    assert tools["run_python"]["capability"] == "local"
+    assert tools["upload_file"]["capability"] == "write"

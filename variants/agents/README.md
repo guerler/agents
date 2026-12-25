@@ -18,11 +18,14 @@ OLIT_EVAL_AGENT=minimal python3 src/scenarios/run.py viz- --model js2-gpt-oss-12
 |---|---|
 | `minimal` | pi-agent-core's loop with the Galaxy operations of Olit's checkout (galaxy-ops, core's and Olit's own), Olit's model connection and a short prompt. No record, guards, skills, `run_python`, follow-ups or restarts. |
 | `minimal+visualizations` | `minimal` with Olit's paragraph on visualizations in its prompt (`VISUALIZATION_TERM` in `olit/src/agent/prompt.ts`): they are not tools, and `list_visualizations` opens them. |
+| `minimal+composition` | `minimal` with core's `run_python` and `upload_file`. |
 | `olit-without-terms` | Olit with the terms section left out of its prompt, which holds the paragraph on visualizations. |
 | `olit-without-catalog-hint` | Olit without the hint it adds to a tool search that names a visualization. |
 | `olit-without-routing` | Olit without both. |
-| `olit-0.0.20` | Olit's own agent of 0.0.20, before it ran Orbit's brain, on the current checkout and Olit's current flavor (see [its README](olit-0.0.20/README.md)). |
+| `olit-0.0.20` | Olit 0.0.20's agent on the current checkout and flavor (see [its README](olit-0.0.20/README.md)). |
 
-`minimal/session.ts` takes `prompt`, a list of sections from Olit's prompt added after its own: `visualizations`.
+`minimal/session.ts` takes `prompt`, a list of sections from Olit's prompt added after its own: `visualizations`,
+and `tools`, core tools added to its operations: `run_python`, `download_dataset`, `upload_file`,
+`recommend_biocontainer`.
 `olit/session.ts` runs Olit's own flavor and takes `without`, the layers it leaves out: `terms`, `catalog-hint` and
 `placed-hint`.

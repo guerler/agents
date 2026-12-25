@@ -14,8 +14,13 @@ import {
 
 import { OLIT_OPERATIONS } from "../../../olit/src/agent/operations";
 import { VISUALIZATION_TERM } from "../../../olit/src/agent/prompt";
+import { galaxyTools } from "./galaxy-extras";
+import { connectGalaxy, connectWeb } from "./galaxy";
 import { connect } from "./model";
 import { LOCAL_OPERATIONS } from "./operations";
+import { pythonTool } from "./python";
+import { nodePython } from "./python-node";
+import { Outcome, rendered, type AgentTool as OwnTool, type Context } from "./tool";
 import { PROVIDERS, resolve, type LlmConfig } from "./providers";
 
 interface Config extends LlmConfig {
@@ -34,7 +39,7 @@ const RESULT_CHARACTERS = 100_000;
 const RETRIES = 3;
 const TRANSIENT = /^(429|5\d\d)\b|fetch failed|ECONNRESET|ETIMEDOUT|socket hang up/i;
 
-type Design = { name: string; prompt?: string[] };
+type Design = { name: string; prompt?: string[]; tools?: string[] };
 
 declare const __DESIGN__: Design;
 
@@ -43,6 +48,16 @@ const SECTIONS: Record<string, string> = { visualizations: VISUALIZATION_TERM };
 for (const section of __DESIGN__.prompt ?? []) {
   if (!(section in SECTIONS)) {
     throw new Error(`a design's prompt sections are among ${Object.keys(SECTIONS).join(", ")}`);
+  }
+}
+
+const OWN: OwnTool[] = [pythonTool(), ...galaxyTools()].filter((t) =>
+  (__DESIGN__.tools ?? []).includes(t.name),
+);
+
+for (const name of __DESIGN__.tools ?? []) {
+  if (!OWN.some((t) => t.name === name)) {
+    throw new Error(`a design's tools are among run_python, ${galaxyTools().map((t) => t.name).join(", ")}`);
   }
 }
 
@@ -124,6 +139,34 @@ function tool(op: AnyOperation, config: Config): AgentTool<any> {
   };
 }
 
+function own(t: OwnTool, ctx: Context): AgentTool<any> {
+  return {
+    name: t.name,
+    label: t.name,
+    description: t.description,
+    parameters: t.parameters as never,
+    async execute(_id, params) {
+      const value = await t.run(params ?? {}, ctx);
+      const text = value instanceof Outcome ? value.text : rendered({ data: value });
+      return { content: [{ type: "text", text }], details: {} };
+    },
+  };
+}
+
+function ownTools(config: Config): AgentTool<any>[] {
+  const granted = new Set(config.capabilities ?? ["read", "write", "local"]);
+  const withheld = new Set(config.withhold_tools ?? []);
+  const offered = OWN.filter((t) => granted.has(t.capability ?? "read") && !withheld.has(t.name));
+  if (!offered.length) return [];
+  const ctx: Context = {
+    galaxy: connectGalaxy({ root: config.galaxy_root.replace(/\/$/, ""), key: config.galaxy_key }),
+    web: connectWeb(),
+    python: nodePython(),
+    artifacts: { prior: [], produced: [] },
+  };
+  return offered.map((t) => own(t, ctx));
+}
+
 function prompt(config: Config) {
   const lines = [
     "You are an assistant for a user of Galaxy, the data analysis platform. Use the tools to answer the user's " +
@@ -169,7 +212,7 @@ class Session {
       initialState: {
         systemPrompt: prompt(config),
         model,
-        tools: offered(config).map((op) => tool(op, config)),
+        tools: [...offered(config).map((op) => tool(op, config)), ...ownTools(config)],
         messages: [],
       },
       toolExecution: "sequential",
@@ -240,15 +283,22 @@ function describe() {
   return {
     schema: 1,
     agent: __DESIGN__.name,
-    tools: Object.fromEntries(
-      OPERATIONS.map((op) => [
+    tools: Object.fromEntries([
+      ...OPERATIONS.map((op) => [
         op.name,
         {
           capability: capability(op),
           params: Object.keys(op.input).map(snake),
         },
       ]),
-    ),
+      ...OWN.map((t) => [
+        t.name,
+        {
+          capability: t.capability ?? "read",
+          params: Object.keys((t.parameters as { properties?: object }).properties ?? {}),
+        },
+      ]),
+    ]),
     policy: { loop: { max_steps: MAX_STEPS, tool_execution: "sequential" } },
     providers: Object.fromEntries(
       PROVIDERS.map((p) => [p.id, { base_url: p.baseUrl ?? null, auth_env: p.authEnv ?? null }]),
