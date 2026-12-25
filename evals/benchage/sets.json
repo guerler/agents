@@ -54,7 +54,7 @@
     ],
     "models": ["js2-gpt-oss-120b"],
     "repeat": 2,
-    "agents": ["minimal", "olit-0.0.20"],
+    "agents": ["minimal", "minimal+composition", "olit-0.0.20"],
     "report": "agent-variants-broad"
   }
 }
