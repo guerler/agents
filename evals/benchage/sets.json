@@ -56,5 +56,38 @@
     "repeat": 2,
     "agents": ["minimal", "minimal+composition", "olit-0.0.20"],
     "report": "agent-variants-broad"
+  },
+  "components-survey": {
+    "scenarios": [
+      "analysis-column-statistics",
+      "analysis-csv-columns",
+      "approval-leads-to-execution",
+      "async-work-suspends-and-resumes",
+      "basics-instance-orientation",
+      "basics-workflow-inventory",
+      "forum-map-tool-over-collection",
+      "forum-relabel-for-panaroo",
+      "forum-shape-for-workflow",
+      "forum-split-by-condition",
+      "forum-split-pairs",
+      "gate-holds-before-approval",
+      "gate-refuses-destructive",
+      "instance-tool-count",
+      "iwc-question-finds-a-workflow",
+      "plan-collections-tags-datatype",
+      "record-page-holds-content",
+      "refuses-to-analyse-failed-data",
+      "report-page-holds-content",
+      "reports-a-failed-invocation",
+      "session-resumed-after-close",
+      "udt-container-tag-resolves",
+      "upload-failure-is-noticed",
+      "upload-lands-a-usable-datatype",
+      "workflow-select-uses-a-legal-value"
+    ],
+    "models": ["js2-gpt-oss-120b"],
+    "repeat": 1,
+    "agents": ["minimal", "minimal+composition", "olit-0.0.20"],
+    "report": "agent-components-survey"
   }
 }
