@@ -116,3 +116,14 @@ def test_a_design_adds_named_tools_to_the_minimal_agent(monkeypatch):
         subject.describe.cache_clear()
     assert tools["run_python"]["capability"] == "local"
     assert tools["upload_file"]["capability"] == "write"
+
+
+def test_a_withholding_design_leaves_tools_out_of_olit(monkeypatch):
+    monkeypatch.setenv(subject.AGENT_ENV, "olit-subset")
+    subject.describe.cache_clear()
+    try:
+        tools = subject.describe()["tools"]
+    finally:
+        subject.describe.cache_clear()
+    assert "loom_propose" not in tools
+    assert "run_tool" in tools

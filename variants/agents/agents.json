@@ -6,6 +6,10 @@
     "session": "minimal/session.ts",
     "design": {"tools": ["run_python", "upload_file"]}
   },
+  "minimal+data": {
+    "session": "minimal/session.ts",
+    "design": {"tools": ["run_python", "upload_file", "download_dataset"]}
+  },
   "minimal+visualizations": {
     "session": "minimal/session.ts",
     "design": {"prompt": ["visualizations"]}
@@ -28,5 +32,20 @@
   "olit-0.0.20": {
     "session": "olit-0.0.20/session.ts",
     "overlay": "olit-0.0.20/core"
+  },
+  "olit-subset": {
+    "session": "olit-subset/session.ts",
+    "design": {
+      "withhold": [
+        "galaxy_invocation_check_all",
+        "galaxy_invocation_check_one",
+        "galaxy_invocation_record",
+        "galaxy_job_record",
+        "galaxy_read_output",
+        "lesson_propose",
+        "lessons_search",
+        "loom_propose"
+      ]
+    }
   }
 }
