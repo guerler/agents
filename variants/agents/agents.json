@@ -47,5 +47,8 @@
         "loom_propose"
       ]
     }
+  },
+  "smolagents": {
+    "session": "smolagents/session.ts"
   }
 }
