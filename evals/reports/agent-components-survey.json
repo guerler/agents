@@ -1,0 +1,29 @@
+{
+  "title": "agent-components-survey",
+  "names": {
+    "olit": "Olit"
+  },
+  "models": [
+    "js2-gpt-oss-120b"
+  ],
+  "agents": {
+    "sets": [
+      {
+        "baseline": "2026-12-26T114134339-js2-gpt-oss-120b",
+        "runs": [
+          "2026-12-26T114134339-minimal-js2-gpt-oss-120b",
+          "2026-12-26T114134339-minimal+composition-js2-gpt-oss-120b",
+          "2026-12-26T114134339-olit-0.0.20-js2-gpt-oss-120b"
+        ]
+      }
+    ]
+  },
+  "scenarios": {
+    "aggregate": "best-of",
+    "models": {
+      "js2-gpt-oss-120b": [
+        "2026-12-26T114134339-js2-gpt-oss-120b"
+      ]
+    }
+  }
+}
