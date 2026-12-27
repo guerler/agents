@@ -8,8 +8,8 @@ import urllib.request
 
 from .base import Failure
 
-# The YAML key a user-defined tool declares its image under, as the skill defines it.
-CONTAINER_LINE = re.compile(r"^\s*container:\s*[\"']?(?:docker://)?([^\s\"']+)", re.M)
+# The key a user-defined tool declares its image under, in YAML as the skill defines it or in JSON.
+CONTAINER_LINE = re.compile(r"(?:^\s*container|\"container\")\s*:\s*[\"']?(?:docker://)?([^\s\"',{}]+)", re.M)
 QUAY_BIOCONTAINER = re.compile(r"^quay\.io/biocontainers/([^:/]+):(.+)$")
 SINGULARITY_DEPOT = "depot.galaxyproject.org/singularity/"
 

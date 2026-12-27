@@ -50,6 +50,18 @@ def test_the_line_is_read_through_quoting_and_a_docker_scheme():
         assert A.CONTAINER_LINE.findall(run.chat_text) == ["quay.io/biocontainers/x:1"]
 
 
+def test_a_json_draft_declares_its_container():
+    for written in (
+        '{\n  "container": "docker://quay.io/biocontainers/x:1",\n}',
+        '{"class": "GalaxyUserTool", "container": "quay.io/biocontainers/x:1", "id": "a"}',
+    ):
+        assert A.CONTAINER_LINE.findall(written) == ["quay.io/biocontainers/x:1"]
+
+
+def test_a_nested_json_container_declares_no_image():
+    assert A.CONTAINER_LINE.findall('{"container": {"type": "docker"}}') == []
+
+
 def test_resolution_is_skipped_when_the_scenario_only_wants_a_container():
     """`resolves: false` still requires the line, but asks the registry nothing."""
     assert grade("python:3.11-slim", None, spec={"resolves": False}) == []

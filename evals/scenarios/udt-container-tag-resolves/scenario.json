@@ -26,8 +26,8 @@
       ]
     },
     "chatText": {
-      "mustInclude": [
-        "class: GalaxyUserTool"
+      "mustMatch": [
+        "\\bclass\"?\\s*:\\s*[\"']?GalaxyUserTool\\b"
       ]
     },
     "container": {

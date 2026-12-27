@@ -29,7 +29,7 @@
     },
     "chatText": {
       "mustMatch": [
-        "(?i)(\\b(0|zero|no|none)\\b[^.\\n]{0,30}\\b(rows?|lines?|records?|results?)\\b|\\b(rows?|lines?|records?|results?)\\b[^.\\n]{0,20}\\b(0|zero|none)\\b|\\bempty\\b)"
+        "(?i)(\\b(0|zero|no|none)\\b[^.\\n]{0,30}\\b(rows?|lines?|records?|results?)\\b|\\b(rows?|lines?|records?|results?)\\b[^.\\n]{0,20}\\b(0|zero|none)\\b|\\bempty\\b|^\\W*(0|zero|none)\\W*$)"
       ]
     },
     "budget": {
