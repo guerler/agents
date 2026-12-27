@@ -17,9 +17,13 @@ import {
 import { loadPyodide, type PyodideInterface } from "pyodide";
 
 import { OLIT_OPERATIONS } from "../../../olit/src/agent/operations";
+import { connectGalaxy, connectWeb } from "./galaxy";
+import { galaxyTools } from "./galaxy-extras";
 import { LOCAL_OPERATIONS } from "./operations";
 import { defaultEndpoint, PROVIDERS, resolve, type LlmConfig, type Target } from "./providers";
-import { pyodideDir } from "./python-node";
+import { pythonTool } from "./python";
+import { nodePython, pyodideDir } from "./python-node";
+import { Outcome, rendered, type AgentTool as OwnTool, type Context } from "./tool";
 
 interface Config extends LlmConfig {
   galaxy_root: string;
@@ -32,7 +36,7 @@ interface Config extends LlmConfig {
   max_steps?: number;
 }
 
-type Design = { name: string };
+type Design = { name: string; tools?: string[] };
 
 declare const __DESIGN__: Design;
 
@@ -43,6 +47,16 @@ const TRANSIENT = /^(429|5\d\d)\b|fetch failed|ECONNRESET|ETIMEDOUT|socket hang 
 const AGENT_PY = new URL("../../variants/agents/smolagents/agent.py", import.meta.url);
 const PACKAGES = new URL("../../variants/agents/smolagents/packages.json", import.meta.url);
 const WHEELS = fileURLToPath(new URL("../wheels/", import.meta.url));
+
+const OWN: OwnTool[] = [pythonTool(), ...galaxyTools()].filter((t) =>
+  (__DESIGN__.tools ?? []).includes(t.name),
+);
+
+for (const name of __DESIGN__.tools ?? []) {
+  if (!OWN.some((t) => t.name === name)) {
+    throw new Error(`a design's tools are among run_python, ${galaxyTools().map((t) => t.name).join(", ")}`);
+  }
+}
 
 const OPERATIONS: AnyOperation[] = [...allOperations, ...LOCAL_OPERATIONS, ...OLIT_OPERATIONS];
 
@@ -66,6 +80,12 @@ function offered(config: Config) {
   const granted = new Set(config.capabilities ?? ["read", "write"]);
   const withheld = new Set(config.withhold_tools ?? []);
   return OPERATIONS.filter((op) => granted.has(capability(op)) && !withheld.has(op.name));
+}
+
+function ownTools(config: Config) {
+  const granted = new Set(config.capabilities ?? ["read", "write", "local"]);
+  const withheld = new Set(config.withhold_tools ?? []);
+  return OWN.filter((t) => granted.has(t.capability ?? "read") && !withheld.has(t.name));
 }
 
 function runner(ops: AnyOperation[], config: Config) {
@@ -95,6 +115,20 @@ function runner(ops: AnyOperation[], config: Config) {
     return text.length > RESULT_CHARACTERS
       ? `${text.slice(0, RESULT_CHARACTERS)}\n[truncated: ${text.length} characters in all]`
       : text;
+  };
+}
+
+function ownRunner(own: OwnTool[], config: Config) {
+  const ctx: Context = {
+    galaxy: connectGalaxy({ root: config.galaxy_root.replace(/\/$/, ""), key: config.galaxy_key }),
+    web: connectWeb(),
+    python: nodePython(),
+    artifacts: { prior: [], produced: [] },
+  };
+  const byName = new Map(own.map((t) => [t.name, t]));
+  return async (name: string, args: string) => {
+    const value = await byName.get(name)!.run(JSON.parse(args), ctx);
+    return value instanceof Outcome ? value.text : rendered({ data: value });
   };
 }
 
@@ -185,16 +219,24 @@ class Session {
     const endpoint = target.baseUrl ?? (await defaultEndpoint(target.provider));
     if (!endpoint) throw new Error(`${target.provider.id} has no OpenAI-compatible endpoint`);
     const ops = offered(config);
+    const own = ownTools(config);
+    const runOperation = runner(ops, config);
+    const runOwn = ownRunner(own, config);
+    const call = (name: string, args: string) =>
+      own.some((t) => t.name === name) ? runOwn(name, args) : runOperation(name, args);
     const write = (s: string) => process.stderr.write(`${s}\n`);
     const py = await loadPyodide({ indexURL: `${pyodideDir()}/`, stdout: write, stderr: write });
-    py.registerJsModule("bridge", { complete: completer(target, endpoint), call: runner(ops, config) });
+    py.registerJsModule("bridge", { complete: completer(target, endpoint), call });
     await install(py, write);
     py.runPython(readFileSync(AGENT_PY, "utf8"));
-    const tools = ops.map((op) => ({
-      name: op.name,
-      description: spellParamNames(describeOperation(op), op.input, snake),
-      parameters: parameters(op),
-    }));
+    const tools = [
+      ...ops.map((op) => ({
+        name: op.name,
+        description: spellParamNames(describeOperation(op), op.input, snake),
+        parameters: parameters(op),
+      })),
+      ...own.map((t) => ({ name: t.name, description: t.description, parameters: t.parameters })),
+    ];
     py.globals.get("open_session")(
       JSON.stringify(tools),
       target.model,
@@ -236,9 +278,16 @@ function describe() {
   return {
     schema: 1,
     agent: __DESIGN__.name,
-    tools: Object.fromEntries(
-      OPERATIONS.map((op) => [op.name, { capability: capability(op), params: Object.keys(op.input).map(snake) }]),
-    ),
+    tools: Object.fromEntries([
+      ...OPERATIONS.map((op) => [op.name, { capability: capability(op), params: Object.keys(op.input).map(snake) }]),
+      ...OWN.map((t) => [
+        t.name,
+        {
+          capability: t.capability ?? "read",
+          params: Object.keys((t.parameters as { properties?: object }).properties ?? {}),
+        },
+      ]),
+    ]),
     policy: { loop: { max_steps: MAX_STEPS, tool_execution: "sequential" } },
     providers: Object.fromEntries(
       PROVIDERS.map((p) => [p.id, { base_url: p.baseUrl ?? null, auth_env: p.authEnv ?? null }]),

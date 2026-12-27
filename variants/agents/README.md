@@ -26,9 +26,10 @@ OLIT_EVAL_AGENT=minimal python3 src/scenarios/run.py viz- --model js2-gpt-oss-12
 | `olit-subset` | Olit with the tools its `withhold` design names withheld. |
 | `olit-0.0.20` | Olit 0.0.20's agent on the current checkout and flavor (see [its README](olit-0.0.20/README.md)). |
 | `smolagents` | smolagents' `ToolCallingAgent` in Pyodide, with the operations, model connection and short prompt `minimal` has. Its Python packages are pinned in `packages.json` and kept in `build/wheels/`. |
+| `smolagents+data` | `smolagents` with the tools `minimal+data` adds. |
 
 `minimal/session.ts` takes `prompt`, a list of sections from Olit's prompt added after its own: `visualizations`,
 and `tools`, core tools added to its operations: `run_python`, `download_dataset`, `upload_file`,
-`recommend_biocontainer`.
+`recommend_biocontainer`. `smolagents/session.ts` takes the same `tools`.
 `olit/session.ts` runs Olit's own flavor and takes `without`, the layers it leaves out: `terms`, `catalog-hint` and
 `placed-hint`.

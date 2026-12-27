@@ -50,5 +50,9 @@
   },
   "smolagents": {
     "session": "smolagents/session.ts"
+  },
+  "smolagents+data": {
+    "session": "smolagents/session.ts",
+    "design": {"tools": ["run_python", "upload_file", "download_dataset"]}
   }
 }

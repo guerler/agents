@@ -107,8 +107,9 @@ def test_an_agent_with_an_overlay_builds_with_its_own_modules(monkeypatch):
     assert "save_visualization" in described["tools"]
 
 
-def test_a_design_adds_named_tools_to_the_minimal_agent(monkeypatch):
-    monkeypatch.setenv(subject.AGENT_ENV, "minimal+composition")
+@pytest.mark.parametrize("agent", ["minimal+data", "smolagents+data"])
+def test_a_design_adds_named_tools(monkeypatch, agent):
+    monkeypatch.setenv(subject.AGENT_ENV, agent)
     subject.describe.cache_clear()
     try:
         tools = subject.describe()["tools"]
@@ -116,6 +117,7 @@ def test_a_design_adds_named_tools_to_the_minimal_agent(monkeypatch):
         subject.describe.cache_clear()
     assert tools["run_python"]["capability"] == "local"
     assert tools["upload_file"]["capability"] == "write"
+    assert "download_dataset" in tools
 
 
 def test_a_withholding_design_leaves_tools_out_of_olit(monkeypatch):
