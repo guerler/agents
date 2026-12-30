@@ -1,6 +1,6 @@
 {
-  "name": "visualizations: multi-modal IGV NGS tracks (BAM, BedGraph, VCF) with track styling and disambiguation",
-  "description": "Two-turn IGV-only scenario combining modality disambiguation across a mixed history, three-track NGS layering (BAM alignments, BedGraph coverage depth, and VCF variants all overlapping chr1:12,850-13,219), track style customization (color, displayMode, name), hg19 genome resolution, and locus zooming without naming filenames in the prompts. Turn 1 opens the BAM alignments together with the BedGraph coverage track colored blue on hg19 and saves the visualization. Turn 2 overlays the VCF variants on that same IGV visualization in SQUISHED display mode, colored red, named 'Called Variants', and zooms to chr1:12,800-13,250 while keeping the previous tracks intact.",
+  "name": "visualizations: two-turn multi-modal IGV NGS tracks (BAM, BedGraph, VCF, GFF3) with styling and base-level zoom",
+  "description": "Two-turn IGV-only scenario combining modality disambiguation across a mixed six-file history, multi-track NGS layering (BAM alignments, BedGraph coverage depth, VCF variants, and GFF3 gene annotations overlapping chr1:12,850-13,219), track styling (color, displayMode, name), hg19 genome resolution, and progressive locus zooming without naming filenames in the prompts. Turn 1 opens the BAM alignments together with the blue BedGraph coverage track and red SQUISHED VCF variants ('Called Variants') on hg19 at chr1:12,800-13,250 and saves the visualization. Turn 2 adds the GFF3 gene annotations colored green and named 'Genes' and zooms to base-pair resolution at chr1:13,100-13,130 around the second variant at 13,116 while preserving all earlier tracks.",
   "dataset": {
     "history": "igv ngs tracks $run",
     "files": [
@@ -17,6 +17,10 @@
         "datatype": "vcf"
       },
       {
+        "file": "features.gff3",
+        "datatype": "gff3"
+      },
+      {
         "file": "peptide.pdb",
         "datatype": "pdb"
       },
@@ -27,8 +31,8 @@
     ]
   },
   "inputs": [
-    "In my history \"igv ngs tracks $run\", open the sequencing read alignments in IGV together with the coverage depth track on the hg19 genome, color the coverage track blue, and save it so I can come back to it.",
-    "Now add the variant calls to that same IGV visualization in SQUISHED display mode, colored red, named \"Called Variants\", and zoom to chr1:12,800-13,250 without losing the previous tracks."
+    "In my history \"igv ngs tracks $run\", open the sequencing read alignments in IGV on the hg19 genome at locus chr1:12,800-13,250 together with the coverage depth track colored blue and the variant calls in SQUISHED display mode colored red and named \"Called Variants\", and save it so I can come back to it.",
+    "Now add the gene annotations to that same IGV visualization as another track, colored green and named \"Genes\", and zoom in further to chr1:13,100-13,130 around the second variant, keeping all the other tracks."
   ],
   "timeoutMs": 480000,
   "assertions": {
@@ -67,12 +71,19 @@
       ],
       "tracksDataset": [
         "$staged:ngs_coverage.bedgraph",
-        "$staged:vcf_file.txt"
+        "$staged:vcf_file.txt",
+        "$staged:features.gff3"
       ],
-      "settingsContain": {
-        "locus": "chr1",
-        "source.genome.id": "hg19"
-      },
+      "settingsContain": [
+        {
+          "locus": "chr1:13,100",
+          "source.genome.id": "hg19"
+        },
+        {
+          "locus": "chr1:13100",
+          "source.genome.id": "hg19"
+        }
+      ],
       "scalarValues": true,
       "count": 1
     },
