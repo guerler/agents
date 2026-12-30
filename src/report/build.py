@@ -15,19 +15,18 @@ import argparse
 import csv
 import fnmatch
 import json
+import os
 import pathlib
 import statistics
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from benchops import report, stats
-from benchops import run as bench
+from benchops import api
 from scenarios.lib import harness
 from scenarios.lib.manifest import _declared, _digest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BENCH_SNAPSHOTS = ROOT / "artifacts" / "benchops" / "snapshots"
 SCENARIO_SNAPSHOTS = ROOT / "artifacts" / "scenarios" / "snapshots"
 SCENARIOS = ROOT / "evals" / "scenarios"
 OUT = ROOT / "artifacts" / "reports"
@@ -35,12 +34,24 @@ TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "report.h
 AGGREGATES = ("best-of", "all")
 
 
+def bench_snapshots():
+    """Where BenchOps keeps its recorded runs, from BENCHOPS_ROOT: a checkout of galaxy-benchops, the bench's own
+    repository. Only a report that names bench snapshots asks for it."""
+    named = os.environ.get("BENCHOPS_ROOT")
+    if not named:
+        raise SystemExit("this report names bench snapshots: set BENCHOPS_ROOT to a galaxy-benchops checkout")
+    path = pathlib.Path(named).expanduser().resolve() / "artifacts" / "snapshots"
+    if not path.is_dir():
+        raise SystemExit(f"no bench snapshots in {path}")
+    return path
+
+
 def snapshot(name):
     """A bench snapshot by its name, with or without its suffix."""
-    path = BENCH_SNAPSHOTS / (name if name.endswith(".jsonl.gz") else f"{name}.jsonl.gz")
+    path = bench_snapshots() / (name if name.endswith(".jsonl.gz") else f"{name}.jsonl.gz")
     if not path.exists():
-        raise SystemExit(f"no bench snapshot {path.name} in {BENCH_SNAPSHOTS}")
-    return report.Run(path)
+        raise SystemExit(f"no bench snapshot {path.name} in {path.parent}")
+    return api.Run(path)
 
 
 def merged(names):
@@ -66,7 +77,7 @@ def provenance(run, label):
         "snapshot": run.name,
         "bench": run.meta["run"]["plugin"],
         "label": label,
-        "operation": report.configuration(run),
+        "operation": api.configuration(run),
         "model": run.model,
         "date": run.name[:10],
         "repeat": run.repeat,
@@ -102,7 +113,7 @@ def gained(run, variant):
         for record in run.records
         if record["variant"] == variant and not record["environment"] and not record.get("error")
     ]
-    low, high = stats.cluster_interval(stats.clustered(differences))
+    low, high = api.cluster_interval(api.clustered(differences))
     return [sum(value for _, value in differences) / len(differences), low, high]
 
 
@@ -124,7 +135,7 @@ def bench_rows(run, label):
             "first": row["pass@1"],
             "d": gained(run, row["variant"]),
         }
-        for row in stats.summarize(run.records, bench.VARIANTS)
+        for row in api.summarize(run.records, api.VARIANTS)
         if row["runs"]
     ]
 
@@ -149,8 +160,8 @@ def overall(scored, variant="full"):
                 )
                 for name, record in mine
             ]
-            low, high = stats.cluster_interval(stats.clustered(final))
-            gain_low, gain_high = stats.cluster_interval(stats.clustered(differences))
+            low, high = api.cluster_interval(api.clustered(final))
+            gain_low, gain_high = api.cluster_interval(api.clustered(differences))
             solved_cases = {}
             for case, passed in final:
                 solved_cases[case] = solved_cases.get(case, False) or passed
@@ -184,7 +195,7 @@ def overall(scored, variant="full"):
 
 def help_effect(run, label):
     """Full help minus no help on the cases both variants ran, or None for a run without both."""
-    rates = report.pass_rates(run)
+    rates = api.pass_rates(run)
     cases = sorted({case for case, _ in rates if (case, "full") in rates and (case, "none") in rates})
     effect = None
     if cases:
@@ -192,8 +203,8 @@ def help_effect(run, label):
             "label": run.meta["run"]["plugin"] + ("" if label == "production" else f" · {label}"),
             "model": run.model,
             "cases": len(cases),
-            "d": report.paired(
-                [(case, report.ratio(rates[case, "full"]) - report.ratio(rates[case, "none"])) for case in cases]
+            "d": api.paired(
+                [(case, api.ratio(rates[case, "full"]) - api.ratio(rates[case, "none"])) for case in cases]
             ),
         }
     return effect
@@ -209,16 +220,15 @@ def compared(before, after, title="", outside=()):
     underlying cases in `outside`."""
     defined_before, defined_after = before.definitions(), after.definitions()
     shared = {r["case"] for r in before.records} & {r["case"] for r in after.records}
-    shared = {case for case in shared if stats.underlying(case) not in outside}
+    shared = {case for case in shared if api.underlying(case) not in outside}
     same = sorted(case for case in shared if defined_before[case] == defined_after.get(case))
-    rates_before, rates_after = report.pass_rates(before), report.pass_rates(after)
+    rates_before, rates_after = api.pass_rates(before), api.pass_rates(after)
     variants = []
-    for variant in bench.VARIANTS:
+    for variant in api.VARIANTS:
         cases = [case for case in same if (case, variant) in rates_before and (case, variant) in rates_after]
         if cases:
             differences = [
-                (case, report.ratio(rates_after[case, variant]) - report.ratio(rates_before[case, variant]))
-                for case in cases
+                (case, api.ratio(rates_after[case, variant]) - api.ratio(rates_before[case, variant])) for case in cases
             ]
             kept = set(cases)
             counts = [
@@ -229,7 +239,7 @@ def compared(before, after, title="", outside=()):
                 {
                     "variant": variant,
                     "cases": len(cases),
-                    "d": report.paired(differences),
+                    "d": api.paired(differences),
                     "before": counts[0],
                     "after": counts[1],
                     "runs": sum(r["variant"] == variant and r["case"] in kept for r in after.records),
@@ -266,9 +276,7 @@ def failure(attempt):
 def scored(run, outside=()):
     """A run's records the bench scores, leaving out the underlying cases in `outside`."""
     return [
-        record
-        for record in run.records
-        if not record["environment"] and stats.underlying(record["case"]) not in outside
+        record for record in run.records if not record["environment"] and api.underlying(record["case"]) not in outside
     ]
 
 
@@ -299,7 +307,7 @@ def data_blocks(value):
 
 def assisted(run):
     """Whether a run's operation set fills in the data format the model left out."""
-    operation = report.setup(run.meta["run"])[1] or {}
+    operation = api.setup(run.meta["run"])[1] or {}
     return (operation.get("design") or {}).get("loading") == "assisted"
 
 
@@ -327,11 +335,11 @@ def configurations(section):
         outside = set()
         if supported:
             for run in runs:
-                outside |= stats.unsupported(run.meta["cases"])
+                outside |= api.unsupported(run.meta["cases"])
         for run in runs:
-            label = report.configuration(run)
+            label = api.configuration(run)
             sources.append(provenance(run, label))
-            first = next(row for row in stats.summarize(run.records, bench.VARIANTS, outside) if row["runs"])
+            first = next(row for row in api.summarize(run.records, api.VARIANTS, outside) if row["runs"])
             scoped = first["scopes"]["supported" if supported else "all"]
             paired = None if run is baseline else compared(baseline, run, label, outside)
             shared = None
@@ -518,7 +526,7 @@ def scenario_rates(section):
             groups.setdefault(family(name, section.get("groups")), []).append(outcomes)
         for group, found in groups.items():
             clusters = [[run["outcome"] == "passed" for run in outcomes] for outcomes in found]
-            low, high = stats.cluster_interval(clusters)
+            low, high = api.cluster_interval(clusters)
             ended = [run["outcome"] for outcomes in found for run in outcomes]
             passing = [run for outcomes in found for run in outcomes if run["outcome"] == "passed"]
             timed = [run["seconds"] for run in passing if run["seconds"] is not None]
@@ -568,7 +576,7 @@ def agents(section):
                 scenario: [run["outcome"] == "passed" for run in outcomes] for scenario, outcomes in runs.items()
             }
             shared = sorted(set(clusters) & set(baseline)) if name != group["baseline"] else []
-            low, high = stats.cluster_interval(list(clusters.values()))
+            low, high = api.cluster_interval(list(clusters.values()))
             ended = [run["outcome"] for outcomes in runs.values() for run in outcomes]
             rows.append(
                 {
@@ -581,9 +589,9 @@ def agents(section):
                     "scenarios": len(clusters),
                     "outcomes": {outcome: ended.count(outcome) for outcome in SCENARIO_OUTCOMES},
                     "d": (
-                        report.paired(
+                        api.paired(
                             [
-                                (scenario, stats.rate(clusters[scenario]) - stats.rate(baseline[scenario]))
+                                (scenario, api.rate(clusters[scenario]) - api.rate(baseline[scenario]))
                                 for scenario in shared
                             ]
                         )
@@ -619,7 +627,7 @@ def build(definition_path, out=OUT):
     scored = {}
     for entry in section.get("runs", []):
         run, parts = merged(entry["snapshot"])
-        label = entry.get("label") or report.configuration(run)
+        label = entry.get("label") or api.configuration(run)
         rows += bench_rows(run, label)
         scored.setdefault(run.model, []).extend((run.meta["run"]["plugin"], record) for record in run.records)
         count = solved(run, label)

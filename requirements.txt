@@ -1,0 +1,3 @@
+# BenchOps is its own project. The combined report reads its recorded runs through the public
+# interface of this pinned release, and BENCHOPS_ROOT says where the runs themselves are.
+galaxy-benchops @ git+https://github.com/mertydn/galaxy-benchops@1129f08de61cd9d4ff2ce0e6d56246999f0aceaa

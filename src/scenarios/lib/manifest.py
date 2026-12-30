@@ -18,7 +18,7 @@ KNOBS = ("OLIT_EVAL_AGENT", "OLIT_EVAL_CAPABILITIES", "OLIT_EVAL_MAX_STEPS", "OL
 
 # What a verdict depends on in this repository besides the scenario: runner and grading, session and build, agents and
 # operations, models and fixtures.
-CODE = ("src/scenarios", "src/shared", "variants", "models.json", "evals/fixtures")
+CODE = ("src/scenarios", "src/shared", "variants/agents", "models.json", "evals/fixtures")
 
 HARNESS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 

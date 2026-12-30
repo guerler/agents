@@ -19,7 +19,6 @@ export GALAXY_URL=... GALAXY_API_KEY=...
 
 python3 src/scenarios/run.py         # behavioural scenarios against a real model and Galaxy
 python3 src/scenarios/falsify.py     # break the agent on purpose; an eval that still passes is not measuring
-python3 src/benchops/run.py             # offline: can a model fill a plugin's inputs from its declaration (evals/benchops)
 python3 src/benchage/run.py <set>    # Olit and agents from variants/agents/ in turn on the same scenarios (evals/benchage)
 ```
 
@@ -41,11 +40,13 @@ the harness drives. Falsification is the exception: it edits the agent's source 
 
 ## Layout
 
-Two independent evaluations share the model registry and the description of the agent under test. BenchAge
-compares agents on the first: it runs Scenario Evals with each agent in turn.
+This repo evaluates agents on scenarios. BenchAge compares agents on them: it runs the scenario suite with each
+agent in turn. BenchOps, the offline component bench, is its own project,
+[galaxy-benchops](https://github.com/mertydn/galaxy-benchops). `src/report/` reads its recorded runs through the
+public interface of the release pinned in `requirements.txt`.
 
-`src` is the one import root: code imports `shared`, `scenarios`, `benchops` and `benchage` as packages. Each
-command-line script puts `src` on the path in its first lines; pytest does the same through `pyproject.toml`.
+`src` is the one import root: code imports `shared`, `scenarios` and `benchage` as packages. Each command-line
+script puts `src` on the path in its first lines; pytest does the same through `pyproject.toml`.
 
 ```
 src/
@@ -59,33 +60,28 @@ src/
                      Galaxy waits, watched runs)
     claims/          scripts that check a grading assertion detects its condition, by hand on a live Galaxy
     floors/          a scenario's known-good route with a scripted model, by hand on a live Galaxy
-  benchops/        the offline BenchOps: the engine (run.py, report.py, grading.py), the bench's Galaxy
-                   (galaxy_api.mjs, galaxy.py) and the agent adapter (olit/)
   benchage/        run.py: BenchAge, Olit and agents from variants/agents/ in turn on the scenarios of a set
-  report/          build.py: a report page from a definition in evals/reports/, the bench and scenario snapshots it names;
-                   figures.py: one SVG per chart of that page
-  templates/       the HTML pages the scripts fill in: report.html for src/report/, bench.html for
-                   src/benchops/report.py --chart
+  report/          build.py: a report page from a definition in evals/reports/, the bench and scenario snapshots it
+                   names; figures.py: one SVG per chart of that page. A definition that names bench snapshots
+                   needs BENCHOPS_ROOT, a galaxy-benchops checkout, for the recorded runs
+  templates/       report.html, the page src/report/ fills in
   shared/          used by both: config.py (models and providers), description.py (an agent's published
                    surface), subject.py (which checkout is under test), session.py, scripted.py and entries.py
                    (driving an agent session, a scripted model, reading its entries), bundle.mjs (code built
                    against the checkout)
-models.json        the models both evaluations run
-variants/          what an evaluation runs in place of a part of Olit
+models.json        the models an evaluation runs
+variants/
   agents/          agents the scenarios run in place of Olit's session, one folder each
-  operations/      operation sets BenchOps runs in place of Olit's operations
 evals/
   scenarios/       the scenario corpus and its README
   fixtures/        datasets, workflows and tool tests the scenarios stage
-  benchops/        the BenchOps cases, guards, pinned XMLs and datasets; vega/ for Vega-Lite charts
   benchage/        sets.json, the BenchAge comparisons: scenarios, models, repeats, agents and report
   reports/         report definitions: the snapshots, comparisons and scenarios each report shows
 artifacts/         what the scripts produce, committed
   scenarios/       snapshots/ and charts/ of the scenario suite
-  benchops/        snapshots/, BenchOps snapshots, one per run, and charts/
   reports/         the pages, tables and figures src/report/ writes
-tests/             scenarios/, benchops/, benchage/, report/ and shared/, mirroring src/
-records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos), benchops/ and
+tests/             scenarios/, benchage/, report/ and shared/, mirroring src/
+records/           local only, never committed: scenarios/ (raw suite output, model traffic, videos) and
                    benchage/
 archives/          local only, never committed: outdated runs and cases kept for lookup
 ```
