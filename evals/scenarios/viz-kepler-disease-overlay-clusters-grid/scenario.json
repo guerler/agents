@@ -1,0 +1,88 @@
+{
+  "name": "visualizations: multi-turn Kepler.gl overlay, clusters, and 3D grid disparities",
+  "description": "Three-turn Kepler.gl scenario on the 195-city CDC PLACES 2025 extract, updating one saved visualization (count: 1) across three distinct visual forms and basemaps. Turn 1 builds a two-layer overlay on Dark Matter with hypertension-colored city points on top of a semi-transparent Global Warming COPD density heatmap and custom tooltip fields. Turn 2 replaces both layers with regional clusters (75 px radius) colored by maximum depression prevalence on the light-to-dark YlOrRd palette over a light Positron basemap. Turn 3 switches to an 80 km 3D square grid on Voyager with summed population heights, standard deviation of stroke prevalence on the PuOr diverging palette, height scale 75, and a 45 degree tilted view focused on the U.S. East Coast.",
+  "dataset": {
+    "file": "cdc_places_cities_2025.geocsv",
+    "history": "kepler disease overlay $run",
+    "datatype": "geocsv"
+  },
+  "inputs": [
+    "In my history \"kepler disease overlay $run\", create a two-layer Kepler.gl map of the city disease dataset on the Dark Matter base map: put a point layer first on top named \"Cities\" colored by hypertension prevalence with the YlOrRd palette and point radius 6, and a second heatmap layer underneath named \"COPD Density\" weighted by COPD prevalence with radius 45, opacity 0.65, and the Global Warming palette. Show the city name, state abbreviation, COPD prevalence, and hypertension prevalence in the tooltip, and save it so I can come back to it.",
+    "Update that same Kepler.gl visualization to replace the two layers with a single cluster layer named \"Peak Depression Clusters\" using a cluster radius of 75, colored by the maximum depression prevalence in each cluster with the YlOrRd palette so higher depression appears darker red, and switch the base map to Positron.",
+    "Update that same visualization to highlight local disparities in stroke prevalence: replace the cluster layer with an 80 km 3D square grid named \"Stroke Disparity Grid\" using total population summed per cell for column height, the standard deviation of stroke prevalence for color with the PuOr diverging palette, and a 3D height scale of 75. Switch the base map to Voyager and focus the 45 degree tilted view on the U.S. East Coast around latitude 37, longitude -80 at zoom 5."
+  ],
+  "timeoutMs": 480000,
+  "assertions": {
+    "events": {
+      "mustInclude": [
+        "turn_start"
+      ]
+    },
+    "messages": {
+      "repliesInChat": true
+    },
+    "toolCalls": {
+      "mustInclude": [
+        {
+          "name": "save_visualization",
+          "argsContains": {
+            "dataset_id": "$staged:cdc_places_cities_2025.geocsv"
+          }
+        }
+      ],
+      "mustNotInclude": [
+        "vega_dataset"
+      ]
+    },
+    "artifacts": {
+      "mustInclude": [
+        {
+          "kind": "visualization",
+          "plugin": "kepler"
+        }
+      ]
+    },
+    "visualization": {
+      "referencesDataset": "$staged:cdc_places_cities_2025.geocsv",
+      "type": [
+        "kepler"
+      ],
+      "tracksContain": [
+        {
+          "position.layer.type": "grid",
+          "position.layer.enable_3d": true,
+          "position.layer.world_unit_size": 80,
+          "position.layer.size_field": "totalpopulation",
+          "position.layer.height_aggregation": "sum",
+          "color_field": "stroke_adjprev",
+          "position.layer.color_aggregation": "stdev",
+          "color_range": "PuOr",
+          "position.layer.elevation_scale": 75
+        },
+        {
+          "position.layer.type": "grid",
+          "position.layer.enable_3d": "true",
+          "position.layer.world_unit_size": 80,
+          "position.layer.size_field": "totalpopulation",
+          "position.layer.height_aggregation": "sum",
+          "color_field": "stroke_adjprev",
+          "position.layer.color_aggregation": "stdev",
+          "color_range": "PuOr",
+          "position.layer.elevation_scale": 75
+        }
+      ],
+      "settingsContain": [
+        {
+          "map_style": "voyager",
+          "view.mode": "custom",
+          "view.pitch": 45
+        }
+      ],
+      "count": 1
+    },
+    "budget": {
+      "maxSteps": 30,
+      "maxRepeatedCall": 3
+    }
+  }
+}
